@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "边缘沙箱放弃容器转向 V8 Isolate 与 Wasm：换取 16–32 倍密度",
+  "subtitle": "单台 64 GiB 边缘宿主机下四类运行时的启动延迟、常驻内存与隔离粒度对照",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "△",
+      "title": "容器 / Firecracker",
+      "subtitle": "强 OS/硬件虚拟化隔离",
+      "tone": "base",
+      "rows": [
+        [
+          "冷启动耗时",
+          "容器 450 ms / FC 125 ms"
+        ],
+        [
+          "单实例常驻",
+          "64 MiB / 32 MiB 基线"
+        ],
+        [
+          "64 GiB 密度",
+          "1,024 / 2,048 实例"
+        ],
+        [
+          "适用场景",
+          "重依赖原生二进制与长任务"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "V8 Isolate 沙箱",
+      "subtitle": "进程内轻沙箱（Workers）",
+      "tone": "base",
+      "rows": [
+        [
+          "冷启动耗时",
+          "~5 ms（TLS 预热趋近 0）"
+        ],
+        [
+          "单实例常驻",
+          "4 MiB 基线（限额 128 MB）"
+        ],
+        [
+          "64 GiB 密度",
+          "16,384 实例（16× 容器）"
+        ],
+        [
+          "安全护栏",
+          "V8 Sandbox + Spectre 缓解"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "WebAssembly 沙箱",
+      "subtitle": "按请求实例化（Compute）",
+      "tone": "base",
+      "rows": [
+        [
+          "冷启动耗时",
+          "~0.5 ms（AOT 线性内存）"
+        ],
+        [
+          "单实例常驻",
+          "2 MiB 基线"
+        ],
+        [
+          "64 GiB 密度",
+          "32,768 实例（32× 容器）"
+        ],
+        [
+          "安全护栏",
+          "WASI 能力边界 + 护栏页"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：Firecracker (NSDI 2020)、Cloudflare Workers / Fastly Compute 文档与 calc/09.py 算例 1"
+}

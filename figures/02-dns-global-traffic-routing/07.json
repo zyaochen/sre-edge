@@ -1,0 +1,43 @@
+{
+  "type": "bars",
+  "title": "2 分钟权威抖动经 SOA 负缓存可放大至 62 分钟",
+  "subtitle": "120s 权威异常后的总故障持续窗口（秒）；启用 Serve-Stale 可将停服影响压至 0",
+  "source": "来源：RFC 2308/8767/9520 与本篇 calc/02.py 算例 4",
+  "unit": " s",
+  "rows": [
+    {
+      "label": "RFC 8767 Serve-Stale",
+      "value": 120,
+      "tone": "good",
+      "note": "1.0×（0 等效停服）"
+    },
+    {
+      "label": "收敛 SOA=60s",
+      "value": 180,
+      "tone": "main",
+      "note": "1.5×"
+    },
+    {
+      "label": "RFC 9520 SERVFAIL",
+      "value": 420,
+      "tone": "contrast",
+      "note": "3.5×"
+    },
+    {
+      "label": "SOA MINIMUM=900s",
+      "value": 1020,
+      "tone": "base",
+      "note": "8.5×"
+    },
+    {
+      "label": "默认陷阱 SOA=3600s",
+      "value": 3720,
+      "tone": "risk",
+      "note": "31.0×（62 min）"
+    }
+  ],
+  "ref": {
+    "value": 300,
+    "label": "5 min 恢复红线"
+  }
+}

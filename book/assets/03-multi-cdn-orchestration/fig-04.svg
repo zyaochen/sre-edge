@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 530" width="1200" height="530">
+<rect x="0" y="0" width="1200" height="530" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">DNS 排空占切换总 RTO 七成，302 与端侧分别压至 45 秒和 8.5 秒</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">四种多 CDN 切换架构的 P95 端到端 RTO 四阶段分解（探测 + 决策 + 下发 + 排空）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">收敛瓶颈：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">标准 60s TTL 下排空耗时 180.0 s 占总 RTO（255.0 s）的 70.6%；把探测缩到 1 秒也绕不开递归缓存。</text>
+<rect x="343.2" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="361.2" y="211" font-size="13" fill="#646A73">探测+决策+下发</text>
+<rect x="490" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="508" y="211" font-size="13" fill="#646A73">流量排空 (P95)</text>
+<text x="329.2" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">标准 DNS（60s TTL，总 255.0 s）</text>
+<rect x="343.2" y="230" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="343.2" y="230" width="313.7" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="664.9" y="244.5" font-size="13" fill="#646A73">75 s</text>
+<rect x="343.2" y="254" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="343.2" y="254" width="752.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1104.1" y="268.5" font-size="13" fill="#646A73">180 s</text>
+<text x="329.2" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">ARC + 快速 DNS（30s TTL，总 135.0 s）</text>
+<rect x="343.2" y="294" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="343.2" y="294" width="188.2" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="539.4" y="308.5" font-size="13" fill="#646A73">45 s</text>
+<rect x="343.2" y="318" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="343.2" y="318" width="376.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="727.6" y="332.5" font-size="13" fill="#646A73">90 s</text>
+<text x="329.2" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">HTTP 302 / 清单调度（总 45.0 s）</text>
+<rect x="343.2" y="358" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="343.2" y="358" width="104.6" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="455.7" y="372.5" font-size="13" fill="#646A73">25 s</text>
+<rect x="343.2" y="382" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="343.2" y="382" width="83.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="434.8" y="396.5" font-size="13" fill="#646A73">20 s</text>
+<text x="329.2" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">端侧 SDK 多域兜底（总 8.5 s）</text>
+<rect x="343.2" y="422" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="343.2" y="422" width="14.6" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="365.8" y="436.5" font-size="13" fill="#646A73">3.5 s</text>
+<rect x="343.2" y="446" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="343.2" y="446" width="20.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="372.1" y="460.5" font-size="13" fill="#646A73">5 s</text>
+<text x="40" y="506" font-size="12" fill="#646A73" data-role="source">来源：AWS Route 53 ARC 文档（集群最大 15 s 共识）与 calc/03.py 算例 4</text>
+</svg>

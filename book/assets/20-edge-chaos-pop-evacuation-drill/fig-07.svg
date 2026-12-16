@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 540" width="1200" height="540">
+<rect x="0" y="0" width="1200" height="540" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">无控制面依赖的静态稳定逃逸链路：离线预渲染、独立 DNS 与一键阶梯切流</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">依据 Amazon Static Stability 原则，确保故障发生时无需编译发布或调用受损主控即可完成逃逸</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">恢复切回比逃逸更容易翻车：</text>
+<text x="282.4" y="155.9" font-size="14" fill="#1F2329">2021 年 Fastly 与多次真实 CDN 事故中，故障修复瞬间把全球流量从 0% 一把切回全冷主商，极易引发「第二波冷回源雪崩」；</text>
+<text x="282.4" y="177.9" font-size="14" fill="#1F2329">回切必须同样遵循热键预热与阶梯慢坡。</text>
+<rect x="40" y="220" width="238" height="256" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="60" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">1. 平时保温与离线</text>
+<text x="60" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">预备</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">备商常年保持 5%–10% 真流</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">量保温</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">Top-10k 热键清单每小时落</text>
+<text x="60" y="383.9" font-size="14" fill="#646A73">独立对象仓</text>
+<text x="60" y="405.9" font-size="14" fill="#646A73">回滚/逃逸 DNS 模板预校验</text>
+<text x="60" y="427.9" font-size="14" fill="#646A73">签发就绪</text>
+<rect x="334" y="220" width="238" height="256" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="354" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">2. 独立控制面一键</text>
+<text x="354" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">触发</text>
+<text x="354" y="317.9" font-size="14" fill="#646A73">四维切片告警确认故障（防单</text>
+<text x="354" y="339.9" font-size="14" fill="#646A73">探针误判）</text>
+<text x="354" y="361.9" font-size="14" fill="#646A73">经独立权威 DNS API（非故</text>
+<text x="354" y="383.9" font-size="14" fill="#646A73">障商控制面）</text>
+<text x="354" y="405.9" font-size="14" fill="#646A73">按</text>
+<text x="354" y="427.9" font-size="14" fill="#646A73">10%-＞30%-＞60%-＞100%</text>
+<text x="354" y="449.9" font-size="14" fill="#646A73">阶梯切流</text>
+<rect x="628" y="220" width="238" height="256" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="648" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">3. 源站过载自适应</text>
+<text x="648" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">卸荷</text>
+<text x="648" y="317.9" font-size="14" fill="#646A73">源站 CPU/QPS 达 80% 立刻</text>
+<text x="648" y="339.9" font-size="14" fill="#646A73">启限流降级</text>
+<text x="648" y="361.9" font-size="14" fill="#646A73">边缘强启 stale-if-error 与</text>
+<text x="648" y="383.9" font-size="14" fill="#646A73">降级快照</text>
+<text x="648" y="405.9" font-size="14" fill="#646A73">优先保交易与登录，主动削减</text>
+<text x="648" y="427.9" font-size="14" fill="#646A73">非核心读</text>
+<rect x="922" y="220" width="238" height="256" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="942" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">4. 恢复期反演与防</text>
+<text x="942" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">二次击穿</text>
+<text x="942" y="317.9" font-size="14" fill="#646A73">主商修复后绝不 0%-＞100%</text>
+<text x="942" y="339.9" font-size="14" fill="#646A73">瞬时切回</text>
+<text x="942" y="361.9" font-size="14" fill="#646A73">按 5%-＞20%-＞50%-＞90%</text>
+<text x="942" y="383.9" font-size="14" fill="#646A73">慢坡重建热缓存</text>
+<text x="942" y="405.9" font-size="14" fill="#646A73">核对 RFC 9211</text>
+<text x="942" y="427.9" font-size="14" fill="#646A73">Cache-Status 命中率达标</text>
+<polyline points="284,348 318,348" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,342 328,348 318,354" fill="#8F959E"/>
+<polyline points="578,348 612,348" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,342 622,348 612,354" fill="#8F959E"/>
+<polyline points="872,348 906,348" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,342 916,348 906,354" fill="#8F959E"/>
+<text x="40" y="516" font-size="12" fill="#646A73" data-role="source">来源：Amazon Builders' Library Static Stability &amp; Load Shedding、RFC 9211、AWS FIS</text>
+</svg>

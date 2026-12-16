@@ -1,0 +1,38 @@
+{
+  "type": "bars",
+  "title": "内容哈希加 immutable 可削减 85% 静态刷新 304 验证请求",
+  "subtitle": "日均 2 亿静态访问（45% 刷新重复访问 = 9,000 万次验证）下短 TTL 与 immutable 对比",
+  "unit": " M次/日",
+  "series": [
+    {
+      "name": "日均 304 条件验证请求",
+      "tone": "risk"
+    },
+    {
+      "name": "日均免验证直出本地缓存",
+      "tone": "main"
+    }
+  ],
+  "rows": [
+    {
+      "label": "短 TTL（10 min）+ ETag 验证",
+      "values": [
+        90.0,
+        0.0
+      ]
+    },
+    {
+      "label": "内容哈希 + immutable（85% 覆盖）",
+      "values": [
+        13.5,
+        76.5
+      ]
+    }
+  ],
+  "callout": {
+    "label": "真实印证",
+    "text": "2017 年 Facebook 与 Firefox/Chrome 联合部署 immutable 与缓存刷新优化后，将发往 Facebook 服务器的静态资源请求削减 60%。",
+    "tone": "main"
+  },
+  "source": "来源：RFC 8246 (2017)、Engineering at Meta (2017-01-26) 与 calc/08.py 算例 5"
+}

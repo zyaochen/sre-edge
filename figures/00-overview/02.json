@@ -1,0 +1,46 @@
+{
+  "type": "table",
+  "title": "按边缘与端侧线上异常定位主问题，直达对应正文篇目与 Runbook",
+  "subtitle": "带着故障或方案评审来时，先定界属于哪一层再跳转对应章节与算术脚本",
+  "columns": [
+    "线上异常 / 架构评审问题",
+    "首要排查维度",
+    "先读正文",
+    "速查工具"
+  ],
+  "rows": [
+    [
+      "单 POP 黑洞、跨国绕路或切商慢",
+      "路由与收敛（BGP / DNS / Multi-CDN）",
+      "EDGE-01、02、03",
+      "dns_ttl_drain / bgp_converge"
+    ],
+    [
+      "源站回源暴涨、缓存投毒或刷新雪崩",
+      "命中与护源（Shield / Key / Coalescing）",
+      "EDGE-05、06、07、08",
+      "origin_amp / vary_card"
+    ],
+    [
+      "边缘计算超时、WAF 误杀或视频卡顿",
+      "计算与治理（Isolate / KV / WAF / ABR）",
+      "EDGE-09、10、11、12",
+      "cold_start / abr_rebuffer"
+    ],
+    [
+      "弱网白屏、重试风暴或老版本崩溃",
+      "端网与体验（Mobile / Retry / OTA / Sync）",
+      "EDGE-13、14、15、16",
+      "retry_amp / rollout_sample"
+    ],
+    [
+      "大盘假绿、日志/95 账单暴涨或演练",
+      "观测与经济（RUM / Log / FinOps / Chaos）",
+      "EDGE-17、18、19、20",
+      "rum_bias / billing_95th"
+    ]
+  ],
+  "highlight_row": 1,
+  "tone": "main",
+  "source": "来源：《SRE-Edge》阅读路线与值班快速定界索引"
+}

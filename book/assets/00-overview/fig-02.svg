@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 546" width="1200" height="546">
+<rect x="0" y="0" width="1200" height="546" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">按边缘与端侧线上异常定位主问题，直达对应正文篇目与 Runbook</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">带着故障或方案评审来时，先定界属于哪一层再跳转对应章节与算术脚本</text>
+<rect x="40" y="128" width="1120" height="354" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="234" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="234" x2="1159" y2="234" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="296" x2="1159" y2="296" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="358" x2="1159" y2="358" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="420" x2="1159" y2="420" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="234" x2="1159" y2="234" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="296" x2="1159" y2="296" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="354" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">线上异常 / 架构评审问题</text>
+<text x="341.3" y="155" font-size="14" fill="#1F2329" font-weight="bold">首要排查维度</text>
+<text x="703.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">先读正文</text>
+<text x="909.7" y="155" font-size="14" fill="#1F2329" font-weight="bold">速查工具</text>
+<text x="58" y="196.9" font-size="14" fill="#1F2329">单 POP 黑洞、跨国绕路或切</text>
+<text x="58" y="218.9" font-size="14" fill="#1F2329">商慢</text>
+<text x="341.3" y="196.9" font-size="14" fill="#1F2329">路由与收敛（BGP / DNS /</text>
+<text x="341.3" y="218.9" font-size="14" fill="#1F2329">Multi-CDN）</text>
+<text x="703.1" y="207.9" font-size="14" fill="#1F2329">EDGE-01、02、03</text>
+<text x="909.7" y="196.9" font-size="14" fill="#1F2329">dns_ttl_drain /</text>
+<text x="909.7" y="218.9" font-size="14" fill="#1F2329">bgp_converge</text>
+<text x="58" y="258.9" font-size="14" fill="#245BDB" font-weight="bold">源站回源暴涨、缓存投毒或刷新</text>
+<text x="58" y="280.9" font-size="14" fill="#245BDB" font-weight="bold">雪崩</text>
+<text x="341.3" y="258.9" font-size="14" fill="#245BDB" font-weight="bold">命中与护源（Shield / Key /</text>
+<text x="341.3" y="280.9" font-size="14" fill="#245BDB" font-weight="bold">Coalescing）</text>
+<text x="703.1" y="258.9" font-size="14" fill="#245BDB" font-weight="bold">EDGE-05、06、</text>
+<text x="703.1" y="280.9" font-size="14" fill="#245BDB" font-weight="bold">07、08</text>
+<text x="909.7" y="269.9" font-size="14" fill="#245BDB" font-weight="bold">origin_amp / vary_card</text>
+<text x="58" y="320.9" font-size="14" fill="#1F2329">边缘计算超时、WAF 误杀或视</text>
+<text x="58" y="342.9" font-size="14" fill="#1F2329">频卡顿</text>
+<text x="341.3" y="320.9" font-size="14" fill="#1F2329">计算与治理（Isolate / KV / WAF /</text>
+<text x="341.3" y="342.9" font-size="14" fill="#1F2329">ABR）</text>
+<text x="703.1" y="320.9" font-size="14" fill="#1F2329">EDGE-09、10、</text>
+<text x="703.1" y="342.9" font-size="14" fill="#1F2329">11、12</text>
+<text x="909.7" y="320.9" font-size="14" fill="#1F2329">cold_start /</text>
+<text x="909.7" y="342.9" font-size="14" fill="#1F2329">abr_rebuffer</text>
+<text x="58" y="382.9" font-size="14" fill="#1F2329">弱网白屏、重试风暴或老版本</text>
+<text x="58" y="404.9" font-size="14" fill="#1F2329">崩溃</text>
+<text x="341.3" y="382.9" font-size="14" fill="#1F2329">端网与体验（Mobile / Retry / OTA /</text>
+<text x="341.3" y="404.9" font-size="14" fill="#1F2329">Sync）</text>
+<text x="703.1" y="382.9" font-size="14" fill="#1F2329">EDGE-13、14、</text>
+<text x="703.1" y="404.9" font-size="14" fill="#1F2329">15、16</text>
+<text x="909.7" y="382.9" font-size="14" fill="#1F2329">retry_amp /</text>
+<text x="909.7" y="404.9" font-size="14" fill="#1F2329">rollout_sample</text>
+<text x="58" y="444.9" font-size="14" fill="#1F2329">大盘假绿、日志/95 账单暴涨或</text>
+<text x="58" y="466.9" font-size="14" fill="#1F2329">演练</text>
+<text x="341.3" y="444.9" font-size="14" fill="#1F2329">观测与经济（RUM / Log / FinOps /</text>
+<text x="341.3" y="466.9" font-size="14" fill="#1F2329">Chaos）</text>
+<text x="703.1" y="444.9" font-size="14" fill="#1F2329">EDGE-17、18、</text>
+<text x="703.1" y="466.9" font-size="14" fill="#1F2329">19、20</text>
+<text x="909.7" y="455.9" font-size="14" fill="#1F2329">rum_bias / billing_95th</text>
+<text x="40" y="522" font-size="12" fill="#646A73" data-role="source">来源：《SRE-Edge》阅读路线与值班快速定界索引</text>
+</svg>

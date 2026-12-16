@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 474" width="1300" height="474">
+<rect x="0" y="0" width="1300" height="474" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">非幂等写请求端侧安全重试闭环：客户端 Idempotency-Key 与服务端指纹校验</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">支付、下单与发券类 POST 请求缺幂等键就贸然重试，会把网络超时直接酿成重复扣款资损</text>
+<rect x="40" y="128" width="1220" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">重试前提：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">没有端到端 Idempotency-Key 与服务端原子去重存储的 POST 写接口，客户端必须严格禁用自动重试。</text>
+<rect x="40" y="198" width="263" height="212" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">端侧生成并持久化幂</text>
+<text x="60" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">等键</text>
+<text x="60" y="295.9" font-size="14" fill="#646A73">用户点击提交时生成 UUIDv4</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">Idempotency-Key</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">绑定本次表单草稿持久化，重试</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">绝不重新生成</text>
+<rect x="359" y="198" width="263" height="212" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="379" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">弱网超时后携带原键</text>
+<text x="379" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">重发</text>
+<text x="379" y="295.9" font-size="14" fill="#646A73">仅对读写超时/连接重置</text>
+<text x="379" y="317.9" font-size="14" fill="#646A73">/408/429/502/503/504 触发受</text>
+<text x="379" y="339.9" font-size="14" fill="#646A73">控退避重发</text>
+<text x="379" y="361.9" font-size="14" fill="#646A73">请求头附带同一</text>
+<text x="379" y="383.9" font-size="14" fill="#646A73">Idempotency-Key 直达写网关</text>
+<rect x="678" y="198" width="263" height="212" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="698" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">服务端原子锁键与指纹</text>
+<text x="698" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">比对</text>
+<text x="698" y="295.9" font-size="14" fill="#646A73">校验键是否已处理，并比对请求</text>
+<text x="698" y="317.9" font-size="14" fill="#646A73">体参数哈希</text>
+<text x="698" y="339.9" font-size="14" fill="#646A73">若同键却改金额/商品，返回</text>
+<text x="698" y="361.9" font-size="14" fill="#646A73">422 拒绝误用</text>
+<rect x="997" y="198" width="263" height="212" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="1017" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">原样重放缓存结果或</text>
+<text x="1017" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">409</text>
+<text x="1017" y="295.9" font-size="14" fill="#646A73">已落库事务直接重放原响应体，</text>
+<text x="1017" y="317.9" font-size="14" fill="#646A73">零重复扣款</text>
+<text x="1017" y="339.9" font-size="14" fill="#646A73">仍在处理中返回 409 Conflict 避</text>
+<text x="1017" y="361.9" font-size="14" fill="#646A73">免并发竞态</text>
+<polyline points="309,304 343,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="343,298 353,304 343,310" fill="#8F959E"/>
+<polyline points="628,304 662,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="662,298 672,304 662,310" fill="#8F959E"/>
+<polyline points="947,304 981,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="981,298 991,304 981,310" fill="#8F959E"/>
+<text x="40" y="450" font-size="12" fill="#646A73" data-role="source">来源：RFC 9110 §9.2.2、draft-ietf-httpapi-idempotency-key-header、Stripe Idempotent Requests Docs</text>
+</svg>

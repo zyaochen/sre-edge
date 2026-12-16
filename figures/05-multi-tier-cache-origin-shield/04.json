@@ -1,0 +1,20 @@
+{
+  "type": "bars",
+  "title": "2-Hit 准入滤除 36.8% 一次性对象，写盘降 76.5% 且命中升 3.33 点",
+  "subtitle": "Zipf(s=0.9) 20 万对象 / 100 万请求 / 1 万槽位下的 1-Hit LRU vs 2-Hit 准入核心指标对比",
+  "unit": "",
+  "series": [
+    { "name": "1-Hit 无准入 LRU", "tone": "risk" },
+    { "name": "2-Hit 准入（min_uses=2）", "tone": "good" }
+  ],
+  "rows": [
+    { "label": "请求命中率 CHR（%）", "values": [59.81, 63.13] },
+    { "label": "窗口写盘次数（万次）", "values": [40.19, 9.45] }
+  ],
+  "callout": {
+    "label": "抗扫描效应",
+    "text": "1-Hit 直接写盘产生 401,945 次写入并挤占热区；2-Hit 将写盘降至 94,462 次（-76.5%），CHR 反升 3.33 pp。",
+    "tone": "main"
+  },
+  "source": "来源：NGINX proxy_cache_min_uses、TinyLFU (ACM ToS 2017)、S3-FIFO (SOSP 2023) 与 calc/05.py 算例 2"
+}

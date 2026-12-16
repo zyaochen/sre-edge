@@ -1,0 +1,45 @@
+{
+  "type": "flow",
+  "title": "不可变资产发布需严格按「传新资产→切入口→留旧 ≥ 7 天」三步走",
+  "subtitle": "消除旧 HTML 指向已删资产或新 HTML 指向未上传资产的 404 白屏窗口",
+  "steps": [
+    {
+      "title": "① 上传带哈希新资产",
+      "lines": [
+        "app.b2c3.js 先传至对象存储",
+        "设 max-age=31536000, immutable"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "② 验证可读再切 HTML",
+      "lines": [
+        "拨测确认新资产全区 200",
+        "发布新 index.html 并 Soft Purge"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "③ 双版本共存期",
+      "lines": [
+        "覆盖缓存重叠窗 480 s",
+        "叠加 SPA 长会话 3,600 s"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "④ 延迟回收旧资产",
+      "lines": [
+        "旧 app.a1b2.js 至少留 ≥ 7 天",
+        "防止未刷新页懒加载 404"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "callout": {
+    "label": "错配代价",
+    "text": "若未留旧资产即覆盖删除，在 480 s（8 min）HTML 缓存重叠窗内，10,000 PV/min 站点将触发 80,000 次页面加载失败。",
+    "tone": "risk"
+  },
+  "source": "来源：MDN HTTP Caching、web.dev HTTP Cache、AWS CloudFront Versioned File Names 与 calc/08.py 算例 3"
+}

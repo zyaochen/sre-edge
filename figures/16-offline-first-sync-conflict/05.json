@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "防回放风暴 Outbox 同步流水线：实体折叠、分层限速与服务端幂等批量入库",
+  "subtitle": "把断网期间积累的零散点击与草稿变成幂等、可重入、可背压的平滑同步流",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "1. Outbox 原子写与折叠",
+      "lines": [
+        "业务状态变更与 Outbox 同事务提交",
+        "合并同实体重复草稿/点赞消去冗余"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 双优先级分轨调度",
+      "lines": [
+        "P0 交易/消息：抖动窗 [0, 30 s]",
+        "P1 日志/草稿：抖动窗 [0, 300 s]"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3. 批量打包 + 幂等键",
+      "lines": [
+        "单批 <= 50 条或 256 KiB 合并上送",
+        "逐条携带不可变 op_id 防重放双写"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "4. 边缘背压与死信隔离",
+      "lines": [
+        "遇 429/503 遵 Retry-After 延后重排",
+        "单条 4xx 业务错移入死信，不堵队头"
+      ],
+      "tone": "base"
+    }
+  ],
+  "callout": {
+    "label": "警惕队头阻塞（HOL）",
+    "text": "如果 Outbox 队头某条操作因权限失效永久返回 403/422 而未移入死信表，后续全部正常离线操作都会被卡死在手机里永不送达。",
+    "tone": "risk"
+  },
+  "source": "来源：Workbox Background Sync、Android WorkManager、RFC 9110、EDGE-14 Retry-After"
+}

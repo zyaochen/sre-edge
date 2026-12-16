@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 616" width="1200" height="616">
+<rect x="0" y="0" width="1200" height="616" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">全冷缓存逃逸回源海啸：裸切暴涨 50 倍秒杀源站，预热加折叠压至 3.6 万 QPS</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/20.py 算例 3（全网 100 万 QPS、稳态 98% CHR = 2 万回源、源站承压极限 6 万 QPS）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">逃逸不是终点，冷启动才是生死考：</text>
+<text x="332.8" y="155.9" font-size="14" fill="#1F2329">多 CDN 逃逸最常演变成「主 CDN 刚切走，源站被冷备商瞬间打穿」的双杀事故；唯有平时持续向备商投喂 5%–10% 保温</text>
+<text x="332.8" y="177.9" font-size="14" fill="#1F2329">底流，并在切流前预热 Top-10k 热键叠加折叠与 Origin Shield，才能守住 6 万 QPS 源站红线。</text>
+<rect x="355.8" y="222" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="373.8" y="233" font-size="13" fill="#646A73">峰值源站回源 QPS（千）</text>
+<rect x="558.2" y="222" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="576.2" y="233" font-size="13" fill="#646A73">源站安全承压红线（60k QPS）</text>
+<text x="341.8" y="278.9" font-size="14" fill="#1F2329" text-anchor="end">常态基线（98% CHR 热缓存）</text>
+<rect x="355.8" y="252" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="252" width="12.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="376.1" y="266.5" font-size="13" fill="#646A73">20千 QPS 回源压力</text>
+<rect x="355.8" y="276" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="276" width="37.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="400.8" y="290.5" font-size="13" fill="#646A73">60千 QPS 回源压力</text>
+<text x="341.8" y="342.9" font-size="14" fill="#1F2329" text-anchor="end">裸切全冷备商（50× 海啸秒杀）</text>
+<rect x="355.8" y="316" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="316" width="617.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="981.5" y="330.5" font-size="13" fill="#646A73">1,000千 QPS 回源压力</text>
+<rect x="355.8" y="340" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="340" width="37.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="400.8" y="354.5" font-size="13" fill="#646A73">60千 QPS 回源压力</text>
+<text x="341.8" y="406.9" font-size="14" fill="#1F2329" text-anchor="end">冷切 + 仅开请求折叠（10× 仍穿）</text>
+<rect x="355.8" y="380" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="380" width="123.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="487.3" y="394.5" font-size="13" fill="#646A73">200千 QPS 回源压力</text>
+<rect x="355.8" y="404" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="404" width="37.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="400.8" y="418.5" font-size="13" fill="#646A73">60千 QPS 回源压力</text>
+<text x="341.8" y="470.9" font-size="14" fill="#1F2329" text-anchor="end">冷切 + 折叠 + Origin Shield（4×）</text>
+<rect x="355.8" y="444" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="444" width="49.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="413.2" y="458.5" font-size="13" fill="#646A73">80千 QPS 回源压力</text>
+<rect x="355.8" y="468" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="468" width="37.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="400.8" y="482.5" font-size="13" fill="#646A73">60千 QPS 回源压力</text>
+<text x="341.8" y="534.9" font-size="14" fill="#1F2329" text-anchor="end">Top-10k 预热 + 折叠 + Shield（1.8× 存活）</text>
+<rect x="355.8" y="508" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="508" width="22.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="386" y="522.5" font-size="13" fill="#646A73">36千 QPS 回源压力</text>
+<rect x="355.8" y="532" width="804.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="355.8" y="532" width="37.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="400.8" y="546.5" font-size="13" fill="#646A73">60千 QPS 回源压力</text>
+<text x="40" y="592" font-size="12" fill="#646A73" data-role="source">来源：calc/20.py 算例 3、Google SRE Book Ch.21 Handling Overload、Amazon Builders' Library Load Shedding</text>
+</svg>

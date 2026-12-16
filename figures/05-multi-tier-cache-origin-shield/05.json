@@ -1,0 +1,52 @@
+{
+  "type": "compare",
+  "title": "边缘缓存淘汰与准入算法在抗扫描、内存开销与多核扩展间权衡",
+  "subtitle": "LRU、W-TinyLFU、S3-FIFO 与 AdaptSize/Baleen 在 CDN 边缘工作负载下的工程特性",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✗",
+      "title": "传统 LRU 链表",
+      "subtitle": "见一次即插队头、单锁争抢",
+      "tone": "base",
+      "verdict": "易遭 1-Hit 扫描污染",
+      "rows": [
+        ["抗扫描性", "弱（一次性对象占槽）"],
+        ["并发瓶颈", "命中即移头锁争用高"],
+        ["写放大", "高（无准入过滤）"],
+        ["适用", "仅小容量低并发场景"]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "W-TinyLFU / S3-FIFO",
+      "subtitle": "频次草图或三 FIFO 队列准入",
+      "tone": "main",
+      "primary": true,
+      "verdict": "现代边缘缓存首选基线",
+      "rows": [
+        ["抗扫描性", "强（小队列迅速驱逐 1-Hit）"],
+        ["并发扩展", "S3-FIFO 命中免锁重排"],
+        ["元数据", "极低（Sketch/位标记）"],
+        ["论文依据", "ToS 2017 / SOSP 2023"]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "AdaptSize / Baleen",
+      "subtitle": "体积感知与闪存写率感知准入",
+      "tone": "base",
+      "verdict": "适合大对象混合与闪存层",
+      "rows": [
+        ["优化目标", "对象命中率与 SSD 寿命"],
+        ["核心机制", "拒绝超大冷体与高写流"],
+        ["部署层", "RAM 热区与 NVMe 闪存"],
+        ["论文依据", "NSDI 2017 / FAST 2024"]
+      ]
+    }
+  ],
+  "source": "来源：TinyLFU (2017)、AdaptSize (NSDI 2017)、S3-FIFO (SOSP 2023)、Baleen (FAST 2024)"
+}

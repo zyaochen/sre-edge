@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">2 GiB 文件面对 4 MiB 非对齐 Range 请求，1 MiB Slice 把回源压在 5 MiB</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/12.py 算例 3（统一 MiB）：未开切片若退化全量回源放大 512×（2,048 MiB）；块过大跨块浪费激增</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">1 MiB 黄金甜点：</text>
+<text x="204.7" y="155.9" font-size="14" fill="#1F2329">0.25 MiB 块虽放大仅 1.0625× 但产生 17 个子请求；64 MiB 块跨边界最坏拉取 128 MiB（32×）；1 MiB 兼顾两端。</text>
+<rect x="287" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="305" y="211" font-size="13" fill="#646A73">最坏非对齐跨块回源量</text>
+<rect x="472.8" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="490.8" y="211" font-size="13" fill="#646A73">客户端实际请求字节</text>
+<text x="273" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">0.25 MiB Slice（17 子请求）</text>
+<rect x="287" y="230" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="230" width="25.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="320.9" y="244.5" font-size="13" fill="#646A73">4.25 MiB</text>
+<rect x="287" y="254" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="254" width="24.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="319.4" y="268.5" font-size="13" fill="#646A73">4 MiB</text>
+<text x="273" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">1.0 MiB Slice（5 子请求，推荐）</text>
+<rect x="287" y="294" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="294" width="30.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="325.5" y="308.5" font-size="13" fill="#646A73">5 MiB</text>
+<rect x="287" y="318" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="318" width="24.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="319.4" y="332.5" font-size="13" fill="#646A73">4 MiB</text>
+<text x="273" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">4.0 MiB Slice（2 子请求）</text>
+<rect x="287" y="358" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="358" width="48.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="343.8" y="372.5" font-size="13" fill="#646A73">8 MiB</text>
+<rect x="287" y="382" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="382" width="24.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="319.4" y="396.5" font-size="13" fill="#646A73">4 MiB</text>
+<text x="273" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">16.0 MiB Slice（2 子请求）</text>
+<rect x="287" y="422" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="422" width="195" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="490.1" y="436.5" font-size="13" fill="#646A73">32 MiB</text>
+<rect x="287" y="446" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="446" width="24.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="319.4" y="460.5" font-size="13" fill="#646A73">4 MiB</text>
+<text x="273" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">64.0 MiB Slice（2 子请求）</text>
+<rect x="287" y="486" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="486" width="780.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1075.2" y="500.5" font-size="13" fill="#646A73">128 MiB</text>
+<rect x="287" y="510" width="873" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="287" y="510" width="24.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="319.4" y="524.5" font-size="13" fill="#646A73">4 MiB</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：calc/12.py 算例 3、Apache Traffic Server Slice Plugin、NGINX ngx_http_slice_module</text>
+</svg>

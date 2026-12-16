@@ -1,0 +1,38 @@
+{
+  "type": "milestones",
+  "title": "从 Spectre 披露到 Firecracker 与 V8 Sandbox：边缘隔离三阶段演进",
+  "subtitle": "2018 至 2024 年多租户轻量化沙箱与侧信道防护体系的演进节点",
+  "items": [
+    {
+      "when": "2018–2019",
+      "title": "Spectre 冲击与进程内防护起步",
+      "tone": "risk",
+      "lines": [
+        "Kocher 等人披露 Spectre 推测执行侧信道（IEEE S&P 2019）",
+        "V8 团队发布 Spectre 反思：纯进程内隔离难抗任意计时读取",
+        "边缘平台引入时钟降精度、禁原生代码与异常迁移隔离"
+      ]
+    },
+    {
+      "when": "2020",
+      "title": "Firecracker NSDI 与 TLS 零冷启",
+      "tone": "contrast",
+      "lines": [
+        "AWS 发表 Firecracker（NSDI 2020）：≤125 ms、≤5 MiB、150 VM/s",
+        "Cloudflare 在 TLS 握手期按 SNI 预热 Isolate 消除冷启动",
+        "Wasmtime 引入护栏页与 Spectre 间接跳转边界检查缓解"
+      ]
+    },
+    {
+      "when": "2022–2024",
+      "title": "workerd 开源与 V8 Sandbox 落地",
+      "tone": "main",
+      "lines": [
+        "Cloudflare 开源 workerd 运行时与 Smart Placement 调度",
+        "2024-04 V8 Sandbox 随 Chrome 123 纳入安全漏洞悬赏计划",
+        "WASI 能力模型与 WebAssembly 规范推动跨语言边缘沙箱"
+      ]
+    }
+  ],
+  "source": "来源：IEEE S&P (2019)、USENIX NSDI (2020)、Cloudflare Blog、Wasmtime Docs、V8 Blog (2024)"
+}

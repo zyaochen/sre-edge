@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">全书 20 篇正文规模均衡分布：五阶段合计 75.96 万字符、434 条一手引用</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">全部 20 篇均通过独立只读审计 100% 回填与三道机械门禁（0 Error / 0 Warning）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">零误差对账：</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">20 篇正文合计 759,564 字符、434 条实测 HTTP 200 参考文献、100 个纯标准库 Python 计算模型（calc/01..20.py），全部可单条命令复算校验。</text>
+<rect x="256.9" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="274.9" y="211" font-size="13" fill="#646A73">阶段正文实测字符数（万）</text>
+<rect x="470.3" y="200" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="488.3" y="211" font-size="13" fill="#646A73">四篇门禁下限（8.0 万）</text>
+<text x="242.9" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 1 · 全球接入与路由</text>
+<rect x="256.9" y="230" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="230" width="624.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="889.6" y="244.5" font-size="13" fill="#646A73">13.8万字符</text>
+<rect x="256.9" y="254" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="254" width="362.2" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="627.1" y="268.5" font-size="13" fill="#646A73">8万字符</text>
+<text x="242.9" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 2 · 缓存与源站防线</text>
+<rect x="256.9" y="294" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="294" width="547.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="812.7" y="308.5" font-size="13" fill="#646A73">12.1万字符</text>
+<rect x="256.9" y="318" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="318" width="362.2" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="627.1" y="332.5" font-size="13" fill="#646A73">8万字符</text>
+<text x="242.9" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 3 · 边缘计算与流量治理</text>
+<rect x="256.9" y="358" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="358" width="688.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="953" y="372.5" font-size="13" fill="#646A73">15.2万字符</text>
+<rect x="256.9" y="382" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="382" width="362.2" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="627.1" y="396.5" font-size="13" fill="#646A73">8万字符</text>
+<text x="242.9" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 4 · 端侧与移动韧性</text>
+<rect x="256.9" y="422" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="422" width="801.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1066.2" y="436.5" font-size="13" fill="#646A73">17.7万字符</text>
+<rect x="256.9" y="446" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="446" width="362.2" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="627.1" y="460.5" font-size="13" fill="#646A73">8万字符</text>
+<text x="242.9" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 5 · 边缘可观测与经济性</text>
+<rect x="256.9" y="486" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="486" width="778.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1043.6" y="500.5" font-size="13" fill="#646A73">17.2万字符</text>
+<rect x="256.9" y="510" width="903.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.9" y="510" width="362.2" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="627.1" y="524.5" font-size="13" fill="#646A73">8万字符</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：sre-edge 仓库全量自动化门禁对账输出</text>
+</svg>

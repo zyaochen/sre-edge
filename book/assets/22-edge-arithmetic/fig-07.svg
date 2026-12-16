@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">FinOps 与混沌逃逸双红线：95 计费 36h 悬崖差 30 万，POP 热点溢出红线 62.5%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 tools/arith.py billing_95th（100G 常态 / 300G 突发）与 pop_spill（60% 热点溢出）</text>
+<rect x="290.8" y="139.6" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="308.8" y="150.6" font-size="13" fill="#646A73">全月总带宽支出（千 USD）</text>
+<rect x="507" y="139.6" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="525" y="150.6" font-size="13" fill="#646A73">常态基线成本（150 千 USD）</text>
+<text x="276.8" y="196.5" font-size="14" fill="#1F2329" text-anchor="end">300G 突发 35 h（＜= 432 点削顶）</text>
+<rect x="290.8" y="169.6" width="869.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="290.8" y="169.6" width="241.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="540.2" y="184.1" font-size="13" fill="#646A73">150千 USD/月</text>
+<rect x="290.8" y="193.6" width="869.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="290.8" y="193.6" width="241.4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="540.2" y="208.1" font-size="13" fill="#646A73">150千 USD/月</text>
+<text x="276.8" y="260.5" font-size="14" fill="#1F2329" text-anchor="end">300G 突发 37 h（444 点破崖）</text>
+<rect x="290.8" y="233.6" width="869.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="290.8" y="233.6" width="724.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1023" y="248.1" font-size="13" fill="#646A73">450千 USD/月</text>
+<rect x="290.8" y="257.6" width="869.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="290.8" y="257.6" width="241.4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="540.2" y="272.1" font-size="13" fill="#646A73">150千 USD/月</text>
+<text x="276.8" y="324.5" font-size="14" fill="#1F2329" text-anchor="end">37 h + 第 30 h 切按量备商卸荷</text>
+<rect x="290.8" y="297.6" width="869.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="290.8" y="297.6" width="261.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="560.5" y="312.1" font-size="13" fill="#646A73">162.6千 USD/月</text>
+<rect x="290.8" y="321.6" width="869.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="290.8" y="321.6" width="241.4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="540.2" y="336.1" font-size="13" fill="#646A73">150千 USD/月</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：tools/arith.py billing_95th / pop_spill、calc/19.py &amp; calc/20.py</text>
+</svg>

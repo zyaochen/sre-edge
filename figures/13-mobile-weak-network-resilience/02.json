@@ -1,0 +1,36 @@
+{
+  "type": "bars",
+  "title": "Wi-Fi 切 5G 黑洞下，QUIC 连接迁移 240 ms 恢复，较被动 TCP 快 63 倍",
+  "subtitle": "新路径 5G RTT=40 ms、DNS=30 ms；对比切换感知/超时等待与端到端首包恢复总耗时",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "死链等待 / 切换感知耗时",
+      "tone": "contrast"
+    },
+    {
+      "name": "端到端总恢复耗时",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "传统 TCP/H2（等 4 轮 RTO 退避）",
+      "values": [15000.0, 15150.0]
+    },
+    {
+      "label": "TCP/H2 + OS 路径回调废旧池",
+      "values": [1000.0, 1150.0]
+    },
+    {
+      "label": "QUIC/H3 连接迁移（切新 CID 复用密钥）",
+      "values": [200.0, 240.0]
+    }
+  ],
+  "callout": {
+    "label": "真正元凶是死等",
+    "text": "传统 TCP 断流 15.15 s 中，99% 的时间都浪费在被动等待四轮指数退避 RTO 上，而非新链路握手本身。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/13.py 算例 1、RFC 9000 §9、RFC 9293"
+}

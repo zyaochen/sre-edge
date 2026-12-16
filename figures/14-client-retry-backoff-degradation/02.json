@@ -1,0 +1,44 @@
+{
+  "type": "bars",
+  "title": "4 层调用链各配 3 次无预算重试放大 256 倍，单层 10% 预算锁在 1.1 倍",
+  "subtitle": "对比每层独立 3 次重试 (1+3)^L、每层 10% 预算 (1.1)^L 与仅单层 10% 预算（推荐）的底层流量放大倍率",
+  "unit": "×",
+  "series": [
+    {
+      "name": "无预算嵌套重试 (1+3)^L",
+      "tone": "risk"
+    },
+    {
+      "name": "每层 10% 重试预算",
+      "tone": "contrast"
+    },
+    {
+      "name": "单层 10% 预算（推荐）",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "调用链深度 L = 1",
+      "values": [4.0, 1.1, 1.1]
+    },
+    {
+      "label": "调用链深度 L = 2",
+      "values": [16.0, 1.21, 1.1]
+    },
+    {
+      "label": "调用链深度 L = 3",
+      "values": [64.0, 1.33, 1.1]
+    },
+    {
+      "label": "调用链深度 L = 4",
+      "values": [256.0, 1.46, 1.1]
+    }
+  ],
+  "callout": {
+    "label": "指数乘法陷阱",
+    "text": "App、边缘网关、BFF 与下游微服务各自只配了看似温和的“重试 3 次”，串联起来就会把故障瞬间的底层请求放大 256 倍。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/14.py 算例 1、AWS Builders' Library Timeouts & Retries、Google SRE Book Ch.21"
+}

@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "源站断连 6 小时保底算术：stale-if-error 加边缘快照保住 90% 核心可用",
+  "subtitle": "按 calc/20.py 算例 4（70% 可陈旧读 [max-age=10m] + 20% 边缘可降级读 + 10% 强写交易）",
+  "unit": "% 业务体验存活率",
+  "series": [
+    {
+      "name": "源站断连 30 分钟存活率",
+      "tone": "main"
+    },
+    {
+      "name": "源站断连 6 小时（360m）存活率",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "无 stale-if-error + 无降级",
+      "values": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "label": "仅 stale-if-error=3600（1 小时）",
+      "values": [
+        70.0,
+        0.0
+      ]
+    },
+    {
+      "label": "仅 stale-if-error=86400（24 小时）",
+      "values": [
+        70.0,
+        70.0
+      ]
+    },
+    {
+      "label": "stale-if-error=86400 + 边缘降级快照",
+      "values": [
+        90.0,
+        90.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "化整站瘫痪为局部降级",
+    "text": "未设 stale-if-error 时，常态 10 分钟 TTL 会在源站断连半小时内全部过期令整站归零；启用 24 小时陈旧兜底叠加边缘 KV 降级快照，即使源站彻底失联 6 小时仍保住 90% 浏览体验。",
+    "tone": "good"
+  },
+  "source": "来源：calc/20.py 算例 4、RFC 9111 HTTP Caching、RFC 5861 stale-if-error、CloudFront Origin Failover"
+}

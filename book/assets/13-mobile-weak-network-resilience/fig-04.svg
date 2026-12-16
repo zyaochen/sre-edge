@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 486" width="1300" height="486">
+<rect x="0" y="0" width="1300" height="486" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三类移动端切网与多径方案的内核依赖、中间盒穿越与工程边界对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">依据终端 OS 覆盖面、UDP 封锁比例与边缘负载均衡能力做组合兜底</text>
+<rect x="40" y="128" width="390.7" height="294" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ QUIC 连接迁移（RFC</text>
+<text x="90" y="199.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">9000）</text>
+<text x="90" y="222.6" font-size="13" fill="#646A73">用户态 UDP + Connection ID</text>
+<line x1="60" y1="244" x2="410.7" y2="244" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="278" font-size="14" fill="#646A73">内核依赖</text>
+<text x="410.7" y="278" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">无（Cronet/mvfst 内置）</text>
+<line x1="60" y1="292" x2="410.7" y2="292" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="316" font-size="14" fill="#646A73">恢复耗时</text>
+<text x="410.7" y="316" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">1-RTT 路径验证（约 240 ms）</text>
+<line x1="60" y1="330" x2="410.7" y2="330" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="354" font-size="14" fill="#646A73">服务端要求</text>
+<text x="410.7" y="354" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">边缘 L4 支持基于 CID 一致性路由</text>
+<line x1="60" y1="368" x2="410.7" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="392" font-size="14" fill="#646A73">主要局限</text>
+<text x="410.7" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">部分企业网封锁 UDP 443 需回落</text>
+<rect x="454.7" y="128" width="390.7" height="294" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">△ Multipath TCP（RFC</text>
+<text x="504.7" y="199.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">8684）</text>
+<text x="504.7" y="222.6" font-size="13" fill="#646A73">内核态多子流聚合与切换</text>
+<line x1="474.7" y1="244" x2="825.3" y2="244" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="278" font-size="14" fill="#646A73">内核依赖</text>
+<text x="825.3" y="278" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">端侧与边缘内核均需支持 MPTCP</text>
+<line x1="474.7" y1="292" x2="825.3" y2="292" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="316" font-size="14" fill="#646A73">恢复耗时</text>
+<text x="825.3" y="316" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">备份子流热切可达亚百毫秒</text>
+<line x1="474.7" y1="330" x2="825.3" y2="330" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="354" font-size="14" fill="#646A73">中间盒风险</text>
+<text x="825.3" y="354" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">部分 NAT/防火墙剥离 TCP Option</text>
+<line x1="474.7" y1="368" x2="825.3" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="392" font-size="14" fill="#646A73">适用场景</text>
+<text x="825.3" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">iOS 特定高价值交互（如 Siri）</text>
+<rect x="869.3" y="128" width="390.7" height="294" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ OS 路径回调 + 主动废池</text>
+<text x="919.3" y="199.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">重建</text>
+<text x="919.3" y="222.6" font-size="13" fill="#646A73">NWPathMonitor / NetworkCallback</text>
+<line x1="889.3" y1="244" x2="1240" y2="244" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="278" font-size="14" fill="#646A73">内核依赖</text>
+<text x="1240" y="278" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">全平台原生支持，穿透率 100%</text>
+<line x1="889.3" y1="292" x2="1240" y2="292" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="316" font-size="14" fill="#646A73">恢复耗时</text>
+<text x="1240" y="316" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">约 1.15 s（消除 15 s RTO 死等）</text>
+<line x1="889.3" y1="330" x2="1240" y2="330" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="354" font-size="14" fill="#646A73">核心动作</text>
+<text x="1240" y="354" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">切网即废旧 TCP 池重连</text>
+<line x1="889.3" y1="368" x2="1240" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="392" font-size="14" fill="#646A73">工程定位</text>
+<text x="1240" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">所有移动端必备的底层兜底基线</text>
+<text x="40" y="462" font-size="12" fill="#646A73" data-role="source">来源：RFC 9000、RFC 8684、Apple Network.framework、Android ConnectivityManager / Cronet</text>
+</svg>

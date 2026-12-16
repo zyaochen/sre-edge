@@ -1,0 +1,59 @@
+{
+  "type": "layers",
+  "title": "多层 CDN 缓存靠 L1 热内存、L2 护盾与持久化长尾三层护源",
+  "subtitle": "请求穿越边缘 POP、Origin Shield 与持久化对象缓存抵达中心源站的四层架构",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "L1 边缘 POP 内存层",
+      "note": "吸收 65% 热字节",
+      "tone": "base",
+      "items": [
+        { "label": "Varnish / RAM 热区", "sub": "3.25 GB/s 零盘读" },
+        { "label": "AdaptSize / S3-FIFO", "sub": "按体积与频次筛选热对象" },
+        { "label": "CDN-Cache-Control", "sub": "RFC 9213 解耦浏览器 TTL" }
+      ]
+    },
+    {
+      "name": "L1 边缘 NVMe 磁盘层",
+      "note": "防 1-Hit 磨穿盘",
+      "tone": "main",
+      "items": [
+        { "label": "2-Hit / TinyLFU 准入", "sub": "滤除 36.8% 一次性对象" },
+        { "label": "RIPQ / Kangaroo 聚合", "sub": "DWPD 从 4.95 压至 1.10" },
+        { "label": "Slice 1 MiB Range 切块", "sub": "消除 33.33× 整包浪费" }
+      ]
+    },
+    {
+      "name": "L2 Shield 汇聚层",
+      "note": "60 POP 收敛为 1",
+      "tone": "base",
+      "items": [
+        { "label": "Tiered Cache 上层汇聚", "sub": "联合命中率升至 97.0%" },
+        { "label": "就近源站选址", "sub": "回源流量削减 80.0%" },
+        { "label": "双 Shield 互备降级", "sub": "防单点绕过 60× 扇出" }
+      ]
+    },
+    {
+      "name": "L3 持久长尾与源站层",
+      "note": "兜底冷尾淘汰",
+      "tone": "contrast",
+      "items": [
+        { "label": "Cache Reserve (R2)", "sub": "长尾资产常驻免反复回源" },
+        { "label": "源站回源限流与降级", "sub": "防 CHR 跌破 90% 10× 冲击" },
+        { "label": "分段 TTL 与 stale-if-error", "sub": "源站抖动时边缘兜底" }
+      ]
+    }
+  ],
+  "side": {
+    "title": "外置观测面",
+    "tone": "good",
+    "items": [
+      "L1 / L2 分层 CHR 与 BHR",
+      "Origin Shield 回源扇出比",
+      "边缘 NVMe SMART DWPD",
+      "206 Range 切片命中率"
+    ]
+  },
+  "source": "来源：RFC 9111/9213、Cloudflare/Fastly/CloudFront 文档、SOSP/FAST 论文与 calc/05.py"
+}

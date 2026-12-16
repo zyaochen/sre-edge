@@ -1,0 +1,41 @@
+{
+  "type": "milestones",
+  "title": "Cloudflare 2022 Tiered Cache 故障与 Wikimedia 两级分工的实战启示",
+  "subtitle": "真实多层边缘缓存线上事件与超大规模开源站点生产拓扑对照",
+  "items": [
+    {
+      "when": "2022-10-25",
+      "title": "Cloudflare Tiered Cache 缺陷（530）",
+      "tone": "risk",
+      "lines": [
+        "08:40 UTC 灰度发布，14:22 推入大机房 530 激增",
+        "峰值约 5% 请求失败，持续近 6 小时",
+        "17:03 确认回滚，18:04 上层止血、18:30 回滚完成",
+        "关键：本地 POP 缓存命中请求完全不受影响"
+      ]
+    },
+    {
+      "when": "生产架构",
+      "title": "Wikimedia Varnish + ATS 两级分层",
+      "tone": "main",
+      "lines": [
+        "前端 Varnish 专管热内存缓存与并发请求合并",
+        "后端 ATS 承接大容量磁盘缓存（TTL 上限 24 h）",
+        "穿透与 304 续期再回源至 MediaWiki 应用集群",
+        "关键：热内存与大容量盘按职责解耦互不拖累"
+      ]
+    },
+    {
+      "when": "存储演进",
+      "title": "Meta 闪存缓存三代演进（SOSP/FAST）",
+      "tone": "good",
+      "lines": [
+        "SOSP 2013 揭示照片请求高度倾斜但长尾庞大",
+        "FAST 2015 RIPQ 用分段写入压低闪存随机写放大",
+        "SOSP 2021 Kangaroo + FAST 2024 Baleen 控写率",
+        "关键：准入策略同时决定命中率与 SSD 物理寿命"
+      ]
+    }
+  ],
+  "source": "来源：Cloudflare 官方复盘 (2022-10-26)、Wikitech CDN、SOSP 2013/2021 与 FAST 2015/2024"
+}

@@ -1,0 +1,59 @@
+{
+  "type": "layers",
+  "title": "Anycast 边缘接入需在路由、均衡与过载三层设防",
+  "subtitle": "请求自公网进入 POP 的四层控制面与数据面职责边界",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "公网选路层",
+      "note": "控制 catchment",
+      "tone": "base",
+      "items": [
+        { "label": "BGP 全球宣告", "sub": "RFC 4786 / 4271" },
+        { "label": "RPKI ROA 验签", "sub": "RFC 6811 / 8210" },
+        { "label": "商业互联策略", "sub": "PNI / IXP / Transit" }
+      ]
+    },
+    {
+      "name": "健康撤流层",
+      "note": "控制收敛",
+      "tone": "main",
+      "items": [
+        { "label": "2-of-3 多数决探针", "sub": "2s×3=6s 检测" },
+        { "label": "优雅撤路由", "sub": "RFC 8326 65535:0" },
+        { "label": "活跃 POP 底线", "sub": "熔断防全网自撤" }
+      ]
+    },
+    {
+      "name": "机房均衡层",
+      "note": "保活长连接",
+      "tone": "base",
+      "items": [
+        { "label": "Maglev 查表", "sub": "M=65,537 仅 2.06% 扰动" },
+        { "label": "Unimog/XDP 代转", "sub": "Beamer 双槽零重置" },
+        { "label": "QUIC CID 路由", "sub": "RFC 9000 脱钩四元组" }
+      ]
+    },
+    {
+      "name": "过载防线层",
+      "note": "防级联雪崩",
+      "tone": "contrast",
+      "items": [
+        { "label": "非对称余量红线", "sub": "基线水位 ≤ 62.5%" },
+        { "label": "社区标签/DNS 溢出", "sub": "替代无限 Prepend" },
+        { "label": "局部弃载与限流", "sub": "禁误挂 65535:666" }
+      ]
+    }
+  ],
+  "side": {
+    "title": "外置观测面",
+    "tone": "good",
+    "items": [
+      "RIPE RIS 路由视图",
+      "RUM 真实 RTT 归因",
+      "TCP RST 与重传率",
+      "每 POP 峰值水位"
+    ]
+  },
+  "source": "来源：RFC 4786/8326/8210、Google Maglev、Cloudflare Unimog 与本文算例"
+}

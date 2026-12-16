@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 460" width="1200" height="460">
+<rect x="0" y="0" width="1200" height="460" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">从 Dynamo/Spanner 到 2025-06-12 Cloudflare KV 中断：三阶段启示</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2007 至 2025 年全球边缘状态一致性理论、Actor/副本方案与中心依赖事故演进</text>
+<line x1="40" y1="382" x2="1160" y2="382" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="226.7" y1="374" x2="226.7" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="76.7" y="128" width="300" height="226" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="milestone"/>
+<circle cx="226.7" cy="382" r="7" fill="#BBBFC4" stroke="#FFFFFF" stroke-width="2"/>
+<text x="92.7" y="156.6" font-size="13" fill="#646A73" font-weight="bold">2007–2012</text>
+<text x="92.7" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">最终一致与全球强一致分界</text>
+<text x="92.7" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">确立</text>
+<text x="92.7" y="230.6" font-size="13" fill="#646A73">2007 Amazon Dynamo (SOSP) 奠定高可用</text>
+<text x="92.7" y="250.6" font-size="13" fill="#646A73">最终一致 KV 模型</text>
+<text x="92.7" y="270.6" font-size="13" fill="#646A73">2012 Google Spanner (OSDI) 展示</text>
+<text x="92.7" y="290.6" font-size="13" fill="#646A73">TrueTime 与跨洲 RTT 下界</text>
+<text x="92.7" y="310.6" font-size="13" fill="#646A73">Jepsen 系统厘清线性化、顺序一致与</text>
+<text x="92.7" y="330.6" font-size="13" fill="#646A73">RYW 会话保证谱系</text>
+<line x1="600" y1="374" x2="600" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="450" y="128" width="300" height="226" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
+<circle cx="600" cy="382" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="466" y="156.6" font-size="13" fill="#245BDB" font-weight="bold">2020–2025</text>
+<text x="466" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">单线程边缘 Actor 与区域副本</text>
+<text x="466" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">落地</text>
+<text x="466" y="230.6" font-size="13" fill="#646A73">Cloudflare 推出 Durable Objects 与</text>
+<text x="466" y="250.6" font-size="13" fill="#646A73">Input/Output Gates</text>
+<text x="466" y="270.6" font-size="13" fill="#646A73">Fly LiteFS、Turso 嵌入式副本与 D1</text>
+<text x="466" y="290.6" font-size="13" fill="#646A73">Sessions (2025) 缓解 RYW 分裂</text>
+<text x="466" y="310.6" font-size="13" fill="#646A73">Fastly Edge Data Stores 与 CloudFront</text>
+<text x="466" y="330.6" font-size="13" fill="#646A73">KVS 普及读多写少状态</text>
+<line x1="973.3" y1="374" x2="973.3" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="823.3" y="128" width="300" height="226" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="973.3" cy="382" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="839.3" y="156.6" font-size="13" fill="#D83931" font-weight="bold">2025-06-12</text>
+<text x="839.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Cloudflare Workers KV</text>
+<text x="839.3" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">2h28m 全局中断</text>
+<text x="839.3" y="230.6" font-size="13" fill="#646A73">第三方云商底层中心存储故障致 KV 失败率</text>
+<text x="839.3" y="250.6" font-size="13" fill="#646A73">达 90.22%</text>
+<text x="839.3" y="270.6" font-size="13" fill="#646A73">波及 WARP、Access、Turnstile 及共享存</text>
+<text x="839.3" y="290.6" font-size="13" fill="#646A73">储的 SQLite DO/D1</text>
+<text x="839.3" y="310.6" font-size="13" fill="#646A73">核心 DNS/Cache/WAF 未直接中断，无数</text>
+<text x="839.3" y="330.6" font-size="13" fill="#646A73">据丢失，暴露共模风险</text>
+<text x="40" y="436" font-size="12" fill="#646A73" data-role="source">来源：SOSP (2007)、OSDI (2012)、Cloudflare Blog (2020/2021/2025-06-12)、Fly/Turso Docs</text>
+</svg>

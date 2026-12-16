@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "移动端弱网与切换韧性四层主线：双栈竞速、连接迁移、窄带瘦身与断点续传",
+  "subtitle": "把端侧从“被动等 TCP 超时报错”改造为“主动感知切换、无损迁移、小包续传”的韧性终端",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "DNS 与建连竞速（Happy Eyeballs）",
+      "lines": [
+        "RFC 8305 250 ms 竞速跨过 IPv6 黑洞",
+        "HTTPS/SVCB 记录辅助 H3/H2 平滑回落"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "路径监听与 QUIC 连接迁移",
+      "lines": [
+        "CID 脱离四元组，Wi-Fi 切 5G 1-RTT 恢复",
+        "TCP 回落路径靠 OS 回调立刻废弃死连接池"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "MTU 护栏与假在线门户探测",
+      "lines": [
+        "DPLPMTUD 1,200 B 基底防隧道黑洞丢包",
+        "识别 RFC 8952 Captive Portal 避免证书报错"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "窄带载荷瘦身与断点续传",
+      "lines": [
+        "Brotli + 字段裁剪压低 500 kbps 传输耗时",
+        "tus / HTTP Upload-Offset 消除整包重传浪费"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "端网共生",
+    "text": "边缘 POP 离用户再近，手机端只要卡在 15 秒旧 TCP RTO 死等或 7 秒 IPv6 黑洞里，用户感知到的依然是 App 卡死无响应。",
+    "tone": "contrast"
+  },
+  "source": "来源：RFC 9000、RFC 8305、RFC 8899、RFC 8952、tus 1.0.x、Android Cronet / Apple Network.framework"
+}

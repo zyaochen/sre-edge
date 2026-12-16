@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 700" width="1200" height="700">
+<rect x="0" y="0" width="1200" height="700" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">端侧离线优先与冲突同步上线前六项架构门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">防存储驱逐丢失、防 WAL 膨胀卡死、防重连回放风暴、防队头死信阻塞与防壁钟静默丢写</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">离线演练必测项：</text>
+<text x="198.4" y="155.9" font-size="14" fill="#1F2329">将测试机手机系统时间拨快 5 分钟、切飞行模式连续编辑 50 次并人为塞入 1 条 422 坏请求，恢复联网后验证零覆盖、零队头卡死且平滑抖动</text>
+<text x="198.4" y="177.9" font-size="14" fill="#1F2329">回放。</text>
+<rect x="40" y="220" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="388" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="512" x2="1159" y2="512" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="574" x2="1159" y2="574" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
+<text x="153.2" y="247" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="490.9" y="247" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="819.2" y="247" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="288.9" font-size="14" fill="#1F2329">存储</text>
+<text x="58" y="310.9" font-size="14" fill="#1F2329">配额</text>
+<text x="153.2" y="288.9" font-size="14" fill="#1F2329">不查 storage.estimate()，盲目往本</text>
+<text x="153.2" y="310.9" font-size="14" fill="#1F2329">地塞数 GB 缓存</text>
+<text x="490.9" y="288.9" font-size="14" fill="#1F2329">触发 QuotaExceededError 或被</text>
+<text x="490.9" y="310.9" font-size="14" fill="#1F2329">Safari 静默清库</text>
+<text x="819.2" y="288.9" font-size="14" fill="#1F2329">申请 persist()，工作集 ＜= min(配额, 可</text>
+<text x="819.2" y="310.9" font-size="14" fill="#1F2329">用盘 20%)</text>
+<text x="58" y="350.9" font-size="14" fill="#1F2329">本地</text>
+<text x="58" y="372.9" font-size="14" fill="#1F2329">事务</text>
+<text x="153.2" y="350.9" font-size="14" fill="#1F2329">SQLite 启用 WAL 但 UI 长期持有未</text>
+<text x="153.2" y="372.9" font-size="14" fill="#1F2329">关闭读游标</text>
+<text x="490.9" y="350.9" font-size="14" fill="#1F2329">60 分钟 -wal 膨胀 90 倍撑爆磁盘并</text>
+<text x="490.9" y="372.9" font-size="14" fill="#1F2329">拖垮启动</text>
+<text x="819.2" y="350.9" font-size="14" fill="#1F2329">读事务毫秒级关闭 + 设 busy_timeout</text>
+<text x="819.2" y="372.9" font-size="14" fill="#1F2329">与主动截断</text>
+<text x="58" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">回放</text>
+<text x="58" y="434.9" font-size="14" fill="#245BDB" font-weight="bold">风暴</text>
+<text x="153.2" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">联网事件回调直接并发遍历发送全部积</text>
+<text x="153.2" y="434.9" font-size="14" fill="#245BDB" font-weight="bold">压写请求</text>
+<text x="490.9" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">50 万出地铁手机 5 秒打出 200 万</text>
+<text x="490.9" y="434.9" font-size="14" fill="#245BDB" font-weight="bold">QPS 击穿源站</text>
+<text x="819.2" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">实体去重合并 + 批打包 + Full Jitter</text>
+<text x="819.2" y="434.9" font-size="14" fill="#245BDB" font-weight="bold">[0, 60–300 s]</text>
+<text x="58" y="474.9" font-size="14" fill="#1F2329">队头</text>
+<text x="58" y="496.9" font-size="14" fill="#1F2329">阻塞</text>
+<text x="153.2" y="474.9" font-size="14" fill="#1F2329">Outbox 遇到 403/422 永久业务错后</text>
+<text x="153.2" y="496.9" font-size="14" fill="#1F2329">停在队头死重试</text>
+<text x="490.9" y="474.9" font-size="14" fill="#1F2329">后续所有正常离线表单与草稿永远卡在</text>
+<text x="490.9" y="496.9" font-size="14" fill="#1F2329">本地发不出</text>
+<text x="819.2" y="474.9" font-size="14" fill="#1F2329">4xx 不可重试错立刻摘入死信隔离表，不</text>
+<text x="819.2" y="496.9" font-size="14" fill="#1F2329">阻塞后继</text>
+<text x="58" y="536.9" font-size="14" fill="#1F2329">冲突</text>
+<text x="58" y="558.9" font-size="14" fill="#1F2329">裁决</text>
+<text x="153.2" y="536.9" font-size="14" fill="#1F2329">直接信任客户端 Date.now() 壁钟时间</text>
+<text x="153.2" y="558.9" font-size="14" fill="#1F2329">戳做 LWW</text>
+<text x="490.9" y="536.9" font-size="14" fill="#1F2329">手机时钟偏差 60 s 致 36% 后写被静</text>
+<text x="490.9" y="558.9" font-size="14" fill="#1F2329">默覆盖丢失</text>
+<text x="819.2" y="536.9" font-size="14" fill="#1F2329">关键交易用 If-Match ETag (412)，协</text>
+<text x="819.2" y="558.9" font-size="14" fill="#1F2329">作用 HLC/CRDT</text>
+<text x="58" y="598.9" font-size="14" fill="#1F2329">CRDT</text>
+<text x="58" y="620.9" font-size="14" fill="#1F2329">体积</text>
+<text x="153.2" y="598.9" font-size="14" fill="#1F2329">只追加操作日志永不做历史墓碑快照压</text>
+<text x="153.2" y="620.9" font-size="14" fill="#1F2329">缩（GC）</text>
+<text x="490.9" y="598.9" font-size="14" fill="#1F2329">20 万次编辑膨胀 313 倍致低端手机解</text>
+<text x="490.9" y="620.9" font-size="14" fill="#1F2329">析 OOM</text>
+<text x="819.2" y="598.9" font-size="14" fill="#1F2329">按操作数/体积阈值触发协调快照截断与增</text>
+<text x="819.2" y="620.9" font-size="14" fill="#1F2329">量同步</text>
+<text x="40" y="676" font-size="12" fill="#646A73" data-role="source">来源：MDN Storage API、SQLite WAL、RFC 9110 §13、HLC (2014)、CRDT.tech</text>
+</svg>

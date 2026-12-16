@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">压缩收敛 TTL 从 60 s 至 30 s 可将灰度漂移请求减半至 150 万次</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">100k QPS 站点通过边缘 KV 推送 Feature Flag 变更时，收敛期内命中旧值请求数对比</text>
+<rect x="40" y="135.2" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="135.2" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="163.1" font-size="14" fill="#245BDB" font-weight="bold">消除单用户横跳：</text>
+<text x="198.4" y="163.1" font-size="14" fill="#1F2329">仅靠缩短 KV TTL 仍无法完全消除跨 POP 漂移；应配合会话粘滞 Cookie（Session Pinning）或 D1 Bookmark 锁住单用户体验。</text>
+<rect x="225.8" y="207.2" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="243.8" y="218.2" font-size="13" fill="#646A73">收敛窗口总请求数</text>
+<rect x="384.1" y="207.2" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="402.1" y="218.2" font-size="13" fill="#646A73">窗口内命中旧版本请求数</text>
+<text x="211.8" y="264.1" font-size="14" fill="#1F2329" text-anchor="end">默认 60 s KV 收敛窗口</text>
+<rect x="225.8" y="237.2" width="934.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="225.8" y="237.2" width="848.3" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="1082.1" y="251.7" font-size="13" fill="#646A73">600 万次</text>
+<rect x="225.8" y="261.2" width="934.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="225.8" y="261.2" width="424.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="658" y="275.7" font-size="13" fill="#646A73">300 万次</text>
+<text x="211.8" y="328.1" font-size="14" fill="#1F2329" text-anchor="end">最低 30 s cacheTtl 窗口</text>
+<rect x="225.8" y="301.2" width="934.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="225.8" y="301.2" width="424.1" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="658" y="315.7" font-size="13" fill="#646A73">300 万次</text>
+<rect x="225.8" y="325.2" width="934.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="225.8" y="325.2" width="212.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="445.9" y="339.7" font-size="13" fill="#646A73">150 万次</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare KV minimum cacheTtl (30 s) 文档与 calc/10.py 算例 5</text>
+</svg>

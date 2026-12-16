@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">非对称吸流把单 POP 安全水位从 75% 压低到 62.5%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">4 POP 区域环（各 100 Gbps）故障撤离 POP-A 后，邻近 POP 的峰值利用率曲线</text>
+<text x="40" y="140" font-size="12" fill="#646A73">故障后峰值利用率（%）</text>
+<line x1="79.6" y1="452" x2="902" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="377" x2="902" y2="377" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="381" font-size="12" fill="#646A73" text-anchor="end">50</text>
+<line x1="79.6" y1="302" x2="902" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="306" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<line x1="79.6" y1="227" x2="902" y2="227" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="231" font-size="12" fill="#646A73" text-anchor="end">150</text>
+<line x1="79.6" y1="152" x2="902" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">200</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">45%</text>
+<text x="244.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">55%</text>
+<text x="408.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">62.5%</text>
+<text x="573.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">70%</text>
+<text x="737.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">75%</text>
+<text x="902" y="474" font-size="12" fill="#646A73" text-anchor="middle">80%</text>
+<text x="490.8" y="498" font-size="12" fill="#646A73" text-anchor="middle">稳态基线利用率 u0（%）</text>
+<polyline points="79.6,362 244.1,342 408.6,327 573.1,312 737.6,302 902,292" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="79.6" cy="362" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="382" font-size="12" fill="#245BDB" font-weight="bold">60%</text>
+<circle cx="244.1" cy="342" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="244.1" y="364" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">73.33%</text>
+<circle cx="408.6" cy="327" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="408.6" y="349" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">83.33%</text>
+<circle cx="573.1" cy="312" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="573.1" y="334" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">93.33%</text>
+<circle cx="737.6" cy="302" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="737.6" y="290" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">100%</text>
+<circle cx="902" cy="292" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,344 244.1,320 408.6,302 573.1,284 737.6,272 902,260" fill="none" stroke="#FF8800" stroke-width="2.5"/>
+<circle cx="79.6" cy="344" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="244.1" cy="320" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="244.1" y="308" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">88%</text>
+<circle cx="408.6" cy="302" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="400.6" y="292" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="end">100%</text>
+<circle cx="573.1" cy="284" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="573.1" y="272" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">112%</text>
+<circle cx="737.6" cy="272" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="737.6" y="260" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">120%</text>
+<circle cx="902" cy="260" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,344 244.1,320 408.6,302 573.1,242 737.6,227 902,212" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="344" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="244.1" cy="320" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="408.6" cy="302" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="573.1" cy="242" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="573.1" y="230" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">140%</text>
+<circle cx="737.6" cy="227" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="737.6" y="215" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">150%</text>
+<circle cx="902" cy="212" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="914" y="213" font-size="13" fill="#D83931" font-weight="bold">POP-B 过载撤离后残余 2 POP</text>
+<text x="914" y="229" font-size="12" fill="#D83931">160%</text>
+<text x="914" y="261" font-size="13" fill="#D46B08" font-weight="bold">非对称主承接 POP-B (w=60%)</text>
+<text x="914" y="277" font-size="12" fill="#D46B08">128%</text>
+<text x="914" y="295" font-size="13" fill="#245BDB" font-weight="bold">均匀溢出峰值 (w=33.3%)</text>
+<text x="914" y="311" font-size="12" fill="#245BDB">106.67%</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/01.py 算例 2（K=4 POP，非对称权重 60%/25%/15%）</text>
+</svg>

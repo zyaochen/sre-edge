@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 626" width="1200" height="626">
+<rect x="0" y="0" width="1200" height="626" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">99:1 读多写少场景边缘 KV 比中心主库快 22.8 倍，读写均衡差距收窄</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">本地 KV 读 5 ms/写 120 ms、区域副本读 18 ms/主写 140 ms、单中心主库 140 ms 对比</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">读写比拐点：</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">当写比例升至 20%–50%，边缘 KV 丧失绝对延迟优势且脏读率趋近 100%，应转向区域只读副本+位点令牌或按实体分片 Actor。</text>
+<rect x="240.1" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="258.1" y="211" font-size="13" fill="#646A73">全球边缘 KV（最终一致）</text>
+<rect x="447.5" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="465.5" y="211" font-size="13" fill="#646A73">区域副本+令牌写转发（RYW）</text>
+<rect x="685.7" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="703.7" y="211" font-size="13" fill="#646A73">单中心强一致主库（跨洲）</text>
+<text x="226.1" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">读写比 99:1（配置/目录）</text>
+<rect x="240.1" y="230" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="230" width="36.2" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="284.3" y="244.5" font-size="13" fill="#646A73">6.15 ms</text>
+<rect x="240.1" y="254" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="254" width="113.2" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="361.3" y="268.5" font-size="13" fill="#646A73">19.22 ms</text>
+<rect x="240.1" y="278" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="278" width="824.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1072.5" y="292.5" font-size="13" fill="#646A73">140 ms</text>
+<text x="226.1" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">读写比 95:5（用户资料）</text>
+<rect x="240.1" y="318" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="318" width="63.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="311.4" y="332.5" font-size="13" fill="#646A73">10.75 ms</text>
+<rect x="240.1" y="342" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="342" width="141.9" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="390" y="356.5" font-size="13" fill="#646A73">24.1 ms</text>
+<rect x="240.1" y="366" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="366" width="824.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1072.5" y="380.5" font-size="13" fill="#646A73">140 ms</text>
+<text x="226.1" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">读写比 80:20（交互应用）</text>
+<rect x="240.1" y="406" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="406" width="164.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="413" y="420.5" font-size="13" fill="#646A73">28 ms</text>
+<rect x="240.1" y="430" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="430" width="249.7" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="497.8" y="444.5" font-size="13" fill="#646A73">42.4 ms</text>
+<rect x="240.1" y="454" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="454" width="824.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1072.5" y="468.5" font-size="13" fill="#646A73">140 ms</text>
+<text x="226.1" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">读写比 50:50（高频协作）</text>
+<rect x="240.1" y="494" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="494" width="368" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="616.2" y="508.5" font-size="13" fill="#646A73">62.5 ms</text>
+<rect x="240.1" y="518" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="518" width="465.2" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="713.3" y="532.5" font-size="13" fill="#646A73">79 ms</text>
+<rect x="240.1" y="542" width="919.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="240.1" y="542" width="824.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1072.5" y="556.5" font-size="13" fill="#646A73">140 ms</text>
+<text x="40" y="602" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare D1 Read Replication、Fly LiteFS、Turso Docs 与 calc/10.py 算例 4</text>
+</svg>

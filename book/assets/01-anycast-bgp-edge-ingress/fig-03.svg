@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 763" width="1200" height="763">
+<rect x="0" y="0" width="1200" height="763" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">RFC 8326 优雅撤路由用零黑洞窗口换取长连接排空</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对比硬断 BGP 会话（120 s 黑洞）与带 65535:0 社区标签的平滑排空时序</text>
+<line x1="180" y1="186" x2="180" y2="699" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">客户端</text>
+<text x="180" y="172" font-size="12" fill="#646A73" text-anchor="middle">存量与新建流</text>
+<line x1="460" y1="186" x2="460" y2="699" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">边缘 POP 路由</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">BIRD / FRR</text>
+<line x1="740" y1="186" x2="740" y2="699" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">上游 BGP 对等体</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">ISP / IXP</text>
+<line x1="1020" y1="186" x2="1020" y2="699" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">邻近备用 POP</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">同前缀 Anycast</text>
+<rect x="40" y="204" width="247.4" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="163.7" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 1 · 降权宣告（t = 0 s，黑洞 0 s）</text>
+<line x1="295.4" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="470" y="254.6" font-size="13" fill="#1F2329">带 65535:0 重宣告前缀</text>
+<polyline points="460,263 728,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="728,257 738,263 728,269" fill="#8F959E"/>
+<text x="750" y="295.6" font-size="13" fill="#1F2329">将本路径 LOCAL_PREF 降至 0</text>
+<polyline points="740,304 766,304 766,322 754,322" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="754,316 744,322 754,328" fill="#8F959E"/>
+<text x="750" y="362.6" font-size="13" fill="#1F2329">收敛（约 15 s）切走新建流量</text>
+<polyline points="740,371 1008,371" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,365 1018,371 1008,377" fill="#8F959E"/>
+<text x="190" y="403.6" font-size="13" fill="#1F2329">新 TCP SYN 直达备用 POP</text>
+<polyline points="180,412 1008,412" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,406 1018,412 1008,418" fill="#8F959E"/>
+<rect x="40" y="428" width="225.8" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="152.9" y="444.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 2 · 排空窗口（60 s 至 180 s）</text>
+<line x1="273.8" y1="440" x2="1160" y2="440" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="478.6" font-size="13" fill="#1F2329">存量长连接继续完成收尾响应</text>
+<polyline points="180,487 448,487" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,481 458,487 448,493" fill="#8F959E"/>
+<text x="450" y="519.5" font-size="13" fill="#1F2329" text-anchor="end">60 s 排空后未完结流降至 71.65%</text>
+<polyline points="460,528 192,528" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,522 182,528 192,534" fill="#8F959E"/>
+<text x="450" y="560.5" font-size="13" fill="#1F2329" text-anchor="end">180 s 排空后降至 36.79%</text>
+<polyline points="460,569 192,569" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,563 182,569 192,575" fill="#8F959E"/>
+<rect x="40" y="585" width="212.8" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="146.4" y="601.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 3 · 正式撤路由（排空结束）</text>
+<line x1="260.8" y1="597" x2="1160" y2="597" stroke="#EFF0F1" stroke-width="1"/>
+<text x="470" y="635.5" font-size="13" fill="#1F2329">发送 WITHDRAW 并关闭会话</text>
+<polyline points="460,644 728,644" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="728,638 738,644 728,650" fill="#8F959E"/>
+<text x="730" y="676.5" font-size="13" fill="#1F2329" text-anchor="end">安全下线维护，SYN 零丢弃</text>
+<polyline points="740,685 472,685" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="472,679 462,685 472,691" fill="#8F959E"/>
+<text x="40" y="739" font-size="12" fill="#646A73" data-role="source">来源：RFC 8326、FRRouting 文档与 calc/01.py 算例 1</text>
+</svg>

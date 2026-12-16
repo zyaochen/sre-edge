@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 638" width="1200" height="638">
+<rect x="0" y="0" width="1200" height="638" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全局失效与不可变版本化发布六项工程门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">防止误发 Purge All、旧版资产早删 404、标签截断与控制面限流排队</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">运维红线：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">CI/CD 流水线默认只开放「版本化上传 + Soft Purge（按 Tag/URL）」权限；全站 Purge All 仅作为带审计与二次确认的安全应急开关。</text>
+<rect x="40" y="198" width="1120" height="376" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="346" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="242" x2="1160" y2="242" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="304" x2="1159" y2="304" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="346" x2="1159" y2="346" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="408" x2="1159" y2="408" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="512" x2="1159" y2="512" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="346" x2="1159" y2="346" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="408" x2="1159" y2="408" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="198" width="1120" height="376" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
+<text x="175.4" y="225" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="497.2" y="225" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="838" y="225" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="277.9" font-size="14" fill="#1F2329">静态资产</text>
+<text x="175.4" y="266.9" font-size="14" fill="#1F2329">同名覆盖 app.js + 短 TTL 频繁</text>
+<text x="175.4" y="288.9" font-size="14" fill="#1F2329">Purge</text>
+<text x="497.2" y="277.9" font-size="14" fill="#1F2329">45% 访问发 304 且新旧脚本混载</text>
+<text x="838" y="277.9" font-size="14" fill="#1F2329">内容哈希文件名 + 1 年 immutable</text>
+<text x="58" y="329.9" font-size="14" fill="#1F2329">发布顺序</text>
+<text x="175.4" y="329.9" font-size="14" fill="#1F2329">先删旧版静态包再更新 HTML 入口</text>
+<text x="497.2" y="329.9" font-size="14" fill="#1F2329">8 min 重叠窗触发数万次 404 白屏</text>
+<text x="838" y="329.9" font-size="14" fill="#1F2329">先传新资产→切 HTML→旧版留 ≥ 7 天</text>
+<text x="58" y="381.9" font-size="14" fill="#245BDB" font-weight="bold">日常刷新</text>
+<text x="175.4" y="381.9" font-size="14" fill="#245BDB" font-weight="bold">每次内容发布调用全站 Purge All</text>
+<text x="497.2" y="370.9" font-size="14" fill="#245BDB" font-weight="bold">回源 QPS 放大 25×、带宽达 65.54</text>
+<text x="497.2" y="392.9" font-size="14" fill="#245BDB" font-weight="bold">Gbps</text>
+<text x="838" y="370.9" font-size="14" fill="#245BDB" font-weight="bold">Surrogate-Key + Soft Purge +</text>
+<text x="838" y="392.9" font-size="14" fill="#245BDB" font-weight="bold">SWR</text>
+<text x="58" y="433.9" font-size="14" fill="#1F2329">标签基数</text>
+<text x="175.4" y="433.9" font-size="14" fill="#1F2329">单对象塞入百个高基数用户/明细 ID</text>
+<text x="497.2" y="433.9" font-size="14" fill="#1F2329">超 16 KB 截断失效且耗数 GiB 内存</text>
+<text x="838" y="433.9" font-size="14" fill="#1F2329">每对象 ≤ 8–12 个业务聚合标签</text>
+<text x="58" y="474.9" font-size="14" fill="#1F2329">头信息</text>
+<text x="58" y="496.9" font-size="14" fill="#1F2329">安全</text>
+<text x="175.4" y="474.9" font-size="14" fill="#1F2329">未向客户端剥离内部</text>
+<text x="175.4" y="496.9" font-size="14" fill="#1F2329">Surrogate-Key</text>
+<text x="497.2" y="485.9" font-size="14" fill="#1F2329">泄露内部数据库主键与业务拓扑</text>
+<text x="838" y="485.9" font-size="14" fill="#1F2329">边缘下发前剥离内部 Tag 响应头</text>
+<text x="58" y="536.9" font-size="14" fill="#1F2329">权限与</text>
+<text x="58" y="558.9" font-size="14" fill="#1F2329">限流</text>
+<text x="175.4" y="536.9" font-size="14" fill="#1F2329">脚本无审批直调 Purge All 或超频</text>
+<text x="175.4" y="558.9" font-size="14" fill="#1F2329">调用</text>
+<text x="497.2" y="547.9" font-size="14" fill="#1F2329">触发控制面排队雪崩与全网冷启动</text>
+<text x="838" y="547.9" font-size="14" fill="#1F2329">Purge All 双人审批 + 批合并去重</text>
+<text x="40" y="614" font-size="12" fill="#646A73" data-role="source">来源：RFC 8246/9111、Cloudflare/Fastly/AWS CloudFront/Varnish 官方文档</text>
+</svg>

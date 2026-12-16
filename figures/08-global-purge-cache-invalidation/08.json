@@ -1,0 +1,38 @@
+{
+  "type": "milestones",
+  "title": "从 RFC 8246 到标签 Soft Purge 与 150 ms Coreless Purge 的三阶段演进",
+  "subtitle": "2017 至 2024 年不可变缓存标准、标签软失效与全球百毫秒级多播控制面的关键节点",
+  "items": [
+    {
+      "when": "2017",
+      "title": "Firefox 49 与 Facebook 实测减负 60%",
+      "tone": "main",
+      "lines": [
+        "Firefox 49 支持 immutable，Chrome 改进刷新缓存",
+        "2017-01 Facebook 公开静态资源请求削减 60%",
+        "2017-09 IETF 正式发布 Standards Track RFC 8246"
+      ]
+    },
+    {
+      "when": "2022",
+      "title": "标签 Soft Purge 普及与 RFC 9111/9211",
+      "tone": "contrast",
+      "lines": [
+        "Surrogate-Key/Cache-Tag 替代粗粒度全站清零",
+        "Soft Purge 与 SWR/SIE 联动消除失效回源尖峰",
+        "2022 年 RFC 9111/9211 标准化失效与状态诊断"
+      ]
+    },
+    {
+      "when": "2024",
+      "title": "Cloudflare Coreless Purge 破 150 ms",
+      "tone": "main",
+      "lines": [
+        "去中心多播取代单中心排队推送",
+        "按 tag/hostname/prefix 全球 P50 < 150 ms",
+        "较 2022 年 5 月延迟改善 90%"
+      ]
+    }
+  ],
+  "source": "来源：Mozilla Hacks (2017)、Meta Engineering (2017)、RFC 8246/9111/9211、Cloudflare Blog (2024)"
+}

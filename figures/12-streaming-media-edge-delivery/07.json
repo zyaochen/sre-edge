@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "LL-HLS 阻塞清单重载与预取提示协作链：消除客户端高频盲目轮询",
+  "subtitle": "利用 _HLS_msn/_HLS_part 阻塞等待、EXT-X-PRELOAD-HINT 与 Delta 增量更新压低延迟与带宽",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "客户端携带目标序号阻塞请求",
+      "lines": [
+        "请求 playlist.m3u8?_HLS_msn=N&_HLS_part=P",
+        "替代传统 0.5 s 间隔高频 304/200 盲目轮询"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "边缘 POP 折叠同序号等待流",
+      "lines": [
+        "数千观众挂起在边缘同一缓存锁上等待就绪",
+        "仅放行 1 条阻塞回源请求至 Shield/打包机"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "PRELOAD-HINT 抢跑下一个分片",
+      "lines": [
+        "清单提前公布下一 .m4s Part URI 提示",
+        "播放器可并行预连拉取，产出即刻流式吐出"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "Delta 增量更新削减清单字节",
+      "lines": [
+        "携带 _HLS_skip=YES 省略历史已播分片列表",
+        "大幅降低长时移 DVR 直播的清单传输开销"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "查询参数坑",
+    "text": "若边缘 CDN 把 _HLS_msn 与 _HLS_part 当成不可缓存动态参数直接透传源站，百万观众的阻塞清单请求将瞬间打穿打包机连接池。",
+    "tone": "risk"
+  },
+  "source": "来源：draft-pantos-hls-rfc8216bis、Apple HLS Authoring Spec §14、AWS Elemental MediaPackage v2"
+}

@@ -1,0 +1,48 @@
+{
+  "type": "compare",
+  "title": "主流边缘代理的请求合并、防串行与异步刷新原语对照",
+  "subtitle": "Varnish、Fastly 与 NGINX 在防惊群与防串行阻塞上的关键配置与默认值",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✓",
+      "title": "Varnish Cache",
+      "subtitle": "Waitinglist + Hit-for-Miss",
+      "tone": "base",
+      "rows": [
+        ["请求合并", "同键 miss 入 waitinglist"],
+        ["防串行", "Hit-for-Miss（120s TTL）"],
+        ["异步刷新", "Grace Mode 后台刷新"],
+        ["默认安全", "Cookie/Auth 自动 pass"]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "Fastly VCL",
+      "subtitle": "Request Collapsing + Shield",
+      "tone": "base",
+      "rows": [
+        ["请求合并", "默认对 miss 开启合并"],
+        ["防串行", "pass / hit-for-pass"],
+        ["异步刷新", "支持 SWR 与 SIE"],
+        ["多级护源", "Origin Shield 两级合并"]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "△",
+      "title": "NGINX proxy_cache",
+      "subtitle": "显式加锁与后台子请求",
+      "tone": "base",
+      "rows": [
+        ["请求合并", "proxy_cache_lock（默认关）"],
+        ["锁超时", "lock_timeout/age 默认 5s"],
+        ["异步刷新", "background_update（1.11.10）"],
+        ["必要配套", "配 use_stale updating"]
+      ]
+    }
+  ],
+  "source": "来源：Varnish 6.0 LTS Built-in VCL、Fastly Docs、NGINX ngx_http_proxy_module"
+}

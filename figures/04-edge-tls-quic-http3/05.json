@@ -1,0 +1,52 @@
+{
+  "type": "compare",
+  "title": "0-RTT 重放风险需靠幂等白名单、Early-Data 头与 425 状态码联防",
+  "subtitle": "TLS 1.3 / QUIC 0-RTT 提前发包场景下三道边界防线的职责与取舍",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✓",
+      "title": "边缘代理方法过滤",
+      "subtitle": "仅安全幂等无参 GET 走 0-RTT",
+      "tone": "main",
+      "primary": true,
+      "verdict": "默认基线：零业务改造成本",
+      "rows": [
+        ["放行范围", "静态资源 / 无参 GET"],
+        ["拦截动作", "POST/带参转 1-RTT"],
+        ["典型实践", "Cloudflare / NGINX"],
+        ["风险残留", "带副作用 GET 仍需查"]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "RFC 8470 425 协商",
+      "subtitle": "透传 Early-Data: 1，源站拒收",
+      "tone": "base",
+      "verdict": "精细控制：动态接口必备",
+      "rows": [
+        ["透传头", "Early-Data: 1"],
+        ["拒收码", "HTTP 425 Too Early"],
+        ["客户端行为", "握手后自动 1-RTT 重发"],
+        ["成本", "源站与网关需联动适配"]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✗",
+      "title": "全局重放登记表",
+      "subtitle": "跨数百 POP 同步单次票据",
+      "tone": "base",
+      "verdict": "跨洲成本高，仅限单 POP 窗",
+      "rows": [
+        ["机制", "RFC 8446 §8.1/8.2"],
+        ["范围", "单 POP 内存布隆过滤"],
+        ["跨洲限制", "光速延迟无法强一致"],
+        ["适用", "辅助降重放窗而非根治"]
+      ]
+    }
+  ],
+  "source": "来源：RFC 8446 §8、RFC 8470 §5.1–5.2、Cloudflare 0-RTT 文档与 NGINX ssl_early_data"
+}

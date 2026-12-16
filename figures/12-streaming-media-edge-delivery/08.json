@@ -1,0 +1,36 @@
+{
+  "type": "bars",
+  "title": "200 POP 直播接入双活 Origin Shield 后，源站 QPS 压低 5,000 倍至 12 req/s",
+  "subtitle": "同 4 Mbps 均码率（6 档）：0.5 s Part 使源站 QPS 翻倍而媒体载荷带宽守恒（240→4.8→0.048 Gbps）",
+  "unit": " k req/s",
+  "series": [
+    {
+      "name": "1.0 s Part 源站媒体 QPS",
+      "tone": "main"
+    },
+    {
+      "name": "0.5 s Part 源站媒体 QPS",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "无折叠无 Shield（240 Gbps）",
+      "values": [60.0, 120.0]
+    },
+    {
+      "label": "仅边缘请求折叠（4.8 Gbps）",
+      "values": [1.2, 2.4]
+    },
+    {
+      "label": "边缘折叠 + 双活 Shield（0.048 Gbps）",
+      "values": [0.012, 0.024]
+    }
+  ],
+  "callout": {
+    "label": "千倍护源与物理守恒",
+    "text": "在同等 4 Mbps 码率下，将 Part 从 1.0 s 缩至 0.5 s（每片 0.5→0.25 MB）会使打包机 QPS 翻倍，而媒体净载荷带宽保持守恒。",
+    "tone": "good"
+  },
+  "source": "来源：calc/12.py 算例 5、AWS CloudFront Origin Shield Developer Guide"
+}

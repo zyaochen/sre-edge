@@ -1,0 +1,49 @@
+{
+  "type": "flow",
+  "title": "全球边缘 FinOps 成本解剖：95 峰值削顶、源站零出口、多商保底与热冷分层",
+  "subtitle": "把 CDN 计费数学与架构设计融合为一体，在保障 SLA 的同时系统性消灭隐性带宽浪费",
+  "steps": [
+    {
+      "title": "1. 守住 95 削顶红线",
+      "lines": [
+        "30 天 = 8,640 点，削顶 5% = 36 h",
+        "累计超峰逼近 30 h 自动预警",
+        "溢峰切按量备商立省 63.9% 月费"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "2. 斩断跨云回源税",
+      "lines": [
+        "公网回源 $0.085/GB 比 CDN 还贵",
+        "Origin Shield 削减 60% 重复回源",
+        "零出口存储 / 同云直连压至 $0"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "3. 多商保底水位调度",
+      "lines": [
+        "防高价超额罚金与未满沉没浪费",
+        "先精确填满低价保底再走弹性商",
+        "高单价区优先做码率与 IXP 优化"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "4. 资产热冷分层准入",
+      "lines": [
+        "5% 热资产承接 80% 全网流量",
+        "边缘 2-Hit 准入防冷数据污染盘",
+        "95% 温冷迁零出口仓总降 87.5%"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "FinOps 第一铁律",
+    "text": "CDN 优化不是盲目压低合同单价，而是管住四个非线性放大器：95 峰值破崖、低命中率跨云回源税、保底承诺错配、以及高单价新兴区流量占比。",
+    "tone": "good"
+  },
+  "source": "来源：FinOps Foundation Framework、Cloudflare Bandwidth Alliance & R2、AWS CloudFront & S3 Pricing"
+}

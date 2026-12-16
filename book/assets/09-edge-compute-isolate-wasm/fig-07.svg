@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 455" width="1300" height="455">
+<rect x="0" y="0" width="1300" height="455" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">主流商业边缘计算平台的沙箱内核、配额上限与适用边界对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Cloudflare Workers、Fastly Compute 与 AWS CloudFront Functions / Lambda@Edge 对比</text>
+<rect x="40" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ Cloudflare Workers</text>
+<text x="90" y="191.6" font-size="13" fill="#646A73">V8 Isolate（workerd 开源）</text>
+<line x1="60" y1="213" x2="410.7" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="247" font-size="14" fill="#646A73">内存配额</text>
+<text x="410.7" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">128 MB / Isolate</text>
+<line x1="60" y1="261" x2="410.7" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="285" font-size="14" fill="#646A73">CPU 上限</text>
+<text x="410.7" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Free 10 ms / Paid 默认 30 s</text>
+<line x1="60" y1="299" x2="410.7" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="323" font-size="14" fill="#646A73">子请求上限</text>
+<text x="410.7" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Free 50 / Paid 10,000</text>
+<line x1="60" y1="337" x2="410.7" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="361" font-size="14" fill="#646A73">并发出站</text>
+<text x="410.7" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">6 simultaneous connections</text>
+<rect x="454.7" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ Fastly Compute</text>
+<text x="504.7" y="191.6" font-size="13" fill="#646A73">WebAssembly（Wasmtime）</text>
+<line x1="474.7" y1="213" x2="825.3" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="247" font-size="14" fill="#646A73">隔离粒度</text>
+<text x="825.3" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">每请求独立 Wasm 线性内存</text>
+<line x1="474.7" y1="261" x2="825.3" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="285" font-size="14" fill="#646A73">语言生态</text>
+<text x="825.3" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Rust / JS / Go 编译为 Wasm</text>
+<line x1="474.7" y1="299" x2="825.3" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="323" font-size="14" fill="#646A73">系统边界</text>
+<text x="825.3" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">WASI 能力最小授权</text>
+<line x1="474.7" y1="337" x2="825.3" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="361" font-size="14" fill="#646A73">安全优势</text>
+<text x="825.3" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">无跨请求全局状态串扰</text>
+<rect x="869.3" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">△ AWS 边缘两档分工</text>
+<text x="919.3" y="191.6" font-size="13" fill="#646A73">CF Functions vs Lambda@Edge</text>
+<line x1="889.3" y1="213" x2="1240" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="247" font-size="14" fill="#646A73">CF Functions</text>
+<text x="1240" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">2 MB 内存 / 10 KB 代码</text>
+<line x1="889.3" y1="261" x2="1240" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="285" font-size="14" fill="#646A73">外部调用</text>
+<text x="1240" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">最多 1 次网络调用（1 s 超时）</text>
+<line x1="889.3" y1="299" x2="1240" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="323" font-size="14" fill="#646A73">Lambda@Edge</text>
+<text x="1240" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">完整 Node/Python 重逻辑</text>
+<line x1="889.3" y1="337" x2="1240" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="361" font-size="14" fill="#646A73">选型准则</text>
+<text x="1240" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">头改写用前者，重聚合用后者</text>
+<text x="40" y="431" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Workers Limits、Fastly Compute Docs、AWS CloudFront Quotas (2026)</text>
+</svg>

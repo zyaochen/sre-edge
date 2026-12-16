@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 460" width="1200" height="460">
+<rect x="0" y="0" width="1200" height="460" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">从 RFC 5861 到 Facebook Lease 与 XFetch：惊群治理四里程碑</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2010 至 2022 年异步刷新、租约合并、概率提前刷新与诊断头的演进脉络</text>
+<line x1="40" y1="382" x2="1160" y2="382" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="180" y1="374" x2="180" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="52" y="128" width="256" height="226" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
+<circle cx="180" cy="382" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="68" y="156.6" font-size="13" fill="#245BDB" font-weight="bold">2010-05</text>
+<text x="68" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">RFC 5861 定义 SWR 与</text>
+<text x="68" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">SIE</text>
+<text x="68" y="230.6" font-size="13" fill="#646A73">M. Nottingham 提出</text>
+<text x="68" y="250.6" font-size="13" fill="#646A73">stale-while-revalidate（§3）</text>
+<text x="68" y="270.6" font-size="13" fill="#646A73">定义 stale-if-error（§4，涵盖</text>
+<text x="68" y="290.6" font-size="13" fill="#646A73">500/502/503/504）</text>
+<text x="68" y="310.6" font-size="13" fill="#646A73">将刷新延迟与源站错误同前台用户</text>
+<text x="68" y="330.6" font-size="13" fill="#646A73">解耦</text>
+<line x1="460" y1="374" x2="460" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="332" y="128" width="256" height="226" rx="12" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="milestone"/>
+<circle cx="460" cy="382" r="7" fill="#FF8800" stroke="#FFFFFF" stroke-width="2"/>
+<text x="348" y="156.6" font-size="13" fill="#D46B08" font-weight="bold">2013-04</text>
+<text x="348" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Facebook NSDI 2013</text>
+<text x="348" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">Lease 实测</text>
+<text x="348" y="230.6" font-size="13" fill="#646A73">Nishtala 等人公开大规模</text>
+<text x="348" y="250.6" font-size="13" fill="#646A73">Memcache 惊群治理</text>
+<text x="348" y="270.6" font-size="13" fill="#646A73">热点键无 Lease 时峰值 DB 查询达</text>
+<text x="348" y="290.6" font-size="13" fill="#646A73">17K/s</text>
+<text x="348" y="310.6" font-size="13" fill="#646A73">启用 Lease 限流后峰值降至 1.3K/s</text>
+<text x="348" y="330.6" font-size="13" fill="#646A73">（降 13×）</text>
+<line x1="740" y1="374" x2="740" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="612" y="128" width="256" height="226" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
+<circle cx="740" cy="382" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="628" y="156.6" font-size="13" fill="#245BDB" font-weight="bold">2015</text>
+<text x="628" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">VLDB 2015 XFetch 概</text>
+<text x="628" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">率刷新</text>
+<text x="628" y="230.6" font-size="13" fill="#646A73">Vattani 等人提出无锁指数分布提前</text>
+<text x="628" y="250.6" font-size="13" fill="#646A73">刷新算法</text>
+<text x="628" y="270.6" font-size="13" fill="#646A73">按重算耗时 Δ 与剩余 TTL 概率触发</text>
+<text x="628" y="290.6" font-size="13" fill="#646A73">刷新</text>
+<text x="628" y="310.6" font-size="13" fill="#646A73">高并发下将期望惊群规模压至常</text>
+<text x="628" y="330.6" font-size="13" fill="#646A73">数级</text>
+<line x1="1020" y1="374" x2="1020" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="892" y="128" width="256" height="226" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="milestone"/>
+<circle cx="1020" cy="382" r="7" fill="#BBBFC4" stroke="#FFFFFF" stroke-width="2"/>
+<text x="908" y="156.6" font-size="13" fill="#646A73" font-weight="bold">2022-06</text>
+<text x="908" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">RFC 9211 标准化</text>
+<text x="908" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">collapsed 头</text>
+<text x="908" y="230.6" font-size="13" fill="#646A73">M. Nottingham 定义</text>
+<text x="908" y="250.6" font-size="13" fill="#646A73">Cache-Status 诊断头</text>
+<text x="908" y="270.6" font-size="13" fill="#646A73">布尔参数 collapsed 显式暴露请求合</text>
+<text x="908" y="290.6" font-size="13" fill="#646A73">并行为</text>
+<text x="908" y="310.6" font-size="13" fill="#646A73">与 NGINX 1.11.10 后台刷新共建可</text>
+<text x="908" y="330.6" font-size="13" fill="#646A73">观测闭环</text>
+<text x="40" y="436" font-size="12" fill="#646A73" data-role="source">来源：RFC 5861 (2010)、USENIX NSDI (2013)、VLDB (2015)、RFC 9211 (2022)</text>
+</svg>

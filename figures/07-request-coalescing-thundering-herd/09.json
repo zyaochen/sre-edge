@@ -1,0 +1,57 @@
+{
+  "type": "table",
+  "title": "回源惊群与请求合并上线前六项核验门禁",
+  "subtitle": "覆盖两级合并、不可缓存防串行、SWR 语义冲突、锁超时、抖动错峰与 SIE 分级",
+  "columns": [
+    "防线环节",
+    "常见反模式",
+    "线上后果",
+    "推荐工程基线"
+  ],
+  "rows": [
+    [
+      "合并拓扑",
+      "仅开 L1 合并无 Origin Shield",
+      "POP 扩容后百路热点齐回源",
+      "L1 + 区域 L2 Shield 两级合并"
+    ],
+    [
+      "防串行化",
+      "私有/Cookie 响应进合并等待队列",
+      "50 并发串行排队 P99 飙至 6 s",
+      "带 Cookie/Auth pass + Hit-for-Miss"
+    ],
+    [
+      "SWR 语义",
+      "Cloudflare 混用 s-maxage 与 SWR",
+      "Origin CC 下 SWR 静默失效",
+      "改用 CDN-Cache-Control 或核验 UPDATING"
+    ],
+    [
+      "NGINX 锁",
+      "只开 background_update 漏配 stale",
+      "后台刷新不触发仍同步阻塞",
+      "配 use_stale updating + 调 lock_timeout"
+    ],
+    [
+      "过期错峰",
+      "批量缓存设完全一致的整点 TTL",
+      "万级对象 1 s 内形成 300× 脉冲",
+      "加 ±10%–20% 抖动或 XFetch 提前刷新"
+    ],
+    [
+      "故障续命",
+      "全站不设 SIE 或对交易页滥设 SIE",
+      "源站抖动全站 5xx 或卖出过期价",
+      "读页 SIE 30m–24h，强时效 SIE=0"
+    ]
+  ],
+  "highlight_row": 1,
+  "tone": "main",
+  "callout": {
+    "label": "验证标准",
+    "text": "任何开启 Request Coalescing 的边缘策略，压测验收必做两项：热点可缓存压测看回源并发 ≤ Shield 数；私有不可缓存并发压测看 P99 不随并发线性增长。",
+    "tone": "main"
+  },
+  "source": "来源：RFC 5861/9111/9211、Varnish/Fastly/Cloudflare/NGINX 官方文档"
+}

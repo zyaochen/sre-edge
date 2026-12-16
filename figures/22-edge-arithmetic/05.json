@@ -1,0 +1,45 @@
+{
+  "type": "bars",
+  "title": "移动端重试风暴放大算术：3 跳链路各重试 3 次，最坏放大 64 倍打穿边缘与源站",
+  "subtitle": "按 tools/arith.py retry_amp（单跳 4 次尝试，比较 30% 丢包期望倍率 vs 100% 故障最坏倍率）",
+  "unit": "倍请求放大",
+  "series": [
+    {
+      "name": "30% 故障率期望放大倍率",
+      "tone": "main"
+    },
+    {
+      "name": "100% 故障下最坏放大倍率",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "1 跳（仅客户端重试 3 次）",
+      "values": [
+        1.4,
+        4.0
+      ]
+    },
+    {
+      "label": "2 跳（端 + 边缘网关重试）",
+      "values": [
+        2.0,
+        16.0
+      ]
+    },
+    {
+      "label": "3 跳（端 + 边缘 + 源站内部）",
+      "values": [
+        2.8,
+        64.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "重试预算与单层负责",
+    "text": "多跳串联重试呈指数 M^H 爆炸；必须实行端侧带抖动退避、每跳 <= 10% 重试预算以及边缘/源站熔断隔离，斩断级联重试放大。",
+    "tone": "risk"
+  },
+  "source": "来源：tools/arith.py retry_amp、calc/14.py、Google SRE Book Ch.21"
+}

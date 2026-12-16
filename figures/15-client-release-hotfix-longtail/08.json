@@ -1,0 +1,66 @@
+{
+  "type": "bars",
+  "title": "Web SPA 旧 Chunk 保留 0 h 触发全量 404，保留 24 h 将失配压至 2% 以内",
+  "subtitle": "按 calc/15.py 算例 5（指数标签页停留模型：消费端均值 2 h vs 办公 SaaS 工作台均值 6 h）",
+  "unit": "% 旧标签",
+  "series": [
+    {
+      "name": "消费端页面（均值停留 2 h）",
+      "tone": "main"
+    },
+    {
+      "name": "SaaS 工作台（均值停留 6 h）",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "覆盖清空（保留 0 h）",
+      "values": [
+        100.0,
+        100.0
+      ]
+    },
+    {
+      "label": "保留 1 小时",
+      "values": [
+        60.65,
+        84.65
+      ]
+    },
+    {
+      "label": "保留 6 小时",
+      "values": [
+        4.98,
+        36.79
+      ]
+    },
+    {
+      "label": "保留 12 小时",
+      "values": [
+        0.25,
+        13.53
+      ]
+    },
+    {
+      "label": "保留 24 小时",
+      "values": [
+        0.0006,
+        1.83
+      ]
+    },
+    {
+      "label": "保留 7 天（168 h）",
+      "values": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "双保险前端发布",
+    "text": "对象存储/CDN 须多版本共存保留旧内容哈希 JS/CSS 至少 7 天，并配合 vite:preloadError 捕获偶发失配执行带防循环锁的安全刷新。",
+    "tone": "good"
+  },
+  "source": "来源：calc/15.py 算例 5、Vite Build Load Error Handling、web.dev Service Worker Lifecycle"
+}

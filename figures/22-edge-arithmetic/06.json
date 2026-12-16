@@ -1,0 +1,47 @@
+{
+  "type": "bars",
+  "title": "可观测偏差与日志成本算术：幸存者偏差低估 4.2 倍，分层采样加 Zstd 降本 327 倍",
+  "subtitle": "按 tools/arith.py rum_bias（b=80%）与 log_egress_cost（10M QPS × 800 B × $0.08/GB）",
+  "unit": "%",
+  "series": [
+    {
+      "name": "真实故障率（%）",
+      "tone": "risk"
+    },
+    {
+      "name": "页面内 JS RUM 表观读数（%）",
+      "tone": "main"
+    }
+  ],
+  "rows": [
+    {
+      "label": "真实 2% 中度波动（低估 4.9×）",
+      "values": [
+        2.0,
+        0.41
+      ]
+    },
+    {
+      "label": "真实 5% 区域异常（低估 4.8×）",
+      "values": [
+        5.0,
+        1.04
+      ]
+    },
+    {
+      "label": "真实 10% 严重中断（低估 4.6×）",
+      "values": [
+        10.0,
+        2.17
+      ]
+    },
+    {
+      "label": "真实 20% 灾难白屏（低估 4.2×）",
+      "values": [
+        20.0,
+        4.76
+      ]
+    }
+  ],
+  "source": "来源：tools/arith.py rum_bias、calc/17.py & calc/18.py"
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 552" width="1200" height="552">
+<rect x="0" y="0" width="1200" height="552" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">机房专线拨测假绿鸿沟：真实 4G/5G TTFB 是机房的 8 倍，新兴弱网达 21 倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/17.py 算例 4（同一全球站点在四类监测视角下的 TTFB P75 与 P95 尾延迟对比示意）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">合成与 RUM 互补分工：</text>
+<text x="250.9" y="155.9" font-size="14" fill="#1F2329">合成拨测胜在 24×7 稳定基线与低流量区主动探活（须混布住宅末梢节点）；真机 RUM 与 CrUX 负责衡量真实用户的 Core Web</text>
+<text x="250.9" y="177.9" font-size="14" fill="#1F2329">Vitals。</text>
+<rect x="302.7" y="222" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="320.7" y="233" font-size="13" fill="#646A73">TTFB P75 耗时</text>
+<rect x="445.9" y="222" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="463.9" y="233" font-size="13" fill="#646A73">TTFB P95 尾延迟</text>
+<text x="288.7" y="278.9" font-size="14" fill="#1F2329" text-anchor="end">骨干机房云主机拨测（1.0×）</text>
+<rect x="302.7" y="252" width="857.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="302.7" y="252" width="14.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="325.1" y="266.5" font-size="13" fill="#646A73">65ms</text>
+<rect x="302.7" y="276" width="857.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="302.7" y="276" width="26.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="337.4" y="290.5" font-size="13" fill="#646A73">120ms</text>
+<text x="288.7" y="342.9" font-size="14" fill="#1F2329" text-anchor="end">住宅宽带 Last-Mile 拨测（3.7×）</text>
+<rect x="302.7" y="316" width="857.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="302.7" y="316" width="53.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="364" y="330.5" font-size="13" fill="#646A73">240ms</text>
+<rect x="302.7" y="340" width="857.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="302.7" y="340" width="106.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="417.4" y="354.5" font-size="13" fill="#646A73">480ms</text>
+<text x="288.7" y="406.9" font-size="14" fill="#1F2329" text-anchor="end">成熟市场 4G/5G 真机 RUM（8.0×）</text>
+<rect x="302.7" y="380" width="857.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="302.7" y="380" width="115.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="426.3" y="394.5" font-size="13" fill="#646A73">520ms</text>
+<rect x="302.7" y="404" width="857.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="302.7" y="404" width="284.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="595.2" y="418.5" font-size="13" fill="#646A73">1,280ms</text>
+<text x="288.7" y="470.9" font-size="14" fill="#1F2329" text-anchor="end">新兴市场拥塞真机 RUM（21.2×）</text>
+<rect x="302.7" y="444" width="857.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="302.7" y="444" width="306.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="617.4" y="458.5" font-size="13" fill="#646A73">1,380ms</text>
+<rect x="302.7" y="468" width="857.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="302.7" y="468" width="766.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1077.5" y="482.5" font-size="13" fill="#646A73">3,450ms</text>
+<text x="40" y="528" font-size="12" fill="#646A73" data-role="source">来源：calc/17.py 算例 4、Chrome CrUX、Lighthouse Overview、Datadog RUM</text>
+</svg>

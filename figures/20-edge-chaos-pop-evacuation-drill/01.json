@@ -1,0 +1,49 @@
+{
+  "type": "flow",
+  "title": "全球边缘混沌演练与整网逃逸闭环：单 POP 摘除、源站断连、多商切流与冷缓存恢复",
+  "subtitle": "把故障当作常态做小半径可控注入，确保真正遭遇全球级事故时每条逃逸链路都经受过实弹检验",
+  "steps": [
+    {
+      "title": "1. 单 POP 优雅摘除",
+      "lines": [
+        "BGP RFC 8326 (65535:0) 排空",
+        "严守静态稳定 <= 60% 高峰水位",
+        "防止邻近 POP 热点溢出级联雪崩"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 源站断连保底生存",
+      "lines": [
+        "RFC 5861 stale-if-error=86400",
+        "边缘 KV 预渲染快照承接 20% 降级",
+        "源站全断 6 小时仍保 90% 核心体验"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "3. 多商独立一键逃逸",
+      "lines": [
+        "权威 DNS 独立托管 + TTL <= 60s",
+        "逃逸指令绝不依赖已瘫痪主控制面",
+        "5 分钟内基本排空故障 CDN 黑洞"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "4. 全冷缓存受控恢复",
+      "lines": [
+        "Top-10k 热键预热先覆盖 55% 流量",
+        "请求折叠 + Origin Shield 双重护源",
+        "10%->30%->60%->100% 阶梯开闸"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "callout": {
+    "label": "边缘混沌第一铁律",
+    "text": "从未在真实生产小流量切片上实战演练过的 BGP 摘除、多 CDN 切流与全冷缓存恢复预案，在真正全网崩溃时大概率会在控制面失联、DNS TTL 滞后与冷回源海啸三重夹击下彻底失灵。",
+    "tone": "risk"
+  },
+  "source": "来源：Principles of Chaos Engineering、Google SRE Book Ch.17/22、Amazon Builders' Library Static Stability"
+}

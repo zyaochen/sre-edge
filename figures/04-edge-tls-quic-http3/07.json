@@ -1,0 +1,24 @@
+{
+  "type": "bars",
+  "title": "UDP 被拦时 150 ms 协议竞速把 P95 回退延迟从 2,185 ms 压至 335 ms",
+  "subtitle": "不同 UDP 443 防火墙拦截比例下串行 2 s 超时回退 vs 150 ms 并行竞速的均值与 P95 对比（RTT=60 ms）",
+  "unit": " ms",
+  "series": [
+    { "name": "串行超时均值", "tone": "contrast" },
+    { "name": "150 ms 竞速均值", "tone": "good" },
+    { "name": "串行超时 P95", "tone": "risk" },
+    { "name": "150 ms 竞速 P95", "tone": "main" }
+  ],
+  "rows": [
+    { "label": "无拦截（0% UDP 丢弃）", "values": [125.0, 125.0, 125.0, 125.0] },
+    { "label": "局部拦截（5% UDP 丢弃）", "values": [228.0, 135.5, 2185.0, 335.0] },
+    { "label": "政企网段（10% UDP 丢弃）", "values": [331.0, 146.0, 2185.0, 335.0] },
+    { "label": "严管网络（25% UDP 丢弃）", "values": [640.0, 177.5, 2185.0, 335.0] }
+  ],
+  "callout": {
+    "label": "回退红线",
+    "text": "只要 5% 用户所处网络静默丢弃 UDP 443，无竞速串行超时就会把全网 P95 建连拉爆到 2,185.0 ms。",
+    "tone": "risk"
+  },
+  "source": "来源：RFC 7838、RFC 9460 与 calc/04.py 算例 5"
+}

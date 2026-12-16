@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 626" width="1200" height="626">
+<rect x="0" y="0" width="1200" height="626" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">统一 CMAF 封装将边缘媒体缓存工作集直接减半，6 档位单编码省出 10.8 GB</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">1 小时热窗（均码率 4 Mbps/档 = 1.8 GB/档）；对比统一 CMAF 与传统 TS+DASH 双份分离封装</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">缓存碎片化：</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">每增加一套重复封装格式或未收敛的码率阶梯，长尾 POP 的热门缓存槽位就被切碎一倍，回源带宽与淘汰抖动同步翻番。</text>
+<rect x="144.4" y="200" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="162.4" y="211" font-size="13" fill="#646A73">统一 CMAF（单编码）</text>
+<rect x="332.1" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="350.1" y="211" font-size="13" fill="#646A73">分离封装 TS+fMP4（单编码）</text>
+<rect x="570.6" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="588.6" y="211" font-size="13" fill="#646A73">分离封装 TS+fMP4（双编码）</text>
+<text x="130.4" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">4 码率档位</text>
+<rect x="144.4" y="230" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="230" width="77.8" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="230.1" y="244.5" font-size="13" fill="#646A73">7.2 GB</text>
+<rect x="144.4" y="254" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="254" width="155.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="307.9" y="268.5" font-size="13" fill="#646A73">14.4 GB</text>
+<rect x="144.4" y="278" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="278" width="311.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="463.4" y="292.5" font-size="13" fill="#646A73">28.8 GB</text>
+<text x="130.4" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">6 码率档位</text>
+<rect x="144.4" y="318" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="318" width="116.7" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="269" y="332.5" font-size="13" fill="#646A73">10.8 GB</text>
+<rect x="144.4" y="342" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="342" width="233.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="385.7" y="356.5" font-size="13" fill="#646A73">21.6 GB</text>
+<rect x="144.4" y="366" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="366" width="466.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="619" y="380.5" font-size="13" fill="#646A73">43.2 GB</text>
+<text x="130.4" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">8 码率档位</text>
+<rect x="144.4" y="406" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="406" width="155.5" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="307.9" y="420.5" font-size="13" fill="#646A73">14.4 GB</text>
+<rect x="144.4" y="430" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="430" width="311.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="463.4" y="444.5" font-size="13" fill="#646A73">28.8 GB</text>
+<rect x="144.4" y="454" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="454" width="622.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="774.5" y="468.5" font-size="13" fill="#646A73">57.6 GB</text>
+<text x="130.4" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">12 码率档位</text>
+<rect x="144.4" y="494" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="494" width="233.3" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="385.7" y="508.5" font-size="13" fill="#646A73">21.6 GB</text>
+<rect x="144.4" y="518" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="518" width="466.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="619" y="532.5" font-size="13" fill="#646A73">43.2 GB</text>
+<rect x="144.4" y="542" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="144.4" y="542" width="933.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1085.6" y="556.5" font-size="13" fill="#646A73">86.4 GB</text>
+<text x="40" y="602" font-size="12" fill="#646A73" data-role="source">来源：calc/12.py 算例 2、DASH-IF IOP Guidelines、AWS Elemental MediaPackage v2</text>
+</svg>

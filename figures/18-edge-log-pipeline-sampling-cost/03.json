@@ -1,0 +1,45 @@
+{
+  "type": "table",
+  "title": "边缘高基数标签爆炸：误加 URL 或 IP 令 TSDB 内存飙至 763 GiB 乃至 14.9 TiB",
+  "subtitle": "按 calc/18.py 算例 2（100 POP × 5 状态类 × 4 协议 = 2,000 基线序列，每活跃序列按 8 KiB RAM 估算）",
+  "columns": [
+    "指标标签组合（Label Schema）",
+    "活跃时间序列数",
+    "估算 TSDB 内存",
+    "工程风险判定与治理方案"
+  ],
+  "rows": [
+    [
+      "合规基线：pop × status_class × proto",
+      "2,000 条",
+      "15.63 MiB（0.015 GiB）",
+      "极度健康，亚毫秒秒级聚合与告警"
+    ],
+    [
+      "叠加 Top-200 运营商 ASN（其余归 OTHER）",
+      "400,000 条",
+      "3.052 GiB",
+      "可控上限，需配 Recording Rules 预聚合"
+    ],
+    [
+      "误加原始 url_path（5 万唯一路径/h）",
+      "100,000,000 条",
+      "762.939 GiB",
+      "直接打爆常规集群内存引发 OOM 级联崩溃"
+    ],
+    [
+      "误加 client_ip / request_id（100 万/h）",
+      "2,000,000,000 条",
+      "15,258.789 GiB（14.90 TiB）",
+      "彻底不可存储；须改用日志明细或路径模板化"
+    ]
+  ],
+  "highlight_row": 0,
+  "tone": "main",
+  "callout": {
+    "label": "高基数红线",
+    "text": "Prometheus 与 Grafana Loki 严禁将无界高基数字段（原始 URL、Query、IP、UserID、RequestID）写入标签；路径必须先归一化为路由模板（如 /api/v1/items/:id），长尾 ASN 归入 OTHER。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/18.py 算例 2、Prometheus Data Model & Naming Practices、Grafana Loki Cardinality"
+}

@@ -1,0 +1,57 @@
+{
+  "type": "table",
+  "title": "流媒体与大文件边缘分发上线前六项架构门禁",
+  "subtitle": "阻断非对齐切换黑屏、双封装缓存碎片、Slice 退化全量回源、ABR 震荡与直播打包机雪崩",
+  "columns": [
+    "治理维度",
+    "高危反模式",
+    "线上后果",
+    "推荐工程基线"
+  ],
+  "rows": [
+    [
+      "切片与封装",
+      "多码率 IDR 未对齐 + HLS(TS)/DASH 分离存双份",
+      "切码率花屏卡顿，边缘热缓存容量凭空减半",
+      "强制 IDR 对齐、固定 GOP、统一 CMAF fMP4 封装"
+    ],
+    [
+      "TTL 分轨",
+      "给实时直播 .m3u8/.mpd 与不可变 .m4s 配同一 TTL",
+      "清单缓存过久致停更卡死，或分片过短致回源暴涨",
+      "不可变分片设长 TTL + immutable，清单按 0.5×Part 设短 TTL"
+    ],
+    [
+      "LL-HLS 底线",
+      "忽视地区弱网 RTT 把 PART-TARGET 盲目压至 0.25 s",
+      "边缘 QPS 扩大 24 倍且慢网用户连续错过窗口卡顿",
+      "遵循 PART-TARGET >= 3×P95 RTT（推荐 1.0 s）与 3×Hold-Back"
+    ],
+    [
+      "大文件切片",
+      "未开 Slice 或源站不认 Range；NGINX 误混用后台更新",
+      "单次 4 MB Range 触发 2 GB 全量回源（512× 放大）",
+      "启用 1 MiB 固定 Slice + ETag/If-Range 版本一致校验"
+    ],
+    [
+      "ABR 稳定",
+      "仅靠单分片瞬时速率预测且无升档迟滞保护",
+      "带宽波动时画质锯齿震荡，6 s 缓冲瞬间抽干卡顿",
+      "采用 BOLA/混合缓冲驱动 ABR + 升档迟滞 + 安全水位"
+    ],
+    [
+      "直播护源",
+      "未配置边缘请求折叠与 Origin Shield，或透传 _HLS 参数",
+      "热门赛事 200 POP 并发回源 60,000 req/s 打垮打包机",
+      "强制边缘阻塞折叠 + 双活 Shield + 规范化 _HLS 缓存键"
+    ]
+  ],
+  "highlight_row": 5,
+  "tone": "main",
+  "callout": {
+    "label": "高并发铁律",
+    "text": "大型体育与电商直播上线前，应以模拟 200 POP 冷启回源压测 Origin Shield 折叠比，并核验分片与清单缓存命中率均高于 99%。",
+    "tone": "risk"
+  },
+  "source": "来源：Apple HLS Spec、RFC 8216bis、AWS CloudFront Origin Shield、NGINX/ATS Slice Docs"
+}

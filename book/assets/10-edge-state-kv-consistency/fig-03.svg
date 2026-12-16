@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">60 秒收敛窗内单键每 10 秒写 1 次，异地读旧概率即达 99.75%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">最终一致边缘 KV（60 s 缓存收敛窗 + 100 ms 盲写竞争窗）在不同写频下的脏读与写覆盖率</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">负缓存陷阱：</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">Cloudflare Workers KV 同键限 1 write/s 且缓存「键不存在」的负结果，新建键在异地同样面临最长 60 s 延迟。</text>
+<rect x="257.1" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="275.1" y="211" font-size="13" fill="#646A73">异地 POP 读旧值概率</text>
+<rect x="435.8" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="453.8" y="211" font-size="13" fill="#646A73">100 ms 并发盲写覆盖率</text>
+<text x="243.1" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">0.001 写/s（约 17 min/次）</text>
+<rect x="257.1" y="230" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="230" width="47.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="312.9" y="244.5" font-size="13" fill="#646A73">5.82%</text>
+<rect x="257.1" y="254" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="254" width="4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="269.1" y="268.5" font-size="13" fill="#646A73">0.01%</text>
+<text x="243.1" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">0.01 写/s（100 s/次）</text>
+<rect x="257.1" y="294" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="294" width="370.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="635.8" y="308.5" font-size="13" fill="#646A73">45.12%</text>
+<rect x="257.1" y="318" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="318" width="4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="269.1" y="332.5" font-size="13" fill="#646A73">0.1%</text>
+<text x="243.1" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">0.1 写/s（10 s/次）</text>
+<rect x="257.1" y="358" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="358" width="819.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1084.7" y="372.5" font-size="13" fill="#646A73">99.75%</text>
+<rect x="257.1" y="382" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="382" width="8.2" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="273.3" y="396.5" font-size="13" fill="#646A73">1%</text>
+<text x="243.1" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">0.5 写/s（2 s/次）</text>
+<rect x="257.1" y="422" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="422" width="821.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1086.7" y="436.5" font-size="13" fill="#646A73">100%</text>
+<rect x="257.1" y="446" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="446" width="40.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="305.2" y="460.5" font-size="13" fill="#646A73">4.88%</text>
+<text x="243.1" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">1.0 写/s（触同键写上限）</text>
+<rect x="257.1" y="486" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="486" width="821.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1086.7" y="500.5" font-size="13" fill="#646A73">100%</text>
+<rect x="257.1" y="510" width="902.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="257.1" y="510" width="78.2" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="343.3" y="524.5" font-size="13" fill="#646A73">9.52%</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Workers KV Docs (How KV works / Limits) 与 calc/10.py 算例 2</text>
+</svg>

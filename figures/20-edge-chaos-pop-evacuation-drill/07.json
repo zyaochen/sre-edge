@@ -1,0 +1,49 @@
+{
+  "type": "flow",
+  "title": "无控制面依赖的静态稳定逃逸链路：离线预渲染、独立 DNS 与一键阶梯切流",
+  "subtitle": "依据 Amazon Static Stability 原则，确保故障发生时无需编译发布或调用受损主控即可完成逃逸",
+  "steps": [
+    {
+      "title": "1. 平时保温与离线预备",
+      "lines": [
+        "备商常年保持 5%–10% 真流量保温",
+        "Top-10k 热键清单每小时落独立对象仓",
+        "回滚/逃逸 DNS 模板预校验签发就绪"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 独立控制面一键触发",
+      "lines": [
+        "四维切片告警确认故障（防单探针误判）",
+        "经独立权威 DNS API（非故障商控制面）",
+        "按 10%->30%->60%->100% 阶梯切流"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3. 源站过载自适应卸荷",
+      "lines": [
+        "源站 CPU/QPS 达 80% 立刻启限流降级",
+        "边缘强启 stale-if-error 与降级快照",
+        "优先保交易与登录，主动削减非核心读"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "4. 恢复期反演与防二次击穿",
+      "lines": [
+        "主商修复后绝不 0%->100% 瞬时切回",
+        "按 5%->20%->50%->90% 慢坡重建热缓存",
+        "核对 RFC 9211 Cache-Status 命中率达标"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "恢复切回比逃逸更容易翻车",
+    "text": "2021 年 Fastly 与多次真实 CDN 事故中，故障修复瞬间把全球流量从 0% 一把切回全冷主商，极易引发「第二波冷回源雪崩」；回切必须同样遵循热键预热与阶梯慢坡。",
+    "tone": "contrast"
+  },
+  "source": "来源：Amazon Builders' Library Static Stability & Load Shedding、RFC 9211、AWS FIS"
+}

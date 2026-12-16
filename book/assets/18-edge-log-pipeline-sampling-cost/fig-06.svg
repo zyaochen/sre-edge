@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 576" width="1200" height="576">
+<rect x="0" y="0" width="1200" height="576" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">四大边缘可观测传输通道（Logpush / Fastly / CloudFront RT / OTel）选型对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">不同边缘平台的日志投递延迟、采样能力、压缩与跨洲出口成本特征存在显著分化</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">双轨解耦最佳实践：</text>
+<text x="215.2" y="155.9" font-size="14" fill="#1F2329">秒级告警交给边缘聚合指标 + 100% 异常实时流（低吞吐、高时效）；合规审计与全量溯源交给区域对象存储批量投递 + Parquet 冷归档</text>
+<text x="215.2" y="177.9" font-size="14" fill="#1F2329">（低单价、零跨洲税）。</text>
+<rect x="40" y="220" width="1120" height="292" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="450" width="1118" height="61" rx="11" fill="#F0F4FF"/>
+<rect x="41" y="450" width="11" height="11" fill="#F0F4FF"/>
+<rect x="1148" y="450" width="11" height="11" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="292" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">传输通道</text>
+<text x="280.2" y="247" font-size="14" fill="#1F2329" font-weight="bold">典型端到端延迟</text>
+<text x="431.9" y="247" font-size="14" fill="#1F2329" font-weight="bold">原生过滤与采样能力</text>
+<text x="777.4" y="247" font-size="14" fill="#1F2329" font-weight="bold">核心工程陷阱与推荐定位</text>
+<text x="58" y="299.9" font-size="14" fill="#1F2329">Cloudflare Logpush</text>
+<text x="280.2" y="288.9" font-size="14" fill="#1F2329">30 s – 5 min</text>
+<text x="280.2" y="310.9" font-size="14" fill="#1F2329">（批量）</text>
+<text x="431.9" y="299.9" font-size="14" fill="#1F2329">支持字段裁剪、条件过滤与百分比采样</text>
+<text x="777.4" y="288.9" font-size="14" fill="#1F2329">适合直写区域对象存储做温冷归档，不宜单靠它</text>
+<text x="777.4" y="310.9" font-size="14" fill="#1F2329">做秒级熔断</text>
+<text x="58" y="350.9" font-size="14" fill="#1F2329">Fastly Streaming</text>
+<text x="58" y="372.9" font-size="14" fill="#1F2329">Logs</text>
+<text x="280.2" y="361.9" font-size="14" fill="#1F2329">秒级实时流式</text>
+<text x="431.9" y="350.9" font-size="14" fill="#1F2329">VCL/Compute 条件路由（对象存储</text>
+<text x="431.9" y="372.9" font-size="14" fill="#1F2329">/Kafka 支持 Zstd）</text>
+<text x="777.4" y="350.9" font-size="14" fill="#1F2329">极度灵活但需防下游接收器抖动积压；宜配多区</text>
+<text x="777.4" y="372.9" font-size="14" fill="#1F2329">域接收集群</text>
+<text x="58" y="412.9" font-size="14" fill="#1F2329">AWS CloudFront</text>
+<text x="58" y="434.9" font-size="14" fill="#1F2329">Real-Time</text>
+<text x="280.2" y="412.9" font-size="14" fill="#1F2329">数秒内推</text>
+<text x="280.2" y="434.9" font-size="14" fill="#1F2329">Kinesis</text>
+<text x="431.9" y="423.9" font-size="14" fill="#1F2329">支持 1%–100% 采样与按日志行计费</text>
+<text x="777.4" y="412.9" font-size="14" fill="#1F2329">每百万行按量计费，全量 100% 开启千万 QPS</text>
+<text x="777.4" y="434.9" font-size="14" fill="#1F2329">成本极高；须严格采样</text>
+<text x="58" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">自建 OTel / Vector</text>
+<text x="58" y="496.9" font-size="14" fill="#245BDB" font-weight="bold">/ Fluent Bit</text>
+<text x="280.2" y="485.9" font-size="14" fill="#245BDB" font-weight="bold">1 – 10 s 可调</text>
+<text x="431.9" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">支持指标边缘预聚合、三档背压降级与</text>
+<text x="431.9" y="496.9" font-size="14" fill="#245BDB" font-weight="bold">Zstd</text>
+<text x="777.4" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">自研边缘 POP 首选；必须强制配本地 NVMe</text>
+<text x="777.4" y="496.9" font-size="14" fill="#245BDB" font-weight="bold">磁盘缓冲与非阻塞旁路</text>
+<text x="40" y="552" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Logpush、Fastly Streaming Logs、AWS CloudFront RT Logs、OTel &amp; Vector Docs</text>
+</svg>

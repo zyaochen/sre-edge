@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 648" width="1200" height="648">
+<rect x="0" y="0" width="1200" height="648" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">跨云回源出口税算术：CHR 跌至 60% 月烧 17 万美元，零出口源站归零</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/19.py 算例 2（全球月交付 5 PB = 5,000 TB，对比公网 $0.085/GB、Shield 削减 60%、专线 $0.02/GB）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">零出口源站选项（$0/月）：</text>
+<text x="281.5" y="155.9" font-size="14" fill="#1F2329">采用同云零出口（如 S3 直连 CloudFront）或零出口对象存储（Cloudflare R2 / Backblaze B2 经 Bandwidth Alliance），无论</text>
+<text x="281.5" y="177.9" font-size="14" fill="#1F2329">CHR 波动到多少，源站出口税恒为 $0/月。</text>
+<rect x="252.3" y="222" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="270.3" y="233" font-size="13" fill="#646A73">公有云公网直连回源</text>
+<rect x="424.3" y="222" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="442.3" y="233" font-size="13" fill="#646A73">叠加 Origin Shield（-60%）</text>
+<rect x="649.8" y="222" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="667.8" y="233" font-size="13" fill="#646A73">Direct Connect / 专线回源</text>
+<text x="238.3" y="290.9" font-size="14" fill="#1F2329" text-anchor="end">CHR 95%（回源 250 TB）</text>
+<rect x="252.3" y="252" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="252" width="95.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="355.6" y="266.5" font-size="13" fill="#646A73">21.25千 USD/月</text>
+<rect x="252.3" y="276" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="276" width="38.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="298.4" y="290.5" font-size="13" fill="#646A73">8.5千 USD/月</text>
+<rect x="252.3" y="300" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="300" width="22.4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="282.7" y="314.5" font-size="13" fill="#646A73">5千 USD/月</text>
+<text x="238.3" y="378.9" font-size="14" fill="#1F2329" text-anchor="end">CHR 90%（回源 500 TB）</text>
+<rect x="252.3" y="340" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="340" width="190.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="451" y="354.5" font-size="13" fill="#646A73">42.5千 USD/月</text>
+<rect x="252.3" y="364" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="364" width="76.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="336.6" y="378.5" font-size="13" fill="#646A73">17千 USD/月</text>
+<rect x="252.3" y="388" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="388" width="44.9" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="305.2" y="402.5" font-size="13" fill="#646A73">10千 USD/月</text>
+<text x="238.3" y="466.9" font-size="14" fill="#1F2329" text-anchor="end">CHR 80%（回源 1,000 TB）</text>
+<rect x="252.3" y="428" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="428" width="381.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="641.7" y="442.5" font-size="13" fill="#646A73">85千 USD/月</text>
+<rect x="252.3" y="452" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="452" width="152.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="412.8" y="466.5" font-size="13" fill="#646A73">34千 USD/月</text>
+<rect x="252.3" y="476" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="476" width="89.7" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="350" y="490.5" font-size="13" fill="#646A73">20千 USD/月</text>
+<text x="238.3" y="554.9" font-size="14" fill="#1F2329" text-anchor="end">CHR 60%（回源 2,000 TB）</text>
+<rect x="252.3" y="516" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="516" width="762.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1023" y="530.5" font-size="13" fill="#646A73">170千 USD/月</text>
+<rect x="252.3" y="540" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="540" width="305.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="565.4" y="554.5" font-size="13" fill="#646A73">68千 USD/月</text>
+<rect x="252.3" y="564" width="907.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.3" y="564" width="179.5" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="439.8" y="578.5" font-size="13" fill="#646A73">40千 USD/月</text>
+<text x="40" y="624" font-size="12" fill="#646A73" data-role="source">来源：calc/19.py 算例 2、AWS S3 &amp; CloudFront Pricing、Cloudflare R2 &amp; Bandwidth Alliance</text>
+</svg>

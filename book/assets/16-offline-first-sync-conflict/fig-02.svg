@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="25" fill="#1F2329" font-weight="bold" data-role="title">64 GiB 手机（余 4 GiB）下：浏览器名义配额达 38 GiB，安全工作集仅 0.8 GiB</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/16.py 算例 1（对比 MDN / WebKit 2023 理论 Origin 配额上限与 20% 可用空间防驱逐预算）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">WebView 与 7 天驱逐陷阱：</text>
+<text x="291.1" y="155.9" font-size="14" fill="#1F2329">iOS 17 嵌入 WebView 单 Origin 配额仅 15%，且 Safari 对 7 天无交互的非主屏站点自动清理 IndexedDB 与 Cache API。</text>
+<rect x="306.1" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="324.1" y="211" font-size="13" fill="#646A73">名义 Origin 配额上限</text>
+<rect x="483.5" y="200" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="501.5" y="211" font-size="13" fill="#646A73">安全离线工作集上限（20% 剩余盘）</text>
+<text x="292.1" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">Chromium 单 Origin（60%）</text>
+<rect x="306.1" y="230" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="230" width="771.2" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1085.3" y="244.5" font-size="13" fill="#646A73">38.4GiB</text>
+<rect x="306.1" y="254" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="254" width="16.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="330.1" y="268.5" font-size="13" fill="#646A73">0.8GiB</text>
+<text x="292.1" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">Safari 17 浏览器（60%）</text>
+<rect x="306.1" y="294" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="294" width="771.2" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1085.3" y="308.5" font-size="13" fill="#646A73">38.4GiB</text>
+<rect x="306.1" y="318" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="318" width="16.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="330.1" y="332.5" font-size="13" fill="#646A73">0.8GiB</text>
+<text x="292.1" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">Firefox 持久态（50%）</text>
+<rect x="306.1" y="358" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="358" width="642.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="956.7" y="372.5" font-size="13" fill="#646A73">32GiB</text>
+<rect x="306.1" y="382" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="382" width="16.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="330.1" y="396.5" font-size="13" fill="#646A73">0.8GiB</text>
+<text x="292.1" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">iOS 17 嵌 WebView（15%）</text>
+<rect x="306.1" y="422" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="422" width="192.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="506.9" y="436.5" font-size="13" fill="#646A73">9.6GiB</text>
+<rect x="306.1" y="446" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="446" width="16.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="330.1" y="460.5" font-size="13" fill="#646A73">0.8GiB</text>
+<text x="292.1" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">Firefox 默认 Best-Effort（10%）</text>
+<rect x="306.1" y="486" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="486" width="128.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="442.6" y="500.5" font-size="13" fill="#646A73">6.4GiB</text>
+<rect x="306.1" y="510" width="853.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.1" y="510" width="16.1" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="330.1" y="524.5" font-size="13" fill="#646A73">0.8GiB</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：calc/16.py 算例 1、MDN Storage Quotas、WebKit Updates to Storage Policy (2023)</text>
+</svg>

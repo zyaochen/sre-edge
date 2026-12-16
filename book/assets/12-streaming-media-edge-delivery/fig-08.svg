@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 466" width="1200" height="466">
+<rect x="0" y="0" width="1200" height="466" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">200 POP 直播接入双活 Origin Shield 后，源站 QPS 压低 5,000 倍至 12 req/s</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">同 4 Mbps 均码率（6 档）：0.5 s Part 使源站 QPS 翻倍而媒体载荷带宽守恒（240→4.8→0.048 Gbps）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">千倍护源与物理守恒：</text>
+<text x="232" y="155.9" font-size="14" fill="#1F2329">在同等 4 Mbps 码率下，将 Part 从 1.0 s 缩至 0.5 s（每片 0.5→0.25 MB）会使打包机 QPS 翻倍，而媒体净载荷带宽保持守恒。</text>
+<rect x="321.3" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="339.3" y="211" font-size="13" fill="#646A73">1.0 s Part 源站媒体 QPS</text>
+<rect x="524.3" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="542.3" y="211" font-size="13" fill="#646A73">0.5 s Part 源站媒体 QPS</text>
+<text x="307.3" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">无折叠无 Shield（240 Gbps）</text>
+<rect x="321.3" y="230" width="838.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="321.3" y="230" width="353.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="683" y="244.5" font-size="13" fill="#646A73">60 k req/s</text>
+<rect x="321.3" y="254" width="838.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="321.3" y="254" width="707.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1036.7" y="268.5" font-size="13" fill="#646A73">120 k req/s</text>
+<text x="307.3" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">仅边缘请求折叠（4.8 Gbps）</text>
+<rect x="321.3" y="294" width="838.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="321.3" y="294" width="7.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="336.4" y="308.5" font-size="13" fill="#646A73">1.2 k req/s</text>
+<rect x="321.3" y="318" width="838.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="321.3" y="318" width="14.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="343.5" y="332.5" font-size="13" fill="#646A73">2.4 k req/s</text>
+<text x="307.3" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">边缘折叠 + 双活 Shield（0.048 Gbps）</text>
+<rect x="321.3" y="358" width="838.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="321.3" y="358" width="4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="333.3" y="372.5" font-size="13" fill="#646A73">0.012 k req/s</text>
+<rect x="321.3" y="382" width="838.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="321.3" y="382" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="333.3" y="396.5" font-size="13" fill="#646A73">0.024 k req/s</text>
+<text x="40" y="442" font-size="12" fill="#646A73" data-role="source">来源：calc/12.py 算例 5、AWS CloudFront Origin Shield Developer Guide</text>
+</svg>

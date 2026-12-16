@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 452" width="1300" height="452">
+<rect x="0" y="0" width="1300" height="452" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">端到源站零断点归因链：TAO、Server-Timing 与 Cache-Status</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">用三枚标准化 HTTP 响应头把边缘黑盒透明化，让前端 RUM 一眼看清慢在 CDN 命中还是回源</text>
+<rect x="40" y="128" width="1220" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">跨域全零陷阱：</text>
+<text x="181.6" y="155.9" font-size="14" fill="#1F2329">若图片/JS 托管在独立静态域名（如 cdn.example.net）却未下发 Timing-Allow-Origin，浏览器会把 DNS/TCP/TLS/TTFB 全部安全置零。</text>
+<rect x="40" y="198" width="263" height="190" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">1. 浏览器 Timing</text>
+<text x="60" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">阶段</text>
+<text x="60" y="295.9" font-size="14" fill="#646A73">Navigation/Resource Timing 拆</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">网络段</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">跨域静态源须配</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">Timing-Allow-Origin</text>
+<rect x="359" y="198" width="263" height="190" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="379" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">2. 边缘</text>
+<text x="379" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">Cache-Status</text>
+<text x="379" y="295.9" font-size="14" fill="#646A73">RFC 9211 标明 hit/miss/fwd</text>
+<text x="379" y="317.9" font-size="14" fill="#646A73">与 ttl</text>
+<text x="379" y="339.9" font-size="14" fill="#646A73">区分边缘命中快回与回源穿透</text>
+<text x="379" y="361.9" font-size="14" fill="#646A73">慢回</text>
+<rect x="678" y="198" width="263" height="190" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="698" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">3. Server-Timing</text>
+<text x="698" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">耗时</text>
+<text x="698" y="295.9" font-size="14" fill="#646A73">注入 cdn-pop、edge-waf、</text>
+<text x="698" y="317.9" font-size="14" fill="#646A73">origin;dur</text>
+<text x="698" y="339.9" font-size="14" fill="#646A73">浏览器原生解析入</text>
+<text x="698" y="361.9" font-size="14" fill="#646A73">entry.serverTiming</text>
+<rect x="997" y="198" width="263" height="190" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<text x="1017" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">4. 全链路 Trace 关联</text>
+<text x="1017" y="267.9" font-size="14" fill="#646A73">携带 Request-ID 与</text>
+<text x="1017" y="289.9" font-size="14" fill="#646A73">Traceparent 关联</text>
+<text x="1017" y="311.9" font-size="14" fill="#646A73">下钻边缘实时日志与源站 APM</text>
+<text x="1017" y="333.9" font-size="14" fill="#646A73">调用链</text>
+<polyline points="309,293 343,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="343,287 353,293 343,299" fill="#8F959E"/>
+<polyline points="628,293 662,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="662,287 672,293 662,299" fill="#8F959E"/>
+<polyline points="947,293 981,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="981,287 991,293 981,299" fill="#8F959E"/>
+<text x="40" y="428" font-size="12" fill="#646A73" data-role="source">来源：MDN PerformanceResourceTiming、Timing-Allow-Origin、Server-Timing、RFC 9211</text>
+</svg>

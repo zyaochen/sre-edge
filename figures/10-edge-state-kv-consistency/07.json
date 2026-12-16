@@ -1,0 +1,38 @@
+{
+  "type": "bars",
+  "title": "压缩收敛 TTL 从 60 s 至 30 s 可将灰度漂移请求减半至 150 万次",
+  "subtitle": "100k QPS 站点通过边缘 KV 推送 Feature Flag 变更时，收敛期内命中旧值请求数对比",
+  "unit": " 万次",
+  "series": [
+    {
+      "name": "收敛窗口总请求数",
+      "tone": "base"
+    },
+    {
+      "name": "窗口内命中旧版本请求数",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "默认 60 s KV 收敛窗口",
+      "values": [
+        600,
+        300
+      ]
+    },
+    {
+      "label": "最低 30 s cacheTtl 窗口",
+      "values": [
+        300,
+        150
+      ]
+    }
+  ],
+  "callout": {
+    "label": "消除单用户横跳",
+    "text": "仅靠缩短 KV TTL 仍无法完全消除跨 POP 漂移；应配合会话粘滞 Cookie（Session Pinning）或 D1 Bookmark 锁住单用户体验。",
+    "tone": "main"
+  },
+  "source": "来源：Cloudflare KV minimum cacheTtl (30 s) 文档与 calc/10.py 算例 5"
+}

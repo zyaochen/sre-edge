@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "非幂等写请求端侧安全重试闭环：客户端 Idempotency-Key 与服务端指纹校验",
+  "subtitle": "支付、下单与发券类 POST 请求缺幂等键就贸然重试，会把网络超时直接酿成重复扣款资损",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "端侧生成并持久化幂等键",
+      "lines": [
+        "用户点击提交时生成 UUIDv4 Idempotency-Key",
+        "绑定本次表单草稿持久化，重试绝不重新生成"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "弱网超时后携带原键重发",
+      "lines": [
+        "仅对读写超时/连接重置/408/429/502/503/504 触发受控退避重发",
+        "请求头附带同一 Idempotency-Key 直达写网关"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "服务端原子锁键与指纹比对",
+      "lines": [
+        "校验键是否已处理，并比对请求体参数哈希",
+        "若同键却改金额/商品，返回 422 拒绝误用"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "原样重放缓存结果或 409",
+      "lines": [
+        "已落库事务直接重放原响应体，零重复扣款",
+        "仍在处理中返回 409 Conflict 避免并发竞态"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "重试前提",
+    "text": "没有端到端 Idempotency-Key 与服务端原子去重存储的 POST 写接口，客户端必须严格禁用自动重试。",
+    "tone": "risk"
+  },
+  "source": "来源：RFC 9110 §9.2.2、draft-ietf-httpapi-idempotency-key-header、Stripe Idempotent Requests Docs"
+}

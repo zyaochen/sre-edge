@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "主流商业边缘计算平台的沙箱内核、配额上限与适用边界对照",
+  "subtitle": "Cloudflare Workers、Fastly Compute 与 AWS CloudFront Functions / Lambda@Edge 对比",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✓",
+      "title": "Cloudflare Workers",
+      "subtitle": "V8 Isolate（workerd 开源）",
+      "tone": "base",
+      "rows": [
+        [
+          "内存配额",
+          "128 MB / Isolate"
+        ],
+        [
+          "CPU 上限",
+          "Free 10 ms / Paid 默认 30 s"
+        ],
+        [
+          "子请求上限",
+          "Free 50 / Paid 10,000"
+        ],
+        [
+          "并发出站",
+          "6 simultaneous connections"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "Fastly Compute",
+      "subtitle": "WebAssembly（Wasmtime）",
+      "tone": "base",
+      "rows": [
+        [
+          "隔离粒度",
+          "每请求独立 Wasm 线性内存"
+        ],
+        [
+          "语言生态",
+          "Rust / JS / Go 编译为 Wasm"
+        ],
+        [
+          "系统边界",
+          "WASI 能力最小授权"
+        ],
+        [
+          "安全优势",
+          "无跨请求全局状态串扰"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "△",
+      "title": "AWS 边缘两档分工",
+      "subtitle": "CF Functions vs Lambda@Edge",
+      "tone": "base",
+      "rows": [
+        [
+          "CF Functions",
+          "2 MB 内存 / 10 KB 代码"
+        ],
+        [
+          "外部调用",
+          "最多 1 次网络调用（1 s 超时）"
+        ],
+        [
+          "Lambda@Edge",
+          "完整 Node/Python 重逻辑"
+        ],
+        [
+          "选型准则",
+          "头改写用前者，重聚合用后者"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：Cloudflare Workers Limits、Fastly Compute Docs、AWS CloudFront Quotas (2026)"
+}

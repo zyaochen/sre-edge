@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 474" width="1200" height="474">
+<rect x="0" y="0" width="1200" height="474" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三活 40/35/25 配比把单商逃逸当月账单增幅从 128% 压至 64%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">1,000 Gbps 峰值业务在不同多商保底配比下的月度稳态费用、故障月溢出与年度账单（示意单价）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">成本算术：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">按保底 $2.0/Mbps、突发 $3.2/Mbps（1.6×）与年 1 次逃逸月计，双活 50/50 比 80/20 故障月少花 96 万美元，三活再省 32 万。</text>
+<rect x="40" y="198" width="1120" height="212" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="368" width="1118" height="41" rx="11" fill="#F0FBEF"/>
+<rect x="41" y="368" width="11" height="11" fill="#F0FBEF"/>
+<rect x="1148" y="368" width="11" height="11" fill="#F0FBEF"/>
+<line x1="40" y1="242" x2="1160" y2="242" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="284" x2="1159" y2="284" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="368" x2="1159" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="368" x2="1159" y2="368" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="198" width="1120" height="212" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">分流与保底策略</text>
+<text x="334.9" y="225" font-size="14" fill="#1F2329" font-weight="bold">单商故障突发量</text>
+<text x="602.3" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">稳态月费 (k$)</text>
+<text x="765.4" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">故障月费 (k$)</text>
+<text x="918.1" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">故障月增幅</text>
+<text x="1074.6" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">年度总费 (M$)</text>
+<text x="58" y="267.9" font-size="14" fill="#1F2329">单商 100/0（无逃逸）</text>
+<text x="334.9" y="267.9" font-size="14" fill="#1F2329">无法切走</text>
+<text x="602.3" y="267.9" font-size="14" fill="#1F2329" text-anchor="middle">2,000.0</text>
+<text x="765.4" y="267.9" font-size="14" fill="#1F2329" text-anchor="middle">2,000.0</text>
+<text x="918.1" y="267.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0%</text>
+<text x="1074.6" y="267.9" font-size="14" fill="#1F2329" text-anchor="middle">24.000</text>
+<text x="58" y="309.9" font-size="14" fill="#1F2329">主备 80/20（800/200 G）</text>
+<text x="334.9" y="309.9" font-size="14" fill="#1F2329">+800.0 Gbps</text>
+<text x="602.3" y="309.9" font-size="14" fill="#1F2329" text-anchor="middle">2,000.0</text>
+<text x="765.4" y="309.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">4,560.0</text>
+<text x="918.1" y="309.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">+128.0%</text>
+<text x="1074.6" y="309.9" font-size="14" fill="#1F2329" text-anchor="middle">26.560</text>
+<text x="58" y="351.9" font-size="14" fill="#1F2329">双活 50/50（500/500 G）</text>
+<text x="334.9" y="351.9" font-size="14" fill="#1F2329">+500.0 Gbps</text>
+<text x="602.3" y="351.9" font-size="14" fill="#1F2329" text-anchor="middle">2,000.0</text>
+<text x="765.4" y="351.9" font-size="14" fill="#1F2329" text-anchor="middle">3,600.0</text>
+<text x="918.1" y="351.9" font-size="14" fill="#1F2329" text-anchor="middle">+80.0%</text>
+<text x="1074.6" y="351.9" font-size="14" fill="#1F2329" text-anchor="middle">25.600</text>
+<text x="58" y="393.9" font-size="14" fill="#2EA121" font-weight="bold">三活 40/35/25（推荐）</text>
+<text x="334.9" y="393.9" font-size="14" fill="#2EA121" font-weight="bold">+400.0 Gbps 分摊</text>
+<text x="602.3" y="393.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">2,000.0</text>
+<text x="765.4" y="393.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">3,280.0</text>
+<text x="918.1" y="393.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">+64.0%</text>
+<text x="1074.6" y="393.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">25.280</text>
+<text x="40" y="450" font-size="12" fill="#646A73" data-role="source">来源：calc/03.py 算例 5（总峰值 1,000 Gbps，1 Gbps = 1,000 Mbps）</text>
+</svg>

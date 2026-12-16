@@ -1,0 +1,45 @@
+{
+  "type": "flow",
+  "title": "边缘计算需依次过冷启动预热、CPU/内存预算与循环熔断四道关",
+  "subtitle": "请求进入多租户 V8 Isolate / Wasm 边缘沙箱时的执行生命周期与保护护栏",
+  "steps": [
+    {
+      "title": "① 沙箱按需唤醒",
+      "lines": [
+        "TLS 握手阶段按 SNI 预热",
+        "毫秒/亚毫秒实例化隔离"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "② CPU 与墙钟分计",
+      "lines": [
+        "I/O 等待不计入 CPU 配额",
+        "大载荷改走流式防超限"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "③ 出站并发与跳数",
+      "lines": [
+        "尊重 6 并发出站连接上限",
+        "显式校验跳数阻断自循环"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "④ 多租户安全边界",
+      "lines": [
+        "V8 Sandbox / Wasm 护栏页",
+        "Spectre 时钟冻结与隔离"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "callout": {
+    "label": "核心约束",
+    "text": "边缘沙箱省掉内核启动与多倍内存，但换来严格的 128 MB 内存红线、CPU 预算与同进程 Spectre 隔离挑战。",
+    "tone": "main"
+  },
+  "source": "来源：Cloudflare Workers Docs、Fastly Compute Docs、Wasmtime Security 与 Firecracker (NSDI 2020)"
+}

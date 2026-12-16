@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 626" width="1200" height="626">
+<rect x="0" y="0" width="1200" height="626" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">10 万台手机同步退避峰值达 1,000 k req/s，Full Jitter 第 4 轮压至 25 k</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">base=0.5 s、cap=8.0 s；无抖动同步脉冲按 100 ms 汇聚窗计，Full Jitter 均匀铺展在 [0, base×2^k]</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">波峰削平 40 倍：</text>
+<text x="196.8" y="155.9" font-size="14" fill="#1F2329">纯指数退避只拉长了波峰之间的间隔，没有降低波峰高度；Full Jitter 把同步海啸打散为平滑水流，第 4 轮波峰压低 40 倍。</text>
+<rect x="237" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="255" y="211" font-size="13" fill="#646A73">无抖动同步脉冲（100 ms 窗）</text>
+<rect x="474.2" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="492.2" y="211" font-size="13" fill="#646A73">Equal Jitter 峰值速率</text>
+<rect x="662.1" y="200" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="680.1" y="211" font-size="13" fill="#646A73">Full Jitter 均摊速率</text>
+<text x="223" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">第 1 轮重试（上限 0.5 s）</text>
+<rect x="237" y="230" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="230" width="791.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1036.7" y="244.5" font-size="13" fill="#646A73">1,000 k req/s</text>
+<rect x="237" y="254" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="254" width="316.7" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="561.7" y="268.5" font-size="13" fill="#646A73">400 k req/s</text>
+<rect x="237" y="278" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="278" width="158.3" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="403.4" y="292.5" font-size="13" fill="#646A73">200 k req/s</text>
+<text x="223" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">第 2 轮重试（上限 1.0 s）</text>
+<rect x="237" y="318" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="318" width="791.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1036.7" y="332.5" font-size="13" fill="#646A73">1,000 k req/s</text>
+<rect x="237" y="342" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="342" width="158.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="403.4" y="356.5" font-size="13" fill="#646A73">200 k req/s</text>
+<rect x="237" y="366" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="366" width="79.2" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="324.2" y="380.5" font-size="13" fill="#646A73">100 k req/s</text>
+<text x="223" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">第 3 轮重试（上限 2.0 s）</text>
+<rect x="237" y="406" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="406" width="791.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1036.7" y="420.5" font-size="13" fill="#646A73">1,000 k req/s</text>
+<rect x="237" y="430" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="430" width="79.2" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="324.2" y="444.5" font-size="13" fill="#646A73">100 k req/s</text>
+<rect x="237" y="454" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="454" width="39.6" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="284.6" y="468.5" font-size="13" fill="#646A73">50 k req/s</text>
+<text x="223" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">第 4 轮重试（上限 4.0 s）</text>
+<rect x="237" y="494" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="494" width="791.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1036.7" y="508.5" font-size="13" fill="#646A73">1,000 k req/s</text>
+<rect x="237" y="518" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="518" width="39.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="284.6" y="532.5" font-size="13" fill="#646A73">50 k req/s</text>
+<rect x="237" y="542" width="923" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="237" y="542" width="19.8" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="264.8" y="556.5" font-size="13" fill="#646A73">25 k req/s</text>
+<text x="40" y="602" font-size="12" fill="#646A73" data-role="source">来源：calc/14.py 算例 2、Marc Brooker (AWS Blog 2015) Exponential Backoff and Jitter</text>
+</svg>

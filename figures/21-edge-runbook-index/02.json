@@ -1,0 +1,40 @@
+{
+  "type": "table",
+  "title": "四类边缘高频现场（P0 止血 / 上线评审 / 成本审计 / 季度演练）反查矩阵",
+  "subtitle": "30 秒内按现场角色定位最先执行的 Runbook 章节与验收红线",
+  "columns": [
+    "现场任务场景",
+    "30 秒优先切入篇目",
+    "关键硬指标红线",
+    "必跑校验脚本"
+  ],
+  "rows": [
+    [
+      "P0 全球接入/回源雪崩止血",
+      "EDGE-02 / 03 / 07 / 20",
+      "DNS TTL<=60s、源站 QPS<85%、stale-if-error",
+      "dns_ttl_drain / pop_spill"
+    ],
+    [
+      "新业务/大促边缘上线评审",
+      "EDGE-04 / 05 / 06 / 11 / 14",
+      "Origin Shield、Cache Key 白名单、退避限流",
+      "origin_amp / retry_amp"
+    ],
+    [
+      "月度边缘成本与日志 FinOps",
+      "EDGE-18 / 19 / 12",
+      "95 削顶 30h 预警、零出口冷仓、Zstd 分层",
+      "billing_95th / log_egress_cost"
+    ],
+    [
+      "季度 Game Day 混沌逃逸演练",
+      "EDGE-01 / 15 / 17 / 20",
+      "单 POP<=60% 水位、2% 金丝雀 + 30s 止损",
+      "chaos_budget / rum_bias"
+    ]
+  ],
+  "highlight_row": 0,
+  "tone": "contrast",
+  "source": "来源：《SRE-Edge》EDGE-01..20 Runbook 交叉分类索引"
+}

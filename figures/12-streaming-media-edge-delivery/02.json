@@ -1,0 +1,44 @@
+{
+  "type": "bars",
+  "title": "直播切片从 6 s 压至 0.25 s 时，百万观众边缘总 QPS 扩大 24 倍至 8.0 M",
+  "subtitle": "每切片周期 1 次清单刷新 + 1 次分片拉取；缓冲延迟按 4×切片时长从 24 s 压至 1 s",
+  "unit": " M req/s",
+  "series": [
+    {
+      "name": "100 万同时在线观众",
+      "tone": "main"
+    },
+    {
+      "name": "200 万同时在线观众",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "传统 HLS 6.0 s（延迟 24 s）",
+      "values": [0.333, 0.667]
+    },
+    {
+      "label": "短切片 2.0 s（延迟 8 s）",
+      "values": [1.0, 2.0]
+    },
+    {
+      "label": "LL-HLS 1.0 s（延迟 4 s）",
+      "values": [2.0, 4.0]
+    },
+    {
+      "label": "LL-HLS 0.5 s（延迟 2 s）",
+      "values": [4.0, 8.0]
+    },
+    {
+      "label": "LL-HLS 0.25 s（延迟 1 s）",
+      "values": [8.0, 16.0]
+    }
+  ],
+  "callout": {
+    "label": "延迟与 QPS 铁律",
+    "text": "Apple HLS 规范建议 Part Target 设为 1.0 s 且不低于客户端 P95 RTT；盲目压到 0.25 s 会把边缘控制面 QPS 推高 24 倍。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/12.py 算例 1、Apple HLS Authoring Specification §7.5 & §14.2–14.3"
+}

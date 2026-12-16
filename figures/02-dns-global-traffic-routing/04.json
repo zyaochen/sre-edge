@@ -1,0 +1,51 @@
+{
+  "type": "flow",
+  "title": "无 ECS 的公共 DoH 经枢纽出口令权威误判用户位置",
+  "subtitle": "40% 流量走 4 枢纽公共 DoH 且不透传 ECS 时，权威按枢纽出口定位导致 30.00% 跨区错配",
+  "source": "来源：RFC 7871/8484 与本篇 calc/02.py 算例 3",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "终端发起 DoH",
+      "lines": [
+        "复用 TCP/443",
+        "绕过本地 ISP 解析"
+      ],
+      "metric": "40%",
+      "tone": "base"
+    },
+    {
+      "title": "公共递归枢纽",
+      "lines": [
+        "4 座枢纽覆盖 16 区",
+        "不附带 ECS (/0)"
+      ],
+      "metric": "3/4 跨区",
+      "tone": "risk",
+      "emph": true
+    },
+    {
+      "title": "权威 GeoDNS",
+      "lines": [
+        "按枢纽出口 IP 映射",
+        "返回远端 POP 地址"
+      ],
+      "metric": "30.00%",
+      "tone": "contrast"
+    },
+    {
+      "title": "接入远端 POP",
+      "lines": [
+        "跨城绕行拉长链路",
+        "全球均值 RTT 抬升"
+      ],
+      "metric": "+12.60 ms",
+      "tone": "risk"
+    }
+  ],
+  "labels": [
+    "HTTPS 加密",
+    "无源子网查询",
+    "次优 A/AAAA"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "type": "compare",
+  "title": "三种多 CDN 调度面在收敛速度、改造成本与故障隔离间权衡",
+  "subtitle": "DNS 层调度、应用层 302/清单调度与端侧多域 SDK 兜底的工程边界对比",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✓",
+      "title": "权威 DNS 加权/ARC",
+      "subtitle": "CNAME/ALIAS 动态改写权重",
+      "tone": "base",
+      "verdict": "零端改造，受 TTL 约束",
+      "rows": [
+        ["P95 RTO", "135–255 s"],
+        ["覆盖范围", "所有协议与浏览器"],
+        ["切换粒度", "按递归解析器/地区"],
+        ["盲区", "ISP TTL 钳制残留"]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "HTTP 302 / 清单调度",
+      "subtitle": "调度网关返回最优商 URL",
+      "tone": "main",
+      "primary": true,
+      "verdict": "适合音视频与大文件分发",
+      "rows": [
+        ["P95 RTO", "约 45 s"],
+        ["覆盖范围", "HLS/DASH/下载业务"],
+        ["切换粒度", "单会话/单分片级"],
+        ["盲区", "调度网关成新单点"]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "端侧 SDK 多域兜底",
+      "subtitle": "App 内置主备域名与熔断",
+      "tone": "base",
+      "verdict": "秒级逃逸，需强版本治理",
+      "rows": [
+        ["P95 RTO", "约 8.5 s"],
+        ["覆盖范围", "自有移动端/桌面端"],
+        ["切换粒度", "单请求超时即切"],
+        ["盲区", "旧版本配置固化风险"]
+      ]
+    }
+  ],
+  "source": "来源：AWS Route 53 ARC、NSDI 2015 C3、SIGCOMM 2015 VDN 与 calc/03.py 算例 4"
+}

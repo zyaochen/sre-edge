@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 471" width="1300" height="471">
+<rect x="0" y="0" width="1300" height="471" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">RFC 9000 §9 QUIC 连接迁移：脱离四元组绑定，用 PATH_CHALLENGE 守住 3× 反放大</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">蜂窝与 Wi-Fi 切换期间原 TLS 密钥与上层 HTTP/3 流状态全程保留，无需重新握手</text>
+<rect x="40" y="128" width="1220" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">服务端前置条件：</text>
+<text x="198.4" y="155.9" font-size="14" fill="#1F2329">在 Anycast 多机集群中，QUIC 连接迁移要求四层负载均衡解析 QUIC CID 路由位（而非仅哈希源 IP:Port），否则新包会落错后端机器。</text>
+<rect x="40" y="198" width="263" height="209" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">端侧接口变化获取新</text>
+<text x="60" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">源IP</text>
+<text x="60" y="295.9" font-size="14" fill="#646A73">走出电梯/大门，手机从 Wi-Fi</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">切至 5G 蜂窝</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">TCP 四元组失效，QUIC 保留会话</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">与 TLS 密钥</text>
+<rect x="359" y="198" width="263" height="209" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="379" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">切用未用过的备选</text>
+<text x="379" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">CID 发包</text>
+<text x="379" y="295.9" font-size="14" fill="#646A73">防跨网隐私关联，客户端切换新</text>
+<text x="379" y="317.9" font-size="14" fill="#646A73">CID 走新网卡</text>
+<text x="379" y="339.9" font-size="14" fill="#646A73">Anycast 边缘按 CID 路由至原会</text>
+<text x="379" y="361.9" font-size="14" fill="#646A73">话后端实例</text>
+<rect x="678" y="198" width="263" height="209" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="698" y="236.1" font-size="16" fill="#1F2329" font-weight="bold">服务端发</text>
+<text x="698" y="261.1" font-size="16" fill="#1F2329" font-weight="bold">PATH_CHALLENGE</text>
+<text x="698" y="286.1" font-size="16" fill="#1F2329" font-weight="bold">验证</text>
+<text x="698" y="314.9" font-size="14" fill="#646A73">验证完成前严格执行 3× 反放大字</text>
+<text x="698" y="336.9" font-size="14" fill="#646A73">节限制</text>
+<text x="698" y="358.9" font-size="14" fill="#646A73">防止攻击者伪造源 IP 借迁移发动</text>
+<text x="698" y="380.9" font-size="14" fill="#646A73">反射放大</text>
+<rect x="997" y="198" width="263" height="209" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="1017" y="236.1" font-size="16" fill="#1F2329" font-weight="bold">回传</text>
+<text x="1017" y="261.1" font-size="16" fill="#1F2329" font-weight="bold">PATH_RESPONSE 恢</text>
+<text x="1017" y="286.1" font-size="16" fill="#1F2329" font-weight="bold">复满速</text>
+<text x="1017" y="314.9" font-size="14" fill="#646A73">新路径双向可达确认后解除 3×</text>
+<text x="1017" y="336.9" font-size="14" fill="#646A73">限额</text>
+<text x="1017" y="358.9" font-size="14" fill="#646A73">重置拥塞窗口适应新链路，</text>
+<text x="1017" y="380.9" font-size="14" fill="#646A73">HTTP/3 流无缝续传</text>
+<polyline points="309,302.5 343,302.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="343,296.5 353,302.5 343,308.5" fill="#8F959E"/>
+<polyline points="628,302.5 662,302.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="662,296.5 672,302.5 662,308.5" fill="#8F959E"/>
+<polyline points="947,302.5 981,302.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="981,296.5 991,302.5 981,308.5" fill="#8F959E"/>
+<text x="40" y="447" font-size="12" fill="#646A73" data-role="source">来源：RFC 9000 §9 Connection Migration、Google QUICHE / Meta mvfst</text>
+</svg>

@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "2019-07-02 全球 WAF ReDoS 事故因果链：一条未灰度正则 3 分钟打满全网 POP CPU",
+  "subtitle": "安全规则变更若缺少静态复杂度门禁与金丝雀影子验证，破坏半径等同全网路由故障",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "13:42 UTC 规则自动化下发",
+      "lines": [
+        "XSS 规则（simulate 模式）含相邻通配 .*(?:.*=.*)",
+        "未触发复杂度拦截，直接全量推送全球边缘"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3 分钟内全网 CPU 冲至 100%",
+      "lines": [
+        "即便在影子模式仍同步执行正则触发回溯自旋",
+        "所有 POP 工作线程被 WAF 同步路径占满"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "全球 HTTP 502 持续 27 分钟",
+      "lines": [
+        "全网接入损失约 80% 流量至 14:07 触发熔断",
+        "14:09 UTC 全球恢复，防护面沦为最大单点"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "根治：线性引擎 + 跨 POP 灰度",
+      "lines": [
+        "淘汰回溯正则改用线性时间自动机引擎",
+        "CI 复杂度门禁 + 分阶段灰度 + 独立逃生控制面"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "变更等价原则",
+    "text": "边缘 WAF 规则热更新直接运行在每条生产请求的同步热路径上，其发布门禁与金丝雀回滚要求应与核心代码发布完全同级。",
+    "tone": "main"
+  },
+  "source": "来源：Cloudflare Blog (2019-07-12) Details of the Cloudflare outage on July 2, 2019"
+}

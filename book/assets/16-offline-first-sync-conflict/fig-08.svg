@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 530" width="1200" height="530">
+<rect x="0" y="0" width="1200" height="530" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">CRDT 20 万次编辑元数据膨胀 313 倍至 6,270 KiB，快照压缩压回 26 KiB</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/16.py 算例 5（有效正文 20 KiB，单次字符操作墓碑元数据 32 B，定期快照 GC 压缩削减 99.6%）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">定期压缩防 OOM：</text>
+<text x="211.9" y="155.9" font-size="14" fill="#1F2329">CRDT 并非零成本魔法：长期高频编辑的文档若不做服务端协调的快照截断（Compaction），手机首屏加载与内存解码将被墓碑拖垮。</text>
+<rect x="277.9" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="295.9" y="211" font-size="13" fill="#646A73">未压缩 CRDT 历史与墓碑体积</text>
+<rect x="506.9" y="200" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="524.9" y="211" font-size="13" fill="#646A73">定期快照 GC 压缩后体积</text>
+<text x="263.9" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">累计 1,000 次编辑（2.6×）</text>
+<rect x="277.9" y="230" width="882.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.9" y="230" width="6.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="292.3" y="244.5" font-size="13" fill="#646A73">51.25KiB</text>
+<rect x="277.9" y="254" width="882.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.9" y="254" width="4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="289.9" y="268.5" font-size="13" fill="#646A73">26KiB</text>
+<text x="263.9" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">累计 10,000 次编辑（16.6×）</text>
+<rect x="277.9" y="294" width="882.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.9" y="294" width="41.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="327.3" y="308.5" font-size="13" fill="#646A73">332.5KiB</text>
+<rect x="277.9" y="318" width="882.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.9" y="318" width="4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="289.9" y="332.5" font-size="13" fill="#646A73">26KiB</text>
+<text x="263.9" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">累计 50,000 次编辑（79.1×）</text>
+<rect x="277.9" y="358" width="882.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.9" y="358" width="196.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="482.7" y="372.5" font-size="13" fill="#646A73">1582.5KiB</text>
+<rect x="277.9" y="382" width="882.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.9" y="382" width="4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="289.9" y="396.5" font-size="13" fill="#646A73">26KiB</text>
+<text x="263.9" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">累计 200,000 次编辑（313.5×）</text>
+<rect x="277.9" y="422" width="882.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.9" y="422" width="779.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1065.5" y="436.5" font-size="13" fill="#646A73">6,270KiB</text>
+<rect x="277.9" y="446" width="882.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.9" y="446" width="4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="289.9" y="460.5" font-size="13" fill="#646A73">26KiB</text>
+<text x="40" y="506" font-size="12" fill="#646A73" data-role="source">来源：calc/16.py 算例 5、Yjs Document Compaction、Automerge Binary Format</text>
+</svg>

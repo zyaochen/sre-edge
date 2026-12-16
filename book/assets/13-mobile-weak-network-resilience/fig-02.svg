@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 466" width="1200" height="466">
+<rect x="0" y="0" width="1200" height="466" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">Wi-Fi 切 5G 黑洞下，QUIC 连接迁移 240 ms 恢复，较被动 TCP 快 63 倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">新路径 5G RTT=40 ms、DNS=30 ms；对比切换感知/超时等待与端到端首包恢复总耗时</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">真正元凶是死等：</text>
+<text x="198.4" y="155.9" font-size="14" fill="#1F2329">传统 TCP 断流 15.15 s 中，99% 的时间都浪费在被动等待四轮指数退避 RTO 上，而非新链路握手本身。</text>
+<rect x="337.8" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="355.8" y="211" font-size="13" fill="#646A73">死链等待 / 切换感知耗时</text>
+<rect x="539.5" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="557.5" y="211" font-size="13" fill="#646A73">端到端总恢复耗时</text>
+<text x="323.8" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">传统 TCP/H2（等 4 轮 RTO 退避）</text>
+<rect x="337.8" y="230" width="822.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="337.8" y="230" width="709.7" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="1055.5" y="244.5" font-size="13" fill="#646A73">15,000 ms</text>
+<rect x="337.8" y="254" width="822.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="337.8" y="254" width="716.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1062.6" y="268.5" font-size="13" fill="#646A73">15,150 ms</text>
+<text x="323.8" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">TCP/H2 + OS 路径回调废旧池</text>
+<rect x="337.8" y="294" width="822.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="337.8" y="294" width="47.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="393.2" y="308.5" font-size="13" fill="#646A73">1,000 ms</text>
+<rect x="337.8" y="318" width="822.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="337.8" y="318" width="54.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="400.3" y="332.5" font-size="13" fill="#646A73">1,150 ms</text>
+<text x="323.8" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">QUIC/H3 连接迁移（切新 CID 复用密钥）</text>
+<rect x="337.8" y="358" width="822.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="337.8" y="358" width="9.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="355.3" y="372.5" font-size="13" fill="#646A73">200 ms</text>
+<rect x="337.8" y="382" width="822.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="337.8" y="382" width="11.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="357.2" y="396.5" font-size="13" fill="#646A73">240 ms</text>
+<text x="40" y="442" font-size="12" fill="#646A73" data-role="source">来源：calc/13.py 算例 1、RFC 9000 §9、RFC 9293</text>
+</svg>

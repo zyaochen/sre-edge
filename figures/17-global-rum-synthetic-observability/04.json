@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "LCP 四段精准归因：同样 3.3–3.6 s 慢页，根因可差在 TTFB 60% 或前端 74%",
+  "subtitle": "按 calc/17.py 算例 3（依据 web.dev 四段拆解：TTFB、资源加载延迟、下载耗时与元素渲染延迟）",
+  "unit": "ms",
+  "series": [
+    {
+      "name": "TTFB（网络+边缘+源站）",
+      "tone": "main"
+    },
+    {
+      "name": "加载延迟 + 渲染延迟（前端阻塞）",
+      "tone": "risk"
+    },
+    {
+      "name": "资源下载耗时（带宽/体积）",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "健康达标站点（1,750 ms）",
+      "values": [
+        550.0,
+        380.0,
+        820.0
+      ]
+    },
+    {
+      "label": "边缘回源穿透站点（3,250 ms）",
+      "values": [
+        1950.0,
+        450.0,
+        850.0
+      ]
+    },
+    {
+      "label": "前端 JS 阻塞站点（3,600 ms）",
+      "values": [
+        350.0,
+        2650.0,
+        600.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "终结边缘与前端互甩锅",
+    "text": "结合 PerformanceNavigationTiming、Timing-Allow-Origin 与 Server-Timing，可把每一毫秒精确归属到 DNS、TLS、边缘、源站或前端主线程。",
+    "tone": "good"
+  },
+  "source": "来源：calc/17.py 算例 3、web.dev Optimize LCP、W3C Server Timing、MDN Timing-Allow-Origin"
+}

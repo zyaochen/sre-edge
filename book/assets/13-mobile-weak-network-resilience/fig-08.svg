@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 530" width="1200" height="530">
+<rect x="0" y="0" width="1200" height="530" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">500 kbps 弱网下载 200 KB JSON，裁剪与压缩把总耗时从 3.6 s 压至 0.72 s</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/13.py 算例 5（RTT = 200 ms，含 2-RTT = 400 ms 握手）；对比纯传输耗时与端到端总耗时</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">5 倍弱网提速：</text>
+<text x="180.8" y="155.9" font-size="14" fill="#1F2329">带宽跌破 1 Mbps 后，协议层多省 1 个 RTT 的收益远不及把臃肿的 200 KB 聚合 JSON 瘦身并压至 20 KB。</text>
+<rect x="316.8" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="334.8" y="211" font-size="13" fill="#646A73">纯弱网带宽传输耗时</text>
+<rect x="488.9" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="506.9" y="211" font-size="13" fill="#646A73">含 2-RTT 握手总耗时</text>
+<text x="302.8" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">未压缩 JSON（200.0 KB）</text>
+<rect x="316.8" y="230" width="843.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="316.8" y="230" width="655.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="980.7" y="244.5" font-size="13" fill="#646A73">3,200 ms</text>
+<rect x="316.8" y="254" width="843.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="316.8" y="254" width="737.8" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="1062.6" y="268.5" font-size="13" fill="#646A73">3,600 ms</text>
+<text x="302.8" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">gzip 压缩 3.5×（57.1 KB）</text>
+<rect x="316.8" y="294" width="843.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="316.8" y="294" width="187.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="512.2" y="308.5" font-size="13" fill="#646A73">914.3 ms</text>
+<rect x="316.8" y="318" width="843.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="316.8" y="318" width="269.4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="594.2" y="332.5" font-size="13" fill="#646A73">1314.3 ms</text>
+<text x="302.8" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">Brotli 压缩 4.5×（44.4 KB）</text>
+<rect x="316.8" y="358" width="843.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="316.8" y="358" width="145.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="470.6" y="372.5" font-size="13" fill="#646A73">711.1 ms</text>
+<rect x="316.8" y="382" width="843.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="316.8" y="382" width="227.7" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="552.6" y="396.5" font-size="13" fill="#646A73">1111.1 ms</text>
+<text x="302.8" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">裁剪 + Protobuf + Brotli（20.0 KB）</text>
+<rect x="316.8" y="422" width="843.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="316.8" y="422" width="65.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="390.4" y="436.5" font-size="13" fill="#646A73">320 ms</text>
+<rect x="316.8" y="446" width="843.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="316.8" y="446" width="147.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="472.4" y="460.5" font-size="13" fill="#646A73">720 ms</text>
+<text x="40" y="506" font-size="12" fill="#646A73" data-role="source">来源：calc/13.py 算例 5、RFC 7932 Brotli</text>
+</svg>

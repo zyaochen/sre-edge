@@ -1,0 +1,44 @@
+{
+  "type": "bars",
+  "title": "20 POP 分布式攻击下异步固定窗口限流漏放达 40 倍，预分片滑动窗口稳在 1.25 倍",
+  "subtitle": "目标全局限速 100 req/s；对比异步固定窗口跨秒边界脉冲、异步本地单窗与预分片滑动窗口（200 ms 同步）",
+  "unit": " req/s",
+  "series": [
+    {
+      "name": "异步固定窗口边界峰值",
+      "tone": "risk"
+    },
+    {
+      "name": "异步独立本地单窗放行",
+      "tone": "contrast"
+    },
+    {
+      "name": "预分片 + 滑动窗口",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "跨 5 POP 攻击",
+      "values": [1000, 500, 125]
+    },
+    {
+      "label": "跨 10 POP 攻击",
+      "values": [2000, 1000, 125]
+    },
+    {
+      "label": "跨 20 POP 攻击",
+      "values": [4000, 2000, 125]
+    },
+    {
+      "label": "跨 50 POP 攻击",
+      "values": [10000, 5000, 125]
+    }
+  ],
+  "callout": {
+    "label": "凭据填充重灾区",
+    "text": "攻击者使用住宅代理分散在 50 个 POP 发起低速高频登录试探时，未做全局聚合的本地限速会漏放 50–100 倍，瞬间击穿认证数据库。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/11.py 算例 5、Cloudflare Rate Limiting Rules Docs"
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">直播切片从 6 s 压至 0.25 s 时，百万观众边缘总 QPS 扩大 24 倍至 8.0 M</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">每切片周期 1 次清单刷新 + 1 次分片拉取；缓冲延迟按 4×切片时长从 24 s 压至 1 s</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">延迟与 QPS 铁律：</text>
+<text x="211.7" y="155.9" font-size="14" fill="#1F2329">Apple HLS 规范建议 Part Target 设为 1.0 s 且不低于客户端 P95 RTT；盲目压到 0.25 s 会把边缘控制面 QPS 推高 24 倍。</text>
+<rect x="256.4" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="274.4" y="211" font-size="13" fill="#646A73">100 万同时在线观众</text>
+<rect x="428.1" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="446.1" y="211" font-size="13" fill="#646A73">200 万同时在线观众</text>
+<text x="242.4" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">传统 HLS 6.0 s（延迟 24 s）</text>
+<rect x="256.4" y="230" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="230" width="15.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="280.3" y="244.5" font-size="13" fill="#646A73">0.333 M req/s</text>
+<rect x="256.4" y="254" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="254" width="31.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="296.3" y="268.5" font-size="13" fill="#646A73">0.667 M req/s</text>
+<text x="242.4" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">短切片 2.0 s（延迟 8 s）</text>
+<rect x="256.4" y="294" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="294" width="47.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="312.2" y="308.5" font-size="13" fill="#646A73">1 M req/s</text>
+<rect x="256.4" y="318" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="318" width="95.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="360" y="332.5" font-size="13" fill="#646A73">2 M req/s</text>
+<text x="242.4" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">LL-HLS 1.0 s（延迟 4 s）</text>
+<rect x="256.4" y="358" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="358" width="95.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="360" y="372.5" font-size="13" fill="#646A73">2 M req/s</text>
+<rect x="256.4" y="382" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="382" width="191.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="455.7" y="396.5" font-size="13" fill="#646A73">4 M req/s</text>
+<text x="242.4" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">LL-HLS 0.5 s（延迟 2 s）</text>
+<rect x="256.4" y="422" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="422" width="191.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="455.7" y="436.5" font-size="13" fill="#646A73">4 M req/s</text>
+<rect x="256.4" y="446" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="446" width="382.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="647" y="460.5" font-size="13" fill="#646A73">8 M req/s</text>
+<text x="242.4" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">LL-HLS 0.25 s（延迟 1 s）</text>
+<rect x="256.4" y="486" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="486" width="382.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="647" y="500.5" font-size="13" fill="#646A73">8 M req/s</text>
+<rect x="256.4" y="510" width="903.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="256.4" y="510" width="765.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1029.6" y="524.5" font-size="13" fill="#646A73">16 M req/s</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：calc/12.py 算例 1、Apple HLS Authoring Specification §7.5 &amp; §14.2–14.3</text>
+</svg>

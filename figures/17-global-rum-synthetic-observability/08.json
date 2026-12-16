@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "区域切片 0.1% 均匀采样误差达 ±1.95% 失明，10% 采样压至 ±0.20%",
+  "subtitle": "按 calc/17.py 算例 5（10 万 PV/h 切片、1.5 KiB/beacon，对比 1% 与 5% 错误率下的 95% CI 半宽）",
+  "unit": "±%（95% CI 半宽）",
+  "series": [
+    {
+      "name": "基线 1.0% 错误率 CI 半宽",
+      "tone": "main"
+    },
+    {
+      "name": "故障 5.0% 错误率 CI 半宽",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "100% 采样（3.43 GiB/d）",
+      "values": [
+        0.06,
+        0.14
+      ]
+    },
+    {
+      "label": "10% 采样（0.34 GiB/d）",
+      "values": [
+        0.2,
+        0.43
+      ]
+    },
+    {
+      "label": "1% 采样（0.03 GiB/d）",
+      "values": [
+        0.62,
+        1.35
+      ]
+    },
+    {
+      "label": "0.1% 采样（0.003 GiB/d）",
+      "values": [
+        1.95,
+        4.27
+      ]
+    }
+  ],
+  "callout": {
+    "label": "分层加权 + 尾部 100% 采样",
+    "text": "超大型主区配 1%–2%、中型核心市场配 5%–10%、中小国家配 25%–100%，同时对所有报错与慢 LCP（> 4 s）执行 100% 尾部采样，兼顾精度与成本。",
+    "tone": "good"
+  },
+  "source": "来源：calc/17.py 算例 5、Datadog RUM Sampling、Cloudflare Web Analytics"
+}

@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "长尾旧版本安全演进与下线四步闭环：Expand-Contract 到 426 强更",
+  "subtitle": "用协议级向前/向后兼容承载日常迭代，用标准 HTTP 生命周期头平滑引导最后 1% 旧端退场",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "1. Expand（只增不改）",
+      "lines": [
+        "新增可选字段，严禁复用已删 tag",
+        "旧端自动忽略未知字段防解析崩溃"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. Dual-Write（双写过渡）",
+      "lines": [
+        "服务端同时读写新旧字段或双版本路径",
+        "覆盖 12–18 个月长尾客户端自然衰减"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3. Deprecation & Sunset",
+      "lines": [
+        "边缘按版本下发 RFC 9745 / 8594 头",
+        "端侧弹窗柔和引导升级，监控旧端水位"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "4. 426 强更与 Contract",
+      "lines": [
+        "长尾跌破阈值或遇高危漏洞返 426",
+        "清零旧版流量后再安全清理历史字段"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "高危红线",
+    "text": "切勿在未做客户端版本监控的情况下直接修改 JSON 字段类型（如 int 改 string）或复用 Protobuf 已废弃字段编号。",
+    "tone": "risk"
+  },
+  "source": "来源：Protocol Buffers Do's and Don'ts、GraphQL Versioning、RFC 9745、RFC 8594、RFC 9110 §15.5.22"
+}

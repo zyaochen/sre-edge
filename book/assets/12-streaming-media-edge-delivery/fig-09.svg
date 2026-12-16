@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 678" width="1200" height="678">
+<rect x="0" y="0" width="1200" height="678" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">流媒体与大文件边缘分发上线前六项架构门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">阻断非对齐切换黑屏、双封装缓存碎片、Slice 退化全量回源、ABR 震荡与直播打包机雪崩</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">高并发铁律：</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">大型体育与电商直播上线前，应以模拟 200 POP 冷启回源压测 Origin Shield 折叠比，并核验分片与清单缓存命中率均高于 99%。</text>
+<rect x="40" y="198" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="552" width="1118" height="61" rx="11" fill="#F0F4FF"/>
+<rect x="41" y="552" width="11" height="11" fill="#F0F4FF"/>
+<rect x="1148" y="552" width="11" height="11" fill="#F0F4FF"/>
+<line x1="40" y1="242" x2="1160" y2="242" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="304" x2="1159" y2="304" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="366" x2="1159" y2="366" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="428" x2="1159" y2="428" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="490" x2="1159" y2="490" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="552" x2="1159" y2="552" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="552" x2="1159" y2="552" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="198" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
+<text x="157.5" y="225" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="477.8" y="225" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="787.9" y="225" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="266.9" font-size="14" fill="#1F2329">切片与</text>
+<text x="58" y="288.9" font-size="14" fill="#1F2329">封装</text>
+<text x="157.5" y="266.9" font-size="14" fill="#1F2329">多码率 IDR 未对齐 +</text>
+<text x="157.5" y="288.9" font-size="14" fill="#1F2329">HLS(TS)/DASH 分离存双份</text>
+<text x="477.8" y="266.9" font-size="14" fill="#1F2329">切码率花屏卡顿，边缘热缓存容量凭</text>
+<text x="477.8" y="288.9" font-size="14" fill="#1F2329">空减半</text>
+<text x="787.9" y="266.9" font-size="14" fill="#1F2329">强制 IDR 对齐、固定 GOP、统一 CMAF</text>
+<text x="787.9" y="288.9" font-size="14" fill="#1F2329">fMP4 封装</text>
+<text x="58" y="328.9" font-size="14" fill="#1F2329">TTL</text>
+<text x="58" y="350.9" font-size="14" fill="#1F2329">分轨</text>
+<text x="157.5" y="328.9" font-size="14" fill="#1F2329">给实时直播 .m3u8/.mpd 与不可变</text>
+<text x="157.5" y="350.9" font-size="14" fill="#1F2329">.m4s 配同一 TTL</text>
+<text x="477.8" y="328.9" font-size="14" fill="#1F2329">清单缓存过久致停更卡死，或分片过</text>
+<text x="477.8" y="350.9" font-size="14" fill="#1F2329">短致回源暴涨</text>
+<text x="787.9" y="328.9" font-size="14" fill="#1F2329">不可变分片设长 TTL + immutable，清单按</text>
+<text x="787.9" y="350.9" font-size="14" fill="#1F2329">0.5×Part 设短 TTL</text>
+<text x="58" y="390.9" font-size="14" fill="#1F2329">LL-HL</text>
+<text x="58" y="412.9" font-size="14" fill="#1F2329">S 底线</text>
+<text x="157.5" y="390.9" font-size="14" fill="#1F2329">忽视地区弱网 RTT 把</text>
+<text x="157.5" y="412.9" font-size="14" fill="#1F2329">PART-TARGET 盲目压至 0.25 s</text>
+<text x="477.8" y="390.9" font-size="14" fill="#1F2329">边缘 QPS 扩大 24 倍且慢网用户连</text>
+<text x="477.8" y="412.9" font-size="14" fill="#1F2329">续错过窗口卡顿</text>
+<text x="787.9" y="390.9" font-size="14" fill="#1F2329">遵循 PART-TARGET ＞= 3×P95 RTT（推</text>
+<text x="787.9" y="412.9" font-size="14" fill="#1F2329">荐 1.0 s）与 3×Hold-Back</text>
+<text x="58" y="452.9" font-size="14" fill="#1F2329">大文件</text>
+<text x="58" y="474.9" font-size="14" fill="#1F2329">切片</text>
+<text x="157.5" y="452.9" font-size="14" fill="#1F2329">未开 Slice 或源站不认 Range；</text>
+<text x="157.5" y="474.9" font-size="14" fill="#1F2329">NGINX 误混用后台更新</text>
+<text x="477.8" y="452.9" font-size="14" fill="#1F2329">单次 4 MB Range 触发 2 GB 全量</text>
+<text x="477.8" y="474.9" font-size="14" fill="#1F2329">回源（512× 放大）</text>
+<text x="787.9" y="452.9" font-size="14" fill="#1F2329">启用 1 MiB 固定 Slice + ETag/If-Range</text>
+<text x="787.9" y="474.9" font-size="14" fill="#1F2329">版本一致校验</text>
+<text x="58" y="514.9" font-size="14" fill="#1F2329">ABR</text>
+<text x="58" y="536.9" font-size="14" fill="#1F2329">稳定</text>
+<text x="157.5" y="514.9" font-size="14" fill="#1F2329">仅靠单分片瞬时速率预测且无升档迟</text>
+<text x="157.5" y="536.9" font-size="14" fill="#1F2329">滞保护</text>
+<text x="477.8" y="514.9" font-size="14" fill="#1F2329">带宽波动时画质锯齿震荡，6 s 缓冲</text>
+<text x="477.8" y="536.9" font-size="14" fill="#1F2329">瞬间抽干卡顿</text>
+<text x="787.9" y="514.9" font-size="14" fill="#1F2329">采用 BOLA/混合缓冲驱动 ABR + 升档迟滞</text>
+<text x="787.9" y="536.9" font-size="14" fill="#1F2329">+ 安全水位</text>
+<text x="58" y="576.9" font-size="14" fill="#245BDB" font-weight="bold">直播</text>
+<text x="58" y="598.9" font-size="14" fill="#245BDB" font-weight="bold">护源</text>
+<text x="157.5" y="576.9" font-size="14" fill="#245BDB" font-weight="bold">未配置边缘请求折叠与 Origin</text>
+<text x="157.5" y="598.9" font-size="14" fill="#245BDB" font-weight="bold">Shield，或透传 _HLS 参数</text>
+<text x="477.8" y="576.9" font-size="14" fill="#245BDB" font-weight="bold">热门赛事 200 POP 并发回源</text>
+<text x="477.8" y="598.9" font-size="14" fill="#245BDB" font-weight="bold">60,000 req/s 打垮打包机</text>
+<text x="787.9" y="576.9" font-size="14" fill="#245BDB" font-weight="bold">强制边缘阻塞折叠 + 双活 Shield + 规范化</text>
+<text x="787.9" y="598.9" font-size="14" fill="#245BDB" font-weight="bold">_HLS 缓存键</text>
+<text x="40" y="654" font-size="12" fill="#646A73" data-role="source">来源：Apple HLS Spec、RFC 8216bis、AWS CloudFront Origin Shield、NGINX/ATS Slice Docs</text>
+</svg>

@@ -1,0 +1,45 @@
+{
+  "type": "table",
+  "title": "50 万终端断网恢复回放风暴：去重批处理加 300 s 抖动把写峰值压降 1,200 倍",
+  "subtitle": "按 calc/16.py 算例 2（每台积压 20 条离线写共 1,000 万条，50% 同实体去重合并 + 批量打包 + Full Jitter）",
+  "columns": [
+    "离线队列回放策略",
+    "总 HTTP 写请求数",
+    "峰值写入口 QPS",
+    "相对直发削峰倍率"
+  ],
+  "rows": [
+    [
+      "逐条无保护直发（5 s 同步排空）",
+      "10,000,000",
+      "2,000,000.0 req/s",
+      "1.0×"
+    ],
+    [
+      "去重合并 + 批量打包（5 s 同步排空）",
+      "500,000",
+      "100,000.0 req/s",
+      "20.0×"
+    ],
+    [
+      "批量打包 + Full Jitter [0, 60 s]",
+      "500,000",
+      "8,333.3 req/s",
+      "240.0×"
+    ],
+    [
+      "批量打包 + Full Jitter [0, 300 s]",
+      "500,000",
+      "1,666.7 req/s",
+      "1,200.0×"
+    ]
+  ],
+  "highlight_row": 3,
+  "tone": "good",
+  "callout": {
+    "label": "地铁出站海啸",
+    "text": "切忌在网络恢复事件回调里直接遍历 Outbox 并发发包；应先按实体折叠中间修改，再按业务优先级配不同 Full Jitter 窗回放。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/16.py 算例 2、Workbox Background Sync、Android WorkManager、Apple BackgroundTasks"
+}

@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "60 秒收敛窗内单键每 10 秒写 1 次，异地读旧概率即达 99.75%",
+  "subtitle": "最终一致边缘 KV（60 s 缓存收敛窗 + 100 ms 盲写竞争窗）在不同写频下的脏读与写覆盖率",
+  "unit": "%",
+  "series": [
+    {
+      "name": "异地 POP 读旧值概率",
+      "tone": "risk"
+    },
+    {
+      "name": "100 ms 并发盲写覆盖率",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "0.001 写/s（约 17 min/次）",
+      "values": [
+        5.82,
+        0.01
+      ]
+    },
+    {
+      "label": "0.01 写/s（100 s/次）",
+      "values": [
+        45.12,
+        0.1
+      ]
+    },
+    {
+      "label": "0.1 写/s（10 s/次）",
+      "values": [
+        99.75,
+        1.0
+      ]
+    },
+    {
+      "label": "0.5 写/s（2 s/次）",
+      "values": [
+        100.0,
+        4.88
+      ]
+    },
+    {
+      "label": "1.0 写/s（触同键写上限）",
+      "values": [
+        100.0,
+        9.52
+      ]
+    }
+  ],
+  "callout": {
+    "label": "负缓存陷阱",
+    "text": "Cloudflare Workers KV 同键限 1 write/s 且缓存「键不存在」的负结果，新建键在异地同样面临最长 60 s 延迟。",
+    "tone": "risk"
+  },
+  "source": "来源：Cloudflare Workers KV Docs (How KV works / Limits) 与 calc/10.py 算例 2"
+}

@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "流媒体与大文件边缘分发四段主线：切片对齐、统一封装、分块缓存与二级护源",
+  "subtitle": "大带宽业务能否稳守源站与播放卡顿率，取决于切片契约、边缘缓存命中与回源折叠协同",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "编码端 IDR 与时间轴对齐",
+      "lines": [
+        "多码率阶梯强制关键帧边界完全对齐",
+        "统一 CMAF fMP4 消除 TS/DASH 双份副本"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "边缘分片缓存与固定 Slice",
+      "lines": [
+        "不可变分片长 TTL，实时清单短 TTL 控刷新",
+        "大文件启用 1 MiB 固定块切片消除全量回源"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "二级 Origin Shield 与阻塞折叠",
+      "lines": [
+        "边缘合并同序号分片与 LL-HLS 阻塞清单请求",
+        "经双活 Shield 汇聚，把源站 QPS 压低千倍"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "端侧缓冲驱动 ABR 稳态播放",
+      "lines": [
+        "BOLA 等缓冲型算法抑制弱网码率频繁震荡",
+        "LL-HLS 严守 PART-TARGET >= 3×P95 RTT"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "核心权衡",
+    "text": "流媒体边缘工程没有免费午餐：切片越短延迟越低，但边缘 QPS 成倍放大、编码压缩率下降、弱网抗抖动缓冲也同步收窄。",
+    "tone": "contrast"
+  },
+  "source": "来源：RFC 8216、draft-pantos-hls-rfc8216bis、Apple HLS Authoring Spec、AWS CloudFront Docs"
+}

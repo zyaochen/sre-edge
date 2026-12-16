@@ -1,0 +1,40 @@
+{
+  "type": "bars",
+  "title": "断线率 30% 时 100 MiB 整包重试耗 1,146.7 MiB，续传仅 142.9 MiB",
+  "subtitle": "按 calc/13.py 算例 3 精确马尔可夫期望公式：100 MiB 分 10 段，对比整包重传与 tus / HTTP 断点续传",
+  "unit": " MiB",
+  "series": [
+    {
+      "name": "无续传整包重试期望流量",
+      "tone": "risk"
+    },
+    {
+      "name": "tus / HTTP 断点续传期望流量",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "每 10 MiB 断线率 5%（单次成功 59.9%）",
+      "values": [134.04, 105.26]
+    },
+    {
+      "label": "每 10 MiB 断线率 10%（单次成功 34.9%）",
+      "values": [186.80, 111.11]
+    },
+    {
+      "label": "每 10 MiB 断线率 20%（单次成功 10.7%）",
+      "values": [415.66, 125.00]
+    },
+    {
+      "label": "每 10 MiB 断线率 30%（单次成功 2.8%）",
+      "values": [1146.71, 142.86]
+    }
+  ],
+  "callout": {
+    "label": "节省 87.5% 流量",
+    "text": "整包上传失败成本随文件体积呈几何级恶化；在 30% 段断线率下，断点续传将平均流量从 11.47× 压回 1.43×。",
+    "tone": "good"
+  },
+  "source": "来源：calc/13.py 算例 3、tus 1.0.x Protocol、draft-ietf-httpbis-resumable-upload"
+}

@@ -1,0 +1,68 @@
+{
+  "type": "bars",
+  "title": "并行子请求可将 6 路扇出均值压低 82%，超 6 路触发分批翻倍",
+  "subtitle": "边缘 CPU 4 ms、下游均值 35 ms / P99 80 ms、单请求 6 并发出站连接上限下的总耗时",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "串行 await 均值耗时",
+      "tone": "risk"
+    },
+    {
+      "name": "并行 Promise.all 均值耗时",
+      "tone": "main"
+    },
+    {
+      "name": "并行分批 P99 耗时",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "K = 1 子请求（1 批）",
+      "values": [
+        39.0,
+        39.0,
+        84.0
+      ]
+    },
+    {
+      "label": "K = 3 子请求（1 批）",
+      "values": [
+        109.0,
+        39.0,
+        84.0
+      ]
+    },
+    {
+      "label": "K = 6 子请求（1 批上限）",
+      "values": [
+        214.0,
+        39.0,
+        84.0
+      ]
+    },
+    {
+      "label": "K = 12 子请求（拆 2 批）",
+      "values": [
+        424.0,
+        74.0,
+        164.0
+      ]
+    },
+    {
+      "label": "K = 18 子请求（拆 3 批）",
+      "values": [
+        634.0,
+        109.0,
+        244.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "Smart Placement 提示",
+    "text": "当单请求需多次串行往返中心数据库时，应启用 Smart Placement 把函数迁至靠近数据源的节点，避免跨洲多跳 RTT。",
+    "tone": "contrast"
+  },
+  "source": "来源：Cloudflare Workers 6 并发连接上限与 Smart Placement 文档、calc/09.py 算例 3"
+}

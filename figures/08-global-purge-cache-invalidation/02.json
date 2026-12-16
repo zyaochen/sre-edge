@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "仅改动 2% 内容时，Purge All 会把源站回源放大 25 倍",
+  "subtitle": "100k QPS（CHR 96%、稳态回源 4k QPS、80 KiB/对象）下不同失效策略的瞬时回源 QPS",
+  "unit": " QPS",
+  "series": [
+    {
+      "name": "瞬时源站回源峰值",
+      "tone": "risk"
+    },
+    {
+      "name": "稳态基线回源（4,000 QPS）",
+      "tone": "base"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Soft Purge + SWR（2% 变更）",
+      "values": [
+        4020,
+        4000
+      ]
+    },
+    {
+      "label": "Surrogate-Key 硬清（2% 变更）",
+      "values": [
+        5920,
+        4000
+      ]
+    },
+    {
+      "label": "Prefix 前缀硬清（波及 15%）",
+      "values": [
+        18400,
+        4000
+      ]
+    },
+    {
+      "label": "全站 Purge All（100% 冷清）",
+      "values": [
+        100000,
+        4000
+      ]
+    }
+  ],
+  "callout": {
+    "label": "带宽冲击",
+    "text": "Purge All 瞬间将回源带宽从 2.62 Gbps 推升至 65.54 Gbps；采用 Surrogate-Key + Soft Purge + SWR 可削减 95.98% 峰值。",
+    "tone": "contrast"
+  },
+  "source": "来源：Cloudflare Purge Everything 警示、Fastly Soft Purge 文档与 calc/08.py 算例 1"
+}

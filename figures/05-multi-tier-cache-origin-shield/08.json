@@ -1,0 +1,28 @@
+{
+  "type": "table",
+  "title": "100 MiB 对象前 3 MiB 预览下，slice 1 MiB 兼顾零回源浪费与低键数",
+  "subtitle": "客户端仅拉取 100 MiB 大文件前 3 MiB（短视频滑动/拖拽）时五种 Range 分片粒度对比",
+  "columns": [
+    "分片缓存配置",
+    "回源拉取字节",
+    "回源冗余倍数",
+    "3 MiB 子请求数",
+    "单文件缓存键数",
+    "工程评价"
+  ],
+  "rows": [
+    ["整包缓存（无 Slice）", { "text": "100.0 MiB", "tone": "risk" }, { "text": "33.33×", "tone": "risk" }, "1", "1", "出口流量与源站带宽严重浪费"],
+    ["slice 8 MiB", "8.0 MiB", "2.67×", "1", "13", "适合连续大下载、短视频偏粗"],
+    ["slice 2 MiB", "4.0 MiB", "1.33×", "2", "50", "大媒体与长视频折中档"],
+    ["slice 1 MiB（推荐）", { "text": "3.0 MiB", "tone": "good", "bold": true }, { "text": "1.00×", "tone": "good", "bold": true }, "3", "100", "短视频与常规大对象默认基线"],
+    ["slice 256 KiB", "3.0 MiB", "1.00×", { "text": "12", "tone": "contrast" }, { "text": "400", "tone": "contrast" }, "元数据与子请求开销放大 4 倍"]
+  ],
+  "highlight_row": 3,
+  "tone": "good",
+  "callout": {
+    "label": "对齐要点",
+    "text": "NGINX slice 需把 $slice_range 写入 proxy_cache_key 并避免源站返回 Transfer-Encoding: chunked 触发整包回退。",
+    "tone": "main"
+  },
+  "source": "来源：RFC 9110 §14、NGINX ngx_http_slice_module、CloudFront RangeGETs 与 calc/05.py 算例 5"
+}

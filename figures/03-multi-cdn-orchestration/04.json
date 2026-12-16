@@ -1,0 +1,22 @@
+{
+  "type": "bars",
+  "title": "DNS 排空占切换总 RTO 七成，302 与端侧分别压至 45 秒和 8.5 秒",
+  "subtitle": "四种多 CDN 切换架构的 P95 端到端 RTO 四阶段分解（探测 + 决策 + 下发 + 排空）",
+  "unit": " s",
+  "series": [
+    { "name": "探测+决策+下发", "tone": "base" },
+    { "name": "流量排空 (P95)", "tone": "main" }
+  ],
+  "rows": [
+    { "label": "标准 DNS（60s TTL，总 255.0 s）", "values": [75.0, 180.0] },
+    { "label": "ARC + 快速 DNS（30s TTL，总 135.0 s）", "values": [45.0, 90.0] },
+    { "label": "HTTP 302 / 清单调度（总 45.0 s）", "values": [25.0, 20.0] },
+    { "label": "端侧 SDK 多域兜底（总 8.5 s）", "values": [3.5, 5.0] }
+  ],
+  "callout": {
+    "label": "收敛瓶颈",
+    "text": "标准 60s TTL 下排空耗时 180.0 s 占总 RTO（255.0 s）的 70.6%；把探测缩到 1 秒也绕不开递归缓存。",
+    "tone": "contrast"
+  },
+  "source": "来源：AWS Route 53 ARC 文档（集群最大 15 s 共识）与 calc/03.py 算例 4"
+}

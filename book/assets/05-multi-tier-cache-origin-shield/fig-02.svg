@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">命中率从 99% 跌到 80% 看似只降 19 点，源站回源已放大 20 倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">500,000 QPS 总流量下不同 CHR 对应的源站回源 QPS（kQPS）与相对 99% 基线的放大倍数</text>
+<text x="40" y="140" font-size="12" fill="#646A73">源站回源 QPS（kQPS）</text>
+<line x1="79.6" y1="452" x2="791.8" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="392" x2="791.8" y2="392" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="396" font-size="12" fill="#646A73" text-anchor="end">25</text>
+<line x1="79.6" y1="332" x2="791.8" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="336" font-size="12" fill="#646A73" text-anchor="end">50</text>
+<line x1="79.6" y1="272" x2="791.8" y2="272" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="276" font-size="12" fill="#646A73" text-anchor="end">75</text>
+<line x1="79.6" y1="212" x2="791.8" y2="212" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="216" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<line x1="79.6" y1="152" x2="791.8" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">125</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">99.0%</text>
+<text x="257.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">98.0%</text>
+<text x="435.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">95.0%</text>
+<text x="613.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">90.0%</text>
+<text x="791.8" y="474" font-size="12" fill="#646A73" text-anchor="middle">80.0%</text>
+<text x="435.7" y="498" font-size="12" fill="#646A73" text-anchor="middle">边缘请求命中率 CHR</text>
+<polyline points="79.6,440 257.6,428 435.7,392 613.7,332 791.8,212" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="440" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="430" font-size="12" fill="#D83931" font-weight="bold">5kQPS</text>
+<circle cx="257.6" cy="428" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="249.6" y="418" font-size="12" fill="#D83931" font-weight="bold" text-anchor="end">10kQPS</text>
+<circle cx="435.7" cy="392" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="435.7" y="414" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">25kQPS</text>
+<circle cx="613.7" cy="332" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="621.7" y="352" font-size="12" fill="#D83931" font-weight="bold">50kQPS</text>
+<circle cx="791.8" cy="212" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,449.6 257.6,447.2 435.7,440 613.7,428 791.8,404" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="79.6" cy="449.6" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="257.6" cy="447.2" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="435.7" cy="440" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="435.7" y="428" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">5kQPS</text>
+<circle cx="613.7" cy="428" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="613.7" y="416" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">10kQPS</text>
+<circle cx="791.8" cy="404" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="803.8" y="213" font-size="13" fill="#D83931" font-weight="bold">单层边缘直连源站回源 QPS</text>
+<text x="803.8" y="229" font-size="12" fill="#D83931">100kQPS</text>
+<text x="803.8" y="405" font-size="13" fill="#245BDB" font-weight="bold">叠加上层 Origin Shield（额外吸收 80% 穿透）</text>
+<text x="803.8" y="421" font-size="12" fill="#245BDB">20kQPS</text>
+<text x="605.7" y="322" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">90% CHR = 10.0× 放大</text>
+<text x="783.8" y="202" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">80% CHR = 20.0× 放大</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/05.py 算例 1（500,000 QPS，99% 基线回源 5.0 kQPS）</text>
+</svg>

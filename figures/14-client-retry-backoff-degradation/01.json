@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "端侧反雪崩四道闸门：幂等边界、全抖动退避、重试预算与静态首屏兜底",
+  "subtitle": "防止百万台在线手机把一次短暂的边缘抖动放大成持续数小时的自激级联宕机",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "划清可重试与幂等边界",
+      "lines": [
+        "仅对超时/502/503/504/429 执行自动重试",
+        "POST 写操作必须携带客户端 Idempotency-Key"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "Full Jitter 打散同步共振",
+      "lines": [
+        "优先尊重服务端 Retry-After 延迟头",
+        "本地采用 [0, min(cap, base×2^k)] 全抖动退避"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "重试预算与本地自适应节流",
+      "lines": [
+        "单层重试 + 10% 预算或 gRPC 令牌桶防放大",
+        "后端接受率跌破 50% 时端侧按 K=2 概率拒发"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "首屏静态兜底与边缘削峰",
+      "lines": [
+        "非核心推荐/弹窗局部熔断，绝不拖垮主交易",
+        "边缘 stale-if-error + 本地预渲染快照保可读"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "级联失效铁律",
+    "text": "当服务端已处于过载状态，每一条未经退避与预算约束的客户端重试都不是“提高成功率”，而是压垮恢复队列的致命一击。",
+    "tone": "risk"
+  },
+  "source": "来源：Google SRE Book Ch.21/22、AWS Builders' Library、Envoy & gRPC Retry Docs"
+}

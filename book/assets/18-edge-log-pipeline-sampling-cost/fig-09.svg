@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 700" width="1200" height="700">
+<rect x="0" y="0" width="1200" height="700" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">边缘海量日志与指标治理上线前六项架构门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">防跨洲回传天价支出、防高基数打爆 TSDB、防背压拖死主业务、防均匀采样丢 5xx 证据</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">成本反噬警戒线：</text>
+<text x="198.4" y="155.9" font-size="14" fill="#1F2329">健康的全球边缘可观测体系，其总传输与存储支出应严格控制在边缘总基础设施与 CDN 成本的 3%–5% 以内；一旦突破 10%，九成是未做分层</text>
+<text x="198.4" y="177.9" font-size="14" fill="#1F2329">采样或跨洲直传所致。</text>
+<rect x="40" y="220" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="264" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="512" x2="1159" y2="512" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="574" x2="1159" y2="574" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="264" x2="1159" y2="264" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
+<text x="152" y="247" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="485.5" y="247" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="818.3" y="247" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">跨洲</text>
+<text x="58" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">回传</text>
+<text x="152" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">千万 QPS 未压缩 JSON 跨大洲直灌单</text>
+<text x="152" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">中心</text>
+<text x="485.5" y="299.9" font-size="14" fill="#245BDB" font-weight="bold">月度跨洲传输费高达 166 万美元</text>
+<text x="818.3" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">边缘预聚合 + 区域就地冷存 + Zstd L3</text>
+<text x="818.3" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">压缩</text>
+<text x="58" y="350.9" font-size="14" fill="#1F2329">采样</text>
+<text x="58" y="372.9" font-size="14" fill="#1F2329">策略</text>
+<text x="152" y="361.9" font-size="14" fill="#1F2329">全网统一 1% 头部均匀采样</text>
+<text x="485.5" y="350.9" font-size="14" fill="#1F2329">99% 致命 5xx 报错证据随正常流量一</text>
+<text x="485.5" y="372.9" font-size="14" fill="#1F2329">起被扔</text>
+<text x="818.3" y="350.9" font-size="14" fill="#1F2329">分层动态采样（5xx 100%、慢 50%、</text>
+<text x="818.3" y="372.9" font-size="14" fill="#1F2329">2xx 0.5%–1%）</text>
+<text x="58" y="412.9" font-size="14" fill="#1F2329">标签</text>
+<text x="58" y="434.9" font-size="14" fill="#1F2329">基数</text>
+<text x="152" y="412.9" font-size="14" fill="#1F2329">把原始 URL、client_ip 或</text>
+<text x="152" y="434.9" font-size="14" fill="#1F2329">request_id 当指标标签</text>
+<text x="485.5" y="412.9" font-size="14" fill="#1F2329">活跃序列飙破 1 亿条、TSDB 内存</text>
+<text x="485.5" y="434.9" font-size="14" fill="#1F2329">OOM 瘫痪</text>
+<text x="818.3" y="412.9" font-size="14" fill="#1F2329">仅保留低基数枚举，路径先模板化、长尾</text>
+<text x="818.3" y="434.9" font-size="14" fill="#1F2329">ASN 归 OTHER</text>
+<text x="58" y="474.9" font-size="14" fill="#1F2329">背压</text>
+<text x="58" y="496.9" font-size="14" fill="#1F2329">隔离</text>
+<text x="152" y="474.9" font-size="14" fill="#1F2329">边缘代理仅配小内存队列且同步阻塞业</text>
+<text x="152" y="496.9" font-size="14" fill="#1F2329">务写盘</text>
+<text x="485.5" y="474.9" font-size="14" fill="#1F2329">中心重启 22 秒即爆队列并反向拖死主</text>
+<text x="485.5" y="496.9" font-size="14" fill="#1F2329">流量</text>
+<text x="818.3" y="474.9" font-size="14" fill="#1F2329">非阻塞旁路 + 50 GiB NVMe 盘缓冲 +</text>
+<text x="818.3" y="496.9" font-size="14" fill="#1F2329">50% 水位降级</text>
+<text x="58" y="536.9" font-size="14" fill="#1F2329">冷热</text>
+<text x="58" y="558.9" font-size="14" fill="#1F2329">分层</text>
+<text x="152" y="536.9" font-size="14" fill="#1F2329">365 天全量边缘日志常驻热索引 SSD</text>
+<text x="152" y="558.9" font-size="14" fill="#1F2329">集群</text>
+<text x="485.5" y="536.9" font-size="14" fill="#1F2329">100 TB/月规模年化存储费高达 365</text>
+<text x="485.5" y="558.9" font-size="14" fill="#1F2329">万美元</text>
+<text x="818.3" y="536.9" font-size="14" fill="#1F2329">热 7 天 + 温 23 天 + 冷 335 天 Parquet</text>
+<text x="818.3" y="558.9" font-size="14" fill="#1F2329">（降 97.1%）</text>
+<text x="58" y="598.9" font-size="14" fill="#1F2329">恢复防</text>
+<text x="58" y="620.9" font-size="14" fill="#1F2329">踩踏</text>
+<text x="152" y="598.9" font-size="14" fill="#1F2329">中心恢复后全球 POP 缓冲无上限同时</text>
+<text x="152" y="620.9" font-size="14" fill="#1F2329">全速重放</text>
+<text x="485.5" y="598.9" font-size="14" fill="#1F2329">积压洪水瞬间二次击穿刚拉起的</text>
+<text x="485.5" y="620.9" font-size="14" fill="#1F2329">Kafka/ClickHouse</text>
+<text x="818.3" y="598.9" font-size="14" fill="#1F2329">配置单节点排空限速（2× 常态）并独立保</text>
+<text x="818.3" y="620.9" font-size="14" fill="#1F2329">活实时异常流</text>
+<text x="40" y="676" font-size="12" fill="#646A73" data-role="source">来源：calc/18.py 算例 1–5、Prometheus &amp; Loki Best Practices、AWS S3 Lifecycle、OTel Docs</text>
+</svg>

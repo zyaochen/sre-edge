@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 626" width="1200" height="626">
+<rect x="0" y="0" width="1200" height="626" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">20 POP 分布式攻击下异步固定窗口限流漏放达 40 倍，预分片滑动窗口稳在 1.25 倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">目标全局限速 100 req/s；对比异步固定窗口跨秒边界脉冲、异步本地单窗与预分片滑动窗口（200 ms 同步）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">凭据填充重灾区：</text>
+<text x="198.4" y="155.9" font-size="14" fill="#1F2329">攻击者使用住宅代理分散在 50 个 POP 发起低速高频登录试探时，未做全局聚合的本地限速会漏放 50–100 倍，瞬间击穿认证数据库。</text>
+<rect x="166.5" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="184.5" y="211" font-size="13" fill="#646A73">异步固定窗口边界峰值</text>
+<rect x="352.3" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="370.3" y="211" font-size="13" fill="#646A73">异步独立本地单窗放行</text>
+<rect x="538.1" y="200" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="556.1" y="211" font-size="13" fill="#646A73">预分片 + 滑动窗口</text>
+<text x="152.5" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">跨 5 POP 攻击</text>
+<rect x="166.5" y="230" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="230" width="86.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="261.1" y="244.5" font-size="13" fill="#646A73">1,000 req/s</text>
+<rect x="166.5" y="254" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="254" width="43.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="217.8" y="268.5" font-size="13" fill="#646A73">500 req/s</text>
+<rect x="166.5" y="278" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="278" width="10.8" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="185.3" y="292.5" font-size="13" fill="#646A73">125 req/s</text>
+<text x="152.5" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">跨 10 POP 攻击</text>
+<rect x="166.5" y="318" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="318" width="173.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="347.8" y="332.5" font-size="13" fill="#646A73">2,000 req/s</text>
+<rect x="166.5" y="342" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="342" width="86.7" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="261.1" y="356.5" font-size="13" fill="#646A73">1,000 req/s</text>
+<rect x="166.5" y="366" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="366" width="10.8" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="185.3" y="380.5" font-size="13" fill="#646A73">125 req/s</text>
+<text x="152.5" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">跨 20 POP 攻击</text>
+<rect x="166.5" y="406" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="406" width="346.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="521.1" y="420.5" font-size="13" fill="#646A73">4,000 req/s</text>
+<rect x="166.5" y="430" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="430" width="173.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="347.8" y="444.5" font-size="13" fill="#646A73">2,000 req/s</text>
+<rect x="166.5" y="454" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="454" width="10.8" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="185.3" y="468.5" font-size="13" fill="#646A73">125 req/s</text>
+<text x="152.5" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">跨 50 POP 攻击</text>
+<rect x="166.5" y="494" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="494" width="866.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1041" y="508.5" font-size="13" fill="#646A73">10,000 req/s</text>
+<rect x="166.5" y="518" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="518" width="433.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="607.7" y="532.5" font-size="13" fill="#646A73">5,000 req/s</text>
+<rect x="166.5" y="542" width="993.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="166.5" y="542" width="10.8" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="185.3" y="556.5" font-size="13" fill="#646A73">125 req/s</text>
+<text x="40" y="602" font-size="12" fill="#646A73" data-role="source">来源：calc/11.py 算例 5、Cloudflare Rate Limiting Rules Docs</text>
+</svg>

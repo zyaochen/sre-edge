@@ -1,0 +1,57 @@
+{
+  "type": "table",
+  "title": "全局失效与不可变版本化发布六项工程门禁",
+  "subtitle": "防止误发 Purge All、旧版资产早删 404、标签截断与控制面限流排队",
+  "columns": [
+    "治理维度",
+    "高危反模式",
+    "线上后果",
+    "推荐工程基线"
+  ],
+  "rows": [
+    [
+      "静态资产",
+      "同名覆盖 app.js + 短 TTL 频繁 Purge",
+      "45% 访问发 304 且新旧脚本混载",
+      "内容哈希文件名 + 1 年 immutable"
+    ],
+    [
+      "发布顺序",
+      "先删旧版静态包再更新 HTML 入口",
+      "8 min 重叠窗触发数万次 404 白屏",
+      "先传新资产→切 HTML→旧版留 ≥ 7 天"
+    ],
+    [
+      "日常刷新",
+      "每次内容发布调用全站 Purge All",
+      "回源 QPS 放大 25×、带宽达 65.54 Gbps",
+      "Surrogate-Key + Soft Purge + SWR"
+    ],
+    [
+      "标签基数",
+      "单对象塞入百个高基数用户/明细 ID",
+      "超 16 KB 截断失效且耗数 GiB 内存",
+      "每对象 ≤ 8–12 个业务聚合标签"
+    ],
+    [
+      "头信息安全",
+      "未向客户端剥离内部 Surrogate-Key",
+      "泄露内部数据库主键与业务拓扑",
+      "边缘下发前剥离内部 Tag 响应头"
+    ],
+    [
+      "权限与限流",
+      "脚本无审批直调 Purge All 或超频调用",
+      "触发控制面排队雪崩与全网冷启动",
+      "Purge All 双人审批 + 批合并去重"
+    ]
+  ],
+  "highlight_row": 2,
+  "tone": "main",
+  "callout": {
+    "label": "运维红线",
+    "text": "CI/CD 流水线默认只开放「版本化上传 + Soft Purge（按 Tag/URL）」权限；全站 Purge All 仅作为带审计与二次确认的安全应急开关。",
+    "tone": "risk"
+  },
+  "source": "来源：RFC 8246/9111、Cloudflare/Fastly/AWS CloudFront/Varnish 官方文档"
+}

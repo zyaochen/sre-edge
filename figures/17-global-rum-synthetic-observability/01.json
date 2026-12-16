@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "全球边缘四维可观测闭环：真机 RUM、带外 NEL、合成拨测与边缘日志",
+  "subtitle": "单一视角必然存在盲区，唯有四条遥测信号经 Request-ID 与 Server-Timing 交叉印证才能消灭假绿",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "1. 端侧 JS RUM",
+      "lines": [
+        "采真实用户 LCP/INP/CLS/TTFB",
+        "sendBeacon 离页上报，存在白屏盲区"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 浏览器带外 NEL",
+      "lines": [
+        "独立捕获 DNS/TLS/TCP 握手失败",
+        "专补 JS 未加载时的 80% 幸存者偏差"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "3. 多视角合成拨测",
+      "lines": [
+        "住宅 Last-Mile + 机房双轨主动探针",
+        "零流量地区也能 1 分钟精准报警"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "4. 边缘日志与标头",
+      "lines": [
+        "Server-Timing + RFC 9211 Cache-Status",
+        "把端侧慢请求一跳归因到 POP 或源站"
+      ],
+      "tone": "base"
+    }
+  ],
+  "callout": {
+    "label": "消灭假绿第一铁律",
+    "text": "不要用数据中心专线拨测替代真机体验，也不要只看页面内 JS RUM——页面打不开时 JS 根本没机会执行上报。",
+    "tone": "risk"
+  },
+  "source": "来源：W3C Network Error Logging、W3C Server Timing、RFC 9211、Google SRE Book Ch.6"
+}

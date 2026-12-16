@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 486" width="1300" height="486">
+<rect x="0" y="0" width="1300" height="486" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三类主流边缘状态方案的一致性模型、写吞吐与容错边界对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Workers KV、Durable Objects、D1/LiteFS/Turso 区域副本与 CloudFront KVS 横向比较</text>
+<rect x="40" y="128" width="390.7" height="294" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">△ 边缘 KV（KV / KVS）</text>
+<text x="90" y="191.6" font-size="13" fill="#646A73">中心存储 + 边缘只读缓存</text>
+<line x1="60" y1="244" x2="410.7" y2="244" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="278" font-size="14" fill="#646A73">一致性</text>
+<text x="410.7" y="278" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">最终一致（最长 60 s+）</text>
+<line x1="60" y1="292" x2="410.7" y2="292" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="316" font-size="14" fill="#646A73">写上限</text>
+<text x="410.7" y="316" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">KV 同键 1 write/s</text>
+<line x1="60" y1="330" x2="410.7" y2="330" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="354" font-size="14" fill="#646A73">读延迟</text>
+<text x="410.7" y="354" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">热键本地 ＜ 5 ms</text>
+<line x1="60" y1="368" x2="410.7" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="392" font-size="14" fill="#646A73">典型误用</text>
+<text x="410.7" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">计数器、分布式锁、库存</text>
+<rect x="454.7" y="128" width="390.7" height="294" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ Durable Objects</text>
+<text x="504.7" y="191.6" font-size="13" fill="#646A73">全球唯一单线程 Actor</text>
+<line x1="474.7" y1="244" x2="825.3" y2="244" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="278" font-size="14" fill="#646A73">一致性</text>
+<text x="825.3" y="278" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">单对象线性化强一致</text>
+<line x1="474.7" y1="292" x2="825.3" y2="292" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="316" font-size="14" fill="#646A73">并发控制</text>
+<text x="825.3" y="316" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Input/Output Gates 防竞态</text>
+<line x1="474.7" y1="330" x2="825.3" y2="330" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="354" font-size="14" fill="#646A73">存储引擎</text>
+<text x="825.3" y="354" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">内置 SQLite / KV 事务存储</text>
+<line x1="474.7" y1="368" x2="825.3" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="392" font-size="14" fill="#646A73">主要风险</text>
+<text x="825.3" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">全局单热点对象排队瓶颈</text>
+<rect x="869.3" y="128" width="390.7" height="294" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ 区域只读副本（RYW 保</text>
+<text x="919.3" y="199.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">护）</text>
+<text x="919.3" y="222.6" font-size="13" fill="#646A73">D1 Sessions / LiteFS / Turso</text>
+<line x1="889.3" y1="244" x2="1240" y2="244" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="278" font-size="14" fill="#646A73">一致性</text>
+<text x="1240" y="278" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">会话顺序一致或单副本 RYW</text>
+<line x1="889.3" y1="292" x2="1240" y2="292" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="316" font-size="14" fill="#646A73">写路径</text>
+<text x="1240" y="316" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">写转发主库返令牌或本地回写</text>
+<line x1="889.3" y1="330" x2="1240" y2="330" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="354" font-size="14" fill="#646A73">读路径</text>
+<text x="1240" y="354" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">就近副本等位点追平或读本地</text>
+<line x1="889.3" y1="368" x2="1240" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="392" font-size="14" fill="#646A73">适用场景</text>
+<text x="1240" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">跨区 Web 应用与用户态 CRUD</text>
+<text x="40" y="462" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare KV/DO/D1 Docs、AWS CloudFront KVS、Fly.io LiteFS、Turso Embedded Replicas</text>
+</svg>

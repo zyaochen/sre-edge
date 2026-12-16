@@ -1,0 +1,40 @@
+{
+  "type": "line",
+  "title": "后端增删一台时取模 ECMP 震断 98% 流而 Maglev 仅 2%",
+  "subtitle": "移除 1 台后端服务器时的流映射变更比例（Maglev 实测查表 M=65,537）",
+  "x": {
+    "title": "POP 内后端服务器规模 N（台）",
+    "labels": ["N=8", "N=16", "N=32", "N=64", "N=128"]
+  },
+  "y": {
+    "title": "流重映射比例",
+    "min": 0,
+    "max": 105,
+    "unit": "%"
+  },
+  "series": [
+    {
+      "name": "取模 ECMP (N-1)/N",
+      "values": [87.5, 93.75, 96.88, 98.44, 99.22],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "Maglev 查表 (M=65,537)",
+      "values": [12.63, 6.57, 3.46, 2.06, 1.35],
+      "tone": "main",
+      "labels": true
+    },
+    {
+      "name": "Unimog 计划排空（双槽代转）",
+      "values": [0.0, 0.0, 0.0, 0.0, 0.0],
+      "tone": "good",
+      "labels": false
+    }
+  ],
+  "notes": [
+    { "series": 0, "index": 3, "text": "N=64 震断 98.44%" },
+    { "series": 1, "index": 3, "text": "1.56% 必然 + 0.50% 附带" }
+  ],
+  "source": "来源：RFC 2991、Maglev (NSDI 2016)、Unimog 与 calc/01.py 算例 3"
+}

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 678" width="1200" height="678">
+<rect x="0" y="0" width="1200" height="678" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">端侧重试、熔断与优雅降级上线前六项架构门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">阻断嵌套重试风暴、同步退避共振、非幂等重复扣款、盲目 Hedging 放大与强耦合白屏</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">恢复演练红线：</text>
+<text x="181.6" y="155.9" font-size="14" fill="#1F2329">压测不能只测“峰值扛得住”，更要测“源站短暂 503 两分钟后放开”，观察客户端是否形成重试雪崩把刚恢复的集群再次击穿。</text>
+<rect x="40" y="198" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="366" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="242" x2="1160" y2="242" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="304" x2="1159" y2="304" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="366" x2="1159" y2="366" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="428" x2="1159" y2="428" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="490" x2="1159" y2="490" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="552" x2="1159" y2="552" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="366" x2="1159" y2="366" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="428" x2="1159" y2="428" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="198" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
+<text x="153.3" y="225" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="508.7" y="225" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="815.5" y="225" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="266.9" font-size="14" fill="#1F2329">幂等</text>
+<text x="58" y="288.9" font-size="14" fill="#1F2329">约束</text>
+<text x="153.3" y="266.9" font-size="14" fill="#1F2329">对未接入幂等键的 POST 下单/支付开启</text>
+<text x="153.3" y="288.9" font-size="14" fill="#1F2329">自动重试</text>
+<text x="508.7" y="266.9" font-size="14" fill="#1F2329">弱网读超时引发重复扣款、超发优</text>
+<text x="508.7" y="288.9" font-size="14" fill="#1F2329">惠券资损</text>
+<text x="815.5" y="266.9" font-size="14" fill="#1F2329">强制客户端 UUID Idempotency-Key +</text>
+<text x="815.5" y="288.9" font-size="14" fill="#1F2329">服务端指纹校验</text>
+<text x="58" y="328.9" font-size="14" fill="#1F2329">退避</text>
+<text x="58" y="350.9" font-size="14" fill="#1F2329">抖动</text>
+<text x="153.3" y="328.9" font-size="14" fill="#1F2329">采用固定间隔或无抖动纯指数退避，忽视</text>
+<text x="153.3" y="350.9" font-size="14" fill="#1F2329">Retry-After</text>
+<text x="508.7" y="328.9" font-size="14" fill="#1F2329">10 万手机精确同步重撞边缘制造</text>
+<text x="508.7" y="350.9" font-size="14" fill="#1F2329">1M QPS 脉冲</text>
+<text x="815.5" y="328.9" font-size="14" fill="#1F2329">优先遵循 Retry-After，本地统一采用</text>
+<text x="815.5" y="350.9" font-size="14" fill="#1F2329">Full Jitter</text>
+<text x="58" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">重试</text>
+<text x="58" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">层级</text>
+<text x="153.3" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">App、边缘、BFF、微服务每层各自配 3</text>
+<text x="153.3" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">次重试</text>
+<text x="508.7" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">4 层串联把故障期底层流量瞬间放</text>
+<text x="508.7" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">大 256 倍</text>
+<text x="815.5" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">单层入口重试 + 10% 重试预算或 gRPC</text>
+<text x="815.5" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">令牌桶</text>
+<text x="58" y="452.9" font-size="14" fill="#1F2329">自适应</text>
+<text x="58" y="474.9" font-size="14" fill="#1F2329">节流</text>
+<text x="153.3" y="452.9" font-size="14" fill="#1F2329">后端全 503 时客户端仍持续满载发起首包</text>
+<text x="153.3" y="474.9" font-size="14" fill="#1F2329">与重试</text>
+<text x="508.7" y="452.9" font-size="14" fill="#1F2329">过载自激循环锁死恢复，服务重启</text>
+<text x="508.7" y="474.9" font-size="14" fill="#1F2329">瞬间再被打死</text>
+<text x="815.5" y="452.9" font-size="14" fill="#1F2329">落地 Google SRE 客户端节流（K=2）自</text>
+<text x="815.5" y="474.9" font-size="14" fill="#1F2329">动本地削峰</text>
+<text x="58" y="514.9" font-size="14" fill="#1F2329">静态</text>
+<text x="58" y="536.9" font-size="14" fill="#1F2329">兜底</text>
+<text x="153.3" y="514.9" font-size="14" fill="#1F2329">首屏强依赖实时推荐与动态配置，故障时</text>
+<text x="153.3" y="536.9" font-size="14" fill="#1F2329">直接白屏</text>
+<text x="508.7" y="514.9" font-size="14" fill="#1F2329">15 分钟源站抖动吃掉 69.4% 月度</text>
+<text x="508.7" y="536.9" font-size="14" fill="#1F2329">可用性预算</text>
+<text x="815.5" y="514.9" font-size="14" fill="#1F2329">边缘 stale-if-error + 预渲染静态快照</text>
+<text x="815.5" y="536.9" font-size="14" fill="#1F2329">+ 本地骨架</text>
+<text x="58" y="576.9" font-size="14" fill="#1F2329">尾延迟</text>
+<text x="58" y="598.9" font-size="14" fill="#1F2329">对冲</text>
+<text x="153.3" y="576.9" font-size="14" fill="#1F2329">对所有请求无条件并发双发 Hedged</text>
+<text x="153.3" y="598.9" font-size="14" fill="#1F2329">Requests</text>
+<text x="508.7" y="576.9" font-size="14" fill="#1F2329">正常期流量翻倍，轻度过载立刻诱</text>
+<text x="508.7" y="598.9" font-size="14" fill="#1F2329">发全网雪崩</text>
+<text x="815.5" y="576.9" font-size="14" fill="#1F2329">仅针对幂等读在超 P95 延迟后触发且严守</text>
+<text x="815.5" y="598.9" font-size="14" fill="#1F2329">＜=5% 预算</text>
+<text x="40" y="654" font-size="12" fill="#646A73" data-role="source">来源：Google SRE Book Ch.21/22、AWS Builders' Library、The Tail at Scale、RFC 5861/9110</text>
+</svg>

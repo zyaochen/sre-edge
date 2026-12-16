@@ -1,0 +1,21 @@
+{
+  "type": "bars",
+  "title": "跨洲长号绕路让单流 TCP 吞吐上限跌至十一分之一",
+  "subtitle": "Mathis 模型单流 TCP 吞吐上限（MSS=1,460 B，C=1.22），按三条实测级 RTT 档位对比",
+  "unit": " Mbps",
+  "series": [
+    { "name": "轻度丢包 p=0.1%", "tone": "main" },
+    { "name": "中度丢包 p=1.0%", "tone": "risk" }
+  ],
+  "rows": [
+    { "label": "本地最优 POP（500 km / RTT 15 ms）", "values": [30.04, 9.50] },
+    { "label": "次优区域绕行（4,000 km / RTT 65 ms）", "values": [6.93, 2.19] },
+    { "label": "跨洲长号绕路（14,000 km / RTT 165 ms）", "values": [2.73, 0.86] }
+  ],
+  "callout": {
+    "label": "BDP 瓶颈",
+    "text": "165 ms 时跑满 100 Mbps 需 2,014.2 KiB 窗口；默认 256 KiB 接收窗把单流锁死在 12.71 Mbps。",
+    "tone": "contrast"
+  },
+  "source": "来源：Mathis et al. (SIGCOMM CCR 1997) 与 calc/01.py 算例 4"
+}

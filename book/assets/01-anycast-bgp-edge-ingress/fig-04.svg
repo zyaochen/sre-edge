@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 558" width="1200" height="558">
+<rect x="0" y="0" width="1200" height="558" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">相关抖动下仅靠单点连续探测仍会触发千次误撤路由</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">40 POP 车队 30 天算例（单次误报 p=0.05%，突发条件续错 q=25%，单 POP 50,000 RPS）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">关键结论：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">2s×3 在独立假设下看似 0.0065 次/月，但真实相关抖动下高达 1,620 次/月；叠加 2-of-3 独立探针才降至 0.1519 次/月。</text>
+<rect x="40" y="198" width="1120" height="296" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="326" width="1118" height="42" fill="#F0FBEF"/>
+<line x1="40" y1="242" x2="1160" y2="242" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="284" x2="1159" y2="284" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="368" x2="1159" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="410" x2="1159" y2="410" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="452" x2="1159" y2="452" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#8EE085" stroke-width="1"/>
+<line x1="41" y1="368" x2="1159" y2="368" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="198" width="1120" height="296" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">探针配置 (Tp × k)</text>
+<text x="311.2" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">检测耗时</text>
+<text x="464.1" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">i.i.d. 误撤/月</text>
+<text x="647.7" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">相关抖动误撤/月</text>
+<text x="852.1" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">2-of-3 多数决/月</text>
+<text x="1059.5" y="225" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">单次故障漏撤请求</text>
+<text x="58" y="267.9" font-size="14" fill="#1F2329">1 s × 1</text>
+<text x="311.2" y="267.9" font-size="14" fill="#1F2329" text-anchor="middle">1.0 s</text>
+<text x="464.1" y="267.9" font-size="14" fill="#1F2329" text-anchor="middle">51,840.0</text>
+<text x="647.7" y="267.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">51,840.0</text>
+<text x="852.1" y="267.9" font-size="14" fill="#1F2329" text-anchor="middle">77.7341</text>
+<text x="1059.5" y="267.9" font-size="14" fill="#1F2329" text-anchor="middle">50,000</text>
+<text x="58" y="309.9" font-size="14" fill="#1F2329">1 s × 2</text>
+<text x="311.2" y="309.9" font-size="14" fill="#1F2329" text-anchor="middle">2.0 s</text>
+<text x="464.1" y="309.9" font-size="14" fill="#1F2329" text-anchor="middle">25.92</text>
+<text x="647.7" y="309.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">12,960.0</text>
+<text x="852.1" y="309.9" font-size="14" fill="#1F2329" text-anchor="middle">4.8596</text>
+<text x="1059.5" y="309.9" font-size="14" fill="#1F2329" text-anchor="middle">100,000</text>
+<text x="58" y="351.9" font-size="14" fill="#2EA121" font-weight="bold">2 s × 3（推荐）</text>
+<text x="311.2" y="351.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">6.0 s</text>
+<text x="464.1" y="351.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.0065</text>
+<text x="647.7" y="351.9" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">1,620.0</text>
+<text x="852.1" y="351.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.1519</text>
+<text x="1059.5" y="351.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">300,000</text>
+<text x="58" y="393.9" font-size="14" fill="#1F2329">2 s × 5</text>
+<text x="311.2" y="393.9" font-size="14" fill="#1F2329" text-anchor="middle">10.0 s</text>
+<text x="464.1" y="393.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0000</text>
+<text x="647.7" y="393.9" font-size="14" fill="#1F2329" text-anchor="middle">101.25</text>
+<text x="852.1" y="393.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0006</text>
+<text x="1059.5" y="393.9" font-size="14" fill="#1F2329" text-anchor="middle">500,000</text>
+<text x="58" y="435.9" font-size="14" fill="#1F2329">5 s × 3</text>
+<text x="311.2" y="435.9" font-size="14" fill="#1F2329" text-anchor="middle">15.0 s</text>
+<text x="464.1" y="435.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0026</text>
+<text x="647.7" y="435.9" font-size="14" fill="#1F2329" text-anchor="middle">648.0</text>
+<text x="852.1" y="435.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0607</text>
+<text x="1059.5" y="435.9" font-size="14" fill="#1F2329" text-anchor="middle">750,000</text>
+<text x="58" y="477.9" font-size="14" fill="#1F2329">5 s × 5</text>
+<text x="311.2" y="477.9" font-size="14" fill="#1F2329" text-anchor="middle">25.0 s</text>
+<text x="464.1" y="477.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0000</text>
+<text x="647.7" y="477.9" font-size="14" fill="#1F2329" text-anchor="middle">40.5</text>
+<text x="852.1" y="477.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0002</text>
+<text x="1059.5" y="477.9" font-size="14" fill="#1F2329" text-anchor="middle">1,250,000</text>
+<text x="40" y="534" font-size="12" fill="#646A73" data-role="source">来源：calc/01.py 算例 5（P=40 POP，30 天=2,592,000 s）</text>
+</svg>

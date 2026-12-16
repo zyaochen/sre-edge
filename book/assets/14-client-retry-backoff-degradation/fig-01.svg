@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 452" width="1300" height="452">
+<rect x="0" y="0" width="1300" height="452" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">端侧反雪崩四道闸门：幂等边界、全抖动退避、重试预算与静态首屏兜底</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">防止百万台在线手机把一次短暂的边缘抖动放大成持续数小时的自激级联宕机</text>
+<rect x="40" y="128" width="1220" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">级联失效铁律：</text>
+<text x="181.6" y="155.9" font-size="14" fill="#1F2329">当服务端已处于过载状态，每一条未经退避与预算约束的客户端重试都不是“提高成功率”，而是压垮恢复队列的致命一击。</text>
+<rect x="40" y="198" width="263" height="190" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">划清可重试与幂等边界</text>
+<text x="60" y="267.9" font-size="14" fill="#646A73">仅对超时/502/503/504/429 执</text>
+<text x="60" y="289.9" font-size="14" fill="#646A73">行自动重试</text>
+<text x="60" y="311.9" font-size="14" fill="#646A73">POST 写操作必须携带客户端</text>
+<text x="60" y="333.9" font-size="14" fill="#646A73">Idempotency-Key</text>
+<rect x="359" y="198" width="263" height="190" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="379" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">Full Jitter 打散同步</text>
+<text x="379" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">共振</text>
+<text x="379" y="295.9" font-size="14" fill="#646A73">优先尊重服务端 Retry-After 延</text>
+<text x="379" y="317.9" font-size="14" fill="#646A73">迟头</text>
+<text x="379" y="339.9" font-size="14" fill="#646A73">本地采用 [0, min(cap,</text>
+<text x="379" y="361.9" font-size="14" fill="#646A73">base×2^k)] 全抖动退避</text>
+<rect x="678" y="198" width="263" height="190" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="698" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">重试预算与本地自适应</text>
+<text x="698" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">节流</text>
+<text x="698" y="295.9" font-size="14" fill="#646A73">单层重试 + 10% 预算或 gRPC 令</text>
+<text x="698" y="317.9" font-size="14" fill="#646A73">牌桶防放大</text>
+<text x="698" y="339.9" font-size="14" fill="#646A73">后端接受率跌破 50% 时端侧按</text>
+<text x="698" y="361.9" font-size="14" fill="#646A73">K=2 概率拒发</text>
+<rect x="997" y="198" width="263" height="190" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="1017" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">首屏静态兜底与边缘</text>
+<text x="1017" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">削峰</text>
+<text x="1017" y="295.9" font-size="14" fill="#646A73">非核心推荐/弹窗局部熔断，绝不</text>
+<text x="1017" y="317.9" font-size="14" fill="#646A73">拖垮主交易</text>
+<text x="1017" y="339.9" font-size="14" fill="#646A73">边缘 stale-if-error + 本地预渲</text>
+<text x="1017" y="361.9" font-size="14" fill="#646A73">染快照保可读</text>
+<polyline points="309,293 343,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="343,287 353,293 343,299" fill="#8F959E"/>
+<polyline points="628,293 662,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="662,287 672,293 662,299" fill="#8F959E"/>
+<polyline points="947,293 981,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="981,287 991,293 981,299" fill="#8F959E"/>
+<text x="40" y="428" font-size="12" fill="#646A73" data-role="source">来源：Google SRE Book Ch.21/22、AWS Builders' Library、Envoy &amp; gRPC Retry Docs</text>
+</svg>

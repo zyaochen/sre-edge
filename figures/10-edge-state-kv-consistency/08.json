@@ -1,0 +1,38 @@
+{
+  "type": "milestones",
+  "title": "从 Dynamo/Spanner 到 2025-06-12 Cloudflare KV 中断：三阶段启示",
+  "subtitle": "2007 至 2025 年全球边缘状态一致性理论、Actor/副本方案与中心依赖事故演进",
+  "items": [
+    {
+      "when": "2007–2012",
+      "title": "最终一致与全球强一致分界确立",
+      "tone": "base",
+      "lines": [
+        "2007 Amazon Dynamo (SOSP) 奠定高可用最终一致 KV 模型",
+        "2012 Google Spanner (OSDI) 展示 TrueTime 与跨洲 RTT 下界",
+        "Jepsen 系统厘清线性化、顺序一致与 RYW 会话保证谱系"
+      ]
+    },
+    {
+      "when": "2020–2025",
+      "title": "单线程边缘 Actor 与区域副本落地",
+      "tone": "main",
+      "lines": [
+        "Cloudflare 推出 Durable Objects 与 Input/Output Gates",
+        "Fly LiteFS、Turso 嵌入式副本与 D1 Sessions (2025) 缓解 RYW 分裂",
+        "Fastly Edge Data Stores 与 CloudFront KVS 普及读多写少状态"
+      ]
+    },
+    {
+      "when": "2025-06-12",
+      "title": "Cloudflare Workers KV 2h28m 全局中断",
+      "tone": "risk",
+      "lines": [
+        "第三方云商底层中心存储故障致 KV 失败率达 90.22%",
+        "波及 WARP、Access、Turnstile 及共享存储的 SQLite DO/D1",
+        "核心 DNS/Cache/WAF 未直接中断，无数据丢失，暴露共模风险"
+      ]
+    }
+  ],
+  "source": "来源：SOSP (2007)、OSDI (2012)、Cloudflare Blog (2020/2021/2025-06-12)、Fly/Turso Docs"
+}

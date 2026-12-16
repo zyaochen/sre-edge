@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "三类主流边缘状态方案的一致性模型、写吞吐与容错边界对照",
+  "subtitle": "Workers KV、Durable Objects、D1/LiteFS/Turso 区域副本与 CloudFront KVS 横向比较",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "△",
+      "title": "边缘 KV（KV / KVS）",
+      "subtitle": "中心存储 + 边缘只读缓存",
+      "tone": "base",
+      "rows": [
+        [
+          "一致性",
+          "最终一致（最长 60 s+）"
+        ],
+        [
+          "写上限",
+          "KV 同键 1 write/s"
+        ],
+        [
+          "读延迟",
+          "热键本地 < 5 ms"
+        ],
+        [
+          "典型误用",
+          "计数器、分布式锁、库存"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "Durable Objects",
+      "subtitle": "全球唯一单线程 Actor",
+      "tone": "base",
+      "rows": [
+        [
+          "一致性",
+          "单对象线性化强一致"
+        ],
+        [
+          "并发控制",
+          "Input/Output Gates 防竞态"
+        ],
+        [
+          "存储引擎",
+          "内置 SQLite / KV 事务存储"
+        ],
+        [
+          "主要风险",
+          "全局单热点对象排队瓶颈"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "区域只读副本（RYW 保护）",
+      "subtitle": "D1 Sessions / LiteFS / Turso",
+      "tone": "base",
+      "rows": [
+        [
+          "一致性",
+          "会话顺序一致或单副本 RYW"
+        ],
+        [
+          "写路径",
+          "写转发主库返令牌或本地回写"
+        ],
+        [
+          "读路径",
+          "就近副本等位点追平或读本地"
+        ],
+        [
+          "适用场景",
+          "跨区 Web 应用与用户态 CRUD"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：Cloudflare KV/DO/D1 Docs、AWS CloudFront KVS、Fly.io LiteFS、Turso Embedded Replicas"
+}

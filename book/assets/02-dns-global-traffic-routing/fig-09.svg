@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 647" width="1200" height="647">
+<rect x="0" y="0" width="1200" height="647" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">误撤 DNSSEC 签名叠加密钥缓存触发 24 小时 SERVFAIL</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">还原 Slack 2021-09-30 事故：通配符 NSEC 缺陷后过早关签名引发递归验签锁死</text>
+<line x1="180" y1="186" x2="180" y2="583" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="162" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">终端用户</text>
+<line x1="460" y1="186" x2="460" y2="583" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">递归解析器</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">8.8.8.8 · RFC 8198</text>
+<line x1="740" y1="186" x2="740" y2="583" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">.com 顶级域</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">DS TTL 24h</text>
+<line x1="1020" y1="186" x2="1020" y2="583" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">权威 DNS</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">Route 53</text>
+<rect x="40" y="204" width="239.9" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="160" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段一：通配符 NSEC 触发激进负缓存</text>
+<line x1="287.9" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="254.6" font-size="13" fill="#1F2329">查 app.slack.com AAAA</text>
+<polyline points="180,263 448,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,257 458,263 448,269" fill="#8F959E"/>
+<text x="470" y="295.6" font-size="13" fill="#1F2329">迭代查询通配符记录</text>
+<polyline points="460,304 1008,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,298 1018,304 1008,310" fill="#8F959E"/>
+<text x="1010" y="336.6" font-size="13" fill="#1F2329" text-anchor="end">返回残缺 NSEC 证明</text>
+<polyline points="1020,345 472,345" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="472,339 462,345 472,351" fill="#8F959E"/>
+<text x="470" y="377.6" font-size="13" fill="#1F2329">按 RFC 8198 缓存 NODATA</text>
+<polyline points="460,386 486,386 486,404 474,404" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="474,398 464,404 474,410" fill="#8F959E"/>
+<rect x="40" y="428" width="223.6" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="151.8" y="444.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段二：过早撤签触发 DS 缓存锁死</text>
+<line x1="271.6" y1="440" x2="1160" y2="440" stroke="#EFF0F1" stroke-width="1"/>
+<text x="1010" y="478.6" font-size="13" fill="#1F2329" text-anchor="end">应急撤 DS 并关闭区签名</text>
+<polyline points="1020,487 752,487" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="752,481 742,487 752,493" fill="#8F959E"/>
+<text x="470" y="519.5" font-size="13" fill="#1F2329">持 24h 旧 DS 验签无签名包</text>
+<polyline points="460,528 1008,528" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,522 1018,528 1008,534" fill="#8F959E"/>
+<text x="450" y="560.5" font-size="13" fill="#1F2329" text-anchor="end">返回 SERVFAIL 持续 24h</text>
+<polyline points="460,569 192,569" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,563 182,569 192,575" fill="#8F959E"/>
+<text x="40" y="623" font-size="12" fill="#646A73" data-role="source">来源：Slack Engineering (2021-11-29) 与 RFC 8198</text>
+</svg>

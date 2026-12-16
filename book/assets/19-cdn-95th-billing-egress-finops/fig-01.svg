@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 518" width="1200" height="518">
+<rect x="0" y="0" width="1200" height="518" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">全球边缘 FinOps 成本解剖：95 峰值削顶、源站零出口、多商保底与热冷分层</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">把 CDN 计费数学与架构设计融合为一体，在保障 SLA 的同时系统性消灭隐性带宽浪费</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">FinOps 第一铁律：</text>
+<text x="213.1" y="155.9" font-size="14" fill="#1F2329">CDN 优化不是盲目压低合同单价，而是管住四个非线性放大器：95 峰值破崖、低命中率跨云回源税、保底承诺错配、以及高单价新兴区流量</text>
+<text x="213.1" y="177.9" font-size="14" fill="#1F2329">占比。</text>
+<rect x="40" y="220" width="238" height="234" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="60" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">1. 守住 95 削顶</text>
+<text x="60" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">红线</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">30 天 = 8,640 点，削顶 5%</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">= 36 h</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">累计超峰逼近 30 h 自动预警</text>
+<text x="60" y="383.9" font-size="14" fill="#646A73">溢峰切按量备商立省 63.9%</text>
+<text x="60" y="405.9" font-size="14" fill="#646A73">月费</text>
+<rect x="334" y="220" width="238" height="234" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="354" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">2. 斩断跨云回源税</text>
+<text x="354" y="289.9" font-size="14" fill="#646A73">公网回源 $0.085/GB 比</text>
+<text x="354" y="311.9" font-size="14" fill="#646A73">CDN 还贵</text>
+<text x="354" y="333.9" font-size="14" fill="#646A73">Origin Shield 削减 60% 重复</text>
+<text x="354" y="355.9" font-size="14" fill="#646A73">回源</text>
+<text x="354" y="377.9" font-size="14" fill="#646A73">零出口存储 / 同云直连压</text>
+<text x="354" y="399.9" font-size="14" fill="#646A73">至 $0</text>
+<rect x="628" y="220" width="238" height="234" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="648" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">3. 多商保底水位</text>
+<text x="648" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">调度</text>
+<text x="648" y="317.9" font-size="14" fill="#646A73">防高价超额罚金与未满沉没</text>
+<text x="648" y="339.9" font-size="14" fill="#646A73">浪费</text>
+<text x="648" y="361.9" font-size="14" fill="#646A73">先精确填满低价保底再走弹</text>
+<text x="648" y="383.9" font-size="14" fill="#646A73">性商</text>
+<text x="648" y="405.9" font-size="14" fill="#646A73">高单价区优先做码率与 IXP</text>
+<text x="648" y="427.9" font-size="14" fill="#646A73">优化</text>
+<rect x="922" y="220" width="238" height="234" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="942" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">4. 资产热冷分层</text>
+<text x="942" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">准入</text>
+<text x="942" y="317.9" font-size="14" fill="#646A73">5% 热资产承接 80% 全网</text>
+<text x="942" y="339.9" font-size="14" fill="#646A73">流量</text>
+<text x="942" y="361.9" font-size="14" fill="#646A73">边缘 2-Hit 准入防冷数据污</text>
+<text x="942" y="383.9" font-size="14" fill="#646A73">染盘</text>
+<text x="942" y="405.9" font-size="14" fill="#646A73">95% 温冷迁零出口仓总降</text>
+<text x="942" y="427.9" font-size="14" fill="#646A73">87.5%</text>
+<polyline points="284,337 318,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,331 328,337 318,343" fill="#8F959E"/>
+<polyline points="578,337 612,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,331 622,337 612,343" fill="#8F959E"/>
+<polyline points="872,337 906,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,331 916,337 906,343" fill="#8F959E"/>
+<text x="40" y="494" font-size="12" fill="#646A73" data-role="source">来源：FinOps Foundation Framework、Cloudflare Bandwidth Alliance &amp; R2、AWS CloudFront &amp; S3 Pricing</text>
+</svg>

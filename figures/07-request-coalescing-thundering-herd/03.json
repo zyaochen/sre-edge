@@ -1,0 +1,68 @@
+{
+  "type": "bars",
+  "title": "不可缓存响应误走合并会令 50 并发最差延迟放大至 6,000 ms",
+  "subtitle": "源站单次耗时 120 ms 下，无 Hit-for-Miss 串行排队 vs 启用 Hit-for-Miss 并发穿透",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "无 Hit-for-Miss 最差延迟",
+      "tone": "risk"
+    },
+    {
+      "name": "无 Hit-for-Miss 平均延迟",
+      "tone": "contrast"
+    },
+    {
+      "name": "启用 Hit-for-Miss 延迟",
+      "tone": "main"
+    }
+  ],
+  "rows": [
+    {
+      "label": "并发 N = 1",
+      "values": [
+        120,
+        120,
+        120
+      ]
+    },
+    {
+      "label": "并发 N = 5",
+      "values": [
+        600,
+        360,
+        120
+      ]
+    },
+    {
+      "label": "并发 N = 10",
+      "values": [
+        1200,
+        660,
+        120
+      ]
+    },
+    {
+      "label": "并发 N = 25",
+      "values": [
+        3000,
+        1560,
+        120
+      ]
+    },
+    {
+      "label": "并发 N = 50",
+      "values": [
+        6000,
+        3060,
+        120
+      ]
+    }
+  ],
+  "callout": {
+    "label": "串行化陷阱",
+    "text": "50 个携带 Cookie 的私有请求若误进合并等待队列，排在队尾的请求被迫串行等待 6,000 ms（放大 50×）；Hit-for-Miss 可削减 98.0% 尾延迟。",
+    "tone": "risk"
+  },
+  "source": "来源：Fastly Request Collapsing 文档、Varnish Hit-for-Miss 与 calc/07.py 算例 2"
+}

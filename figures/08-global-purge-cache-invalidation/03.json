@@ -1,0 +1,45 @@
+{
+  "type": "bars",
+  "title": "两层区域中继与去中心多播可将 300 POP Purge P99 压至 150 ms 内",
+  "subtitle": "全球 300 POP 接收单条 Purge 指令的 P50 与 P99 传播延迟对比（示意模型）",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "全球广播 P50 延迟",
+      "tone": "main"
+    },
+    {
+      "name": "全球广播 P99 延迟（含单次重试）",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "中心控制器分批直连（20/轮）",
+      "values": [
+        915.0,
+        2315.0
+      ]
+    },
+    {
+      "label": "两层区域中继树（10×30 POP）",
+      "values": [
+        100.0,
+        150.0
+      ]
+    },
+    {
+      "label": "去中心多播发布订阅（就近入口）",
+      "values": [
+        70.0,
+        120.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "业界基线",
+    "text": "Cloudflare 2024 Coreless Purge 实测按 tag/hostname/prefix 全球 P50 低于 150 ms（较 2022 年 5 月改善 90%）。",
+    "tone": "main"
+  },
+  "source": "来源：Cloudflare Blog (2024 Coreless Purge Part 3) 与 calc/08.py 算例 2"
+}

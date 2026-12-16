@@ -1,0 +1,44 @@
+{
+  "type": "bars",
+  "title": "弱网上行满载时 512 KiB FIFO 队列积压达 4,194 ms，FQ-CoDel 稳在 5–12 ms",
+  "subtitle": "按 RFC 8290 §5.2.2：FQ-CoDel 低速链路目标不低于单 1500 B MTU 串行化时间（1/2 Mbps 为 12/6 ms，>=5 Mbps 为 5 ms）",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "512 KiB 深 FIFO 排队延迟",
+      "tone": "risk"
+    },
+    {
+      "name": "RFC 8290 FQ-CoDel 有效目标延迟",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "上行带宽 1 Mbps",
+      "values": [4194.3, 12.0]
+    },
+    {
+      "label": "上行带宽 2 Mbps",
+      "values": [2097.2, 6.0]
+    },
+    {
+      "label": "上行带宽 5 Mbps",
+      "values": [838.9, 5.0]
+    },
+    {
+      "label": "上行带宽 10 Mbps",
+      "values": [419.4, 5.0]
+    },
+    {
+      "label": "上行带宽 20 Mbps",
+      "values": [209.7, 5.0]
+    }
+  ],
+  "callout": {
+    "label": "自造延迟陷阱",
+    "text": "App 自身在后台并发上传日志或视频打满 2 Mbps 上行，就能把同机前台支付 API 的 RTT 拖垮到 2 秒以上；需做端侧上行限速与优先级分离。",
+    "tone": "contrast"
+  },
+  "source": "来源：calc/13.py 算例 4、Bufferbloat.net、RFC 8290 §5.2.2 FQ-CoDel"
+}

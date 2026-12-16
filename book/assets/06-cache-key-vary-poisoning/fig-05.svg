@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 487" width="1300" height="487">
+<rect x="0" y="0" width="1300" height="487" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">缓存投毒与缓存欺骗攻击方向相反，防护手段需精准区分</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Web Cache Poisoning、Web Cache Deception 与凭证误缓存的机理与防线对比</text>
+<rect x="40" y="128" width="390.7" height="295" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✗ Web Cache Poisoning</text>
+<rect x="90" y="181" width="136.5" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="158.2" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阻断未键控输入回显</text>
+<text x="90" y="223.6" font-size="13" fill="#646A73">攻击者写毒、正常用户读毒</text>
+<line x1="60" y1="245" x2="410.7" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="279" font-size="14" fill="#646A73">触发机制</text>
+<text x="410.7" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">未键控头/Fat GET/参数反射</text>
+<line x1="60" y1="293" x2="410.7" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="317" font-size="14" fill="#646A73">受害目标</text>
+<text x="410.7" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">全站访问该 URL 的访客</text>
+<line x1="60" y1="331" x2="410.7" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="355" font-size="14" fill="#646A73">典型载荷</text>
+<text x="410.7" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">X-Forwarded-Host 注入 XSS</text>
+<line x1="60" y1="369" x2="410.7" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="393" font-size="14" fill="#646A73">核心防线</text>
+<text x="410.7" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">剥离非白名单头+禁反射</text>
+<rect x="454.7" y="128" width="390.7" height="295" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✗ Web Cache Deception</text>
+<rect x="504.7" y="181" width="170.6" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="589.9" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">对齐路径解析+校验 MIME</text>
+<text x="504.7" y="223.6" font-size="13" fill="#646A73">诱导受害者写私页、攻击者读私页</text>
+<line x1="474.7" y1="245" x2="825.3" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="279" font-size="14" fill="#646A73">触发机制</text>
+<text x="825.3" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">/account/x.css 路径解析差异</text>
+<line x1="474.7" y1="293" x2="825.3" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="317" font-size="14" fill="#646A73">受害目标</text>
+<text x="825.3" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">点开诱饵链接的登录用户</text>
+<line x1="474.7" y1="331" x2="825.3" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="355" font-size="14" fill="#646A73">典型载荷</text>
+<text x="825.3" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">窃取 Token/邮箱/账户资料</text>
+<line x1="474.7" y1="369" x2="825.3" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="393" font-size="14" fill="#646A73">核心防线</text>
+<text x="825.3" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">no-store + MIME 校验</text>
+<rect x="869.3" y="128" width="390.7" height="295" rx="12" fill="#F0F4FF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="881.3" y="127" width="366.7" height="3" rx="1.5" fill="#3370FF" data-role="colorline"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">✓ 纵深四重基线（推荐）</text>
+<rect x="919.3" y="181" width="174.6" height="24" rx="12" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1" data-role="pill"/>
+<text x="1006.7" y="197.2" font-size="12" fill="#245BDB" text-anchor="middle" data-role="pill">同时封堵投毒、欺骗与串号</text>
+<text x="919.3" y="223.6" font-size="13" fill="#646A73">从源站头到边缘键全链锁死</text>
+<line x1="889.3" y1="245" x2="1240" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="279" font-size="14" fill="#646A73">源站纪律</text>
+<text x="1240" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">认证响应强制 private, no-store</text>
+<line x1="889.3" y1="293" x2="1240" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="317" font-size="14" fill="#646A73">边缘键纪律</text>
+<text x="1240" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">白名单 Query + 归一化 Vary</text>
+<line x1="889.3" y1="331" x2="1240" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="355" font-size="14" fill="#646A73">安全检查</text>
+<text x="1240" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">后缀≠MIME 拒缓存 + 剥代理头</text>
+<line x1="889.3" y1="369" x2="1240" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="393" font-size="14" fill="#646A73">应急兜底</text>
+<text x="1240" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">带 Set-Cookie 响应绝不入池</text>
+<text x="40" y="463" font-size="12" fill="#646A73" data-role="source">来源：James Kettle (2018/2020)、Martin Doyhenard (2024)、Omer Gil (2017)、USENIX Security (2020/2022)</text>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 628" width="1200" height="628">
+<rect x="0" y="0" width="1200" height="628" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">多 CDN 调度闭环需在感知、决策、执行与护源四层解耦</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">跨两家及以上独立 CDN 的流量编排、防震荡控制与冷缓存保护架构</text>
+<rect x="40" y="128" width="895.1" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="168.8" font-size="18" fill="#646A73" font-weight="bold">数据面多商层</text>
+<text x="60" y="190.2" font-size="12" fill="#646A73">温热双活</text>
+<rect x="217.6" y="144" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="330.5" y="167" font-size="14" fill="#1F2329" text-anchor="middle">CDN-A / CDN-B 接入</text>
+<text x="330.5" y="187" font-size="12" fill="#646A73" text-anchor="middle">独立 BGP 与控制面</text>
+<rect x="455.4" y="144" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="568.4" y="167" font-size="14" fill="#1F2329" text-anchor="middle">语义对齐配置</text>
+<text x="568.4" y="187" font-size="12" fill="#646A73" text-anchor="middle">统一缓存键与回源头</text>
+<rect x="693.3" y="144" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="806.2" y="167" font-size="14" fill="#1F2329" text-anchor="middle">温热基线流量</text>
+<text x="806.2" y="187" font-size="12" fill="#646A73" text-anchor="middle">备商保底 ≥ 20% 流量</text>
+<polyline points="487.6,219 487.6,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="481.6,231 487.6,241 493.6,231" fill="#8F959E"/>
+<rect x="40" y="244" width="895.1" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="284.8" font-size="18" fill="#245BDB" font-weight="bold">执行切换层</text>
+<text x="60" y="306.2" font-size="12" fill="#646A73">分级 RTO</text>
+<rect x="217.6" y="260" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="330.5" y="283" font-size="14" fill="#1F2329" text-anchor="middle">权威 DNS 加权/ARC</text>
+<text x="330.5" y="303" font-size="12" fill="#646A73" text-anchor="middle">RTO 135–255 s</text>
+<rect x="455.4" y="260" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="568.4" y="283" font-size="14" fill="#1F2329" text-anchor="middle">HTTP 302 / 清单调度</text>
+<text x="568.4" y="303" font-size="12" fill="#646A73" text-anchor="middle">RTO 约 45 s</text>
+<rect x="693.3" y="260" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="806.2" y="283" font-size="14" fill="#1F2329" text-anchor="middle">端侧 SDK 多域兜底</text>
+<text x="806.2" y="303" font-size="12" fill="#646A73" text-anchor="middle">RTO 约 8.5 s</text>
+<polyline points="487.6,335 487.6,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="481.6,347 487.6,357 493.6,347" fill="#8F959E"/>
+<rect x="40" y="360" width="895.1" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="400.8" font-size="18" fill="#646A73" font-weight="bold">反馈决策层</text>
+<text x="60" y="422.2" font-size="12" fill="#646A73">防极限环</text>
+<rect x="217.6" y="376" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="330.5" y="399" font-size="14" fill="#1F2329" text-anchor="middle">RUM + 合成双信号</text>
+<text x="330.5" y="419" font-size="12" fill="#646A73" text-anchor="middle">防单点探针误判</text>
+<rect x="455.4" y="376" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="568.4" y="399" font-size="14" fill="#1F2329" text-anchor="middle">滞回与步长限幅</text>
+<text x="568.4" y="419" font-size="12" fill="#646A73" text-anchor="middle">ΔP95＞20 ms 步长 10%</text>
+<rect x="693.3" y="376" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="806.2" y="399" font-size="14" fill="#1F2329" text-anchor="middle">ARC 安全规则闸门</text>
+<text x="806.2" y="419" font-size="12" fill="#646A73" text-anchor="middle">断言与总开关防全关</text>
+<polyline points="487.6,451 487.6,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="481.6,463 487.6,473 493.6,463" fill="#8F959E"/>
+<rect x="40" y="476" width="895.1" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="516.8" font-size="18" fill="#D46B08" font-weight="bold">源站护盾层</text>
+<text x="60" y="538.2" font-size="12" fill="#646A73">防冷切打穿</text>
+<rect x="217.6" y="492" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="330.5" y="515" font-size="14" fill="#1F2329" text-anchor="middle">Origin Shield 汇聚</text>
+<text x="330.5" y="535" font-size="12" fill="#646A73" text-anchor="middle">收敛多商回源扇出</text>
+<rect x="455.4" y="492" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="568.4" y="515" font-size="14" fill="#1F2329" text-anchor="middle">阶梯放量预算</text>
+<text x="568.4" y="535" font-size="12" fill="#646A73" text-anchor="middle">10%→30%→60%→100%</text>
+<rect x="693.3" y="492" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="806.2" y="515" font-size="14" fill="#1F2329" text-anchor="middle">独立双权威 DNS</text>
+<text x="806.2" y="535" font-size="12" fill="#646A73" text-anchor="middle">阻断控制面共模故障</text>
+<rect x="947.1" y="128" width="212.9" height="436" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="side"/>
+<text x="1053.6" y="162" font-size="18" fill="#2EA121" font-weight="bold" text-anchor="middle">外置观测面</text>
+<rect x="963.1" y="184" width="180.9" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1053.6" y="211" font-size="14" fill="#1F2329" text-anchor="middle">各商 RUM 错误率与 P95</text>
+<rect x="963.1" y="238" width="180.9" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1053.6" y="265" font-size="14" fill="#1F2329" text-anchor="middle">源站实时回源 QPS</text>
+<rect x="963.1" y="292" width="180.9" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1053.6" y="319" font-size="14" fill="#1F2329" text-anchor="middle">双权威 DNS 解析分布</text>
+<rect x="963.1" y="346" width="180.9" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1053.6" y="373" font-size="14" fill="#1F2329" text-anchor="middle">各商 95 峰值带宽水位</text>
+<text x="40" y="604" font-size="12" fill="#646A73" data-role="source">来源：AWS ARC、Cloudflare LB、Fastly Shielding、NSDI 2015 C3 与 calc/03.py</text>
+</svg>

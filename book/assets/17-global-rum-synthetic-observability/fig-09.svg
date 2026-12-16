@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 700" width="1200" height="700">
+<rect x="0" y="0" width="1200" height="700" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全球 RUM 与合成拨测体系上线前六项架构门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">消灭幸存者偏差、全球假绿、跨域全零计时、采集器反噬主业务与 CrUX 误用</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">NEL 域名隔离原则：</text>
+<text x="223.2" y="155.9" font-size="14" fill="#1F2329">Network Error Logging 的 report_to 接收端点必须部署在与主业务完全独立的高可用域名与基础设施上，否则主域 DNS 故障时连 NEL</text>
+<text x="223.2" y="177.9" font-size="14" fill="#1F2329">报告都发不出去。</text>
+<rect x="40" y="220" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="264" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="512" x2="1159" y2="512" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="574" x2="1159" y2="574" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="264" x2="1159" y2="264" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
+<text x="154.5" y="247" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="469.7" y="247" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="839.2" y="247" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">幸存者</text>
+<text x="58" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">偏差</text>
+<text x="154.5" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">只部署页面内 JS RUM，无带外网</text>
+<text x="154.5" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">络错误通道</text>
+<text x="469.7" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">DNS/TLS 故障导致 80% 报错隐身，大盘</text>
+<text x="469.7" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">假绿</text>
+<text x="839.2" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">启用 W3C NEL + Reporting API 并</text>
+<text x="839.2" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">关联边缘日志</text>
+<text x="58" y="350.9" font-size="14" fill="#1F2329">区域</text>
+<text x="58" y="372.9" font-size="14" fill="#1F2329">切片</text>
+<text x="154.5" y="350.9" font-size="14" fill="#1F2329">只对全球混合可用性与平均 LCP 配</text>
+<text x="154.5" y="372.9" font-size="14" fill="#1F2329">P0 告警</text>
+<text x="469.7" y="350.9" font-size="14" fill="#1F2329">单个国家 15% 中断仅令全球混合错误率升</text>
+<text x="469.7" y="372.9" font-size="14" fill="#1F2329">至 0.47% 漏报</text>
+<text x="839.2" y="350.9" font-size="14" fill="#1F2329">按“国家 × 重点 ASN × POP”加权切片</text>
+<text x="839.2" y="372.9" font-size="14" fill="#1F2329">独立告警</text>
+<text x="58" y="412.9" font-size="14" fill="#1F2329">跨域</text>
+<text x="58" y="434.9" font-size="14" fill="#1F2329">归因</text>
+<text x="154.5" y="412.9" font-size="14" fill="#1F2329">CDN 静态域名未下发</text>
+<text x="154.5" y="434.9" font-size="14" fill="#1F2329">Timing-Allow-Origin</text>
+<text x="469.7" y="412.9" font-size="14" fill="#1F2329">Resource Timing 网络耗时全 0，无法定</text>
+<text x="469.7" y="434.9" font-size="14" fill="#1F2329">位慢源</text>
+<text x="839.2" y="412.9" font-size="14" fill="#1F2329">静态域名按源白名单配 TAO +</text>
+<text x="839.2" y="434.9" font-size="14" fill="#1F2329">Server-Timing</text>
+<text x="58" y="474.9" font-size="14" fill="#1F2329">拨测</text>
+<text x="58" y="496.9" font-size="14" fill="#1F2329">视角</text>
+<text x="154.5" y="474.9" font-size="14" fill="#1F2329">全用云数据中心专线探针代替终端体</text>
+<text x="154.5" y="496.9" font-size="14" fill="#1F2329">验评估</text>
+<text x="469.7" y="474.9" font-size="14" fill="#1F2329">看到 65 ms 假绿，无视真机 520–1,380</text>
+<text x="469.7" y="496.9" font-size="14" fill="#1F2329">ms 卡顿</text>
+<text x="839.2" y="474.9" font-size="14" fill="#1F2329">机房拨测与住宅 Last-Mile 探针 +</text>
+<text x="839.2" y="496.9" font-size="14" fill="#1F2329">RUM 交叉印证</text>
+<text x="58" y="536.9" font-size="14" fill="#1F2329">采样</text>
+<text x="58" y="558.9" font-size="14" fill="#1F2329">设计</text>
+<text x="154.5" y="536.9" font-size="14" fill="#1F2329">全球统一 0.1% 均匀采样且慢/错请</text>
+<text x="154.5" y="558.9" font-size="14" fill="#1F2329">求同等丢弃</text>
+<text x="469.7" y="536.9" font-size="14" fill="#1F2329">中小国家 CI 误差 ±1.95% 彻底失去告警</text>
+<text x="469.7" y="558.9" font-size="14" fill="#1F2329">能力</text>
+<text x="839.2" y="536.9" font-size="14" fill="#1F2329">按地区流量分层加权采样 + 错误/慢请</text>
+<text x="839.2" y="558.9" font-size="14" fill="#1F2329">求 100% 留存</text>
+<text x="58" y="598.9" font-size="14" fill="#1F2329">上报</text>
+<text x="58" y="620.9" font-size="14" fill="#1F2329">安全</text>
+<text x="154.5" y="598.9" font-size="14" fill="#1F2329">同步 XHR 上报或把 NEL/RUM 挂</text>
+<text x="154.5" y="620.9" font-size="14" fill="#1F2329">在同故障域名</text>
+<text x="469.7" y="598.9" font-size="14" fill="#1F2329">拖慢离页跳转，主域名宕机时连错误也报</text>
+<text x="469.7" y="620.9" font-size="14" fill="#1F2329">不回</text>
+<text x="839.2" y="598.9" font-size="14" fill="#1F2329">使用 sendBeacon + 独立第三方/隔离</text>
+<text x="839.2" y="620.9" font-size="14" fill="#1F2329">域接收端点</text>
+<text x="40" y="676" font-size="12" fill="#646A73" data-role="source">来源：W3C NEL、MDN sendBeacon &amp; Timing-Allow-Origin、web.dev Web Vitals、Google SRE Book</text>
+</svg>

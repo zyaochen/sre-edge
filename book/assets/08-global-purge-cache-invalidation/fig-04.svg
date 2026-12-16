@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 455" width="1300" height="455">
+<rect x="0" y="0" width="1300" height="455" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三大缓存失效模式：硬清、Soft Purge 与 Varnish Ban 对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">URL 硬清、Surrogate-Key/Cache-Tag、Soft Purge 与 Varnish Ban 的机制差异</text>
+<rect x="40" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ URL / Tag 硬清</text>
+<text x="90" y="191.6" font-size="13" fill="#646A73">立即从缓存移除对象</text>
+<line x1="60" y1="213" x2="410.7" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="247" font-size="14" fill="#646A73">生效方式</text>
+<text x="410.7" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">按 URL 或反向标签删除</text>
+<line x1="60" y1="261" x2="410.7" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="285" font-size="14" fill="#646A73">回源特征</text>
+<text x="410.7" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">后续首请求同步穿透</text>
+<line x1="60" y1="299" x2="410.7" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="323" font-size="14" fill="#646A73">典型限额</text>
+<text x="410.7" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Fastly 16KB 头 / 1KB 键</text>
+<line x1="60" y1="337" x2="410.7" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="361" font-size="14" fill="#646A73">适用场景</text>
+<text x="410.7" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">投毒止血、合规紧急下架</text>
+<rect x="454.7" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ Soft Purge（软清）</text>
+<text x="504.7" y="191.6" font-size="13" fill="#646A73">标为 stale 而非直接删除</text>
+<line x1="474.7" y1="213" x2="825.3" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="247" font-size="14" fill="#646A73">生效方式</text>
+<text x="825.3" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">将剩余 TTL 归零转陈旧</text>
+<line x1="474.7" y1="261" x2="825.3" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="285" font-size="14" fill="#646A73">回源特征</text>
+<text x="825.3" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">配合 SWR 后台异步更新</text>
+<line x1="474.7" y1="299" x2="825.3" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="323" font-size="14" fill="#646A73">容灾能力</text>
+<text x="825.3" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">源站 5xx 时可走 SIE 兜底</text>
+<line x1="474.7" y1="337" x2="825.3" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="361" font-size="14" fill="#646A73">适用场景</text>
+<text x="825.3" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">日常文章/商品/价格发布</text>
+<rect x="869.3" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">△ Varnish Ban vs Purge</text>
+<text x="919.3" y="191.6" font-size="13" fill="#646A73">规则链表匹配与异步清理</text>
+<line x1="889.3" y1="213" x2="1240" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="247" font-size="14" fill="#646A73">Purge</text>
+<text x="1240" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">按哈希立即释放对象与变体</text>
+<line x1="889.3" y1="261" x2="1240" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="285" font-size="14" fill="#646A73">Ban</text>
+<text x="1240" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">写入正则链表读时比对</text>
+<line x1="889.3" y1="299" x2="1240" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="323" font-size="14" fill="#646A73">清理引擎</text>
+<text x="1240" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Ban Lurker 后台逐条回收</text>
+<line x1="889.3" y1="337" x2="1240" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="361" font-size="14" fill="#646A73">主要风险</text>
+<text x="1240" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">高频建 ban 拖慢读路径</text>
+<text x="40" y="431" font-size="12" fill="#646A73" data-role="source">来源：Fastly Purging/Soft Purge Docs、Cloudflare Cache-Tag Docs、Varnish Purging &amp; Banning Guide</text>
+</svg>

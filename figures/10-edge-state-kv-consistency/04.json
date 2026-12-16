@@ -1,0 +1,66 @@
+{
+  "type": "bars",
+  "title": "单线程 Actor 逼近 1,000 req/s 满载时排队延迟跃增至 25.5 倍",
+  "subtitle": "单次提交耗时 1.0 ms（上限 1,000 req/s）下 M/D/1 排队等待与 Actor 总耗时曲线",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "Actor 排队等待耗时 Wq",
+      "tone": "risk"
+    },
+    {
+      "name": "Actor 总处理耗时（S+Wq）",
+      "tone": "main"
+    }
+  ],
+  "rows": [
+    {
+      "label": "20% 负载（200 req/s）",
+      "values": [
+        0.12,
+        1.12
+      ]
+    },
+    {
+      "label": "50% 负载（500 req/s）",
+      "values": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "label": "80% 负载（800 req/s）",
+      "values": [
+        2.0,
+        3.0
+      ]
+    },
+    {
+      "label": "90% 负载（900 req/s）",
+      "values": [
+        4.5,
+        5.5
+      ]
+    },
+    {
+      "label": "95% 负载（950 req/s）",
+      "values": [
+        9.5,
+        10.5
+      ]
+    },
+    {
+      "label": "98% 负载（980 req/s）",
+      "values": [
+        24.5,
+        25.5
+      ]
+    }
+  ],
+  "callout": {
+    "label": "分片原则",
+    "text": "避免把全站计数、全局排行榜压进单个全局 Durable Object；按房间/租户/用户实体分片并将单对象负载控制在 70% 以下。",
+    "tone": "risk"
+  },
+  "source": "来源：Cloudflare Durable Objects Rules/Limits 与 calc/10.py 算例 3（M/D/1 模型）"
+}

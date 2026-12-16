@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "边缘 L7 防护四重流水线：先在低成本协议层拦截，再进入高成本规则与行为判定",
+  "subtitle": "分层卸压决定边缘在大规模 L7 洪峰下能否避免被安全引擎自身 CPU 反噬",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "Anycast L3/L4 就近吸收",
+      "lines": [
+        "全球 POP 在网卡与 XDP 态丢弃畸形与反射包",
+        "按 BGP 拓扑分散带宽洪峰，隔离源站公网 IP"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "HTTP/2/3 协议流状态机护栏",
+      "lines": [
+        "限制单连接 RST_STREAM 速率与无效帧占比",
+        "超阈值直接 GOAWAY 断连，阻断 Rapid Reset"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "线性自动机 WAF 与信号评分",
+      "lines": [
+        "RE2/Rust regex 保证 O(n) 匹配杜绝 ReDoS",
+        "先 Log-Only / Count 模式观测误杀再切拦截"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "分布式限速与分级 Bot 挑战",
+      "lines": [
+        "预分片滑动窗口压低跨 POP 漏放倍率",
+        "浏览器走无感挑战，API/Webhook 走密钥白名单"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "成本倒挂定律",
+    "text": "若将原本可在协议层或 IP/JA4 特征层拦截的恶意流放进昂贵的回溯正则或全量 Bot 评分，防护面本身会先于业务源站发生 CPU 耗尽。",
+    "tone": "risk"
+  },
+  "source": "来源：RFC 9113、Cloudflare DDoS/WAF Docs、AWS Shield/WAF Developer Guide"
+}

@@ -1,0 +1,20 @@
+{
+  "type": "bars",
+  "title": "Accept-Encoding 归一化为 3 档把压缩变体键压缩 8 倍、省 87.5% 空间",
+  "subtitle": "24 种高频原始客户端 Accept-Encoding 写法 vs 边缘归一化为 {br, gzip, identity} 3 档对比",
+  "unit": "",
+  "series": [
+    { "name": "原始未归一化", "tone": "risk" },
+    { "name": "归一化为 3 档后", "tone": "good" }
+  ],
+  "rows": [
+    { "label": "每 URL 压缩变体键数量（个）", "values": [24.0, 3.0] },
+    { "label": "冗余副本占比（%）", "values": [87.5, 0.0] }
+  ],
+  "callout": {
+    "label": "归一化收益",
+    "text": "把带权重、大小写与乱序的 24 种头值归一为 br/gzip/identity 三档，键空间直压 8.0× 并削减 87.5% 重复存储。",
+    "tone": "main"
+  },
+  "source": "来源：RFC 9110 §12.5.5、Cloudflare/Fastly 压缩规范与 calc/06.py 算例 3"
+}

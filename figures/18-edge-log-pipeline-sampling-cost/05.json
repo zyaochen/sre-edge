@@ -1,0 +1,49 @@
+{
+  "type": "flow",
+  "title": "边缘实时日志推送背压隔离链路：独立旁路、持久化盘缓冲与三档熔断降级",
+  "subtitle": "任何中心 Kafka / ClickHouse 延迟尖刺绝不允许沿管道反噬边缘转发主进程",
+  "steps": [
+    {
+      "title": "主业务零阻塞落旁路",
+      "lines": [
+        "边缘反代写本地非阻塞 UDS/Ring",
+        "队列满时立刻丢弃低优 2xx 日志",
+        "主请求延迟与可用性零受影响"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "水位 < 50%：常态批传",
+      "lines": [
+        "按 1–5 s 或 4 MiB 聚合批次",
+        "Zstd L3 压缩 + 异步并发推送",
+        "正常归档流或分层流稳态回传"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "水位 50%–85%：降级收口",
+      "lines": [
+        "溢写 50 GiB NVMe 持久化盘缓冲",
+        "上游采样器自动将 2xx 采样归零",
+        "仅保留 5xx/慢请求/限速 429（~2%）"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "水位 > 85%：保命护盘",
+      "lines": [
+        "FIFO 满载 drop_newest 绝不阻塞",
+        "指标聚合流独立通道 100% 保活",
+        "中心恢复后令牌桶限速防打穿"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "callout": {
+    "label": "恢复期二次踩踏防线",
+    "text": "中心日志集群恢复瞬间，切忌让全球数百个 POP 的 50 GiB 积压缓冲同时全速回灌，必须对边缘代理施加单节点排空带宽上限（如 2× 常态速率）并独立保活实时异常流。",
+    "tone": "contrast"
+  },
+  "source": "来源：OTel Collector memory_limiter & persistent queue、Fluent Bit Backpressure、Vector"
+}

@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "三类大文件与流媒体边缘缓存模式的粒度、回源放大与适用边界对照",
+  "subtitle": "依据对象体积、Range 随机访问比例与热点集中度匹配正确的边缘存储架构",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "△",
+      "title": "整对象缓存（无切片）",
+      "subtitle": "传统 HTTP 整包拉取缓存",
+      "tone": "base",
+      "rows": [
+        [
+          "缓存上限",
+          "部分平台默认 20 MB 封顶"
+        ],
+        [
+          "Range 风险",
+          "源站缺 Range 致 512× 回源"
+        ],
+        [
+          "磁盘淘汰",
+          "单大包易挤出数千热小对象"
+        ],
+        [
+          "适用场景",
+          "≤ 10 MB 静态资源与短媒体分片"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "固定块 Slice / 分段缓存",
+      "subtitle": "NGINX Slice / ATS / Fastly",
+      "tone": "base",
+      "rows": [
+        [
+          "块大小",
+          "默认 1 MiB（平衡子请求与放大）"
+        ],
+        [
+          "Range 效率",
+          "任意字节 Range 按块拼装 206"
+        ],
+        [
+          "版本安全",
+          "需校验 ETag/If-Range 防拼错"
+        ],
+        [
+          "适用场景",
+          "游戏包、OS 镜像、长视频点播"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "ISP 嵌入式离线预热缓存",
+      "subtitle": "如 Netflix Open Connect OCA",
+      "tone": "base",
+      "rows": [
+        [
+          "部署位置",
+          "直接进驻运营商 ISP 接入机房"
+        ],
+        [
+          "填充机制",
+          "夜间低谷批量预推热剧库"
+        ],
+        [
+          "骨干卸载",
+          "大幅消除高峰跨网 Transit 带宽"
+        ],
+        [
+          "适用场景",
+          "超大规模头部长视频点播平台"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：Fastly Segmented Caching Docs、NGINX & ATS Slice Docs、Netflix Open Connect"
+}

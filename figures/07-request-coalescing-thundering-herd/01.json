@@ -1,0 +1,33 @@
+{
+  "type": "flow",
+  "title": "防回源惊群需靠错峰、异步刷新、两级合并与陈旧兜底四层协作",
+  "subtitle": "热点对象 TTL 到期与源站 5xx 抖动时的边缘请求处理闭环",
+  "steps": [
+    {
+      "title": "① 过期错峰层",
+      "lines": ["TTL ±10%–20% 均匀抖动", "XFetch 概率提前刷新"],
+      "tone": "base"
+    },
+    {
+      "title": "② 异步刷新层",
+      "lines": ["stale-while-revalidate", "前台零阻塞返陈旧副本"],
+      "tone": "main"
+    },
+    {
+      "title": "③ 两级合并层",
+      "lines": ["L1+L2 请求合并削峰", "Hit-for-Miss 防串行化"],
+      "tone": "contrast"
+    },
+    {
+      "title": "④ 故障兜底层",
+      "lines": ["stale-if-error 护读可用", "强时效接口设 SIE=0"],
+      "tone": "risk"
+    }
+  ],
+  "callout": {
+    "label": "设计原则",
+    "text": "单独依赖任何一层都会失守：有合并无 Hit-for-Miss 会串行化打爆 P99；有 SWR 无 SIE 遇源站 5xx 仍会瞬间全线报错。",
+    "tone": "main"
+  },
+  "source": "来源：RFC 5861/9111/9211、VLDB 2015 XFetch、Varnish/Fastly/NGINX 文档"
+}

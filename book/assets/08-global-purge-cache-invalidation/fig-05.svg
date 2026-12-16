@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 626" width="1200" height="626">
+<rect x="0" y="0" width="1200" height="626" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">500 万对象各绑 32 个标签时，单 POP 反向索引耗内存 9.54 GiB</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单条反向索引项按 64 B 估算，不同对象规模与每对象标签数的内存占用（MiB）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">标签治理上限：</text>
+<text x="181.6" y="155.9" font-size="14" fill="#1F2329">避免把高基数用户 ID 或明细商品 ID 无节制塞进 Surrogate-Key；Fastly 限制单 token ≤ 1 KB、总头 ≤ 16 KB，超限后截断忽略。</text>
+<rect x="191.5" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="209.5" y="211" font-size="13" fill="#646A73">4 标签/对象</text>
+<rect x="314.4" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="332.4" y="211" font-size="13" fill="#646A73">12 标签/对象</text>
+<rect x="445.1" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="463.1" y="211" font-size="13" fill="#646A73">32 标签/对象</text>
+<text x="177.5" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">100k 对象</text>
+<rect x="191.5" y="230" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="230" width="4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="203.5" y="244.5" font-size="13" fill="#646A73">24.41 MiB</text>
+<rect x="191.5" y="254" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="254" width="6.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="205.9" y="268.5" font-size="13" fill="#646A73">73.24 MiB</text>
+<rect x="191.5" y="278" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="278" width="16.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="216.5" y="292.5" font-size="13" fill="#646A73">195.31 MiB</text>
+<text x="177.5" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">500k 对象</text>
+<rect x="191.5" y="318" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="318" width="10.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="210.1" y="332.5" font-size="13" fill="#646A73">122.07 MiB</text>
+<rect x="191.5" y="342" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="342" width="31.7" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="231.3" y="356.5" font-size="13" fill="#646A73">366.21 MiB</text>
+<rect x="191.5" y="366" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="366" width="84.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="284.1" y="380.5" font-size="13" fill="#646A73">976.56 MiB</text>
+<text x="177.5" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">1,000k（1M）对象</text>
+<rect x="191.5" y="406" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="406" width="21.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="220.7" y="420.5" font-size="13" fill="#646A73">244.14 MiB</text>
+<rect x="191.5" y="430" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="430" width="63.4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="263" y="444.5" font-size="13" fill="#646A73">732.42 MiB</text>
+<rect x="191.5" y="454" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="454" width="169.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="368.7" y="468.5" font-size="13" fill="#646A73">1953.12 MiB</text>
+<text x="177.5" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">5,000k（5M）对象</text>
+<rect x="191.5" y="494" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="494" width="105.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="305.3" y="508.5" font-size="13" fill="#646A73">1220.7 MiB</text>
+<rect x="191.5" y="518" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="518" width="317.2" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="516.8" y="532.5" font-size="13" fill="#646A73">3662.11 MiB</text>
+<rect x="191.5" y="542" width="968.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="191.5" y="542" width="845.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1045.5" y="556.5" font-size="13" fill="#646A73">9765.62 MiB</text>
+<text x="40" y="602" font-size="12" fill="#646A73" data-role="source">来源：Fastly Working with Surrogate Keys 文档与 calc/08.py 算例 4</text>
+</svg>

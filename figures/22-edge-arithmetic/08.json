@@ -1,0 +1,46 @@
+{
+  "type": "table",
+  "title": "全书 20 篇 calc/NN.py 纯标准库计算脚本与 100 个定量模型总览",
+  "subtitle": "任意篇章执行 python3 calc/NN.py --json 或 python3 tools/arith.py run NN 均可独立复现",
+  "columns": [
+    "阶段与脚本",
+    "涵盖篇目",
+    "模型数",
+    "核心输出指标"
+  ],
+  "rows": [
+    [
+      "calc/01..04.py",
+      "EDGE-01..04（接入路由）",
+      "20 个",
+      "BGP 收敛、DNS TTL 排空、多 CDN CCF、QUIC 握手"
+    ],
+    [
+      "calc/05..08.py",
+      "EDGE-05..08（缓存护源）",
+      "20 个",
+      "多级命中率、Vary 爆炸、请求折叠、Purge 惊群"
+    ],
+    [
+      "calc/09..12.py",
+      "EDGE-09..12（计算流媒）",
+      "20 个",
+      "Isolate 冷启、KV 陈旧概率、DDoS Mpps、ABR 卡顿"
+    ],
+    [
+      "calc/13..16.py",
+      "EDGE-13..16（端侧韧性）",
+      "20 个",
+      "弱网吞吐、重试放大、灰度样本量、离线同步排空"
+    ],
+    [
+      "calc/17..20.py",
+      "EDGE-17..20（观测经济）",
+      "20 个",
+      "RUM 偏差、日志 TCO、95 悬崖、POP 溢出与演练预算"
+    ]
+  ],
+  "highlight_row": 4,
+  "tone": "main",
+  "source": "来源：sre-edge/calc/01..20.py 与 tools/arith.py --selftest"
+}

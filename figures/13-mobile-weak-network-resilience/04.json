@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "三类移动端切网与多径方案的内核依赖、中间盒穿越与工程边界对照",
+  "subtitle": "依据终端 OS 覆盖面、UDP 封锁比例与边缘负载均衡能力做组合兜底",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✓",
+      "title": "QUIC 连接迁移（RFC 9000）",
+      "subtitle": "用户态 UDP + Connection ID",
+      "tone": "base",
+      "rows": [
+        [
+          "内核依赖",
+          "无（Cronet/mvfst 内置）"
+        ],
+        [
+          "恢复耗时",
+          "1-RTT 路径验证（约 240 ms）"
+        ],
+        [
+          "服务端要求",
+          "边缘 L4 支持基于 CID 一致性路由"
+        ],
+        [
+          "主要局限",
+          "部分企业网封锁 UDP 443 需回落"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "△",
+      "title": "Multipath TCP（RFC 8684）",
+      "subtitle": "内核态多子流聚合与切换",
+      "tone": "base",
+      "rows": [
+        [
+          "内核依赖",
+          "端侧与边缘内核均需支持 MPTCP"
+        ],
+        [
+          "恢复耗时",
+          "备份子流热切可达亚百毫秒"
+        ],
+        [
+          "中间盒风险",
+          "部分 NAT/防火墙剥离 TCP Option"
+        ],
+        [
+          "适用场景",
+          "iOS 特定高价值交互（如 Siri）"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "OS 路径回调 + 主动废池重建",
+      "subtitle": "NWPathMonitor / NetworkCallback",
+      "tone": "base",
+      "rows": [
+        [
+          "内核依赖",
+          "全平台原生支持，穿透率 100%"
+        ],
+        [
+          "恢复耗时",
+          "约 1.15 s（消除 15 s RTO 死等）"
+        ],
+        [
+          "核心动作",
+          "切网即废旧 TCP 池重连"
+        ],
+        [
+          "工程定位",
+          "所有移动端必备的底层兜底基线"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：RFC 9000、RFC 8684、Apple Network.framework、Android ConnectivityManager / Cronet"
+}

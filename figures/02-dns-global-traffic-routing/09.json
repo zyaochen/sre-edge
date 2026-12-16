@@ -1,0 +1,71 @@
+{
+  "type": "sequence",
+  "title": "误撤 DNSSEC 签名叠加密钥缓存触发 24 小时 SERVFAIL",
+  "subtitle": "还原 Slack 2021-09-30 事故：通配符 NSEC 缺陷后过早关签名引发递归验签锁死",
+  "source": "来源：Slack Engineering (2021-11-29) 与 RFC 8198",
+  "actors": [
+    "终端用户",
+    {
+      "name": "递归解析器",
+      "sub": "8.8.8.8 · RFC 8198"
+    },
+    {
+      "name": ".com 顶级域",
+      "sub": "DS TTL 24h"
+    },
+    {
+      "name": "权威 DNS",
+      "sub": "Route 53",
+      "tone": "risk"
+    }
+  ],
+  "messages": [
+    {
+      "from": "终端用户",
+      "to": "递归解析器",
+      "text": "查 app.slack.com AAAA"
+    },
+    {
+      "from": "递归解析器",
+      "to": "权威 DNS",
+      "text": "迭代查询通配符记录"
+    },
+    {
+      "from": "权威 DNS",
+      "to": "递归解析器",
+      "text": "返回残缺 NSEC 证明",
+      "reply": true
+    },
+    {
+      "from": "递归解析器",
+      "to": "递归解析器",
+      "text": "按 RFC 8198 缓存 NODATA"
+    },
+    {
+      "from": "权威 DNS",
+      "to": ".com 顶级域",
+      "text": "应急撤 DS 并关闭区签名"
+    },
+    {
+      "from": "递归解析器",
+      "to": "权威 DNS",
+      "text": "持 24h 旧 DS 验签无签名包"
+    },
+    {
+      "from": "递归解析器",
+      "to": "终端用户",
+      "text": "返回 SERVFAIL 持续 24h",
+      "reply": true
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "阶段一：通配符 NSEC 触发激进负缓存"
+    },
+    {
+      "at": 4,
+      "label": "阶段二：过早撤签触发 DS 缓存锁死"
+    }
+  ]
+}

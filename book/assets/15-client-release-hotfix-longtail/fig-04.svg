@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 714" width="1200" height="714">
+<rect x="0" y="0" width="1200" height="714" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">旧版 App 双指数衰减：180 天后快更群趋零，惰性长尾 1 年仍占 3.64%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/15.py 算例 2（1,000 万 MAU；70% 快更群半衰期 14 天，30% 惰性长尾群半衰期 120 天）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">长尾兼容周期：</text>
+<text x="181.6" y="155.9" font-size="14" fill="#1F2329">切忌发布新接口 3 个月就贸然删除旧字段：此时仍有近两成活跃设备运行旧二进制，服务端协议兼容窗口通常需守住 12–18 个月。</text>
+<rect x="258.6" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="276.6" y="211" font-size="13" fill="#646A73">总残留旧版本占比</text>
+<rect x="416.8" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="434.8" y="211" font-size="13" fill="#646A73">惰性长尾子群残留</text>
+<rect x="575.1" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="593.1" y="211" font-size="13" fill="#646A73">快更子群残留</text>
+<text x="244.6" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">发版后 30 天（410.8 万台）</text>
+<rect x="258.6" y="230" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="230" width="776.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1043" y="244.5" font-size="13" fill="#646A73">41.08% MAU</text>
+<rect x="258.6" y="254" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="254" width="476.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="743.4" y="268.5" font-size="13" fill="#646A73">25.23% MAU</text>
+<rect x="258.6" y="278" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="278" width="299.6" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="566.2" y="292.5" font-size="13" fill="#646A73">15.85% MAU</text>
+<text x="244.6" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">发版后 90 天（186.5 万台）</text>
+<rect x="258.6" y="318" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="318" width="352.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="619.1" y="332.5" font-size="13" fill="#646A73">18.65% MAU</text>
+<rect x="258.6" y="342" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="342" width="337.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="603.8" y="356.5" font-size="13" fill="#646A73">17.84% MAU</text>
+<rect x="258.6" y="366" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="366" width="15.3" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="281.9" y="380.5" font-size="13" fill="#646A73">0.81% MAU</text>
+<text x="244.6" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">发版后 180 天（106.2 万台）</text>
+<rect x="258.6" y="406" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="406" width="200.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="467.3" y="420.5" font-size="13" fill="#646A73">10.62% MAU</text>
+<rect x="258.6" y="430" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="430" width="200.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="467.1" y="444.5" font-size="13" fill="#646A73">10.61% MAU</text>
+<rect x="258.6" y="454" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="454" width="4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="270.6" y="468.5" font-size="13" fill="#646A73">0.01% MAU</text>
+<text x="244.6" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">发版后 365 天（36.4 万台）</text>
+<rect x="258.6" y="494" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="494" width="68.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="335.4" y="508.5" font-size="13" fill="#646A73">3.64% MAU</text>
+<rect x="258.6" y="518" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="518" width="68.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="335.4" y="532.5" font-size="13" fill="#646A73">3.64% MAU</text>
+<rect x="258.6" y="542" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="542" width="4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="270.6" y="556.5" font-size="13" fill="#646A73">0% MAU</text>
+<text x="244.6" y="620.9" font-size="14" fill="#1F2329" text-anchor="end">发版后 540 天（13.3 万台）</text>
+<rect x="258.6" y="582" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="582" width="25.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="291.7" y="596.5" font-size="13" fill="#646A73">1.33% MAU</text>
+<rect x="258.6" y="606" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="606" width="25.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="291.7" y="620.5" font-size="13" fill="#646A73">1.33% MAU</text>
+<rect x="258.6" y="630" width="901.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="258.6" y="630" width="4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="270.6" y="644.5" font-size="13" fill="#646A73">0% MAU</text>
+<text x="40" y="690" font-size="12" fill="#646A73" data-role="source">来源：calc/15.py 算例 2、Protobuf Compatibility Best Practices、RFC 9745 / RFC 8594</text>
+</svg>

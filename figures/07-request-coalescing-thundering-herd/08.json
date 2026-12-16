@@ -1,0 +1,48 @@
+{
+  "type": "milestones",
+  "title": "从 RFC 5861 到 Facebook Lease 与 XFetch：惊群治理四里程碑",
+  "subtitle": "2010 至 2022 年异步刷新、租约合并、概率提前刷新与诊断头的演进脉络",
+  "items": [
+    {
+      "when": "2010-05",
+      "title": "RFC 5861 定义 SWR 与 SIE",
+      "tone": "main",
+      "lines": [
+        "M. Nottingham 提出 stale-while-revalidate（§3）",
+        "定义 stale-if-error（§4，涵盖 500/502/503/504）",
+        "将刷新延迟与源站错误同前台用户解耦"
+      ]
+    },
+    {
+      "when": "2013-04",
+      "title": "Facebook NSDI 2013 Lease 实测",
+      "tone": "contrast",
+      "lines": [
+        "Nishtala 等人公开大规模 Memcache 惊群治理",
+        "热点键无 Lease 时峰值 DB 查询达 17K/s",
+        "启用 Lease 限流后峰值降至 1.3K/s（降 13×）"
+      ]
+    },
+    {
+      "when": "2015",
+      "title": "VLDB 2015 XFetch 概率刷新",
+      "tone": "main",
+      "lines": [
+        "Vattani 等人提出无锁指数分布提前刷新算法",
+        "按重算耗时 Δ 与剩余 TTL 概率触发刷新",
+        "高并发下将期望惊群规模压至常数级"
+      ]
+    },
+    {
+      "when": "2022-06",
+      "title": "RFC 9211 标准化 collapsed 头",
+      "tone": "base",
+      "lines": [
+        "M. Nottingham 定义 Cache-Status 诊断头",
+        "布尔参数 collapsed 显式暴露请求合并行为",
+        "与 NGINX 1.11.10 后台刷新共建可观测闭环"
+      ]
+    }
+  ],
+  "source": "来源：RFC 5861 (2010)、USENIX NSDI (2013)、VLDB (2015)、RFC 9211 (2022)"
+}

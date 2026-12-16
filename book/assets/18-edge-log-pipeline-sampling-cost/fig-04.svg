@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 576" width="1200" height="576">
+<rect x="0" y="0" width="1200" height="576" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="25" fill="#1F2329" font-weight="bold" data-role="title">单 POP 断连续航：256 MiB 内存撑 21.8 秒，50 GiB 盘缓冲降级扛 30.9 小时</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/18.py 算例 3（单 POP 全量归档流 10 万 QPS、Zstd 6.5× 后 12.31 MB/s = 11.74 MiB/s）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">旁路隔离铁律：</text>
+<text x="181.6" y="155.9" font-size="14" fill="#1F2329">日志推送代理必须与主业务转发进程彻底异步解耦（非阻塞 UDS + 满载 drop_newest 绝不阻塞 Worker），防止可观测管道背压反向拖死线上主</text>
+<text x="181.6" y="177.9" font-size="14" fill="#1F2329">流量。</text>
+<rect x="40" y="220" width="1120" height="292" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="450" width="1118" height="61" rx="11" fill="#F0F4FF"/>
+<rect x="41" y="450" width="11" height="11" fill="#F0F4FF"/>
+<rect x="1148" y="450" width="11" height="11" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="292" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">边缘日志代理缓冲与降级策略</text>
+<text x="372.4" y="247" font-size="14" fill="#1F2329" font-weight="bold">降级/净写入速率</text>
+<text x="562.9" y="247" font-size="14" fill="#1F2329" font-weight="bold">中心故障可扛时长</text>
+<text x="764" y="247" font-size="14" fill="#1F2329" font-weight="bold">线上背压风险与抗故障等级</text>
+<text x="58" y="288.9" font-size="14" fill="#1F2329">256 MiB 纯内存队列（无磁盘缓</text>
+<text x="58" y="310.9" font-size="14" fill="#1F2329">冲）</text>
+<text x="372.4" y="299.9" font-size="14" fill="#1F2329">12.31 MB/s</text>
+<text x="562.9" y="299.9" font-size="14" fill="#1F2329">21.8 s（0.4 min）</text>
+<text x="764" y="299.9" font-size="14" fill="#1F2329">极脆；一次中心滚动重启即触发丢包或阻塞</text>
+<text x="58" y="361.9" font-size="14" fill="#1F2329">2 GiB 纯内存队列（无磁盘缓冲）</text>
+<text x="372.4" y="361.9" font-size="14" fill="#1F2329">12.31 MB/s</text>
+<text x="562.9" y="350.9" font-size="14" fill="#1F2329">174.5 s（2.9</text>
+<text x="562.9" y="372.9" font-size="14" fill="#1F2329">min）</text>
+<text x="764" y="361.9" font-size="14" fill="#1F2329">仅能吸收瞬时网络抖动，扛不住跨洲中断</text>
+<text x="58" y="412.9" font-size="14" fill="#1F2329">50 GiB 本地 NVMe 持久化缓冲</text>
+<text x="58" y="434.9" font-size="14" fill="#1F2329">（全量）</text>
+<text x="372.4" y="423.9" font-size="14" fill="#1F2329">12.31 MB/s</text>
+<text x="562.9" y="412.9" font-size="14" fill="#1F2329">4,362.1 s（72.7</text>
+<text x="562.9" y="434.9" font-size="14" fill="#1F2329">min）</text>
+<text x="764" y="423.9" font-size="14" fill="#1F2329">从容扛过中心集群主备切换与常规变更</text>
+<text x="58" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">50 GiB NVMe + 50% 水位触发</text>
+<text x="58" y="496.9" font-size="14" fill="#245BDB" font-weight="bold">2% 降级</text>
+<text x="372.4" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">0.25 MB/s（后半</text>
+<text x="372.4" y="496.9" font-size="14" fill="#245BDB" font-weight="bold">程）</text>
+<text x="562.9" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">1,853.9 min</text>
+<text x="562.9" y="496.9" font-size="14" fill="#245BDB" font-weight="bold">（30.9 h）</text>
+<text x="764" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">前 25 GiB 撑 36.4 min、后 25 GiB 撑 30.3 h</text>
+<text x="764" y="496.9" font-size="14" fill="#245BDB" font-weight="bold">零丢 5xx</text>
+<text x="40" y="552" font-size="12" fill="#646A73" data-role="source">来源：calc/18.py 算例 3、Fluent Bit Backpressure、Vector Disk Buffers、OTel Persistent Queue</text>
+</svg>

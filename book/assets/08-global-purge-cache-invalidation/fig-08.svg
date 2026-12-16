@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 460" width="1200" height="460">
+<rect x="0" y="0" width="1200" height="460" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="25" fill="#1F2329" font-weight="bold" data-role="title">从 RFC 8246 到标签 Soft Purge 与 150 ms Coreless Purge 的三阶段演进</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2017 至 2024 年不可变缓存标准、标签软失效与全球百毫秒级多播控制面的关键节点</text>
+<line x1="40" y1="382" x2="1160" y2="382" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="226.7" y1="374" x2="226.7" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="76.7" y="128" width="300" height="226" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
+<circle cx="226.7" cy="382" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="92.7" y="156.6" font-size="13" fill="#245BDB" font-weight="bold">2017</text>
+<text x="92.7" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Firefox 49 与 Facebook 实</text>
+<text x="92.7" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">测减负 60%</text>
+<text x="92.7" y="230.6" font-size="13" fill="#646A73">Firefox 49 支持 immutable，Chrome 改</text>
+<text x="92.7" y="250.6" font-size="13" fill="#646A73">进刷新缓存</text>
+<text x="92.7" y="270.6" font-size="13" fill="#646A73">2017-01 Facebook 公开静态资源请求削减</text>
+<text x="92.7" y="290.6" font-size="13" fill="#646A73">60%</text>
+<text x="92.7" y="310.6" font-size="13" fill="#646A73">2017-09 IETF 正式发布 Standards</text>
+<text x="92.7" y="330.6" font-size="13" fill="#646A73">Track RFC 8246</text>
+<line x1="600" y1="374" x2="600" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="450" y="128" width="300" height="226" rx="12" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="milestone"/>
+<circle cx="600" cy="382" r="7" fill="#FF8800" stroke="#FFFFFF" stroke-width="2"/>
+<text x="466" y="156.6" font-size="13" fill="#D46B08" font-weight="bold">2022</text>
+<text x="466" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">标签 Soft Purge 普及与</text>
+<text x="466" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">RFC 9111/9211</text>
+<text x="466" y="230.6" font-size="13" fill="#646A73">Surrogate-Key/Cache-Tag 替代粗粒度全</text>
+<text x="466" y="250.6" font-size="13" fill="#646A73">站清零</text>
+<text x="466" y="270.6" font-size="13" fill="#646A73">Soft Purge 与 SWR/SIE 联动消除失效回</text>
+<text x="466" y="290.6" font-size="13" fill="#646A73">源尖峰</text>
+<text x="466" y="310.6" font-size="13" fill="#646A73">2022 年 RFC 9111/9211 标准化失效与状</text>
+<text x="466" y="330.6" font-size="13" fill="#646A73">态诊断</text>
+<line x1="973.3" y1="374" x2="973.3" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="823.3" y="128" width="300" height="226" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
+<circle cx="973.3" cy="382" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="839.3" y="156.6" font-size="13" fill="#245BDB" font-weight="bold">2024</text>
+<text x="839.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Cloudflare Coreless</text>
+<text x="839.3" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">Purge 破 150 ms</text>
+<text x="839.3" y="230.6" font-size="13" fill="#646A73">去中心多播取代单中心排队推送</text>
+<text x="839.3" y="250.6" font-size="13" fill="#646A73">按 tag/hostname/prefix 全球 P50 ＜</text>
+<text x="839.3" y="270.6" font-size="13" fill="#646A73">150 ms</text>
+<text x="839.3" y="290.6" font-size="13" fill="#646A73">较 2022 年 5 月延迟改善 90%</text>
+<text x="40" y="436" font-size="12" fill="#646A73" data-role="source">来源：Mozilla Hacks (2017)、Meta Engineering (2017)、RFC 8246/9111/9211、Cloudflare Blog (2024)</text>
+</svg>

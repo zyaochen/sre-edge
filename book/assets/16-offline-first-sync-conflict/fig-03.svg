@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 530" width="1200" height="530">
+<rect x="0" y="0" width="1200" height="530" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="25" fill="#1F2329" font-weight="bold" data-role="title">SQLite 长读事务阻塞 Checkpoint 60 分钟：-wal 日志从 3.9 MiB 暴涨 90 倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/16.py 算例 4（4 KiB 页、默认 1000 页自动 checkpoint；对比 10 页/s 中频与 25 页/s 高频写）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">WAL 游标防泄漏铁律：</text>
+<text x="245.5" y="155.9" font-size="14" fill="#1F2329">绝不在 UI 列表滚动或异步网络等待期间持有未关闭的 SQLite 读事务；否则 WAL 永不截断，不仅撑爆磁盘，还会让查询与启动变慢。</text>
+<rect x="279.9" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="297.9" y="211" font-size="13" fill="#646A73">高频写入（25 页/s ≈ 100 KiB/s）</text>
+<rect x="539.5" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="557.5" y="211" font-size="13" fill="#646A73">中频写入（10 页/s ≈ 40 KiB/s）</text>
+<text x="265.9" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">健康短事务（1000 页自动刷盘）</text>
+<rect x="279.9" y="230" width="880.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="279.9" y="230" width="8.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="296.5" y="244.5" font-size="13" fill="#646A73">3.93MiB</text>
+<rect x="279.9" y="254" width="880.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="279.9" y="254" width="8.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="296.5" y="268.5" font-size="13" fill="#646A73">3.93MiB</text>
+<text x="265.9" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">只读游标阻塞 10 分钟</text>
+<rect x="279.9" y="294" width="880.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="279.9" y="294" width="128.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="416.6" y="308.5" font-size="13" fill="#646A73">58.94MiB</text>
+<rect x="279.9" y="318" width="880.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="279.9" y="318" width="51.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="339.4" y="332.5" font-size="13" fill="#646A73">23.57MiB</text>
+<text x="265.9" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">只读游标阻塞 30 分钟</text>
+<rect x="279.9" y="358" width="880.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="279.9" y="358" width="386.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="674.1" y="372.5" font-size="13" fill="#646A73">176.81MiB</text>
+<rect x="279.9" y="382" width="880.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="279.9" y="382" width="154.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="442.4" y="396.5" font-size="13" fill="#646A73">70.72MiB</text>
+<text x="265.9" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">只读游标阻塞 60 分钟</text>
+<rect x="279.9" y="422" width="880.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="279.9" y="422" width="772.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1060.3" y="436.5" font-size="13" fill="#646A73">353.62MiB</text>
+<rect x="279.9" y="446" width="880.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="279.9" y="446" width="309" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="596.9" y="460.5" font-size="13" fill="#646A73">141.45MiB</text>
+<text x="40" y="506" font-size="12" fill="#646A73" data-role="source">来源：calc/16.py 算例 4、SQLite Write-Ahead Logging (WAL) &amp; PRAGMA Documentation</text>
+</svg>

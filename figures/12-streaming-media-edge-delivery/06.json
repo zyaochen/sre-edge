@@ -1,0 +1,40 @@
+{
+  "type": "bars",
+  "title": "弱网跌至 3 Mbps 时，8 Mbps 分片下载耗时 10.67 s 致 6 s 缓冲卡顿 4.67 s",
+  "subtitle": "分片时长 4.0 s；对比不同 ABR 所选码率的单分片下载耗时与 6 s 起播缓冲下的卡顿时长",
+  "unit": " s",
+  "series": [
+    {
+      "name": "3 Mbps 带宽下分片下载耗时",
+      "tone": "main"
+    },
+    {
+      "name": "6 s 初始缓冲下的卡顿时长",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "选中 1.5 Mbps 档（6 Mb）",
+      "values": [2.0, 0.0]
+    },
+    {
+      "label": "选中 3.0 Mbps 档（12 Mb）",
+      "values": [4.0, 0.0]
+    },
+    {
+      "label": "选中 5.0 Mbps 档（20 Mb）",
+      "values": [6.67, 0.67]
+    },
+    {
+      "label": "选中 8.0 Mbps 档（32 Mb）",
+      "values": [10.67, 4.67]
+    }
+  ],
+  "callout": {
+    "label": "缓冲区防线",
+    "text": "同一 8 Mbps 分片在 12 s 安全缓冲下可零卡顿度过单次跌谷；采用 BOLA 缓冲驱动 ABR 并设升档迟滞可有效抑制画质锯齿震荡。",
+    "tone": "contrast"
+  },
+  "source": "来源：calc/12.py 算例 4、Spiteri et al. BOLA (arXiv:1601.06748)"
+}

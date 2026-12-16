@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">JS RUM 幸存者偏差：80% 失败死在脚本前，20% 真实故障仅报出 4.8%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/17.py 算例 1（f_rum = f*(1-b)/(1-f*b)，对比纯页面 JS RUM 与带外 NEL + 边缘日志真实值）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">冰山下的 80% 失明区：</text>
+<text x="248" y="155.9" font-size="14" fill="#1F2329">当某国运营商发生 DNS 劫持、TLS 证书链断裂或边缘 POP 黑洞时，浏览器拿不到 HTML/JS，RUM 监控曲线反而一片风平浪静。</text>
+<rect x="277.2" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="295.2" y="211" font-size="13" fill="#646A73">真实错误率（NEL + 边缘日志）</text>
+<rect x="519.2" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="537.2" y="211" font-size="13" fill="#646A73">页面内 JS RUM 表观错误率</text>
+<text x="263.2" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">真实 1.0% 故障（低估 4.96×）</text>
+<rect x="277.2" y="230" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="230" width="38" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="323.2" y="244.5" font-size="13" fill="#646A73">1% 错误率</text>
+<rect x="277.2" y="254" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="254" width="7.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="292.8" y="268.5" font-size="13" fill="#646A73">0.2% 错误率</text>
+<text x="263.2" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">真实 2.0% 故障（低估 4.92×）</text>
+<rect x="277.2" y="294" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="294" width="76" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="361.2" y="308.5" font-size="13" fill="#646A73">2% 错误率</text>
+<rect x="277.2" y="318" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="318" width="15.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="300.8" y="332.5" font-size="13" fill="#646A73">0.41% 错误率</text>
+<text x="263.2" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">真实 5.0% 故障（低估 4.80×）</text>
+<rect x="277.2" y="358" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="358" width="189.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="475.1" y="372.5" font-size="13" fill="#646A73">5% 错误率</text>
+<rect x="277.2" y="382" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="382" width="39.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="324.7" y="396.5" font-size="13" fill="#646A73">1.04% 错误率</text>
+<text x="263.2" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">真实 10.0% 故障（低估 4.60×）</text>
+<rect x="277.2" y="422" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="422" width="379.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="665.1" y="436.5" font-size="13" fill="#646A73">10% 错误率</text>
+<rect x="277.2" y="446" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="446" width="82.4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="367.6" y="460.5" font-size="13" fill="#646A73">2.17% 错误率</text>
+<text x="263.2" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">真实 20.0% 故障（低估 4.20×）</text>
+<rect x="277.2" y="486" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="486" width="759.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1044.9" y="500.5" font-size="13" fill="#646A73">20% 错误率</text>
+<rect x="277.2" y="510" width="882.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="277.2" y="510" width="180.8" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="466" y="524.5" font-size="13" fill="#646A73">4.76% 错误率</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：calc/17.py 算例 1、W3C Network Error Logging (NEL)、MDN Reporting API</text>
+</svg>

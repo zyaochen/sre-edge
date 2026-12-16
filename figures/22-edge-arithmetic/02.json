@@ -1,0 +1,47 @@
+{
+  "type": "bars",
+  "title": "接入与路由非线性拐点：TTL 从 60s 放到 3600s 等效中断暴涨 50 倍",
+  "subtitle": "对照 tools/arith.py dns_ttl_drain 与 handshake_rtt 实跑输出",
+  "unit": "分钟",
+  "series": [
+    {
+      "name": "一键切流等效中断（分钟）",
+      "tone": "risk"
+    },
+    {
+      "name": "99.95% 月预算红线（21.6 分钟）",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "TTL = 30 s（0.36m / 残余 4%）",
+      "values": [
+        0.36,
+        21.6
+      ]
+    },
+    {
+      "label": "TTL = 60 s（0.60m / 残余 4%）",
+      "values": [
+        0.6,
+        21.6
+      ]
+    },
+    {
+      "label": "TTL = 300 s（2.50m / 残余 80%）",
+      "values": [
+        2.5,
+        21.6
+      ]
+    },
+    {
+      "label": "TTL = 3,600 s（30.0m / 残余 98%）",
+      "values": [
+        30.0,
+        21.6
+      ]
+    }
+  ],
+  "source": "来源：tools/arith.py dns_ttl_drain、calc/02.py & calc/20.py"
+}

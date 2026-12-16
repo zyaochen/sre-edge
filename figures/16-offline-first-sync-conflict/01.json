@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "端侧离线优先四层韧性闭环：本地落盘、队列合并、抖动回放与冲突收敛",
+  "subtitle": "断网期间保持流畅本地读写，恢复联网后不打垮边缘网关、不丢更新、不撑爆手机磁盘",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "1. 本地持久化与配额守卫",
+      "lines": [
+        "SQLite WAL / IndexedDB 事务落盘",
+        "按可用磁盘 20% 设工作集上限防驱逐"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. Outbox 去重压缩",
+      "lines": [
+        "同实体连续编辑合并与无效写折叠",
+        "每条操作附不可变 UUID 幂等键"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3. 优先级与抖动回放",
+      "lines": [
+        "批量打包 + Full Jitter 铺展削峰",
+        "WorkManager / BGTask 托管后台续传"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "4. 确定性冲突收敛",
+      "lines": [
+        "核心交易用 If-Match ETag (412)",
+        "协同草稿用 HLC 或 CRDT + 定期压缩"
+      ],
+      "tone": "base"
+    }
+  ],
+  "callout": {
+    "label": "离线优先第一定律",
+    "text": "本地数据库是 UI 渲染的唯一真相源，网络只是异步同步通道；但同步引擎必须像对待 DDoS 一样约束断网恢复瞬间的批量回放。",
+    "tone": "risk"
+  },
+  "source": "来源：Local-First Software (Ink & Switch)、SQLite WAL Docs、MDN Storage API、RFC 9110 §13"
+}

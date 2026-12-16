@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "JS RUM 幸存者偏差：80% 失败死在脚本前，20% 真实故障仅报出 4.8%",
+  "subtitle": "按 calc/17.py 算例 1（f_rum = f*(1-b)/(1-f*b)，对比纯页面 JS RUM 与带外 NEL + 边缘日志真实值）",
+  "unit": "% 错误率",
+  "series": [
+    {
+      "name": "真实错误率（NEL + 边缘日志）",
+      "tone": "risk"
+    },
+    {
+      "name": "页面内 JS RUM 表观错误率",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "真实 1.0% 故障（低估 4.96×）",
+      "values": [
+        1.0,
+        0.2
+      ]
+    },
+    {
+      "label": "真实 2.0% 故障（低估 4.92×）",
+      "values": [
+        2.0,
+        0.41
+      ]
+    },
+    {
+      "label": "真实 5.0% 故障（低估 4.80×）",
+      "values": [
+        5.0,
+        1.04
+      ]
+    },
+    {
+      "label": "真实 10.0% 故障（低估 4.60×）",
+      "values": [
+        10.0,
+        2.17
+      ]
+    },
+    {
+      "label": "真实 20.0% 故障（低估 4.20×）",
+      "values": [
+        20.0,
+        4.76
+      ]
+    }
+  ],
+  "callout": {
+    "label": "冰山下的 80% 失明区",
+    "text": "当某国运营商发生 DNS 劫持、TLS 证书链断裂或边缘 POP 黑洞时，浏览器拿不到 HTML/JS，RUM 监控曲线反而一片风平浪静。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/17.py 算例 1、W3C Network Error Logging (NEL)、MDN Reporting API"
+}

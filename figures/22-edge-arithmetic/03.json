@@ -1,0 +1,54 @@
+{
+  "type": "bars",
+  "title": "缓存命中率非线性放大：CHR 从 98% 跌至 80%，源站回源瞬间暴涨 10 倍",
+  "subtitle": "按 origin_amp 公式 M = (1 - h_after) / (1 - h_before)，高命中率区每掉 2% 都是灾难",
+  "unit": "倍（相对 98% CHR 基线）",
+  "series": [
+    {
+      "name": "源站回源 QPS 放大倍率",
+      "tone": "risk"
+    },
+    {
+      "name": "叠加 Origin Shield（削 60%）后倍率",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "98% CHR 稳态基线",
+      "values": [
+        1.0,
+        0.4
+      ]
+    },
+    {
+      "label": "跌至 94% CHR（仅掉 4%）",
+      "values": [
+        3.0,
+        1.2
+      ]
+    },
+    {
+      "label": "跌至 90% CHR（仅掉 8%）",
+      "values": [
+        5.0,
+        2.0
+      ]
+    },
+    {
+      "label": "跌至 80% CHR（缓存键污染）",
+      "values": [
+        10.0,
+        4.0
+      ]
+    },
+    {
+      "label": "跌至 0% CHR（全冷缓存裸切）",
+      "values": [
+        50.0,
+        20.0
+      ]
+    }
+  ],
+  "source": "来源：tools/arith.py origin_amp / shield_collapse、calc/05.py & calc/20.py"
+}

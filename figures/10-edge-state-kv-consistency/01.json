@@ -1,0 +1,45 @@
+{
+  "type": "flow",
+  "title": "边缘状态选型先看一致性等级，再按读写比落位 KV、副本或 Actor",
+  "subtitle": "受光纤光速物理约束，边缘数据架构不存在同时低延迟与全球强一致的银弹",
+  "steps": [
+    {
+      "title": "① 极低频配置/开关",
+      "lines": [
+        "读多写少（99:1+）容忍 60s 旧值",
+        "落边缘 KV（本地读 ~5 ms）"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "② 会话读写一致",
+      "lines": [
+        "需读己之所写（RYW）防回跳",
+        "区域只读副本 + 会话位点令牌"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "③ 实体级强一致",
+      "lines": [
+        "房间/限流/扣减需线性化串行",
+        "按实体分片 Durable Objects"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "④ 依赖韧性兜底",
+      "lines": [
+        "KV 底层中心存储故障有共模风险",
+        "保留本地回退默认值与熔断"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "callout": {
+    "label": "光速法则",
+    "text": "光纤光速约 204 km/ms：伦敦至悉尼跨洲强一致单跳物理下界即 166.7 ms、含路由 231.1 ms，应按一致性分级选型。",
+    "tone": "main"
+  },
+  "source": "来源：Spanner (OSDI 2012)、Jepsen Consistency、Cloudflare KV/DO/D1 与 Fly LiteFS/Turso 文档"
+}

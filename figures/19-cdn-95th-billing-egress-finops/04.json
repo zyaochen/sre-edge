@@ -1,0 +1,45 @@
+{
+  "type": "table",
+  "title": "四大源站与互联降本方案（同云零出口 / R2 / Direct Connect / PNI）选型对照",
+  "subtitle": "按回源规模、多 CDN 自由度与工程运维投入决定最优去出口税路线",
+  "columns": [
+    "去出口税方案",
+    "典型回源单价",
+    "多 CDN 兼容与锁死风险",
+    "最佳适用场景与隐性前提"
+  ],
+  "rows": [
+    [
+      "同云 CDN 直连（如 S3 → CloudFront）",
+      "$0.000/GB",
+      "仅免同云 CDN，多商回源仍收公网税",
+      "单云轻量业务首选，但多 CDN 议价能力受限"
+    ],
+    [
+      "零出口对象存储（Cloudflare R2 / Backblaze B2）",
+      "$0.000/GB",
+      "R2 全免；B2 经合作 CDN 全免、非合作限 3× 存储量",
+      "静态资产、大文件与视频长尾库首选（留意 Class A/B API 费）"
+    ],
+    [
+      "云专线直连（Direct Connect / CDN Interconnect）",
+      "$0.020/GB 左右",
+      "支持对接多家合作第三方 CDN",
+      "动态 API 与强合规业务（$0.02 限欧美区，另含端口/专线费）"
+    ],
+    [
+      "自建 POP + 本地 IXP / 私有 PNI 对等互联",
+      "$0.001–$0.004/GB",
+      "完全自主可控，彻底摆脱商业溢价",
+      "区域峰值 > 100 Gbps 以上的超大规模自建边缘网络"
+    ]
+  ],
+  "highlight_row": 1,
+  "tone": "main",
+  "callout": {
+    "label": "警惕隐性请求费陷阱",
+    "text": "零出口对象存储虽免除按 GB 计费的流量税，但仍按每百万次读写操作收取请求费（如 R2 Class A/B Operations）；务必靠 CDN 缓存与 Origin Shield 压低回源 QPS，防止碎小对象高 QPS 击穿请求预算。",
+    "tone": "contrast"
+  },
+  "source": "来源：AWS CloudFront / Direct Connect、Cloudflare R2、Backblaze B2、PeeringDB"
+}

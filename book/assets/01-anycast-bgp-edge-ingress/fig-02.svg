@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 466" width="1200" height="466">
+<rect x="0" y="0" width="1200" height="466" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">跨洲长号绕路让单流 TCP 吞吐上限跌至十一分之一</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Mathis 模型单流 TCP 吞吐上限（MSS=1,460 B，C=1.22），按三条实测级 RTT 档位对比</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">BDP 瓶颈：</text>
+<text x="156" y="155.9" font-size="14" fill="#1F2329">165 ms 时跑满 100 Mbps 需 2,014.2 KiB 窗口；默认 256 KiB 接收窗把单流锁死在 12.71 Mbps。</text>
+<rect x="356" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="374" y="211" font-size="13" fill="#646A73">轻度丢包 p=0.1%</text>
+<rect x="511" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="529" y="211" font-size="13" fill="#646A73">中度丢包 p=1.0%</text>
+<text x="342" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">本地最优 POP（500 km / RTT 15 ms）</text>
+<rect x="356" y="230" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="230" width="690" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1054.1" y="244.5" font-size="13" fill="#646A73">30.04 Mbps</text>
+<rect x="356" y="254" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="254" width="218.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="582.3" y="268.5" font-size="13" fill="#646A73">9.5 Mbps</text>
+<text x="342" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">次优区域绕行（4,000 km / RTT 65 ms）</text>
+<rect x="356" y="294" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="294" width="159.2" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="523.2" y="308.5" font-size="13" fill="#646A73">6.93 Mbps</text>
+<rect x="356" y="318" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="318" width="50.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="414.3" y="332.5" font-size="13" fill="#646A73">2.19 Mbps</text>
+<text x="342" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">跨洲长号绕路（14,000 km / RTT 165 ms）</text>
+<rect x="356" y="358" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="358" width="62.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="426.7" y="372.5" font-size="13" fill="#646A73">2.73 Mbps</text>
+<rect x="356" y="382" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="382" width="19.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="383.8" y="396.5" font-size="13" fill="#646A73">0.86 Mbps</text>
+<text x="40" y="442" font-size="12" fill="#646A73" data-role="source">来源：Mathis et al. (SIGCOMM CCR 1997) 与 calc/01.py 算例 4</text>
+</svg>

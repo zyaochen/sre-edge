@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "分段发布 Day 1 暂停仅波及 10 万设备，全量直发首日放大 40 倍至 400 万",
+  "subtitle": "按 calc/15.py 算例 1（1,000 万 DAU，隐蔽缺陷崩溃率 5%，分段放量对比首日 40% 自动更新直发）",
+  "unit": "万台",
+  "series": [
+    {
+      "name": "暴露新版本设备数",
+      "tone": "main"
+    },
+    {
+      "name": "实际触发崩溃用户数",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "分段 Day 1 暂停（1%）",
+      "values": [
+        10.0,
+        0.5
+      ]
+    },
+    {
+      "label": "分段 Day 2 暂停（2%）",
+      "values": [
+        20.0,
+        1.0
+      ]
+    },
+    {
+      "label": "分段 Day 3 暂停（5%）",
+      "values": [
+        50.0,
+        2.5
+      ]
+    },
+    {
+      "label": "分段 Day 4 暂停（10%）",
+      "values": [
+        100.0,
+        5.0
+      ]
+    },
+    {
+      "label": "全量直发首日吸收（40%）",
+      "values": [
+        400.0,
+        20.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "暂停不等于撤回",
+    "text": "App Store 与 Google Play 暂停放量只能阻止新增设备下载，已安装的 1%–5% 设备仍需依赖端侧 Kill Switch 立即止损。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/15.py 算例 1、Apple App Store Connect Phased Release、Google Play Staged Rollouts"
+}

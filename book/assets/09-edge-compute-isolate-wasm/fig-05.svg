@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">同步解析 1 MiB JSON 即可耗尽 10 ms CPU 预算，而墙钟看似充裕</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">网络等待 120 ms、解析吞吐 80 MiB/s、CPU 上限 10 ms 下不同载荷的 CPU 预算占用率</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">CPU vs 墙钟：</text>
+<text x="181.3" y="155.9" font-size="14" fill="#1F2329">等待 fetch() 或 KV 的 I/O 耗时不计入 CPU Time，但大对象 JSON.parse、压缩或回溯正则会瞬间击穿 CPU 配额。</text>
+<rect x="356" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="374" y="211" font-size="13" fill="#646A73">CPU 时间预算占用率（上限 100%）</text>
+<rect x="626.2" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="644.2" y="211" font-size="13" fill="#646A73">10 ms CPU 硬限红线</text>
+<text x="342" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">100 KiB（CPU 1.22 ms，墙钟 121.22 ms）</text>
+<rect x="356" y="230" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="230" width="35.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="399.3" y="244.5" font-size="13" fill="#646A73">12.21%</text>
+<rect x="356" y="254" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="254" width="289.1" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="653.1" y="268.5" font-size="13" fill="#646A73">100%</text>
+<text x="342" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">500 KiB（CPU 6.10 ms，墙钟 126.10 ms）</text>
+<rect x="356" y="294" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="294" width="176.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="540.5" y="308.5" font-size="13" fill="#646A73">61.04%</text>
+<rect x="356" y="318" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="318" width="289.1" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="653.1" y="332.5" font-size="13" fill="#646A73">100%</text>
+<text x="342" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">800 KiB（CPU 9.77 ms，墙钟 129.77 ms）</text>
+<rect x="356" y="358" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="358" width="282.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="646.4" y="372.5" font-size="13" fill="#646A73">97.66%</text>
+<rect x="356" y="382" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="382" width="289.1" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="653.1" y="396.5" font-size="13" fill="#646A73">100%</text>
+<text x="342" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">1,024 KiB（CPU 12.50 ms，触发超限）</text>
+<rect x="356" y="422" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="422" width="361.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="725.4" y="436.5" font-size="13" fill="#646A73">125%</text>
+<rect x="356" y="446" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="446" width="289.1" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="653.1" y="460.5" font-size="13" fill="#646A73">100%</text>
+<text x="342" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">2,048 KiB（CPU 25.00 ms，超限 2.5×）</text>
+<rect x="356" y="486" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="486" width="722.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1086.7" y="500.5" font-size="13" fill="#646A73">250%</text>
+<rect x="356" y="510" width="804" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="356" y="510" width="289.1" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="653.1" y="524.5" font-size="13" fill="#646A73">100%</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Workers Limits（Free 10 ms / Paid 默认 30 s）与 calc/09.py 算例 4</text>
+</svg>

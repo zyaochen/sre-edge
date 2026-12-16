@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "三类边缘 WAF 与 Bot 防护机制的误杀特征、算力成本与 API 兼容性对照",
+  "subtitle": "依据业务流量属性（浏览器 vs 原生 App vs 第三方 Webhook）组合编排而非一刀切",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "△",
+      "title": "托管正则 WAF 与 CRS",
+      "subtitle": "OWASP CRS / 托管规则集",
+      "tone": "base",
+      "rows": [
+        [
+          "拦截依据",
+          "载荷特征 + 异常积分阈值"
+        ],
+        [
+          "高发误杀",
+          "富文本、GraphQL、Base64 载荷"
+        ],
+        [
+          "安全发布",
+          "Log-Only / Count 模式跑满 7 天"
+        ],
+        [
+          "算力风险",
+          "需线性引擎并限制检测体大小"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "△",
+      "title": "浏览器挑战与 Turnstile",
+      "subtitle": "JS 令牌 / 无感环境验证",
+      "tone": "base",
+      "rows": [
+        [
+          "拦截依据",
+          "浏览器执行能力与信号校验"
+        ],
+        [
+          "高发误杀",
+          "原生 App、CLI、支付 Webhook"
+        ],
+        [
+          "适用边界",
+          "仅限 HTML 页面与登录表单"
+        ],
+        [
+          "体验代价",
+          "无感挑战远优于交互式 CAPTCHA"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "行为指纹与已验证 Bot 治理",
+      "subtitle": "JA4 / Bot Score / mTLS",
+      "tone": "base",
+      "rows": [
+        [
+          "拦截依据",
+          "TLS 指纹、请求节律、ASN 声誉"
+        ],
+        [
+          "白名单",
+          "放行搜索引擎与签约回调方"
+        ],
+        [
+          "API 路径",
+          "结合 API Token / mTLS 精确准入"
+        ],
+        [
+          "退化兜底",
+          "模型异常时降级至确定性限流"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：OWASP CRS Docs、Cloudflare WAF/Turnstile/Bots Docs、AWS WAF Guide、Fastly Next-Gen WAF"
+}

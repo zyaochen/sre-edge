@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 678" width="1200" height="678">
+<rect x="0" y="0" width="1200" height="678" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">缓存键与防投毒发布前六项硬门禁：把风险挡在上线之前</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">针对查询参数、Vary、代理头、路径规范化、认证 Cookie 与紧急止血的上线检查表</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">红线原则：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">应急抗 DDoS 时允许开启静态兜底页或限流，绝不允许对带登录态的动态域直接勾选「忽略源站私有头强行缓存」。</text>
+<rect x="40" y="198" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="242" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="242" x2="1160" y2="242" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="304" x2="1159" y2="304" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="366" x2="1159" y2="366" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="428" x2="1159" y2="428" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="490" x2="1159" y2="490" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="552" x2="1159" y2="552" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="242" x2="1159" y2="242" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="304" x2="1159" y2="304" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="198" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">防线维度</text>
+<text x="206.3" y="225" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="547.3" y="225" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="821.5" y="225" font-size="14" fill="#1F2329" font-weight="bold">推荐上线基线</text>
+<text x="58" y="277.9" font-size="14" fill="#245BDB" font-weight="bold">查询参数</text>
+<text x="206.3" y="277.9" font-size="14" fill="#245BDB" font-weight="bold">默认全量 Query 入键或黑名单漏项</text>
+<text x="547.3" y="266.9" font-size="14" fill="#245BDB" font-weight="bold">utm/fbclid 打爆键基数或</text>
+<text x="547.3" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">投毒</text>
+<text x="821.5" y="277.9" font-size="14" fill="#245BDB" font-weight="bold">显式白名单入键 + 字典排序</text>
+<text x="58" y="339.9" font-size="14" fill="#1F2329">Vary 头</text>
+<text x="206.3" y="328.9" font-size="14" fill="#1F2329">源站返 Vary: User-Agent /</text>
+<text x="206.3" y="350.9" font-size="14" fill="#1F2329">Cookie / *</text>
+<text x="547.3" y="339.9" font-size="14" fill="#1F2329">缓存覆盖率跌至 0%–0.33%</text>
+<text x="821.5" y="339.9" font-size="14" fill="#1F2329">边缘归一化为 3 设备 × 3 压缩</text>
+<text x="58" y="401.9" font-size="14" fill="#1F2329">未键控输入</text>
+<text x="206.3" y="390.9" font-size="14" fill="#1F2329">信任 X-Forwarded-Host 或 Fat</text>
+<text x="206.3" y="412.9" font-size="14" fill="#1F2329">GET</text>
+<text x="547.3" y="401.9" font-size="14" fill="#1F2329">1 次恶意请求污染百万用户</text>
+<text x="821.5" y="401.9" font-size="14" fill="#1F2329">边缘剥离非白名单头 + 拒 Fat GET</text>
+<text x="58" y="463.9" font-size="14" fill="#1F2329">路径与后缀</text>
+<text x="206.3" y="463.9" font-size="14" fill="#1F2329">按 .css/.js 后缀无条件强缓存</text>
+<text x="547.3" y="452.9" font-size="14" fill="#1F2329">/profile/a.css 泄露登录态</text>
+<text x="547.3" y="474.9" font-size="14" fill="#1F2329">私页</text>
+<text x="821.5" y="463.9" font-size="14" fill="#1F2329">认证域禁静态规则 + 校验 MIME</text>
+<text x="58" y="514.9" font-size="14" fill="#1F2329">Cookie/私</text>
+<text x="58" y="536.9" font-size="14" fill="#1F2329">有头</text>
+<text x="206.3" y="525.9" font-size="14" fill="#1F2329">大促抗压时强行忽略 Cache-Control</text>
+<text x="547.3" y="514.9" font-size="14" fill="#1F2329">像 Steam 2015 发生跨账号</text>
+<text x="547.3" y="536.9" font-size="14" fill="#1F2329">串页</text>
+<text x="821.5" y="525.9" font-size="14" fill="#1F2329">带 Set-Cookie/Auth 响应硬拒缓存</text>
+<text x="58" y="587.9" font-size="14" fill="#1F2329">诊断与止血</text>
+<text x="206.3" y="587.9" font-size="14" fill="#1F2329">缺少键诊断头与按前缀紧急 Purge</text>
+<text x="547.3" y="576.9" font-size="14" fill="#1F2329">串号后 90 min 才止血暴露</text>
+<text x="547.3" y="598.9" font-size="14" fill="#1F2329">3 万+</text>
+<text x="821.5" y="576.9" font-size="14" fill="#1F2329">开启 RFC 9211 Cache-Status + 自动</text>
+<text x="821.5" y="598.9" font-size="14" fill="#1F2329">告警</text>
+<text x="40" y="654" font-size="12" fill="#646A73" data-role="source">来源：RFC 9111/9211、Cloudflare Cache Rules、AWS CloudFront Cache Policy 与 Valve (2015)</text>
+</svg>

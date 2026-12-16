@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 455" width="1300" height="455">
+<rect x="0" y="0" width="1300" height="455" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三类大文件与流媒体边缘缓存模式的粒度、回源放大与适用边界对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">依据对象体积、Range 随机访问比例与热点集中度匹配正确的边缘存储架构</text>
+<rect x="40" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">△ 整对象缓存（无切片）</text>
+<text x="90" y="191.6" font-size="13" fill="#646A73">传统 HTTP 整包拉取缓存</text>
+<line x1="60" y1="213" x2="410.7" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="247" font-size="14" fill="#646A73">缓存上限</text>
+<text x="410.7" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">部分平台默认 20 MB 封顶</text>
+<line x1="60" y1="261" x2="410.7" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="285" font-size="14" fill="#646A73">Range 风险</text>
+<text x="410.7" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">源站缺 Range 致 512× 回源</text>
+<line x1="60" y1="299" x2="410.7" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="323" font-size="14" fill="#646A73">磁盘淘汰</text>
+<text x="410.7" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">单大包易挤出数千热小对象</text>
+<line x1="60" y1="337" x2="410.7" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="361" font-size="14" fill="#646A73">适用场景</text>
+<text x="410.7" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">≤ 10 MB 静态资源与短媒体分片</text>
+<rect x="454.7" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ 固定块 Slice / 分段缓存</text>
+<text x="504.7" y="191.6" font-size="13" fill="#646A73">NGINX Slice / ATS / Fastly</text>
+<line x1="474.7" y1="213" x2="825.3" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="247" font-size="14" fill="#646A73">块大小</text>
+<text x="825.3" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">默认 1 MiB（平衡子请求与放大）</text>
+<line x1="474.7" y1="261" x2="825.3" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="285" font-size="14" fill="#646A73">Range 效率</text>
+<text x="825.3" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">任意字节 Range 按块拼装 206</text>
+<line x1="474.7" y1="299" x2="825.3" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="323" font-size="14" fill="#646A73">版本安全</text>
+<text x="825.3" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">需校验 ETag/If-Range 防拼错</text>
+<line x1="474.7" y1="337" x2="825.3" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="361" font-size="14" fill="#646A73">适用场景</text>
+<text x="825.3" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">游戏包、OS 镜像、长视频点播</text>
+<rect x="869.3" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ ISP 嵌入式离线预热缓存</text>
+<text x="919.3" y="191.6" font-size="13" fill="#646A73">如 Netflix Open Connect OCA</text>
+<line x1="889.3" y1="213" x2="1240" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="247" font-size="14" fill="#646A73">部署位置</text>
+<text x="1240" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">直接进驻运营商 ISP 接入机房</text>
+<line x1="889.3" y1="261" x2="1240" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="285" font-size="14" fill="#646A73">填充机制</text>
+<text x="1240" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">夜间低谷批量预推热剧库</text>
+<line x1="889.3" y1="299" x2="1240" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="323" font-size="14" fill="#646A73">骨干卸载</text>
+<text x="1240" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">大幅消除高峰跨网 Transit 带宽</text>
+<line x1="889.3" y1="337" x2="1240" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="361" font-size="14" fill="#646A73">适用场景</text>
+<text x="1240" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">超大规模头部长视频点播平台</text>
+<text x="40" y="431" font-size="12" fill="#646A73" data-role="source">来源：Fastly Segmented Caching Docs、NGINX &amp; ATS Slice Docs、Netflix Open Connect</text>
+</svg>

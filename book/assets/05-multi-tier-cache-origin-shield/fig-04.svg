@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">2-Hit 准入滤除 36.8% 一次性对象，写盘降 76.5% 且命中升 3.33 点</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Zipf(s=0.9) 20 万对象 / 100 万请求 / 1 万槽位下的 1-Hit LRU vs 2-Hit 准入核心指标对比</text>
+<rect x="40" y="135.2" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="135.2" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="163.1" font-size="14" fill="#245BDB" font-weight="bold">抗扫描效应：</text>
+<text x="164.8" y="163.1" font-size="14" fill="#1F2329">1-Hit 直接写盘产生 401,945 次写入并挤占热区；2-Hit 将写盘降至 94,462 次（-76.5%），CHR 反升 3.33 pp。</text>
+<rect x="214.5" y="207.2" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="232.5" y="218.2" font-size="13" fill="#646A73">1-Hit 无准入 LRU</text>
+<rect x="374.3" y="207.2" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="392.3" y="218.2" font-size="13" fill="#646A73">2-Hit 准入（min_uses=2）</text>
+<text x="200.5" y="264.1" font-size="14" fill="#1F2329" text-anchor="end">请求命中率 CHR（%）</text>
+<rect x="214.5" y="237.2" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="237.2" width="834.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1056.8" y="251.7" font-size="13" fill="#646A73">59.81</text>
+<rect x="214.5" y="261.2" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="261.2" width="880.6" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="1103.1" y="275.7" font-size="13" fill="#646A73">63.13</text>
+<text x="200.5" y="328.1" font-size="14" fill="#1F2329" text-anchor="end">窗口写盘次数（万次）</text>
+<rect x="214.5" y="301.2" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="301.2" width="560.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="783.1" y="315.7" font-size="13" fill="#646A73">40.19</text>
+<rect x="214.5" y="325.2" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="325.2" width="131.8" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="354.3" y="339.7" font-size="13" fill="#646A73">9.45</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：NGINX proxy_cache_min_uses、TinyLFU (ACM ToS 2017)、S3-FIFO (SOSP 2023) 与 calc/05.py 算例 2</text>
+</svg>

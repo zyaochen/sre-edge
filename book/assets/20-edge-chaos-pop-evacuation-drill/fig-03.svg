@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 576" width="1200" height="576">
+<rect x="0" y="0" width="1200" height="576" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">四大边缘故障场景（单 POP / 多商 / 源站 / 控制面）的静态稳定逃逸对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按爆炸半径与控制面依赖性设计独立的逃逸手段、观测信号与恢复护栏</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">绝不把逃生门装在着火大楼里：</text>
+<text x="299.2" y="155.9" font-size="14" fill="#1F2329">2021 年 10 月 Meta BGP 撤回连带孤立自身权威 DNS 与内部工具的教训证明：逃逸控制链路、权威 DNS 与告警通道必须与被</text>
+<text x="299.2" y="177.9" font-size="14" fill="#1F2329">逃逸的数据面及主控制面彻底物理隔离。</text>
+<rect x="40" y="220" width="1120" height="292" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="326" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="292" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">边缘故障场景</text>
+<text x="240.6" y="247" font-size="14" fill="#1F2329" font-weight="bold">典型公开事故先例</text>
+<text x="583.1" y="247" font-size="14" fill="#1F2329" font-weight="bold">首选无依赖逃逸手段</text>
+<text x="903.1" y="247" font-size="14" fill="#1F2329" font-weight="bold">最大二次灾难陷阱</text>
+<text x="58" y="288.9" font-size="14" fill="#1F2329">单 POP 维护摘除</text>
+<text x="58" y="310.9" font-size="14" fill="#1F2329">/ 突发故障</text>
+<text x="240.6" y="288.9" font-size="14" fill="#1F2329">多 POP 变更先例：Cloudflare</text>
+<text x="240.6" y="310.9" font-size="14" fill="#1F2329">2022-06-21（19 机房）</text>
+<text x="583.1" y="288.9" font-size="14" fill="#1F2329">计划维护 RFC 8326 排空；突发靠</text>
+<text x="583.1" y="310.9" font-size="14" fill="#1F2329">BFD+＜=60% 余量</text>
+<text x="903.1" y="288.9" font-size="14" fill="#1F2329">邻近 POP 热点吸收 60% 溢出</text>
+<text x="903.1" y="310.9" font-size="14" fill="#1F2329">引发级联打穿</text>
+<text x="58" y="350.9" font-size="14" fill="#245BDB" font-weight="bold">单一 CDN 商全局</text>
+<text x="58" y="372.9" font-size="14" fill="#245BDB" font-weight="bold">瘫痪</text>
+<text x="240.6" y="350.9" font-size="14" fill="#245BDB" font-weight="bold">Fastly 2021-06-08（49 分钟全局</text>
+<text x="240.6" y="372.9" font-size="14" fill="#245BDB" font-weight="bold">503）</text>
+<text x="583.1" y="350.9" font-size="14" fill="#245BDB" font-weight="bold">独立权威 DNS（TTL＜=60s）阶梯</text>
+<text x="583.1" y="372.9" font-size="14" fill="#245BDB" font-weight="bold">切备商</text>
+<text x="903.1" y="350.9" font-size="14" fill="#245BDB" font-weight="bold">冷备商 0% 命中率直接引发</text>
+<text x="903.1" y="372.9" font-size="14" fill="#245BDB" font-weight="bold">50 倍回源海啸</text>
+<text x="58" y="412.9" font-size="14" fill="#1F2329">中心源站断连或</text>
+<text x="58" y="434.9" font-size="14" fill="#1F2329">锁死</text>
+<text x="240.6" y="423.9" font-size="14" fill="#1F2329">区域机房断电 / 主库雪崩穿透边缘</text>
+<text x="583.1" y="412.9" font-size="14" fill="#1F2329">RFC 5861 stale-if-error + 边缘</text>
+<text x="583.1" y="434.9" font-size="14" fill="#1F2329">KV 降级页</text>
+<text x="903.1" y="412.9" font-size="14" fill="#1F2329">未设陈旧兜底导致缓存 10 分钟</text>
+<text x="903.1" y="434.9" font-size="14" fill="#1F2329">过期后全站白屏</text>
+<text x="58" y="474.9" font-size="14" fill="#1F2329">CDN 控制面失联</text>
+<text x="58" y="496.9" font-size="14" fill="#1F2329">瘫痪</text>
+<text x="240.6" y="474.9" font-size="14" fill="#1F2329">Cloudflare 2023-11-02 / Meta</text>
+<text x="240.6" y="496.9" font-size="14" fill="#1F2329">2021-10-04</text>
+<text x="583.1" y="474.9" font-size="14" fill="#1F2329">数据面静态稳定运行 + 第三方 DNS</text>
+<text x="583.1" y="496.9" font-size="14" fill="#1F2329">绕过控制面</text>
+<text x="903.1" y="474.9" font-size="14" fill="#1F2329">逃逸脚本依赖已挂掉的同一套</text>
+<text x="903.1" y="496.9" font-size="14" fill="#1F2329">主控制面 API</text>
+<text x="40" y="552" font-size="12" fill="#646A73" data-role="source">来源：Fastly / Cloudflare / Meta 公开事故复盘、AWS Well-Architected Reliability Pillar</text>
+</svg>

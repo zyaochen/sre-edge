@@ -1,0 +1,60 @@
+{
+  "type": "bars",
+  "title": "500 万对象各绑 32 个标签时，单 POP 反向索引耗内存 9.54 GiB",
+  "subtitle": "单条反向索引项按 64 B 估算，不同对象规模与每对象标签数的内存占用（MiB）",
+  "unit": " MiB",
+  "series": [
+    {
+      "name": "4 标签/对象",
+      "tone": "main"
+    },
+    {
+      "name": "12 标签/对象",
+      "tone": "contrast"
+    },
+    {
+      "name": "32 标签/对象",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "100k 对象",
+      "values": [
+        24.41,
+        73.24,
+        195.31
+      ]
+    },
+    {
+      "label": "500k 对象",
+      "values": [
+        122.07,
+        366.21,
+        976.56
+      ]
+    },
+    {
+      "label": "1,000k（1M）对象",
+      "values": [
+        244.14,
+        732.42,
+        1953.12
+      ]
+    },
+    {
+      "label": "5,000k（5M）对象",
+      "values": [
+        1220.7,
+        3662.11,
+        9765.62
+      ]
+    }
+  ],
+  "callout": {
+    "label": "标签治理上限",
+    "text": "避免把高基数用户 ID 或明细商品 ID 无节制塞进 Surrogate-Key；Fastly 限制单 token ≤ 1 KB、总头 ≤ 16 KB，超限后截断忽略。",
+    "tone": "risk"
+  },
+  "source": "来源：Fastly Working with Surrogate Keys 文档与 calc/08.py 算例 4"
+}

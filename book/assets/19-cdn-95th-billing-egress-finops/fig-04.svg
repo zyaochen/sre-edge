@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 576" width="1200" height="576">
+<rect x="0" y="0" width="1200" height="576" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="25" fill="#1F2329" font-weight="bold" data-role="title">四大源站与互联降本方案（同云零出口 / R2 / Direct Connect / PNI）选型对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按回源规模、多 CDN 自由度与工程运维投入决定最优去出口税路线</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">警惕隐性请求费陷阱：</text>
+<text x="232" y="155.9" font-size="14" fill="#1F2329">零出口对象存储虽免除按 GB 计费的流量税，但仍按每百万次读写操作收取请求费（如 R2 Class A/B Operations）；务必靠 CDN 缓存与</text>
+<text x="232" y="177.9" font-size="14" fill="#1F2329">Origin Shield 压低回源 QPS，防止碎小对象高 QPS 击穿请求预算。</text>
+<rect x="40" y="220" width="1120" height="292" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="326" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="292" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">去出口税方案</text>
+<text x="378.2" y="247" font-size="14" fill="#1F2329" font-weight="bold">典型回源单价</text>
+<text x="517.6" y="247" font-size="14" fill="#1F2329" font-weight="bold">多 CDN 兼容与锁死风险</text>
+<text x="819.7" y="247" font-size="14" fill="#1F2329" font-weight="bold">最佳适用场景与隐性前提</text>
+<text x="58" y="288.9" font-size="14" fill="#1F2329">同云 CDN 直连（如 S3 →</text>
+<text x="58" y="310.9" font-size="14" fill="#1F2329">CloudFront）</text>
+<text x="378.2" y="299.9" font-size="14" fill="#1F2329">$0.000/GB</text>
+<text x="517.6" y="288.9" font-size="14" fill="#1F2329">仅免同云 CDN，多商回源仍收公</text>
+<text x="517.6" y="310.9" font-size="14" fill="#1F2329">网税</text>
+<text x="819.7" y="288.9" font-size="14" fill="#1F2329">单云轻量业务首选，但多 CDN 议价能力</text>
+<text x="819.7" y="310.9" font-size="14" fill="#1F2329">受限</text>
+<text x="58" y="350.9" font-size="14" fill="#245BDB" font-weight="bold">零出口对象存储（Cloudflare R2 /</text>
+<text x="58" y="372.9" font-size="14" fill="#245BDB" font-weight="bold">Backblaze B2）</text>
+<text x="378.2" y="361.9" font-size="14" fill="#245BDB" font-weight="bold">$0.000/GB</text>
+<text x="517.6" y="350.9" font-size="14" fill="#245BDB" font-weight="bold">R2 全免；B2 经合作 CDN 全免、</text>
+<text x="517.6" y="372.9" font-size="14" fill="#245BDB" font-weight="bold">非合作限 3× 存储量</text>
+<text x="819.7" y="350.9" font-size="14" fill="#245BDB" font-weight="bold">静态资产、大文件与视频长尾库首选（留</text>
+<text x="819.7" y="372.9" font-size="14" fill="#245BDB" font-weight="bold">意 Class A/B API 费）</text>
+<text x="58" y="412.9" font-size="14" fill="#1F2329">云专线直连（Direct Connect /</text>
+<text x="58" y="434.9" font-size="14" fill="#1F2329">CDN Interconnect）</text>
+<text x="378.2" y="412.9" font-size="14" fill="#1F2329">$0.020/GB</text>
+<text x="378.2" y="434.9" font-size="14" fill="#1F2329"> 左右</text>
+<text x="517.6" y="423.9" font-size="14" fill="#1F2329">支持对接多家合作第三方 CDN</text>
+<text x="819.7" y="412.9" font-size="14" fill="#1F2329">动态 API 与强合规业务（$0.02 限欧美</text>
+<text x="819.7" y="434.9" font-size="14" fill="#1F2329">区，另含端口/专线费）</text>
+<text x="58" y="474.9" font-size="14" fill="#1F2329">自建 POP + 本地 IXP / 私有 PNI 对</text>
+<text x="58" y="496.9" font-size="14" fill="#1F2329">等互联</text>
+<text x="378.2" y="474.9" font-size="14" fill="#1F2329">$0.001–$0.</text>
+<text x="378.2" y="496.9" font-size="14" fill="#1F2329">004/GB</text>
+<text x="517.6" y="485.9" font-size="14" fill="#1F2329">完全自主可控，彻底摆脱商业溢价</text>
+<text x="819.7" y="474.9" font-size="14" fill="#1F2329">区域峰值 ＞ 100 Gbps 以上的超大规模自</text>
+<text x="819.7" y="496.9" font-size="14" fill="#1F2329">建边缘网络</text>
+<text x="40" y="552" font-size="12" fill="#646A73" data-role="source">来源：AWS CloudFront / Direct Connect、Cloudflare R2、Backblaze B2、PeeringDB</text>
+</svg>

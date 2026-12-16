@@ -1,0 +1,22 @@
+{
+  "type": "bars",
+  "title": "500 RPS 热点页面遭遇一次 1 小时投毒即可污染 180 万次访问",
+  "subtitle": "单 POP 500 RPS 目标页面在不同 TTL 下单次恶意投毒请求的受害访问量（万次）与小时保活次数",
+  "unit": "",
+  "series": [
+    { "name": "单次投毒污染量（万次请求）", "tone": "risk" },
+    { "name": "维持 1 小时污染需攻击次数", "tone": "base" }
+  ],
+  "rows": [
+    { "label": "TTL = 60 s（1 分钟）", "values": [3.0, 60.0] },
+    { "label": "TTL = 300 s（5 分钟）", "values": [15.0, 12.0] },
+    { "label": "TTL = 3,600 s（1 小时）", "values": [180.0, 1.0] },
+    { "label": "TTL = 86,400 s（24 小时）", "values": [4320.0, 1.0] }
+  ],
+  "callout": {
+    "label": "不对称放大",
+    "text": "24 小时 TTL 下，仅 1 次带恶意 X-Forwarded-Host 的请求就能向后续 4,320 万次正常请求广播毒响应。",
+    "tone": "risk"
+  },
+  "source": "来源：PortSwigger Practical Web Cache Poisoning (2018) 与 calc/06.py 算例 4"
+}

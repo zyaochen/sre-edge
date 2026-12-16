@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 700" width="1200" height="700">
+<rect x="0" y="0" width="1200" height="700" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全球 CDN 95 计费与出口税 FinOps 上线前六项架构门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">堵住 36 小时破崖、跨云回源暗税、多商保底浪费、冷尾污染缓存与区域单价黑洞</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">单位经济性闭环：</text>
+<text x="198.4" y="155.9" font-size="14" fill="#1F2329">将“每百万次请求边缘总成本（CDN 出口 + 源站回源 + 边缘计算 + 日志）”按大洲与核心业务线纳入周度 FinOps 看板，才能让每一次架构演进</text>
+<text x="198.4" y="177.9" font-size="14" fill="#1F2329">的省钱成果都可量化归因。</text>
+<rect x="40" y="220" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="264" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="388" x2="1159" y2="388" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="450" x2="1159" y2="450" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="512" x2="1159" y2="512" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="574" x2="1159" y2="574" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="264" x2="1159" y2="264" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="326" x2="1159" y2="326" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
+<text x="166.9" y="247" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="472.6" y="247" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="792.2" y="247" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">95 计费</text>
+<text x="58" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">护栏</text>
+<text x="166.9" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">月底出票才看峰值，无 5 分钟超峰</text>
+<text x="166.9" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">累计告警</text>
+<text x="472.6" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">突发超 36 h 仅 1 小时即令月费暴涨</text>
+<text x="472.6" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">3 倍</text>
+<text x="792.2" y="288.9" font-size="14" fill="#245BDB" font-weight="bold">实时累计超峰点，达 30 h（360 点）自动切</text>
+<text x="792.2" y="310.9" font-size="14" fill="#245BDB" font-weight="bold">备商卸荷</text>
+<text x="58" y="350.9" font-size="14" fill="#1F2329">回源出</text>
+<text x="58" y="372.9" font-size="14" fill="#1F2329">口税</text>
+<text x="166.9" y="350.9" font-size="14" fill="#1F2329">多 CDN 直接经公网回源高价云对象</text>
+<text x="166.9" y="372.9" font-size="14" fill="#1F2329">存储</text>
+<text x="472.6" y="350.9" font-size="14" fill="#1F2329">低命中率下回源税高达 $17 万/月反</text>
+<text x="472.6" y="372.9" font-size="14" fill="#1F2329">超 CDN 费</text>
+<text x="792.2" y="350.9" font-size="14" fill="#1F2329">全量开 Origin Shield + 静态迁零出口存储 /</text>
+<text x="792.2" y="372.9" font-size="14" fill="#1F2329">专线</text>
+<text x="58" y="423.9" font-size="14" fill="#1F2329">保底水位</text>
+<text x="166.9" y="412.9" font-size="14" fill="#1F2329">纯性能静态权重调度，月底既超额</text>
+<text x="166.9" y="434.9" font-size="14" fill="#1F2329">又剩保底</text>
+<text x="472.6" y="412.9" font-size="14" fill="#1F2329">同时挨高价超额罚金并白付未用满沉</text>
+<text x="472.6" y="434.9" font-size="14" fill="#1F2329">没保底</text>
+<text x="792.2" y="412.9" font-size="14" fill="#1F2329">上线保底水位感知调度，且单次权重步长 ＜=</text>
+<text x="792.2" y="434.9" font-size="14" fill="#1F2329">10%</text>
+<text x="58" y="485.9" font-size="14" fill="#1F2329">区域聚焦</text>
+<text x="166.9" y="474.9" font-size="14" fill="#1F2329">只看全球平均单价，把优化人力全</text>
+<text x="166.9" y="496.9" font-size="14" fill="#1F2329">花在欧美</text>
+<text x="472.6" y="474.9" font-size="14" fill="#1F2329">忽略仅占 20% 流量却吃掉 52% 预</text>
+<text x="472.6" y="496.9" font-size="14" fill="#1F2329">算的新兴区</text>
+<text x="792.2" y="474.9" font-size="14" fill="#1F2329">按大洲拆单位经济性，高单价区优先上</text>
+<text x="792.2" y="496.9" font-size="14" fill="#1F2329">AVIF/AV1 与缓存</text>
+<text x="58" y="547.9" font-size="14" fill="#1F2329">冷尾防污</text>
+<text x="166.9" y="536.9" font-size="14" fill="#1F2329">一次性长尾冷文件全部写入边缘热</text>
+<text x="166.9" y="558.9" font-size="14" fill="#1F2329">盘驱逐热图</text>
+<text x="472.6" y="536.9" font-size="14" fill="#1F2329">热资产命中率跌至 78%，回源流量翻</text>
+<text x="472.6" y="558.9" font-size="14" fill="#1F2329">三倍</text>
+<text x="792.2" y="536.9" font-size="14" fill="#1F2329">边缘启用 2-Hit 准入 + 冷尾下沉至零出口</text>
+<text x="792.2" y="558.9" font-size="14" fill="#1F2329">冷仓</text>
+<text x="58" y="609.9" font-size="14" fill="#1F2329">刷量阻断</text>
+<text x="166.9" y="598.9" font-size="14" fill="#1F2329">放任盗链与爬虫反复刷爆大文件或</text>
+<text x="166.9" y="620.9" font-size="14" fill="#1F2329">回源穿透</text>
+<text x="472.6" y="598.9" font-size="14" fill="#1F2329">单次恶意刷量即可直接打穿 95 削顶</text>
+<text x="472.6" y="620.9" font-size="14" fill="#1F2329">与回源预算</text>
+<text x="792.2" y="598.9" font-size="14" fill="#1F2329">大文件强制短期签名 URL + 边缘限速 + 异常</text>
+<text x="792.2" y="620.9" font-size="14" fill="#1F2329">费用熔断</text>
+<text x="40" y="676" font-size="12" fill="#646A73" data-role="source">来源：calc/19.py 算例 1–5、FinOps Foundation Framework、RFC 9111 &amp; 9211</text>
+</svg>

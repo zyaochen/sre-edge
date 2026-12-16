@@ -1,0 +1,44 @@
+{
+  "type": "flow",
+  "title": "故障链 1：BGP/DNS 误配触发高 TTL 滞留与 50 倍冷回源雪崩",
+  "subtitle": "串联 EDGE-01 → EDGE-02 → EDGE-03 → EDGE-07 → EDGE-20 的四道截断闸门",
+  "steps": [
+    {
+      "title": "1. 路由/控制面失误",
+      "lines": [
+        "BGP 前缀撤回或配置推送 Bug",
+        "单商 85% 节点返回 503",
+        "来源：EDGE-01 / 03"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "2. 高 TTL 锁死黑洞",
+      "lines": [
+        "3,600s TTL 切后 10m 仍留 83%",
+        "须常年锁死 TTL <= 60s",
+        "来源：EDGE-02 / 20"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3. 备商冷缓存海啸",
+      "lines": [
+        "0% 命中率放大回源 50 倍",
+        "须常年 5% 保温 + 热键预热",
+        "来源：EDGE-05 / 07"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "4. 阶梯切流平滑存活",
+      "lines": [
+        "折叠 + Shield + 10->30->60%",
+        "源站压在 60% 红线内",
+        "来源：EDGE-20"
+      ],
+      "tone": "good"
+    }
+  ],
+  "source": "来源：Fastly 2021-06-08、Cloudflare 2022-06-21、Meta 2021-10-04 公开复盘综合抽象"
+}

@@ -1,0 +1,60 @@
+{
+  "type": "bars",
+  "title": "99:1 读多写少场景边缘 KV 比中心主库快 22.8 倍，读写均衡差距收窄",
+  "subtitle": "本地 KV 读 5 ms/写 120 ms、区域副本读 18 ms/主写 140 ms、单中心主库 140 ms 对比",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "全球边缘 KV（最终一致）",
+      "tone": "main"
+    },
+    {
+      "name": "区域副本+令牌写转发（RYW）",
+      "tone": "contrast"
+    },
+    {
+      "name": "单中心强一致主库（跨洲）",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "读写比 99:1（配置/目录）",
+      "values": [
+        6.15,
+        19.22,
+        140.0
+      ]
+    },
+    {
+      "label": "读写比 95:5（用户资料）",
+      "values": [
+        10.75,
+        24.1,
+        140.0
+      ]
+    },
+    {
+      "label": "读写比 80:20（交互应用）",
+      "values": [
+        28.0,
+        42.4,
+        140.0
+      ]
+    },
+    {
+      "label": "读写比 50:50（高频协作）",
+      "values": [
+        62.5,
+        79.0,
+        140.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "读写比拐点",
+    "text": "当写比例升至 20%–50%，边缘 KV 丧失绝对延迟优势且脏读率趋近 100%，应转向区域只读副本+位点令牌或按实体分片 Actor。",
+    "tone": "contrast"
+  },
+  "source": "来源：Cloudflare D1 Read Replication、Fly LiteFS、Turso Docs 与 calc/10.py 算例 4"
+}

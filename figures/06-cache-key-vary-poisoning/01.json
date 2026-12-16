@@ -1,0 +1,59 @@
+{
+  "type": "layers",
+  "title": "安全且高命中的缓存键需在路径、参数、Vary 与私有隔离四层设防",
+  "subtitle": "请求进入边缘缓存查表前必须经过的四级归一化与防投毒/防串号边界",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "路径规范化对齐层",
+      "note": "防 WCD 路径混淆",
+      "tone": "base",
+      "items": [
+        { "label": "解码与点段折叠", "sub": "对齐边缘与源站解析语义" },
+        { "label": "阻断异常分隔符", "sub": "拦截分号/编码斜杠绕过" },
+        { "label": "扩展名与 MIME 核验", "sub": "Cache Deception Armor" }
+      ]
+    },
+    {
+      "name": "查询参数白名单层",
+      "note": "防键基数爆炸",
+      "tone": "main",
+      "items": [
+        { "label": "剥离追踪参数", "sub": "滤除 utm_*/fbclid/gclid" },
+        { "label": "参数字典序排序", "sub": "消除 a=1&b=2 与 b=2&a=1 分裂" },
+        { "label": "严防未键控反射", "sub": "剔除参数不得回显进 HTML" }
+      ]
+    },
+    {
+      "name": "Vary 与请求头归一化层",
+      "note": "防变体碎片化",
+      "tone": "base",
+      "items": [
+        { "label": "Accept-Encoding 归 3 档", "sub": "24 种写法压为 br/gzip/id" },
+        { "label": "禁 Vary: User-Agent", "sub": "改 3 类设备标（1500→3）" },
+        { "label": "清零未键控代理头", "sub": "剥离 X-Forwarded-Host 等" }
+      ]
+    },
+    {
+      "name": "私有响应隔离层",
+      "note": "防凭证与串号",
+      "tone": "contrast",
+      "items": [
+        { "label": "Cookie/Auth 硬隔离", "sub": "动态认证域禁按后缀强缓存" },
+        { "label": "Set-Cookie 拒入共享池", "sub": "源站显式 private, no-store" },
+        { "label": "Cache-Status 诊断头", "sub": "RFC 9211 观测 key 与 hit" }
+      ]
+    }
+  ],
+  "side": {
+    "title": "外置观测面",
+    "tone": "good",
+    "items": [
+      "每 URL 变体基数分位",
+      "Set-Cookie 命中告警",
+      "静态后缀返 text/html 计数",
+      "边缘 CHR 突变与回源 QPS"
+    ]
+  },
+  "source": "来源：RFC 9111/9211、PortSwigger (2018–2024)、Cloudflare/Fastly/CloudFront 与 calc/06.py"
+}

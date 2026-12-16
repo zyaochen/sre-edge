@@ -1,0 +1,59 @@
+{
+  "type": "layers",
+  "title": "边缘 TLS 与 QUIC 卸载需贯通证书、票据、0-RTT 与回退四层",
+  "subtitle": "从公网 HTTPS 建连到边缘代理与回源长连接池的四层协议终止边界",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "协议发现与回退层",
+      "note": "防 UDP 黑洞",
+      "tone": "base",
+      "items": [
+        { "label": "HTTPS DNS RR", "sub": "RFC 9460 alpn=h3 首连直达" },
+        { "label": "Alt-Svc 响应头", "sub": "RFC 7838 ma=86400 升级" },
+        { "label": "150 ms 协议竞速", "sub": "UDP 拦截时 P95 压至 335 ms" }
+      ]
+    },
+    {
+      "name": "加密与证书卸载层",
+      "note": "守 3× 放大界",
+      "tone": "main",
+      "items": [
+        { "label": "ECDSA P-256 证书", "sub": "28,571 次/s·核，首飞 2,450 B" },
+        { "label": "CRL + 短周期证书", "sub": "替代已退场 OCSP/Must-Staple" },
+        { "label": "Keyless SSL 隔离", "sub": "私钥留源、边缘仅做远端签名" }
+      ]
+    },
+    {
+      "name": "会话复用与 0-RTT 层",
+      "note": "防重放与失步",
+      "tone": "base",
+      "items": [
+        { "label": "每小时内存 STEK 轮换", "sub": "80 B AES256 跨 POP 同步" },
+        { "label": "Early-Data + 425 护栏", "sub": "RFC 8470 仅放行幂等 GET" },
+        { "label": "单次票据与防重放窗", "sub": "RFC 8446 7 天硬上限" }
+      ]
+    },
+    {
+      "name": "边缘回源连接池层",
+      "note": "消除二次握手",
+      "tone": "contrast",
+      "items": [
+        { "label": "长连接池与 mTLS", "sub": "复用 TCP/TLS 省跨洲 RTT" },
+        { "label": "QUIC GSO 与 BPF", "sub": "NGINX 1.25+ 降内核发包税" },
+        { "label": "证书与票据漂移巡检", "sub": "复用率跌破 50% 立即告警" }
+      ]
+    }
+  ],
+  "side": {
+    "title": "外置观测面",
+    "tone": "good",
+    "items": [
+      "TLS 复用率与全量握手 CPS",
+      "HTTP/3 占比与 UDP 回退率",
+      "425 Too Early 拒收计数",
+      "边缘证书有效期与链字节"
+    ]
+  },
+  "source": "来源：RFC 8446/8470/9000/9114/9460、Let's Encrypt (2025)、Cloudflare 与 calc/04.py"
+}

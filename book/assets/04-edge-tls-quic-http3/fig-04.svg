@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 466" width="1200" height="466">
+<rect x="0" y="0" width="1200" height="466" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">票据密钥失步把 32 核边缘集群 CPU 负载从 61.1% 推至 168.8%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">120,000 CPS 建连下三种 Session Ticket 同步状态的所需核心数与 CPU 利用率（32 核预算）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">雪崩阈值：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">只需半数节点 STEK 轮换失步，全量握手就从 36,000 CPS 升至 78,000 CPS，32 核节点即刻越过 100% 过载。</text>
+<rect x="334.1" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="352.1" y="211" font-size="13" fill="#646A73">全量握手占比</text>
+<rect x="464.7" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="482.7" y="211" font-size="13" fill="#646A73">32 核集群 CPU 利用率</text>
+<text x="320.1" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">跨 POP 同步（复用率 70%，19.56 核）</text>
+<rect x="334.1" y="230" width="825.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.1" y="230" width="132.3" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="474.4" y="244.5" font-size="13" fill="#646A73">30%</text>
+<rect x="334.1" y="254" width="825.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.1" y="254" width="269.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="611.6" y="268.5" font-size="13" fill="#646A73">61.1%</text>
+<text x="320.1" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">半数节点失步（复用率 35%，36.78 核）</text>
+<rect x="334.1" y="294" width="825.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.1" y="294" width="286.8" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="628.8" y="308.5" font-size="13" fill="#646A73">65%</text>
+<rect x="334.1" y="318" width="825.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.1" y="318" width="506.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="849" y="332.5" font-size="13" fill="#646A73">114.9%</text>
+<text x="320.1" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">密钥清空失效（复用率 0%，54.00 核）</text>
+<rect x="334.1" y="358" width="825.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.1" y="358" width="441.2" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="783.2" y="372.5" font-size="13" fill="#646A73">100%</text>
+<rect x="334.1" y="382" width="825.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.1" y="382" width="744.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1086.7" y="396.5" font-size="13" fill="#646A73">168.8%</text>
+<text x="40" y="442" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare STEK 轮换机制、NGINX ssl_session_ticket_key 与 calc/04.py 算例 3</text>
+</svg>

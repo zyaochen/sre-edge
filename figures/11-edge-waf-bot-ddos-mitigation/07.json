@@ -1,0 +1,36 @@
+{
+  "type": "bars",
+  "title": "12 Tbps 洪峰下 Anycast 均衡吸收余量充裕，但区域热点集中仍会打穿局部 POP",
+  "subtitle": "对比中心清洗（2 座 × 4 Tbps）、Anycast 均衡（200 POP × 150 Gbps）与单区集中（40% 落 20 POP）",
+  "unit": " Tbps",
+  "series": [
+    {
+      "name": "攻击入向流量",
+      "tone": "risk"
+    },
+    {
+      "name": "清洗可用容量",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "中心清洗（150% 过载）",
+      "values": [12.0, 8.0]
+    },
+    {
+      "label": "Anycast 均衡（40% 负载）",
+      "values": [12.0, 30.0]
+    },
+    {
+      "label": "Anycast 热点区（160% 过载）",
+      "values": [4.8, 3.0]
+    }
+  ],
+  "callout": {
+    "label": "局部打穿陷阱",
+    "text": "全球总量 30 Tbps 不等于任意单区都能接住 4.8 Tbps；热点 POP 拥塞时需结合 BGP 路由调节或社区属性将过载流量泄洪至邻近大 POP。",
+    "tone": "contrast"
+  },
+  "source": "来源：calc/11.py 算例 4（参数为 12 Tbps 混合洪峰标准容灾算例）"
+}

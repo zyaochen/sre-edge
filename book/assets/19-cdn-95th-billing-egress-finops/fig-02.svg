@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 616" width="1200" height="616">
+<rect x="0" y="0" width="1200" height="616" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">95 计费 36 小时悬崖：多扛 1 小时月费暴涨 30 万美元，溢峰卸荷立省 63.9%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/19.py 算例 1（30 天 8,640 点削顶 432 点 = 36 h；常态 100 Gbps × $1,500/Gbps，突发 300 Gbps）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">36 小时断崖效应：</text>
+<text x="208.3" y="155.9" font-size="14" fill="#1F2329">只要 300 Gbps 突发比 36 小时削顶额度多撑短短 1 小时，主商 95 计费点瞬间跳至 300 Gbps 多掏 30 万美元；第 30 小时起把溢峰 200 Gbps</text>
+<text x="208.3" y="177.9" font-size="14" fill="#1F2329">切至按量备商仅花 1.26 万美元，净省 28.74 万美元。</text>
+<rect x="269.2" y="222" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="287.2" y="233" font-size="13" fill="#646A73">主商 95 计费月费</text>
+<rect x="423.3" y="222" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="441.3" y="233" font-size="13" fill="#646A73">全网总月费（含 B 商按量卸荷）</text>
+<text x="255.2" y="278.9" font-size="14" fill="#1F2329" text-anchor="end">常态基线（100 Gbps）</text>
+<rect x="269.2" y="252" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="252" width="248.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="525.8" y="266.5" font-size="13" fill="#646A73">150千 USD/月</text>
+<rect x="269.2" y="276" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="276" width="248.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="525.8" y="290.5" font-size="13" fill="#646A73">150千 USD/月</text>
+<text x="255.2" y="342.9" font-size="14" fill="#1F2329" text-anchor="end">300G 突发 24 h（288 点削顶）</text>
+<rect x="269.2" y="316" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="316" width="248.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="525.8" y="330.5" font-size="13" fill="#646A73">150千 USD/月</text>
+<rect x="269.2" y="340" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="340" width="248.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="525.8" y="354.5" font-size="13" fill="#646A73">150千 USD/月</text>
+<text x="255.2" y="406.9" font-size="14" fill="#1F2329" text-anchor="end">300G 突发 35 h（420 点削顶）</text>
+<rect x="269.2" y="380" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="380" width="248.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="525.8" y="394.5" font-size="13" fill="#646A73">150千 USD/月</text>
+<rect x="269.2" y="404" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="404" width="248.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="525.8" y="418.5" font-size="13" fill="#646A73">150千 USD/月</text>
+<text x="255.2" y="470.9" font-size="14" fill="#1F2329" text-anchor="end">300G 突发 37 h（444 点破崖）</text>
+<rect x="269.2" y="444" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="444" width="745.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1023" y="458.5" font-size="13" fill="#646A73">450千 USD/月</text>
+<rect x="269.2" y="468" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="468" width="745.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1023" y="482.5" font-size="13" fill="#646A73">450千 USD/月</text>
+<text x="255.2" y="534.9" font-size="14" fill="#1F2329" text-anchor="end">37 h + 第 30 h 切 B 商卸荷</text>
+<rect x="269.2" y="508" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="508" width="248.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="525.8" y="522.5" font-size="13" fill="#646A73">150千 USD/月</text>
+<rect x="269.2" y="532" width="890.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="269.2" y="532" width="269.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="546.7" y="546.5" font-size="13" fill="#646A73">162.6千 USD/月</text>
+<text x="40" y="592" font-size="12" fill="#646A73" data-role="source">来源：calc/19.py 算例 1、Burstable Billing (95th Percentile) 5 分钟采样规范</text>
+</svg>

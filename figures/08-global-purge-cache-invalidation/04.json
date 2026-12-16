@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "三大缓存失效模式：硬清、Soft Purge 与 Varnish Ban 对照",
+  "subtitle": "URL 硬清、Surrogate-Key/Cache-Tag、Soft Purge 与 Varnish Ban 的机制差异",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✓",
+      "title": "URL / Tag 硬清",
+      "subtitle": "立即从缓存移除对象",
+      "tone": "base",
+      "rows": [
+        [
+          "生效方式",
+          "按 URL 或反向标签删除"
+        ],
+        [
+          "回源特征",
+          "后续首请求同步穿透"
+        ],
+        [
+          "典型限额",
+          "Fastly 16KB 头 / 1KB 键"
+        ],
+        [
+          "适用场景",
+          "投毒止血、合规紧急下架"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "Soft Purge（软清）",
+      "subtitle": "标为 stale 而非直接删除",
+      "tone": "base",
+      "rows": [
+        [
+          "生效方式",
+          "将剩余 TTL 归零转陈旧"
+        ],
+        [
+          "回源特征",
+          "配合 SWR 后台异步更新"
+        ],
+        [
+          "容灾能力",
+          "源站 5xx 时可走 SIE 兜底"
+        ],
+        [
+          "适用场景",
+          "日常文章/商品/价格发布"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "△",
+      "title": "Varnish Ban vs Purge",
+      "subtitle": "规则链表匹配与异步清理",
+      "tone": "base",
+      "rows": [
+        [
+          "Purge",
+          "按哈希立即释放对象与变体"
+        ],
+        [
+          "Ban",
+          "写入正则链表读时比对"
+        ],
+        [
+          "清理引擎",
+          "Ban Lurker 后台逐条回收"
+        ],
+        [
+          "主要风险",
+          "高频建 ban 拖慢读路径"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：Fastly Purging/Soft Purge Docs、Cloudflare Cache-Tag Docs、Varnish Purging & Banning Guide"
+}

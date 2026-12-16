@@ -1,0 +1,21 @@
+{
+  "type": "bars",
+  "title": "准入过滤加顺序聚合把边缘 NVMe 寿命从 1.01 年延至 4.54 年",
+  "subtitle": "40 Gbps 边缘节点（15.36 TB NVMe，按 WAF=1.0 对应 1 DWPD/5 年 NAND 擦写预算折算）对比",
+  "unit": "",
+  "series": [
+    { "name": "1-Hit 无准入随机写（WAF 2.2）", "tone": "risk" },
+    { "name": "2-Hit 准入 + 顺序聚合（WAF 1.4）", "tone": "good" }
+  ],
+  "rows": [
+    { "label": "日均 NAND 实际写入（TB/天）", "values": [76.03, 16.93] },
+    { "label": "等效日均全盘写入 DWPD", "values": [4.95, 1.10] },
+    { "label": "按标称耐久推算盘龄（年）", "values": [1.01, 4.54] }
+  ],
+  "callout": {
+    "label": "闪存红线",
+    "text": "40 Gbps 节点日出向 432.0 TB；1-Hit 写盘 34.56 TB/天经 FTL 放大成 76.03 TB/天（4.95 DWPD），一年即磨穿。",
+    "tone": "contrast"
+  },
+  "source": "来源：RIPQ (FAST 2015)、Kangaroo (SOSP 2021)、Baleen (FAST 2024) 与 calc/05.py 算例 4"
+}

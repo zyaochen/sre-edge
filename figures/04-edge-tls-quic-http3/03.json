@@ -1,0 +1,26 @@
+{
+  "type": "table",
+  "title": "ECDSA P-256 签名快 12 倍且避免撞破 QUIC 3,600 B 防放大上限",
+  "subtitle": "三类证书在边缘单核签名吞吐（示意基准）与 RFC 9000 §8.1 首飞 3× 防放大边界对比",
+  "columns": [
+    "证书算法与链形态",
+    "单核签名耗时",
+    "单核握手速率",
+    "服务端首飞字节",
+    "vs 3,600 B 上限",
+    "额外 RTT 惩罚"
+  ],
+  "rows": [
+    ["ECDSA P-256 紧凑链", "35.0 us", { "text": "28,571.4 /s", "tone": "good", "bold": true }, "2,450 B", { "text": "安全裕度 1,150 B", "tone": "good" }, "0 RTT"],
+    ["RSA-2048 标准链", "420.0 us", "2,381.0 /s", "3,350 B", "仅余 250 B（擦边）", "0 RTT"],
+    ["RSA-4096 或冗余长链", "2,500.0 us", { "text": "400.0 /s", "tone": "risk" }, { "text": "4,650 B", "tone": "risk" }, { "text": "越界 +1,050 B", "tone": "risk" }, { "text": "+1 RTT 退化", "tone": "risk" }]
+  ],
+  "highlight_row": 0,
+  "tone": "good",
+  "callout": {
+    "label": "放大红线",
+    "text": "客户端 1,200 B Initial 包对应服务端首飞上限 3,600 B；冗余证书链一旦越界，QUIC 1-RTT 立即退化为 2-RTT。",
+    "tone": "contrast"
+  },
+  "source": "来源：RFC 9000 §8.1、Cloudflare ECDSA 实践与 calc/04.py 算例 2"
+}

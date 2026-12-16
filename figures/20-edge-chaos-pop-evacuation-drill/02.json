@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "单 POP 摘除级联算术：常态 65% 水位遇 BGP 热点溢出即冲至 104% 过载",
+  "subtitle": "按 calc/20.py 算例 1（单 POP 失效后，3 个等容邻近 POP 均匀吸收 vs 最近邻吃 60% 溢出流量）",
+  "unit": "% 容量利用率",
+  "series": [
+    {
+      "name": "3 邻近 POP 均匀吸收利用率",
+      "tone": "main"
+    },
+    {
+      "name": "BGP 热点 POP（吸 60% 溢出）利用率",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "常态高峰 55% 水位（安全静态稳定）",
+      "values": [
+        73.3,
+        88.0
+      ]
+    },
+    {
+      "label": "常态高峰 65% 水位（热点 POP 破百）",
+      "values": [
+        86.7,
+        104.0
+      ]
+    },
+    {
+      "label": "常态高峰 75% 水位（均匀亦打满）",
+      "values": [
+        100.0,
+        120.0
+      ]
+    },
+    {
+      "label": "常态高峰 85% 水位（多米诺雪崩）",
+      "values": [
+        113.3,
+        136.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "62.5% 物理红线",
+    "text": "Anycast BGP 溢出从来不是均匀分摊：当最近邻 POP 吸收 60% 溢出流量时，只要常态水位超过 62.5%（100% / 1.6），单个 POP 摘除就会瞬间把最近邻推过 100% 触发级联雪崩。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/20.py 算例 1、Google SRE Book Ch.22 Addressing Cascading Failures、RFC 8326"
+}

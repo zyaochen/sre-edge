@@ -1,0 +1,52 @@
+{
+  "type": "compare",
+  "title": "缓存投毒与缓存欺骗攻击方向相反，防护手段需精准区分",
+  "subtitle": "Web Cache Poisoning、Web Cache Deception 与凭证误缓存的机理与防线对比",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✗",
+      "title": "Web Cache Poisoning",
+      "subtitle": "攻击者写毒、正常用户读毒",
+      "tone": "base",
+      "verdict": "阻断未键控输入回显",
+      "rows": [
+        ["触发机制", "未键控头/Fat GET/参数反射"],
+        ["受害目标", "全站访问该 URL 的访客"],
+        ["典型载荷", "X-Forwarded-Host 注入 XSS"],
+        ["核心防线", "剥离非白名单头+禁反射"]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✗",
+      "title": "Web Cache Deception",
+      "subtitle": "诱导受害者写私页、攻击者读私页",
+      "tone": "base",
+      "verdict": "对齐路径解析+校验 MIME",
+      "rows": [
+        ["触发机制", "/account/x.css 路径解析差异"],
+        ["受害目标", "点开诱饵链接的登录用户"],
+        ["典型载荷", "窃取 Token/邮箱/账户资料"],
+        ["核心防线", "no-store + MIME 校验"]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "纵深四重基线（推荐）",
+      "subtitle": "从源站头到边缘键全链锁死",
+      "tone": "main",
+      "primary": true,
+      "verdict": "同时封堵投毒、欺骗与串号",
+      "rows": [
+        ["源站纪律", "认证响应强制 private, no-store"],
+        ["边缘键纪律", "白名单 Query + 归一化 Vary"],
+        ["安全检查", "后缀≠MIME 拒缓存 + 剥代理头"],
+        ["应急兜底", "带 Set-Cookie 响应绝不入池"]
+      ]
+    }
+  ],
+  "source": "来源：James Kettle (2018/2020)、Martin Doyhenard (2024)、Omer Gil (2017)、USENIX Security (2020/2022)"
+}

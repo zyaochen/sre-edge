@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 608" width="1200" height="608">
+<rect x="0" y="0" width="1200" height="608" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全书 20 篇正文核心公开事故与审计报告精选速查（按六大根因分类）</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">每起案例均经官方复盘或一手技术披露核验，点击对应正文查阅完整时间线与链接</text>
+<rect x="40" y="128" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="172" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="234" x2="1159" y2="234" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="296" x2="1159" y2="296" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="358" x2="1159" y2="358" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="420" x2="1159" y2="420" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="482" x2="1159" y2="482" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="172" x2="1159" y2="172" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="234" x2="1159" y2="234" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">根因类别</text>
+<text x="223.5" y="155" font-size="14" fill="#1F2329" font-weight="bold">代表性公开事故 / 审计事件</text>
+<text x="671.3" y="155" font-size="14" fill="#1F2329" font-weight="bold">核心教训</text>
+<text x="977.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">对应正文</text>
+<text x="58" y="196.9" font-size="14" fill="#245BDB" font-weight="bold">BGP / DNS 控</text>
+<text x="58" y="218.9" font-size="14" fill="#245BDB" font-weight="bold">制面</text>
+<text x="223.5" y="196.9" font-size="14" fill="#245BDB" font-weight="bold">Meta 2021-10-04 / Cloudflare 2020-07-17</text>
+<text x="223.5" y="218.9" font-size="14" fill="#245BDB" font-weight="bold">&amp; 2022-06-21</text>
+<text x="671.3" y="207.9" font-size="14" fill="#245BDB" font-weight="bold">逃逸与 DNS 绝不耦合受损骨干</text>
+<text x="977.1" y="196.9" font-size="14" fill="#245BDB" font-weight="bold">EDGE-01 / 02</text>
+<text x="977.1" y="218.9" font-size="14" fill="#245BDB" font-weight="bold">/ 20</text>
+<text x="58" y="258.9" font-size="14" fill="#1F2329">单商配置与潜伏</text>
+<text x="58" y="280.9" font-size="14" fill="#1F2329">Bug</text>
+<text x="223.5" y="258.9" font-size="14" fill="#1F2329">Fastly 2021-06-08 / Cloudflare 2019-07-02</text>
+<text x="223.5" y="280.9" font-size="14" fill="#1F2329">WAF</text>
+<text x="671.3" y="269.9" font-size="14" fill="#1F2329">多 CDN 独立逃逸 + 正则回溯限额</text>
+<text x="977.1" y="258.9" font-size="14" fill="#1F2329">EDGE-03 / 11</text>
+<text x="977.1" y="280.9" font-size="14" fill="#1F2329">/ 20</text>
+<text x="58" y="320.9" font-size="14" fill="#1F2329">缓存污染与刷新</text>
+<text x="58" y="342.9" font-size="14" fill="#1F2329">风暴</text>
+<text x="223.5" y="331.9" font-size="14" fill="#1F2329">Web Cache Poisoning / 误删 Key 击穿源站</text>
+<text x="671.3" y="320.9" font-size="14" fill="#1F2329">白名单 Cache Key +</text>
+<text x="671.3" y="342.9" font-size="14" fill="#1F2329">Surrogate-Key 抖动</text>
+<text x="977.1" y="320.9" font-size="14" fill="#1F2329">EDGE-06 / 07</text>
+<text x="977.1" y="342.9" font-size="14" fill="#1F2329">/ 08</text>
+<text x="58" y="382.9" font-size="14" fill="#1F2329">边缘计算与弱网</text>
+<text x="58" y="404.9" font-size="14" fill="#1F2329">拥塞</text>
+<text x="223.5" y="393.9" font-size="14" fill="#1F2329">QUIC/HTTP3 中间盒丢包 / 直播首帧卡顿</text>
+<text x="671.3" y="382.9" font-size="14" fill="#1F2329">Happy Eyeballs 降级 +</text>
+<text x="671.3" y="404.9" font-size="14" fill="#1F2329">LL-HLS ABR</text>
+<text x="977.1" y="382.9" font-size="14" fill="#1F2329">EDGE-04 / 09 /</text>
+<text x="977.1" y="404.9" font-size="14" fill="#1F2329">12 / 13</text>
+<text x="58" y="444.9" font-size="14" fill="#1F2329">端侧长尾与离线</text>
+<text x="58" y="466.9" font-size="14" fill="#1F2329">冲突</text>
+<text x="223.5" y="455.9" font-size="14" fill="#1F2329">客户端闪退循环 / 离线断网重连写覆盖</text>
+<text x="671.3" y="444.9" font-size="14" fill="#1F2329">Safe Mode + 30s 熔断位图 +</text>
+<text x="671.3" y="466.9" font-size="14" fill="#1F2329">CRDT</text>
+<text x="977.1" y="444.9" font-size="14" fill="#1F2329">EDGE-14 / 15</text>
+<text x="977.1" y="466.9" font-size="14" fill="#1F2329">/ 16</text>
+<text x="58" y="506.9" font-size="14" fill="#1F2329">可观测假绿与</text>
+<text x="58" y="528.9" font-size="14" fill="#1F2329">FinOps</text>
+<text x="223.5" y="517.9" font-size="14" fill="#1F2329">Cloudflare 2023-11-02 控制面失联 / 95 破崖</text>
+<text x="671.3" y="517.9" font-size="14" fill="#1F2329">独立监控切片 + 30h 削顶自动卸荷</text>
+<text x="977.1" y="506.9" font-size="14" fill="#1F2329">EDGE-17 / 18 /</text>
+<text x="977.1" y="528.9" font-size="14" fill="#1F2329">19 / 20</text>
+<text x="40" y="584" font-size="12" fill="#646A73" data-role="source">来源：《SRE-Edge》EDGE-01..20 一手公开文献与复盘档案</text>
+</svg>

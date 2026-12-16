@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "短 TTL 热点页开启 SWR 可将 P99 延迟从 301 ms 压回 8 ms",
+  "subtitle": "单 POP 200 RPS、命中 8 ms、源站 350 ms 下，同步阻塞刷新 vs SWR 异步刷新 P99 对比",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "同步合并刷新 P99",
+      "tone": "risk"
+    },
+    {
+      "name": "SWR 异步刷新 P99",
+      "tone": "main"
+    }
+  ],
+  "rows": [
+    {
+      "label": "TTL = 5 s（阻塞占比 7.00%）",
+      "values": [
+        301.14,
+        8.0
+      ]
+    },
+    {
+      "label": "TTL = 15 s（阻塞占比 2.33%）",
+      "values": [
+        203.43,
+        8.0
+      ]
+    },
+    {
+      "label": "TTL = 30 s（阻塞占比 1.17%）",
+      "values": [
+        56.86,
+        8.0
+      ]
+    },
+    {
+      "label": "TTL = 60 s（阻塞占比 0.58%）",
+      "values": [
+        8.0,
+        8.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "Cloudflare 边界提示",
+    "text": "RFC 9111 中 s-maxage 蕴含 proxy-revalidate；在 Cloudflare 开启 Origin Cache Control 时，同用 s-maxage 会禁用 SWR。",
+    "tone": "contrast"
+  },
+  "source": "来源：RFC 5861/9111、Cloudflare Revalidation 文档与 calc/07.py 算例 3"
+}

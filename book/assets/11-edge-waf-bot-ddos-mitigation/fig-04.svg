@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 452" width="1300" height="452">
+<rect x="0" y="0" width="1300" height="452" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">2019-07-02 全球 WAF ReDoS 事故因果链：一条未灰度正则 3 分钟打满全网 POP CPU</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">安全规则变更若缺少静态复杂度门禁与金丝雀影子验证，破坏半径等同全网路由故障</text>
+<rect x="40" y="128" width="1220" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">变更等价原则：</text>
+<text x="181.6" y="155.9" font-size="14" fill="#1F2329">边缘 WAF 规则热更新直接运行在每条生产请求的同步热路径上，其发布门禁与金丝雀回滚要求应与核心代码发布完全同级。</text>
+<rect x="40" y="198" width="263" height="190" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">13:42 UTC 规则自动</text>
+<text x="60" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">化下发</text>
+<text x="60" y="295.9" font-size="14" fill="#646A73">XSS 规则（simulate 模式）含相</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">邻通配 .*(?:.*=.*)</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">未触发复杂度拦截，直接全量推</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">送全球边缘</text>
+<rect x="359" y="198" width="263" height="190" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="379" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">3 分钟内全网 CPU 冲</text>
+<text x="379" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">至 100%</text>
+<text x="379" y="295.9" font-size="14" fill="#646A73">即便在影子模式仍同步执行正则</text>
+<text x="379" y="317.9" font-size="14" fill="#646A73">触发回溯自旋</text>
+<text x="379" y="339.9" font-size="14" fill="#646A73">所有 POP 工作线程被 WAF 同步</text>
+<text x="379" y="361.9" font-size="14" fill="#646A73">路径占满</text>
+<rect x="678" y="198" width="263" height="190" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="698" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">全球 HTTP 502 持续</text>
+<text x="698" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">27 分钟</text>
+<text x="698" y="295.9" font-size="14" fill="#646A73">全网接入损失约 80% 流量至</text>
+<text x="698" y="317.9" font-size="14" fill="#646A73">14:07 触发熔断</text>
+<text x="698" y="339.9" font-size="14" fill="#646A73">14:09 UTC 全球恢复，防护面沦</text>
+<text x="698" y="361.9" font-size="14" fill="#646A73">为最大单点</text>
+<rect x="997" y="198" width="263" height="190" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="1017" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">根治：线性引擎 + 跨</text>
+<text x="1017" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">POP 灰度</text>
+<text x="1017" y="295.9" font-size="14" fill="#646A73">淘汰回溯正则改用线性时间自动</text>
+<text x="1017" y="317.9" font-size="14" fill="#646A73">机引擎</text>
+<text x="1017" y="339.9" font-size="14" fill="#646A73">CI 复杂度门禁 + 分阶段灰度 + 独</text>
+<text x="1017" y="361.9" font-size="14" fill="#646A73">立逃生控制面</text>
+<polyline points="309,293 343,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="343,287 353,293 343,299" fill="#8F959E"/>
+<polyline points="628,293 662,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="662,287 672,293 662,299" fill="#8F959E"/>
+<polyline points="947,293 981,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="981,287 991,293 981,299" fill="#8F959E"/>
+<text x="40" y="428" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Blog (2019-07-12) Details of the Cloudflare outage on July 2, 2019</text>
+</svg>

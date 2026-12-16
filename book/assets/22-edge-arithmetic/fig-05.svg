@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 466" width="1200" height="466">
+<rect x="0" y="0" width="1200" height="466" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="25" fill="#1F2329" font-weight="bold" data-role="title">移动端重试风暴放大算术：3 跳链路各重试 3 次，最坏放大 64 倍打穿边缘与源站</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 tools/arith.py retry_amp（单跳 4 次尝试，比较 30% 丢包期望倍率 vs 100% 故障最坏倍率）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">重试预算与单层负责：</text>
+<text x="232" y="155.9" font-size="14" fill="#1F2329">多跳串联重试呈指数 M^H 爆炸；必须实行端侧带抖动退避、每跳 ＜= 10% 重试预算以及边缘/源站熔断隔离，斩断级联重试放大。</text>
+<rect x="259.2" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="277.2" y="211" font-size="13" fill="#646A73">30% 故障率期望放大倍率</text>
+<rect x="463.6" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="481.6" y="211" font-size="13" fill="#646A73">100% 故障下最坏放大倍率</text>
+<text x="245.2" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">1 跳（仅客户端重试 3 次）</text>
+<rect x="259.2" y="230" width="900.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="259.2" y="230" width="17" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="284.2" y="244.5" font-size="13" fill="#646A73">1.4倍请求放大</text>
+<rect x="259.2" y="254" width="900.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="259.2" y="254" width="48.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="315.8" y="268.5" font-size="13" fill="#646A73">4倍请求放大</text>
+<text x="245.2" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">2 跳（端 + 边缘网关重试）</text>
+<rect x="259.2" y="294" width="900.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="259.2" y="294" width="24.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="291.5" y="308.5" font-size="13" fill="#646A73">2倍请求放大</text>
+<rect x="259.2" y="318" width="900.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="259.2" y="318" width="194.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="461.6" y="332.5" font-size="13" fill="#646A73">16倍请求放大</text>
+<text x="245.2" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">3 跳（端 + 边缘 + 源站内部）</text>
+<rect x="259.2" y="358" width="900.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="259.2" y="358" width="34" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="301.2" y="372.5" font-size="13" fill="#646A73">2.8倍请求放大</text>
+<rect x="259.2" y="382" width="900.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="259.2" y="382" width="777.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1044.9" y="396.5" font-size="13" fill="#646A73">64倍请求放大</text>
+<text x="40" y="442" font-size="12" fill="#646A73" data-role="source">来源：tools/arith.py retry_amp、calc/14.py、Google SRE Book Ch.21</text>
+</svg>

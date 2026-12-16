@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">边缘计算冷启动算术：V8 Isolate 较容器快 80 倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对照 tools/arith.py cold_start、ddos_drop_cap 与 media_egress_bw</text>
+<rect x="271.6" y="139.6" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="289.6" y="150.6" font-size="13" fill="#646A73">冷启动尾延迟（ms）</text>
+<rect x="450" y="139.6" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="468" y="150.6" font-size="13" fill="#646A73">2% 冷启期望增量（×10 ms）</text>
+<text x="257.6" y="196.5" font-size="14" fill="#1F2329" text-anchor="end">V8 Isolate / Wasm（1.5 ms）</text>
+<rect x="271.6" y="169.6" width="888.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.6" y="169.6" width="10.2" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="289.8" y="184.1" font-size="13" fill="#646A73">1.5ms</text>
+<rect x="271.6" y="193.6" width="888.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.6" y="193.6" width="4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="283.6" y="208.1" font-size="13" fill="#646A73">0.3ms</text>
+<text x="257.6" y="260.5" font-size="14" fill="#1F2329" text-anchor="end">轻量微虚机（35 ms）</text>
+<rect x="271.6" y="233.6" width="888.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.6" y="233.6" width="237.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="516.8" y="248.1" font-size="13" fill="#646A73">35ms</text>
+<rect x="271.6" y="257.6" width="888.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.6" y="257.6" width="47.4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="327" y="272.1" font-size="13" fill="#646A73">7ms</text>
+<text x="257.6" y="324.5" font-size="14" fill="#1F2329" text-anchor="end">传统容器冷启（120 ms）</text>
+<rect x="271.6" y="297.6" width="888.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.6" y="297.6" width="813.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1092.7" y="312.1" font-size="13" fill="#646A73">120ms</text>
+<rect x="271.6" y="321.6" width="888.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.6" y="321.6" width="162.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="442.2" y="336.1" font-size="13" fill="#646A73">24ms</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：tools/arith.py cold_start、calc/09.py &amp; calc/12.py</text>
+</svg>

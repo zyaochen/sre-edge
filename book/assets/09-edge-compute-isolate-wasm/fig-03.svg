@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">10.4 倍超售节点只需 6.7% 租户并发冲顶即击穿 48 GiB 内存池</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">4,000 租户（稳态 4 MiB、配额 128 MiB）在不同并发突发比例下的宿主机内存占用</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">OOM 临界点：</text>
+<text x="178.3" y="155.9" font-size="14" fill="#1F2329">临界突发比例仅 6.68%（理论 267.4 个、第 268 个租户击穿）；边缘函数需采用流式处理避免整包读入内存触发高载驱逐。</text>
+<rect x="310.7" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="328.7" y="211" font-size="13" fill="#646A73">48 GiB 计算池占用率</text>
+<rect x="486.6" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="504.6" y="211" font-size="13" fill="#646A73">安全警戒水位（80%）</text>
+<text x="296.7" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">0% 突发（全稳态 16,000 MiB）</text>
+<rect x="310.7" y="230" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="230" width="184.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="503.6" y="244.5" font-size="13" fill="#646A73">32.55%</text>
+<rect x="310.7" y="254" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="254" width="454.5" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="773.1" y="268.5" font-size="13" fill="#646A73">80%</text>
+<text x="296.7" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">2% 突发（80 租户，25,920 MiB）</text>
+<rect x="310.7" y="294" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="294" width="299.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="618.2" y="308.5" font-size="13" fill="#646A73">52.73%</text>
+<rect x="310.7" y="318" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="318" width="454.5" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="773.1" y="332.5" font-size="13" fill="#646A73">80%</text>
+<text x="296.7" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">5% 突发（200 租户，40,800 MiB）</text>
+<rect x="310.7" y="358" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="358" width="471.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="790.2" y="372.5" font-size="13" fill="#646A73">83.01%</text>
+<rect x="310.7" y="382" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="382" width="454.5" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="773.1" y="396.5" font-size="13" fill="#646A73">80%</text>
+<text x="296.7" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">8% 突发（320 租户，55,680 MiB）</text>
+<rect x="310.7" y="422" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="422" width="643.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="962.2" y="436.5" font-size="13" fill="#646A73">113.28%</text>
+<rect x="310.7" y="446" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="446" width="454.5" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="773.1" y="460.5" font-size="13" fill="#646A73">80%</text>
+<text x="296.7" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">10% 突发（400 租户，65,600 MiB）</text>
+<rect x="310.7" y="486" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="486" width="758.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1076.8" y="500.5" font-size="13" fill="#646A73">133.46%</text>
+<rect x="310.7" y="510" width="849.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="310.7" y="510" width="454.5" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="773.1" y="524.5" font-size="13" fill="#646A73">80%</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Workers 128 MB 限额与 calc/09.py 算例 2（示意参数）</text>
+</svg>

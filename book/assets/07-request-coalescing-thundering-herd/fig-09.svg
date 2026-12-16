@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 680" width="1200" height="680">
+<rect x="0" y="0" width="1200" height="680" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">回源惊群与请求合并上线前六项核验门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">覆盖两级合并、不可缓存防串行、SWR 语义冲突、锁超时、抖动错峰与 SIE 分级</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">验证标准：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">任何开启 Request Coalescing 的边缘策略，压测验收必做两项：热点可缓存压测看回源并发 ≤ Shield 数；私有不可缓存并发压测看 P99 不随并发线性</text>
+<text x="148" y="177.9" font-size="14" fill="#1F2329">增长。</text>
+<rect x="40" y="220" width="1120" height="396" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="306" width="1118" height="62" fill="#F0F4FF"/>
+<line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="306" x2="1159" y2="306" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="368" x2="1159" y2="368" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="430" x2="1159" y2="430" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="492" x2="1159" y2="492" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="554" x2="1159" y2="554" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="306" x2="1159" y2="306" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="368" x2="1159" y2="368" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="220" width="1120" height="396" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">防线环节</text>
+<text x="175.5" y="247" font-size="14" fill="#1F2329" font-weight="bold">常见反模式</text>
+<text x="505.5" y="247" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="780.8" y="247" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="289.9" font-size="14" fill="#1F2329">合并拓扑</text>
+<text x="175.5" y="289.9" font-size="14" fill="#1F2329">仅开 L1 合并无 Origin Shield</text>
+<text x="505.5" y="289.9" font-size="14" fill="#1F2329">POP 扩容后百路热点齐回源</text>
+<text x="780.8" y="289.9" font-size="14" fill="#1F2329">L1 + 区域 L2 Shield 两级合并</text>
+<text x="58" y="341.9" font-size="14" fill="#245BDB" font-weight="bold">防串行化</text>
+<text x="175.5" y="341.9" font-size="14" fill="#245BDB" font-weight="bold">私有/Cookie 响应进合并等待队列</text>
+<text x="505.5" y="330.9" font-size="14" fill="#245BDB" font-weight="bold">50 并发串行排队 P99 飙至</text>
+<text x="505.5" y="352.9" font-size="14" fill="#245BDB" font-weight="bold">6 s</text>
+<text x="780.8" y="341.9" font-size="14" fill="#245BDB" font-weight="bold">带 Cookie/Auth pass + Hit-for-Miss</text>
+<text x="58" y="392.9" font-size="14" fill="#1F2329">SWR</text>
+<text x="58" y="414.9" font-size="14" fill="#1F2329">语义</text>
+<text x="175.5" y="392.9" font-size="14" fill="#1F2329">Cloudflare 混用 s-maxage 与</text>
+<text x="175.5" y="414.9" font-size="14" fill="#1F2329">SWR</text>
+<text x="505.5" y="403.9" font-size="14" fill="#1F2329">Origin CC 下 SWR 静默失效</text>
+<text x="780.8" y="392.9" font-size="14" fill="#1F2329">改用 CDN-Cache-Control 或核验</text>
+<text x="780.8" y="414.9" font-size="14" fill="#1F2329">UPDATING</text>
+<text x="58" y="465.9" font-size="14" fill="#1F2329">NGINX 锁</text>
+<text x="175.5" y="454.9" font-size="14" fill="#1F2329">只开 background_update 漏配</text>
+<text x="175.5" y="476.9" font-size="14" fill="#1F2329">stale</text>
+<text x="505.5" y="465.9" font-size="14" fill="#1F2329">后台刷新不触发仍同步阻塞</text>
+<text x="780.8" y="465.9" font-size="14" fill="#1F2329">配 use_stale updating + 调 lock_timeout</text>
+<text x="58" y="527.9" font-size="14" fill="#1F2329">过期错峰</text>
+<text x="175.5" y="527.9" font-size="14" fill="#1F2329">批量缓存设完全一致的整点 TTL</text>
+<text x="505.5" y="516.9" font-size="14" fill="#1F2329">万级对象 1 s 内形成 300×</text>
+<text x="505.5" y="538.9" font-size="14" fill="#1F2329">脉冲</text>
+<text x="780.8" y="527.9" font-size="14" fill="#1F2329">加 ±10%–20% 抖动或 XFetch 提前刷新</text>
+<text x="58" y="589.9" font-size="14" fill="#1F2329">故障续命</text>
+<text x="175.5" y="589.9" font-size="14" fill="#1F2329">全站不设 SIE 或对交易页滥设 SIE</text>
+<text x="505.5" y="578.9" font-size="14" fill="#1F2329">源站抖动全站 5xx 或卖出过</text>
+<text x="505.5" y="600.9" font-size="14" fill="#1F2329">期价</text>
+<text x="780.8" y="589.9" font-size="14" fill="#1F2329">读页 SIE 30m–24h，强时效 SIE=0</text>
+<text x="40" y="656" font-size="12" fill="#646A73" data-role="source">来源：RFC 5861/9111/9211、Varnish/Fastly/Cloudflare/NGINX 官方文档</text>
+</svg>

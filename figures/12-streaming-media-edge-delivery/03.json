@@ -1,0 +1,44 @@
+{
+  "type": "bars",
+  "title": "统一 CMAF 封装将边缘媒体缓存工作集直接减半，6 档位单编码省出 10.8 GB",
+  "subtitle": "1 小时热窗（均码率 4 Mbps/档 = 1.8 GB/档）；对比统一 CMAF 与传统 TS+DASH 双份分离封装",
+  "unit": " GB",
+  "series": [
+    {
+      "name": "统一 CMAF（单编码）",
+      "tone": "good"
+    },
+    {
+      "name": "分离封装 TS+fMP4（单编码）",
+      "tone": "contrast"
+    },
+    {
+      "name": "分离封装 TS+fMP4（双编码）",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "4 码率档位",
+      "values": [7.2, 14.4, 28.8]
+    },
+    {
+      "label": "6 码率档位",
+      "values": [10.8, 21.6, 43.2]
+    },
+    {
+      "label": "8 码率档位",
+      "values": [14.4, 28.8, 57.6]
+    },
+    {
+      "label": "12 码率档位",
+      "values": [21.6, 43.2, 86.4]
+    }
+  ],
+  "callout": {
+    "label": "缓存碎片化",
+    "text": "每增加一套重复封装格式或未收敛的码率阶梯，长尾 POP 的热门缓存槽位就被切碎一倍，回源带宽与淘汰抖动同步翻番。",
+    "tone": "main"
+  },
+  "source": "来源：calc/12.py 算例 2、DASH-IF IOP Guidelines、AWS Elemental MediaPackage v2"
+}

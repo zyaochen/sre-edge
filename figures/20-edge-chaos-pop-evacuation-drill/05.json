@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "全冷缓存逃逸回源海啸：裸切暴涨 50 倍秒杀源站，预热加折叠压至 3.6 万 QPS",
+  "subtitle": "按 calc/20.py 算例 3（全网 100 万 QPS、稳态 98% CHR = 2 万回源、源站承压极限 6 万 QPS）",
+  "unit": "千 QPS 回源压力",
+  "series": [
+    {
+      "name": "峰值源站回源 QPS（千）",
+      "tone": "risk"
+    },
+    {
+      "name": "源站安全承压红线（60k QPS）",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "常态基线（98% CHR 热缓存）",
+      "values": [
+        20.0,
+        60.0
+      ]
+    },
+    {
+      "label": "裸切全冷备商（50× 海啸秒杀）",
+      "values": [
+        1000.0,
+        60.0
+      ]
+    },
+    {
+      "label": "冷切 + 仅开请求折叠（10× 仍穿）",
+      "values": [
+        200.0,
+        60.0
+      ]
+    },
+    {
+      "label": "冷切 + 折叠 + Origin Shield（4×）",
+      "values": [
+        80.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Top-10k 预热 + 折叠 + Shield（1.8× 存活）",
+      "values": [
+        36.0,
+        60.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "逃逸不是终点，冷启动才是生死考",
+    "text": "多 CDN 逃逸最常演变成「主 CDN 刚切走，源站被冷备商瞬间打穿」的双杀事故；唯有平时持续向备商投喂 5%–10% 保温底流，并在切流前预热 Top-10k 热键叠加折叠与 Origin Shield，才能守住 6 万 QPS 源站红线。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/20.py 算例 3、Google SRE Book Ch.21 Handling Overload、Amazon Builders' Library Load Shedding"
+}

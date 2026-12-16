@@ -1,0 +1,34 @@
+{
+  "type": "line",
+  "title": "半数流量带未剥离追踪参数时 CHR 跌至 48%，源站回源放大 13 倍",
+  "subtitle": "100,000 QPS 总流量（干净基线 CHR 96%、回源 4,000 QPS）下追踪参数占比对 CHR 与回源的冲击",
+  "x": {
+    "title": "携带唯一追踪参数（如 fbclid）的请求占比",
+    "labels": ["0%", "10%", "25%", "50%", "80%"]
+  },
+  "y": {
+    "title": "源站回源 QPS",
+    "min": 0,
+    "max": 90,
+    "unit": " kQPS"
+  },
+  "series": [
+    {
+      "name": "未剥离追踪参数（源站回源 kQPS）",
+      "values": [4.0, 13.6, 28.0, 52.0, 80.8],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "边缘白名单剥离参数后（稳态基线）",
+      "values": [4.0, 4.0, 4.0, 4.0, 4.0],
+      "tone": "good",
+      "labels": false
+    }
+  ],
+  "notes": [
+    { "series": 0, "index": 2, "text": "25% 占比即放大 7.0×" },
+    { "series": 0, "index": 4, "text": "80% 占比放大 20.2×（CHR 19.2%）" }
+  ],
+  "source": "来源：Fastly querystring.filter、CloudFront Cache Policy 与 calc/06.py 算例 1"
+}

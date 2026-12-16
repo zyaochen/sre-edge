@@ -1,0 +1,91 @@
+{
+  "type": "compare",
+  "title": "DoH 抗路径劫持最强，但最易绕过 ISP 解析与 ECS",
+  "subtitle": "Do53、DoT 与 DoH 在端口、可见性、定位精度与弱网恢复上的对比",
+  "source": "来源：RFC 7858/8484、Hounsel et al. (WWW 2020) 与 Cloudflare 1.1.1.1 FAQ",
+  "cards": [
+    {
+      "title": "Do53（传统明文）",
+      "subtitle": "UDP/TCP 53",
+      "id": "①",
+      "icon": "✗",
+      "verdict": "易劫持与丢包",
+      "rows": [
+        [
+          "传输加密",
+          {
+            "v": "明文无加密",
+            "tone": "risk"
+          }
+        ],
+        [
+          "运营商管控",
+          "可拦截或钳制 TTL"
+        ],
+        [
+          "ECS 定位",
+          "默认本地 ISP 准确"
+        ],
+        [
+          "弱网表现",
+          "丢包等 UDP 超时"
+        ]
+      ]
+    },
+    {
+      "title": "DoT（RFC 7858）",
+      "subtitle": "TCP 853 + TLS",
+      "id": "②",
+      "icon": "✓",
+      "verdict": "可管且抗窃听",
+      "rows": [
+        [
+          "传输加密",
+          "TLS 加密防篡改"
+        ],
+        [
+          "运营商管控",
+          "独立端口可审计"
+        ],
+        [
+          "ECS 定位",
+          "视递归商策略而定"
+        ],
+        [
+          "弱网表现",
+          "4G 丢包恢复更快"
+        ]
+      ]
+    },
+    {
+      "title": "DoH（RFC 8484）",
+      "subtitle": "HTTPS 443",
+      "id": "③",
+      "icon": "✓",
+      "primary": true,
+      "tone": "main",
+      "verdict": "抗干扰需防错配",
+      "rows": [
+        [
+          "传输加密",
+          "混入 443 难拦截"
+        ],
+        [
+          "运营商管控",
+          "易绕过企业分流"
+        ],
+        [
+          "ECS 定位",
+          {
+            "v": "1.1.1.1 不发 ECS",
+            "tone": "contrast"
+          }
+        ],
+        [
+          "弱网表现",
+          "极差 3G 逊于 Do53"
+        ]
+      ]
+    }
+  ]
+}

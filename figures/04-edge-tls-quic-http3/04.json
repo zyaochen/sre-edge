@@ -1,0 +1,21 @@
+{
+  "type": "bars",
+  "title": "票据密钥失步把 32 核边缘集群 CPU 负载从 61.1% 推至 168.8%",
+  "subtitle": "120,000 CPS 建连下三种 Session Ticket 同步状态的所需核心数与 CPU 利用率（32 核预算）",
+  "unit": "%",
+  "series": [
+    { "name": "全量握手占比", "tone": "base" },
+    { "name": "32 核集群 CPU 利用率", "tone": "risk" }
+  ],
+  "rows": [
+    { "label": "跨 POP 同步（复用率 70%，19.56 核）", "values": [30.0, 61.1] },
+    { "label": "半数节点失步（复用率 35%，36.78 核）", "values": [65.0, 114.9] },
+    { "label": "密钥清空失效（复用率 0%，54.00 核）", "values": [100.0, 168.8] }
+  ],
+  "callout": {
+    "label": "雪崩阈值",
+    "text": "只需半数节点 STEK 轮换失步，全量握手就从 36,000 CPS 升至 78,000 CPS，32 核节点即刻越过 100% 过载。",
+    "tone": "risk"
+  },
+  "source": "来源：Cloudflare STEK 轮换机制、NGINX ssl_session_ticket_key 与 calc/04.py 算例 3"
+}

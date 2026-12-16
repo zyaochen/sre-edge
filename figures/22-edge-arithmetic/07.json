@@ -1,0 +1,40 @@
+{
+  "type": "bars",
+  "title": "FinOps 与混沌逃逸双红线：95 计费 36h 悬崖差 30 万，POP 热点溢出红线 62.5%",
+  "subtitle": "按 tools/arith.py billing_95th（100G 常态 / 300G 突发）与 pop_spill（60% 热点溢出）",
+  "unit": "千 USD/月",
+  "series": [
+    {
+      "name": "全月总带宽支出（千 USD）",
+      "tone": "risk"
+    },
+    {
+      "name": "常态基线成本（150 千 USD）",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "300G 突发 35 h（<= 432 点削顶）",
+      "values": [
+        150.0,
+        150.0
+      ]
+    },
+    {
+      "label": "300G 突发 37 h（444 点破崖）",
+      "values": [
+        450.0,
+        150.0
+      ]
+    },
+    {
+      "label": "37 h + 第 30 h 切按量备商卸荷",
+      "values": [
+        162.6,
+        150.0
+      ]
+    }
+  ],
+  "source": "来源：tools/arith.py billing_95th / pop_spill、calc/19.py & calc/20.py"
+}

@@ -1,0 +1,49 @@
+{
+  "type": "flow",
+  "title": "五组 26 个可复算公式与 20 份章节脚本覆盖全球边缘全栈定量工程",
+  "subtitle": "全部封装在纯标准库 tools/arith.py 与 calc/01..20.py，零外部依赖一键复算",
+  "steps": [
+    {
+      "title": "组 1 · 接入与路由",
+      "lines": [
+        "bgp_converge / dns_ttl_drain",
+        "multi_cdn_avail / handshake_rtt",
+        "quic_udp_ratio（5 式）"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "组 2 · 缓存与护源",
+      "lines": [
+        "origin_amp / shield_collapse",
+        "vary_card / herd_collapse",
+        "purge_qps（5 式）"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "组 3 · 计算与流媒",
+      "lines": [
+        "cold_start / kv_stale_prob",
+        "ddos_drop_cap / abr_rebuffer",
+        "media_egress_bw（5 式）"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "组 4–5 · 端侧与经济",
+      "lines": [
+        "mobile_loss / retry_amp / rollout",
+        "rum_bias / log_egress / billing_95",
+        "pop_spill / chaos_budget（11 式）"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "callout": {
+    "label": "一条命令全部自检",
+    "text": "运行 python3 tools/arith.py --selftest 同时校验 26 个速查公式与全书 20 份 calc/01..20.py（100 个定量模型），确保正文、表格与图谱数字零漂移。",
+    "tone": "good"
+  },
+  "source": "来源：sre-edge/tools/arith.py 与 calc/01..20.py"
+}

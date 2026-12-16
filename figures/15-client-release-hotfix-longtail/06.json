@@ -1,0 +1,45 @@
+{
+  "type": "table",
+  "title": "四类端侧止损通道 P95 收敛耗时：响应头位图 Kill Switch 仅 0.5 分钟",
+  "subtitle": "按 calc/15.py 算例 4（跨越 40,320 倍时间量级，用响应头位图与边缘推送把 MTTR 从两周压进 30 秒）",
+  "columns": [
+    "紧急止损通道",
+    "95% 活跃设备生效耗时",
+    "相对重发版提速",
+    "核心瓶颈与适用场景"
+  ],
+  "rows": [
+    [
+      "应用商店重新发版（审核+被动更新）",
+      "20,160 min（14 天）",
+      "1.0×",
+      "审核排队 + 大量关闭自动更新用户，无法应急"
+    ],
+    [
+      "远程配置默认长周期轮询（12 h）",
+      "684 min（11.4 h）",
+      "29.5×",
+      "Firebase 默认防抖间隔过长，仅适合非紧急实验"
+    ],
+    [
+      "边缘短 TTL 配置轮询（5 min 缓存）",
+      "5.0 min",
+      "4,032.0×",
+      "依赖边缘 CDN 承压 + 冷启动/前后台切换拉取"
+    ],
+    [
+      "响应头位图 / 实时推送 Kill Switch",
+      "0.5 min（30 s）",
+      "40,320.0×",
+      "随业务响应头下发 X-Kill-Switch-Mask，秒级止血"
+    ]
+  ],
+  "highlight_row": 3,
+  "tone": "good",
+  "callout": {
+    "label": "40,320 倍 MTTR 差距",
+    "text": "把 Kill Switch 编进边缘每次 API 响应头（如 X-Kill-Switch-Mask）或实时推送通道，可在 30 秒内精准关闭故障入口，无须等待商店审核。",
+    "tone": "good"
+  },
+  "source": "来源：calc/15.py 算例 4、AWS AppConfig、Firebase Remote Config、OpenFeature Specification"
+}

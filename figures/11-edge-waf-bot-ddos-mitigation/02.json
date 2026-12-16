@@ -1,0 +1,40 @@
+{
+  "type": "bars",
+  "title": "HTTP/2 Rapid Reset 下 20,000 条肉鸡连接即可打出 312.5 M RPS",
+  "subtitle": "单连接 10 Mbps 上行、80 B HEADERS+RST_STREAM 对 vs 正常 HTTP/2（100 流 / 50 ms 响应耗时）稳态上限",
+  "unit": " M RPS",
+  "series": [
+    {
+      "name": "Rapid Reset 实发吞吐（15,625 RPS/连接）",
+      "tone": "risk"
+    },
+    {
+      "name": "正常 HTTP/2 稳态上限（2,000 RPS/连接）",
+      "tone": "base"
+    }
+  ],
+  "rows": [
+    {
+      "label": "100 肉鸡连接",
+      "values": [1.56, 0.20]
+    },
+    {
+      "label": "1,000 肉鸡连接",
+      "values": [15.63, 2.00]
+    },
+    {
+      "label": "10,000 肉鸡连接",
+      "values": [156.25, 20.00]
+    },
+    {
+      "label": "20,000 肉鸡连接",
+      "values": [312.50, 40.00]
+    }
+  ],
+  "callout": {
+    "label": "30 倍 CPU 不对称放大",
+    "text": "算例设定下 20,000 连接可打满 46,875 个服务端 CPU 核；与 2023 年 Cloudflare 201M、AWS 155M、Google 398M RPS 真实峰值同量级。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/11.py 算例 1（参数对照 Cloudflare/Google/AWS 2023-10 CVE-2023-44487 披露）"
+}

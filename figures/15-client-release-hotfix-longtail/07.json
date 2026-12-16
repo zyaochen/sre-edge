@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "移动端三类动态化与应急修复手段的生效速度、能力边界与合规红线对照",
+  "subtitle": "区分安全可落地的远程开关、受商店政策约束的 JS OTA 更新与严禁越线的原生二进制热补丁",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✓",
+      "title": "远程配置与 Kill Switch",
+      "subtitle": "Config / Feature Flags",
+      "tone": "base",
+      "rows": [
+        [
+          "生效耗时",
+          "秒级至分钟级（响应头/短轮询）"
+        ],
+        [
+          "适用范围",
+          "功能降级、路由切换、参数调优"
+        ],
+        [
+          "商店合规",
+          "完全合规（无可执行代码下发）"
+        ],
+        [
+          "核心风险",
+          "缺 Schema 校验引发冷启动崩溃"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "△",
+      "title": "JS/跨端包 OTA 更新",
+      "subtitle": "如 Expo EAS Update",
+      "tone": "base",
+      "rows": [
+        [
+          "生效耗时",
+          "后台静默下载，下次冷启动生效"
+        ],
+        [
+          "适用范围",
+          "RN/WebView 业务逻辑与页面修复"
+        ],
+        [
+          "商店合规",
+          "须遵守 Apple §2.5.2 不改主用途"
+        ],
+        [
+          "核心风险",
+          "JS 与原生 runtimeVersion 失配"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✕",
+      "title": "原生二进制热修复",
+      "subtitle": "Native Binary Patch",
+      "tone": "base",
+      "rows": [
+        [
+          "生效耗时",
+          "分钟级（高危紧急路径）"
+        ],
+        [
+          "适用范围",
+          "公网应用商店通常严格受限"
+        ],
+        [
+          "商店合规",
+          "易触碰 Apple §2.5.2 / Play 红线"
+        ],
+        [
+          "核心风险",
+          "审核拒审下架与 ABI 内存崩溃"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：Apple App Review Guidelines §2.5.2、Google Play Policy、Expo EAS Update Runtime Versions"
+}

@@ -1,0 +1,39 @@
+{
+  "type": "milestones",
+  "title": "从 Steam 圣诞 3.4 万账号串号到 2024 路径分隔符研究敲响警钟",
+  "subtitle": "2015 至 2024 年缓存键误配、缓存欺骗与缓存投毒的四个公开里程碑",
+  "items": [
+    {
+      "when": "2015-12-25",
+      "title": "Steam 圣诞 DoS 应对缓存串号",
+      "tone": "risk",
+      "lines": [
+        "DoS 致商店流量增 2,000%，合作方紧急下发规则",
+        "11:50–13:20 PST 误缓存认证用户响应",
+        "约 34,000 名用户页面含账单地址/邮箱暴露",
+        "处置：关店审查规则并全量 Purge 边缘缓存"
+      ]
+    },
+    {
+      "when": "2017–2020",
+      "title": "WCD 披露与 Alexa Top 5K 实测",
+      "tone": "contrast",
+      "lines": [
+        "2017-02 Omer Gil 首次披露 Web Cache Deception",
+        "2018-08 James Kettle 系统公开缓存投毒链",
+        "USENIX Security 2020 测 340 站检出 25 站存 WCD"
+      ]
+    },
+    {
+      "when": "2020–2024",
+      "title": "参数归一化与分隔符差异升级",
+      "tone": "main",
+      "lines": [
+        "2020 Web Cache Entanglement 揭示 utm 反射与 Fat GET",
+        "2022 USENIX Security 扩展路径混淆 WCD 检测",
+        "2024 Gotta Cache 'Em All 揭示分号/点段解析差异"
+      ]
+    }
+  ],
+  "source": "来源：Valve (2015-12-30)、Omer Gil (2017)、PortSwigger (2018/2020/2024)、USENIX Security (2020/2022)"
+}

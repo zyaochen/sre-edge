@@ -1,0 +1,45 @@
+{
+  "type": "bars",
+  "title": "365 天边缘日志冷热分层叠加 Parquet 压缩，年化存储 TCO 直降 97.1%",
+  "subtitle": "按 calc/18.py 算例 5（严格 365 天满载留存，对比月增 100 TB 与 50 TB 两组压缩日志规模）",
+  "unit": "千 USD/年",
+  "series": [
+    {
+      "name": "月增 100 TB（365 天满载 1,217 TB）",
+      "tone": "risk"
+    },
+    {
+      "name": "月增 50 TB（365 天满载 608 TB）",
+      "tone": "main"
+    }
+  ],
+  "rows": [
+    {
+      "label": "365 天全热 SSD 索引（无分层）",
+      "values": [
+        3650.0,
+        1825.0
+      ]
+    },
+    {
+      "label": "热 30 天 + 温对象存储 335 天（行式）",
+      "values": [
+        608.2,
+        304.1
+      ]
+    },
+    {
+      "label": "热 7 天 + 温 23 天 + 冷 335 天（Parquet 2×）",
+      "values": [
+        107.4,
+        53.7
+      ]
+    }
+  ],
+  "callout": {
+    "label": "34.0× 存储降本杠杆",
+    "text": "95% 的线上排障查询只查最近 7 天；把 7 天后日志转为 Apache Parquet + Zstd 列式归档并借助 S3 Lifecycle 自动沉降至冷层，可把年化存储费从 365 万美元压到 10.74 万美元。",
+    "tone": "good"
+  },
+  "source": "来源：calc/18.py 算例 5、Amazon S3 Lifecycle Storage Classes、Apache Parquet Compression"
+}

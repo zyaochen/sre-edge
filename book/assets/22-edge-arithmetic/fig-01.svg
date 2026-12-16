@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 518" width="1200" height="518">
+<rect x="0" y="0" width="1200" height="518" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">五组 26 个可复算公式与 20 份章节脚本覆盖全球边缘全栈定量工程</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">全部封装在纯标准库 tools/arith.py 与 calc/01..20.py，零外部依赖一键复算</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">一条命令全部自检：</text>
+<text x="215.2" y="155.9" font-size="14" fill="#1F2329">运行 python3 tools/arith.py --selftest 同时校验 26 个速查公式与全书 20 份 calc/01..20.py（100 个定量模型），确保正文、表格与图</text>
+<text x="215.2" y="177.9" font-size="14" fill="#1F2329">谱数字零漂移。</text>
+<rect x="40" y="220" width="238" height="234" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="60" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">组 1 · 接入与路由</text>
+<text x="60" y="289.9" font-size="14" fill="#646A73">bgp_converge /</text>
+<text x="60" y="311.9" font-size="14" fill="#646A73">dns_ttl_drain</text>
+<text x="60" y="333.9" font-size="14" fill="#646A73">multi_cdn_avail /</text>
+<text x="60" y="355.9" font-size="14" fill="#646A73">handshake_rtt</text>
+<text x="60" y="377.9" font-size="14" fill="#646A73">quic_udp_ratio（5 式）</text>
+<rect x="334" y="220" width="238" height="234" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="354" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">组 2 · 缓存与护源</text>
+<text x="354" y="289.9" font-size="14" fill="#646A73">origin_amp /</text>
+<text x="354" y="311.9" font-size="14" fill="#646A73">shield_collapse</text>
+<text x="354" y="333.9" font-size="14" fill="#646A73">vary_card / herd_collapse</text>
+<text x="354" y="355.9" font-size="14" fill="#646A73">purge_qps（5 式）</text>
+<rect x="628" y="220" width="238" height="234" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="648" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">组 3 · 计算与流媒</text>
+<text x="648" y="289.9" font-size="14" fill="#646A73">cold_start / kv_stale_prob</text>
+<text x="648" y="311.9" font-size="14" fill="#646A73">ddos_drop_cap /</text>
+<text x="648" y="333.9" font-size="14" fill="#646A73">abr_rebuffer</text>
+<text x="648" y="355.9" font-size="14" fill="#646A73">media_egress_bw（5 式）</text>
+<rect x="922" y="220" width="238" height="234" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="942" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">组 4–5 · 端侧与</text>
+<text x="942" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">经济</text>
+<text x="942" y="317.9" font-size="14" fill="#646A73">mobile_loss / retry_amp</text>
+<text x="942" y="339.9" font-size="14" fill="#646A73">/ rollout</text>
+<text x="942" y="361.9" font-size="14" fill="#646A73">rum_bias / log_egress /</text>
+<text x="942" y="383.9" font-size="14" fill="#646A73">billing_95</text>
+<text x="942" y="405.9" font-size="14" fill="#646A73">pop_spill / chaos_budget</text>
+<text x="942" y="427.9" font-size="14" fill="#646A73">（11 式）</text>
+<polyline points="284,337 318,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,331 328,337 318,343" fill="#8F959E"/>
+<polyline points="578,337 612,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,331 622,337 612,343" fill="#8F959E"/>
+<polyline points="872,337 906,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,331 916,337 906,343" fill="#8F959E"/>
+<text x="40" y="494" font-size="12" fill="#646A73" data-role="source">来源：sre-edge/tools/arith.py 与 calc/01..20.py</text>
+</svg>

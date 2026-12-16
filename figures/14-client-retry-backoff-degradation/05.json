@@ -1,0 +1,66 @@
+{
+  "type": "bars",
+  "title": "Google SRE 客户端节流（K=2）：后端接受率跌至 10% 时本地主动拦截 80%",
+  "subtitle": "按公式 P_reject = max(0, (requests - K×accepts)/(requests + 1))（观测窗 10,000 req）",
+  "unit": "%",
+  "series": [
+    {
+      "name": "端侧本地主动拒发概率",
+      "tone": "risk"
+    },
+    {
+      "name": "实际放行至后端流量占比",
+      "tone": "main"
+    }
+  ],
+  "rows": [
+    {
+      "label": "后端接受率 80%",
+      "values": [
+        0.0,
+        100.0
+      ]
+    },
+    {
+      "label": "后端接受率 50%",
+      "values": [
+        0.0,
+        100.0
+      ]
+    },
+    {
+      "label": "后端接受率 40%",
+      "values": [
+        20.0,
+        80.0
+      ]
+    },
+    {
+      "label": "后端接受率 25%",
+      "values": [
+        50.0,
+        50.0
+      ]
+    },
+    {
+      "label": "后端接受率 10%",
+      "values": [
+        79.99,
+        20.01
+      ]
+    },
+    {
+      "label": "后端接受率 0%（全挂）",
+      "values": [
+        99.99,
+        0.01
+      ]
+    }
+  ],
+  "callout": {
+    "label": "零误杀 + 平滑护航",
+    "text": "接受率高于 50% 时零误杀；全挂时端侧拦截 99.99% 仅留极微量探活，一旦后端恢复放行即自动平滑回流。",
+    "tone": "good"
+  },
+  "source": "来源：calc/14.py 算例 3、Google SRE Book Ch.21 Handling Overload"
+}

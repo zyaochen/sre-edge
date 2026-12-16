@@ -1,0 +1,45 @@
+{
+  "type": "table",
+  "title": "四大边缘可观测传输通道（Logpush / Fastly / CloudFront RT / OTel）选型对照",
+  "subtitle": "不同边缘平台的日志投递延迟、采样能力、压缩与跨洲出口成本特征存在显著分化",
+  "columns": [
+    "传输通道",
+    "典型端到端延迟",
+    "原生过滤与采样能力",
+    "核心工程陷阱与推荐定位"
+  ],
+  "rows": [
+    [
+      "Cloudflare Logpush",
+      "30 s – 5 min（批量）",
+      "支持字段裁剪、条件过滤与百分比采样",
+      "适合直写区域对象存储做温冷归档，不宜单靠它做秒级熔断"
+    ],
+    [
+      "Fastly Streaming Logs",
+      "秒级实时流式",
+      "VCL/Compute 条件路由（对象存储/Kafka 支持 Zstd）",
+      "极度灵活但需防下游接收器抖动积压；宜配多区域接收集群"
+    ],
+    [
+      "AWS CloudFront Real-Time",
+      "数秒内推 Kinesis",
+      "支持 1%–100% 采样与按日志行计费",
+      "每百万行按量计费，全量 100% 开启千万 QPS 成本极高；须严格采样"
+    ],
+    [
+      "自建 OTel / Vector / Fluent Bit",
+      "1 – 10 s 可调",
+      "支持指标边缘预聚合、三档背压降级与 Zstd",
+      "自研边缘 POP 首选；必须强制配本地 NVMe 磁盘缓冲与非阻塞旁路"
+    ]
+  ],
+  "highlight_row": 3,
+  "tone": "main",
+  "callout": {
+    "label": "双轨解耦最佳实践",
+    "text": "秒级告警交给边缘聚合指标 + 100% 异常实时流（低吞吐、高时效）；合规审计与全量溯源交给区域对象存储批量投递 + Parquet 冷归档（低单价、零跨洲税）。",
+    "tone": "good"
+  },
+  "source": "来源：Cloudflare Logpush、Fastly Streaming Logs、AWS CloudFront RT Logs、OTel & Vector Docs"
+}

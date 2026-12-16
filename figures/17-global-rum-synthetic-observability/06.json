@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "机房专线拨测假绿鸿沟：真实 4G/5G TTFB 是机房的 8 倍，新兴弱网达 21 倍",
+  "subtitle": "按 calc/17.py 算例 4（同一全球站点在四类监测视角下的 TTFB P75 与 P95 尾延迟对比示意）",
+  "unit": "ms",
+  "series": [
+    {
+      "name": "TTFB P75 耗时",
+      "tone": "main"
+    },
+    {
+      "name": "TTFB P95 尾延迟",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "骨干机房云主机拨测（1.0×）",
+      "values": [
+        65.0,
+        120.0
+      ]
+    },
+    {
+      "label": "住宅宽带 Last-Mile 拨测（3.7×）",
+      "values": [
+        240.0,
+        480.0
+      ]
+    },
+    {
+      "label": "成熟市场 4G/5G 真机 RUM（8.0×）",
+      "values": [
+        520.0,
+        1280.0
+      ]
+    },
+    {
+      "label": "新兴市场拥塞真机 RUM（21.2×）",
+      "values": [
+        1380.0,
+        3450.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "合成与 RUM 互补分工",
+    "text": "合成拨测胜在 24×7 稳定基线与低流量区主动探活（须混布住宅末梢节点）；真机 RUM 与 CrUX 负责衡量真实用户的 Core Web Vitals。",
+    "tone": "main"
+  },
+  "source": "来源：calc/17.py 算例 4、Chrome CrUX、Lighthouse Overview、Datadog RUM"
+}

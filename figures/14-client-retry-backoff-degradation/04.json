@@ -1,0 +1,60 @@
+{
+  "type": "bars",
+  "title": "10 万台手机同步退避峰值达 1,000 k req/s，Full Jitter 第 4 轮压至 25 k",
+  "subtitle": "base=0.5 s、cap=8.0 s；无抖动同步脉冲按 100 ms 汇聚窗计，Full Jitter 均匀铺展在 [0, base×2^k]",
+  "unit": " k req/s",
+  "series": [
+    {
+      "name": "无抖动同步脉冲（100 ms 窗）",
+      "tone": "risk"
+    },
+    {
+      "name": "Equal Jitter 峰值速率",
+      "tone": "contrast"
+    },
+    {
+      "name": "Full Jitter 均摊速率",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "第 1 轮重试（上限 0.5 s）",
+      "values": [
+        1000.0,
+        400.0,
+        200.0
+      ]
+    },
+    {
+      "label": "第 2 轮重试（上限 1.0 s）",
+      "values": [
+        1000.0,
+        200.0,
+        100.0
+      ]
+    },
+    {
+      "label": "第 3 轮重试（上限 2.0 s）",
+      "values": [
+        1000.0,
+        100.0,
+        50.0
+      ]
+    },
+    {
+      "label": "第 4 轮重试（上限 4.0 s）",
+      "values": [
+        1000.0,
+        50.0,
+        25.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "波峰削平 40 倍",
+    "text": "纯指数退避只拉长了波峰之间的间隔，没有降低波峰高度；Full Jitter 把同步海啸打散为平滑水流，第 4 轮波峰压低 40 倍。",
+    "tone": "good"
+  },
+  "source": "来源：calc/14.py 算例 2、Marc Brooker (AWS Blog 2015) Exponential Backoff and Jitter"
+}

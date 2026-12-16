@@ -1,0 +1,45 @@
+{
+  "type": "table",
+  "title": "单 POP 断连续航：256 MiB 内存撑 21.8 秒，50 GiB 盘缓冲降级扛 30.9 小时",
+  "subtitle": "按 calc/18.py 算例 3（单 POP 全量归档流 10 万 QPS、Zstd 6.5× 后 12.31 MB/s = 11.74 MiB/s）",
+  "columns": [
+    "边缘日志代理缓冲与降级策略",
+    "降级/净写入速率",
+    "中心故障可扛时长",
+    "线上背压风险与抗故障等级"
+  ],
+  "rows": [
+    [
+      "256 MiB 纯内存队列（无磁盘缓冲）",
+      "12.31 MB/s",
+      "21.8 s（0.4 min）",
+      "极脆；一次中心滚动重启即触发丢包或阻塞"
+    ],
+    [
+      "2 GiB 纯内存队列（无磁盘缓冲）",
+      "12.31 MB/s",
+      "174.5 s（2.9 min）",
+      "仅能吸收瞬时网络抖动，扛不住跨洲中断"
+    ],
+    [
+      "50 GiB 本地 NVMe 持久化缓冲（全量）",
+      "12.31 MB/s",
+      "4,362.1 s（72.7 min）",
+      "从容扛过中心集群主备切换与常规变更"
+    ],
+    [
+      "50 GiB NVMe + 50% 水位触发 2% 降级",
+      "0.25 MB/s（后半程）",
+      "1,853.9 min（30.9 h）",
+      "前 25 GiB 撑 36.4 min、后 25 GiB 撑 30.3 h 零丢 5xx"
+    ]
+  ],
+  "highlight_row": 3,
+  "tone": "main",
+  "callout": {
+    "label": "旁路隔离铁律",
+    "text": "日志推送代理必须与主业务转发进程彻底异步解耦（非阻塞 UDS + 满载 drop_newest 绝不阻塞 Worker），防止可观测管道背压反向拖死线上主流量。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/18.py 算例 3、Fluent Bit Backpressure、Vector Disk Buffers、OTel Persistent Queue"
+}

@@ -1,0 +1,68 @@
+{
+  "type": "layers",
+  "title": "全球 DNS 调度需在缓存、定位、负缓存与委托四层设防",
+  "subtitle": "自上而下为一次域名解析经过的四道控制面；红色模块是线上切流与容灾最常失守的薄弱点",
+  "source": "来源：RFC 1034/2308/7871/8484/8767/9460 与本文架构",
+  "layers": [
+    {
+      "name": "端侧解析",
+      "note": "DoH/DoT",
+      "tone": "base",
+      "items": [
+        "OS Stub 缓存",
+        "浏览器 DoH",
+        "隐私中继出口"
+      ]
+    },
+    {
+      "name": "递归解析",
+      "note": "ISP/公共",
+      "items": [
+        {
+          "label": "TTL 钳制",
+          "emph": true,
+          "tone": "risk"
+        },
+        "EDNS0 ECS",
+        {
+          "label": "Serve-Stale",
+          "sub": "RFC 8767"
+        }
+      ]
+    },
+    {
+      "name": "委托链路",
+      "note": "NS/CNAME",
+      "items": [
+        "TLD/DS 委托",
+        {
+          "label": "多跳 CNAME",
+          "tone": "contrast"
+        },
+        {
+          "label": "HTTPS RR",
+          "sub": "RFC 9460"
+        }
+      ]
+    },
+    {
+      "name": "权威调度",
+      "note": "Geo/权重",
+      "tone": "base",
+      "items": [
+        "GeoDNS 映射",
+        "SOA 负缓存",
+        "多商权威冗余"
+      ]
+    }
+  ],
+  "side": {
+    "title": "可观测与护栏",
+    "items": [
+      "dig +trace",
+      "EDE 错误码",
+      "RUM 分区校验"
+    ],
+    "tone": "good"
+  }
+}

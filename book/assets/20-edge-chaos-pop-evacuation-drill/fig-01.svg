@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 518" width="1200" height="518">
+<rect x="0" y="0" width="1200" height="518" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">全球边缘混沌演练与整网逃逸闭环：单 POP 摘除、源站断连、多商切流与冷缓存恢复</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">把故障当作常态做小半径可控注入，确保真正遭遇全球级事故时每条逃逸链路都经受过实弹检验</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">边缘混沌第一铁律：</text>
+<text x="215.2" y="155.9" font-size="14" fill="#1F2329">从未在真实生产小流量切片上实战演练过的 BGP 摘除、多 CDN 切流与全冷缓存恢复预案，在真正全网崩溃时大概率会在控制面失联、DNS</text>
+<text x="215.2" y="177.9" font-size="14" fill="#1F2329">TTL 滞后与冷回源海啸三重夹击下彻底失灵。</text>
+<rect x="40" y="220" width="238" height="234" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="60" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">1. 单 POP 优雅</text>
+<text x="60" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">摘除</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">BGP RFC 8326 (65535:0)</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">排空</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">严守静态稳定 ＜= 60% 高峰</text>
+<text x="60" y="383.9" font-size="14" fill="#646A73">水位</text>
+<text x="60" y="405.9" font-size="14" fill="#646A73">防止邻近 POP 热点溢出级联</text>
+<text x="60" y="427.9" font-size="14" fill="#646A73">雪崩</text>
+<rect x="334" y="220" width="238" height="234" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="354" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">2. 源站断连保底</text>
+<text x="354" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">生存</text>
+<text x="354" y="317.9" font-size="14" fill="#646A73">RFC 5861</text>
+<text x="354" y="339.9" font-size="14" fill="#646A73">stale-if-error=86400</text>
+<text x="354" y="361.9" font-size="14" fill="#646A73">边缘 KV 预渲染快照承接</text>
+<text x="354" y="383.9" font-size="14" fill="#646A73">20% 降级</text>
+<text x="354" y="405.9" font-size="14" fill="#646A73">源站全断 6 小时仍保 90% 核</text>
+<text x="354" y="427.9" font-size="14" fill="#646A73">心体验</text>
+<rect x="628" y="220" width="238" height="234" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="648" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">3. 多商独立一键</text>
+<text x="648" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">逃逸</text>
+<text x="648" y="317.9" font-size="14" fill="#646A73">权威 DNS 独立托管 + TTL</text>
+<text x="648" y="339.9" font-size="14" fill="#646A73">＜= 60s</text>
+<text x="648" y="361.9" font-size="14" fill="#646A73">逃逸指令绝不依赖已瘫痪主控</text>
+<text x="648" y="383.9" font-size="14" fill="#646A73">制面</text>
+<text x="648" y="405.9" font-size="14" fill="#646A73">5 分钟内基本排空故障 CDN</text>
+<text x="648" y="427.9" font-size="14" fill="#646A73">黑洞</text>
+<rect x="922" y="220" width="238" height="234" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="942" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">4. 全冷缓存受控</text>
+<text x="942" y="288.3" font-size="18" fill="#1F2329" font-weight="bold">恢复</text>
+<text x="942" y="317.9" font-size="14" fill="#646A73">Top-10k 热键预热先覆盖</text>
+<text x="942" y="339.9" font-size="14" fill="#646A73">55% 流量</text>
+<text x="942" y="361.9" font-size="14" fill="#646A73">请求折叠 + Origin Shield 双</text>
+<text x="942" y="383.9" font-size="14" fill="#646A73">重护源</text>
+<text x="942" y="405.9" font-size="14" fill="#646A73">10%-＞30%-＞60%-＞100%</text>
+<text x="942" y="427.9" font-size="14" fill="#646A73">阶梯开闸</text>
+<polyline points="284,337 318,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,331 328,337 318,343" fill="#8F959E"/>
+<polyline points="578,337 612,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,331 622,337 612,343" fill="#8F959E"/>
+<polyline points="872,337 906,337" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,331 916,337 906,343" fill="#8F959E"/>
+<text x="40" y="494" font-size="12" fill="#646A73" data-role="source">来源：Principles of Chaos Engineering、Google SRE Book Ch.17/22、Amazon Builders' Library Static Stability</text>
+</svg>

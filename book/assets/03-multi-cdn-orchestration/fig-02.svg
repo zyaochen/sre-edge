@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 466" width="1200" height="466">
+<rect x="0" y="0" width="1200" height="466" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">共享源站与单 DNS 控制面把双商理论 0.13 分钟压回 131.5 分钟</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">不同冗余架构下 CDN 层自身停机 vs 端到端含共模停机对比（单位：min/年）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">共模上限：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">双商并联后 CDN 层停机降至 0.13 min/年，但共用单权威 DNS 与同源配置仍留下 131.52 min/年端到端停机。</text>
+<rect x="389.2" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="407.2" y="211" font-size="13" fill="#646A73">仅 CDN 层理论停机</text>
+<rect x="554.2" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="572.2" y="211" font-size="13" fill="#646A73">端到端实际停机（含源站/DNS/配置）</text>
+<text x="375.2" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">单 CDN + 单权威 DNS（99.93001%）</text>
+<rect x="389.2" y="230" width="770.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="389.2" y="230" width="471.6" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="868.8" y="244.5" font-size="13" fill="#646A73">262.8 min</text>
+<rect x="389.2" y="254" width="770.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="389.2" y="254" width="660.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1057.4" y="268.5" font-size="13" fill="#646A73">367.86 min</text>
+<text x="375.2" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">双 CDN + 单 DNS + 同源配置（99.97498%）</text>
+<rect x="389.2" y="294" width="770.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="389.2" y="294" width="4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="401.2" y="308.5" font-size="13" fill="#646A73">0.13 min</text>
+<rect x="389.2" y="318" width="770.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="389.2" y="318" width="236" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="633.2" y="332.5" font-size="13" fill="#646A73">131.52 min</text>
+<text x="375.2" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">双 CDN + 双权威 DNS + 隔离配置（99.98997%）</text>
+<rect x="389.2" y="358" width="770.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="389.2" y="358" width="4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="401.2" y="372.5" font-size="13" fill="#646A73">0.13 min</text>
+<rect x="389.2" y="382" width="770.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="389.2" y="382" width="94.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="491.8" y="396.5" font-size="13" fill="#646A73">52.7 min</text>
+<text x="40" y="442" font-size="12" fill="#646A73" data-role="source">来源：calc/03.py 算例 1（单商 99.95%、源站 99.99%、DNS 99.99%、共模配置 99.995%）</text>
+</svg>

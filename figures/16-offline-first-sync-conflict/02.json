@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "64 GiB 手机（余 4 GiB）下：浏览器名义配额达 38 GiB，安全工作集仅 0.8 GiB",
+  "subtitle": "按 calc/16.py 算例 1（对比 MDN / WebKit 2023 理论 Origin 配额上限与 20% 可用空间防驱逐预算）",
+  "unit": "GiB",
+  "series": [
+    {
+      "name": "名义 Origin 配额上限",
+      "tone": "main"
+    },
+    {
+      "name": "安全离线工作集上限（20% 剩余盘）",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Chromium 单 Origin（60%）",
+      "values": [
+        38.4,
+        0.8
+      ]
+    },
+    {
+      "label": "Safari 17 浏览器（60%）",
+      "values": [
+        38.4,
+        0.8
+      ]
+    },
+    {
+      "label": "Firefox 持久态（50%）",
+      "values": [
+        32.0,
+        0.8
+      ]
+    },
+    {
+      "label": "iOS 17 嵌 WebView（15%）",
+      "values": [
+        9.6,
+        0.8
+      ]
+    },
+    {
+      "label": "Firefox 默认 Best-Effort（10%）",
+      "values": [
+        6.4,
+        0.8
+      ]
+    }
+  ],
+  "callout": {
+    "label": "WebView 与 7 天驱逐陷阱",
+    "text": "iOS 17 嵌入 WebView 单 Origin 配额仅 15%，且 Safari 对 7 天无交互的非主屏站点自动清理 IndexedDB 与 Cache API。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/16.py 算例 1、MDN Storage Quotas、WebKit Updates to Storage Policy (2023)"
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三次 BGP 边缘事故均由配置重排或全局自撤放大成全网中断</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2020 至 2022 年三起官方复盘事故的根因机制与核心护栏缺口</text>
+<line x1="40" y1="342" x2="1160" y2="342" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="226.7" y1="334" x2="226.7" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="76.7" y="128" width="300" height="186" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="226.7" cy="342" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="92.7" y="156.6" font-size="13" fill="#D83931" font-weight="bold">2020-07-17</text>
+<text x="92.7" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Cloudflare 骨干路由事故</text>
+<text x="92.7" y="205.6" font-size="13" fill="#646A73">持续 27 min（21:12–21:39 UTC）</text>
+<text x="92.7" y="225.6" font-size="13" fill="#646A73">全球流量下降约 50%</text>
+<text x="92.7" y="245.6" font-size="13" fill="#646A73">亚特兰大路由策略误吸全网骨干流</text>
+<text x="92.7" y="265.6" font-size="13" fill="#646A73">教训：加 max-prefix 与本端优先级锁定</text>
+<line x1="600" y1="334" x2="600" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="450" y="128" width="300" height="186" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="600" cy="342" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="466" y="156.6" font-size="13" fill="#D83931" font-weight="bold">2021-10-04</text>
+<text x="466" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Meta/Facebook 全局自撤</text>
+<text x="466" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">路由</text>
+<text x="466" y="230.6" font-size="13" fill="#646A73">失联逾 5 h（15:51–21:17 UTC 观测）</text>
+<text x="466" y="250.6" font-size="13" fill="#646A73">骨干维护命令断连所有数据中心</text>
+<text x="466" y="270.6" font-size="13" fill="#646A73">权威 DNS 健康探针全局自撤 BGP</text>
+<text x="466" y="290.6" font-size="13" fill="#646A73">教训：无活跃底线熔断+带外通道共模</text>
+<line x1="973.3" y1="334" x2="973.3" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="823.3" y="128" width="300" height="186" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="973.3" cy="342" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="839.3" y="156.6" font-size="13" fill="#D83931" font-weight="bold">2022-06-21</text>
+<text x="839.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Cloudflare 19 核心机房中断</text>
+<text x="839.3" y="205.6" font-size="13" fill="#646A73">持续 75 min（06:27–07:42 UTC）</text>
+<text x="839.3" y="225.6" font-size="13" fill="#646A73">占 4% 机房却承接 50% HTTP 请求</text>
+<text x="839.3" y="245.6" font-size="13" fill="#646A73">REJECT-THE-REST 误排在宣告前</text>
+<text x="839.3" y="265.6" font-size="13" fill="#646A73">教训：灰度未覆盖 MCP + 缺自动回滚</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare 官方复盘 (2020/2021/2022) 与 Engineering at Meta (2021)</text>
+</svg>

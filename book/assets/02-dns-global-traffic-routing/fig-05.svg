@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">ECS /20 作用域兼顾 0.80% 错配与 99.15% 热点命中</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">60s TTL 枢纽递归下四种 ECS 粒度对比；绿色列为作用域聚合推荐配置</text>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="704.7" y="129" width="250.2" height="294" fill="#F0FBEF"/>
+<rect x="704.7" y="129" width="250.2" height="43" fill="#E4FAE1"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="704.7" y1="129" x2="704.7" y2="423" stroke="#8EE085" stroke-width="1"/>
+<line x1="954.9" y1="129" x2="954.9" y2="423" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">指标</text>
+<text x="411.1" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">无 ECS (/0)</text>
+<text x="609.3" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">ECS /16</text>
+<text x="829.8" y="155" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">ECS /20（推荐）</text>
+<text x="1057.4" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">裸 ECS /24</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">枢纽缓存槽位</text>
+<text x="411.1" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">1</text>
+<text x="609.3" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">16</text>
+<text x="829.8" y="197.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">256</text>
+<text x="1057.4" y="197.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">4,096</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">全局跨区错配</text>
+<text x="411.1" y="239.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">30.00%</text>
+<text x="609.3" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">3.00%</text>
+<text x="829.8" y="239.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.80%</text>
+<text x="1057.4" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">0.10%</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">平均 RTT 惩罚</text>
+<text x="411.1" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">+12.60 ms</text>
+<text x="609.3" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">+1.26 ms</text>
+<text x="829.8" y="281.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">+0.34 ms</text>
+<text x="1057.4" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">+0.04 ms</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">热点 CHR (500 qps)</text>
+<text x="411.1" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">100.00%</text>
+<text x="609.3" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">99.95%</text>
+<text x="829.8" y="323.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">99.15%</text>
+<text x="1057.4" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">87.99%</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">温点 CHR (20 qps)</text>
+<text x="411.1" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">99.92%</text>
+<text x="609.3" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">98.68%</text>
+<text x="829.8" y="365.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">82.42%</text>
+<text x="1057.4" y="365.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">22.66%</text>
+<text x="58" y="407.9" font-size="14" fill="#1F2329">热点回源放大</text>
+<text x="411.1" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">1.0×</text>
+<text x="609.3" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">16.0×</text>
+<text x="829.8" y="407.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">253.8×</text>
+<text x="1057.4" y="407.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">3,604.1×</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：本篇 calc/02.py 算例 3 输出</text>
+</svg>

@@ -1,0 +1,34 @@
+{
+  "type": "line",
+  "title": "命中率从 99% 跌到 80% 看似只降 19 点，源站回源已放大 20 倍",
+  "subtitle": "500,000 QPS 总流量下不同 CHR 对应的源站回源 QPS（kQPS）与相对 99% 基线的放大倍数",
+  "x": {
+    "title": "边缘请求命中率 CHR",
+    "labels": ["99.0%", "98.0%", "95.0%", "90.0%", "80.0%"]
+  },
+  "y": {
+    "title": "源站回源 QPS",
+    "min": 0,
+    "max": 110,
+    "unit": " kQPS"
+  },
+  "series": [
+    {
+      "name": "单层边缘直连源站回源 QPS",
+      "values": [5.0, 10.0, 25.0, 50.0, 100.0],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "叠加上层 Origin Shield（额外吸收 80% 穿透）",
+      "values": [1.0, 2.0, 5.0, 10.0, 20.0],
+      "tone": "main",
+      "labels": true
+    }
+  ],
+  "notes": [
+    { "series": 0, "index": 3, "text": "90% CHR = 10.0× 放大" },
+    { "series": 0, "index": 4, "text": "80% CHR = 20.0× 放大" }
+  ],
+  "source": "来源：calc/05.py 算例 1（500,000 QPS，99% 基线回源 5.0 kQPS）"
+}

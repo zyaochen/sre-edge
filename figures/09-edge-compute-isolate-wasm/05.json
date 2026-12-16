@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "同步解析 1 MiB JSON 即可耗尽 10 ms CPU 预算，而墙钟看似充裕",
+  "subtitle": "网络等待 120 ms、解析吞吐 80 MiB/s、CPU 上限 10 ms 下不同载荷的 CPU 预算占用率",
+  "unit": "%",
+  "series": [
+    {
+      "name": "CPU 时间预算占用率（上限 100%）",
+      "tone": "risk"
+    },
+    {
+      "name": "10 ms CPU 硬限红线",
+      "tone": "base"
+    }
+  ],
+  "rows": [
+    {
+      "label": "100 KiB（CPU 1.22 ms，墙钟 121.22 ms）",
+      "values": [
+        12.21,
+        100.0
+      ]
+    },
+    {
+      "label": "500 KiB（CPU 6.10 ms，墙钟 126.10 ms）",
+      "values": [
+        61.04,
+        100.0
+      ]
+    },
+    {
+      "label": "800 KiB（CPU 9.77 ms，墙钟 129.77 ms）",
+      "values": [
+        97.66,
+        100.0
+      ]
+    },
+    {
+      "label": "1,024 KiB（CPU 12.50 ms，触发超限）",
+      "values": [
+        125.0,
+        100.0
+      ]
+    },
+    {
+      "label": "2,048 KiB（CPU 25.00 ms，超限 2.5×）",
+      "values": [
+        250.0,
+        100.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "CPU vs 墙钟",
+    "text": "等待 fetch() 或 KV 的 I/O 耗时不计入 CPU Time，但大对象 JSON.parse、压缩或回溯正则会瞬间击穿 CPU 配额。",
+    "tone": "risk"
+  },
+  "source": "来源：Cloudflare Workers Limits（Free 10 ms / Paid 默认 30 s）与 calc/09.py 算例 4"
+}

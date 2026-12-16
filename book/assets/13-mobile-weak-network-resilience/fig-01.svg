@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 452" width="1300" height="452">
+<rect x="0" y="0" width="1300" height="452" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">移动端弱网与切换韧性四层主线：双栈竞速、连接迁移、窄带瘦身与断点续传</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">把端侧从“被动等 TCP 超时报错”改造为“主动感知切换、无损迁移、小包续传”的韧性终端</text>
+<rect x="40" y="128" width="1220" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">端网共生：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">边缘 POP 离用户再近，手机端只要卡在 15 秒旧 TCP RTO 死等或 7 秒 IPv6 黑洞里，用户感知到的依然是 App 卡死无响应。</text>
+<rect x="40" y="198" width="263" height="190" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">DNS 与建连竞速</text>
+<text x="60" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">（Happy Eyeballs）</text>
+<text x="60" y="295.9" font-size="14" fill="#646A73">RFC 8305 250 ms 竞速跨过</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">IPv6 黑洞</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">HTTPS/SVCB 记录辅助 H3/H2</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">平滑回落</text>
+<rect x="359" y="198" width="263" height="190" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="379" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">路径监听与 QUIC 连接</text>
+<text x="379" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">迁移</text>
+<text x="379" y="295.9" font-size="14" fill="#646A73">CID 脱离四元组，Wi-Fi 切 5G</text>
+<text x="379" y="317.9" font-size="14" fill="#646A73">1-RTT 恢复</text>
+<text x="379" y="339.9" font-size="14" fill="#646A73">TCP 回落路径靠 OS 回调立刻废</text>
+<text x="379" y="361.9" font-size="14" fill="#646A73">弃死连接池</text>
+<rect x="678" y="198" width="263" height="190" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="698" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">MTU 护栏与假在线门</text>
+<text x="698" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">户探测</text>
+<text x="698" y="295.9" font-size="14" fill="#646A73">DPLPMTUD 1,200 B 基底防隧道</text>
+<text x="698" y="317.9" font-size="14" fill="#646A73">黑洞丢包</text>
+<text x="698" y="339.9" font-size="14" fill="#646A73">识别 RFC 8952 Captive Portal</text>
+<text x="698" y="361.9" font-size="14" fill="#646A73">避免证书报错</text>
+<rect x="997" y="198" width="263" height="190" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="1017" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">窄带载荷瘦身与断点</text>
+<text x="1017" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">续传</text>
+<text x="1017" y="295.9" font-size="14" fill="#646A73">Brotli + 字段裁剪压低 500 kbps</text>
+<text x="1017" y="317.9" font-size="14" fill="#646A73">传输耗时</text>
+<text x="1017" y="339.9" font-size="14" fill="#646A73">tus / HTTP Upload-Offset 消</text>
+<text x="1017" y="361.9" font-size="14" fill="#646A73">除整包重传浪费</text>
+<polyline points="309,293 343,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="343,287 353,293 343,299" fill="#8F959E"/>
+<polyline points="628,293 662,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="662,287 672,293 662,299" fill="#8F959E"/>
+<polyline points="947,293 981,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="981,287 991,293 981,299" fill="#8F959E"/>
+<text x="40" y="428" font-size="12" fill="#646A73" data-role="source">来源：RFC 9000、RFC 8305、RFC 8899、RFC 8952、tus 1.0.x、Android Cronet / Apple Network.framework</text>
+</svg>

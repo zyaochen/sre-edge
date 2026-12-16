@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "物理壁钟 LWW 静默丢更新概率：时钟差 60 s 时，30 s 内后写仍有 36% 被吞",
+  "subtitle": "按 calc/16.py 算例 3（双端独立时钟误差服从正态分布，对比常规 NTP σ=5 s 与弱时钟手机 σ=60 s）",
+  "unit": "% 丢新写概率",
+  "series": [
+    {
+      "name": "弱同步手机时钟（σ = 60 s）",
+      "tone": "risk"
+    },
+    {
+      "name": "常规 NTP 时钟（σ = 5 s）",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "双端编辑间隔 5 s",
+      "values": [
+        47.65,
+        23.98
+      ]
+    },
+    {
+      "label": "双端编辑间隔 15 s",
+      "values": [
+        42.98,
+        1.69
+      ]
+    },
+    {
+      "label": "双端编辑间隔 30 s",
+      "values": [
+        36.18,
+        0.0
+      ]
+    },
+    {
+      "label": "双端编辑间隔 60 s",
+      "values": [
+        23.98,
+        0.0
+      ]
+    },
+    {
+      "label": "双端编辑间隔 180 s",
+      "values": [
+        1.69,
+        0.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "绝不信任手机壁钟",
+    "text": "手机系统时钟可被用户手动修改或跨时区漂移，用客户端 Date.now() 做 LWW 裁决会在毫无报错的情况下静默覆盖用户的新修改。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/16.py 算例 3、Hybrid Logical Clocks (Kulkarni et al., 2014)、Local-First Software"
+}

@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "CRDT 20 万次编辑元数据膨胀 313 倍至 6,270 KiB，快照压缩压回 26 KiB",
+  "subtitle": "按 calc/16.py 算例 5（有效正文 20 KiB，单次字符操作墓碑元数据 32 B，定期快照 GC 压缩削减 99.6%）",
+  "unit": "KiB",
+  "series": [
+    {
+      "name": "未压缩 CRDT 历史与墓碑体积",
+      "tone": "risk"
+    },
+    {
+      "name": "定期快照 GC 压缩后体积",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "累计 1,000 次编辑（2.6×）",
+      "values": [
+        51.25,
+        26.0
+      ]
+    },
+    {
+      "label": "累计 10,000 次编辑（16.6×）",
+      "values": [
+        332.5,
+        26.0
+      ]
+    },
+    {
+      "label": "累计 50,000 次编辑（79.1×）",
+      "values": [
+        1582.5,
+        26.0
+      ]
+    },
+    {
+      "label": "累计 200,000 次编辑（313.5×）",
+      "values": [
+        6270.0,
+        26.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "定期压缩防 OOM",
+    "text": "CRDT 并非零成本魔法：长期高频编辑的文档若不做服务端协调的快照截断（Compaction），手机首屏加载与内存解码将被墓碑拖垮。",
+    "tone": "main"
+  },
+  "source": "来源：calc/16.py 算例 5、Yjs Document Compaction、Automerge Binary Format"
+}

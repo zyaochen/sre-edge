@@ -1,0 +1,41 @@
+{
+  "type": "milestones",
+  "title": "三次 BGP 边缘事故均由配置重排或全局自撤放大成全网中断",
+  "subtitle": "2020 至 2022 年三起官方复盘事故的根因机制与核心护栏缺口",
+  "items": [
+    {
+      "when": "2020-07-17",
+      "title": "Cloudflare 骨干路由事故",
+      "tone": "risk",
+      "lines": [
+        "持续 27 min（21:12–21:39 UTC）",
+        "全球流量下降约 50%",
+        "亚特兰大路由策略误吸全网骨干流",
+        "教训：加 max-prefix 与本端优先级锁定"
+      ]
+    },
+    {
+      "when": "2021-10-04",
+      "title": "Meta/Facebook 全局自撤路由",
+      "tone": "risk",
+      "lines": [
+        "失联逾 5 h（15:51–21:17 UTC 观测）",
+        "骨干维护命令断连所有数据中心",
+        "权威 DNS 健康探针全局自撤 BGP",
+        "教训：无活跃底线熔断+带外通道共模"
+      ]
+    },
+    {
+      "when": "2022-06-21",
+      "title": "Cloudflare 19 核心机房中断",
+      "tone": "risk",
+      "lines": [
+        "持续 75 min（06:27–07:42 UTC）",
+        "占 4% 机房却承接 50% HTTP 请求",
+        "REJECT-THE-REST 误排在宣告前",
+        "教训：灰度未覆盖 MCP + 缺自动回滚"
+      ]
+    }
+  ],
+  "source": "来源：Cloudflare 官方复盘 (2020/2021/2022) 与 Engineering at Meta (2021)"
+}

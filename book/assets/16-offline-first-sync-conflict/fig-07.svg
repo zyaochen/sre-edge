@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 455" width="1300" height="455">
+<rect x="0" y="0" width="1300" height="455" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">端网弱网冲突收敛三大范式对照：If-Match 乐观锁、HLC/MVCC 与 CRDT</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按业务对强一致、离线协作自由度与合并复杂度的不同要求精准选型，切忌一刀切</text>
+<rect x="40" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ If-Match ETag 乐观锁</text>
+<text x="90" y="191.6" font-size="13" fill="#646A73">RFC 9110 §13 (412 冲突)</text>
+<line x1="60" y1="213" x2="410.7" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="247" font-size="14" fill="#646A73">核心机制</text>
+<text x="410.7" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">写请求带旧 ETag，版本漂移返 412</text>
+<line x1="60" y1="261" x2="410.7" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="285" font-size="14" fill="#646A73">数据安全</text>
+<text x="410.7" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">零静默覆盖，冲突显式暴露给端侧</text>
+<line x1="60" y1="299" x2="410.7" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="323" font-size="14" fill="#646A73">离线体验</text>
+<text x="410.7" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">支持离线改表单，重连遇冲突需人工选</text>
+<line x1="60" y1="337" x2="410.7" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="361" font-size="14" fill="#646A73">最佳场景</text>
+<text x="410.7" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">工单、订单、个人资料与财务配置</text>
+<rect x="454.7" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ HLC + MVCC 修订树</text>
+<text x="504.7" y="191.6" font-size="13" fill="#646A73">如 PouchDB / CouchDB</text>
+<line x1="474.7" y1="213" x2="825.3" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="247" font-size="14" fill="#646A73">核心机制</text>
+<text x="825.3" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">逻辑物理混合时钟排序 + 保留冲突分支</text>
+<line x1="474.7" y1="261" x2="825.3" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="285" font-size="14" fill="#646A73">数据安全</text>
+<text x="825.3" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">不丢历史版本，可按字段规则自动合并</text>
+<line x1="474.7" y1="299" x2="825.3" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="323" font-size="14" fill="#646A73">离线体验</text>
+<text x="825.3" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">多设备离线断连数天仍可平稳同步</text>
+<line x1="474.7" y1="337" x2="825.3" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="361" font-size="14" fill="#646A73">最佳场景</text>
+<text x="825.3" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">笔记、任务卡片与结构化业务实体</text>
+<rect x="869.3" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ 无冲突复制类型 CRDT</text>
+<text x="919.3" y="191.6" font-size="13" fill="#646A73">如 Yjs / Automerge</text>
+<line x1="889.3" y1="213" x2="1240" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="247" font-size="14" fill="#646A73">核心机制</text>
+<text x="1240" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">数学满足交换/结合/幂等，强最终一致</text>
+<line x1="889.3" y1="261" x2="1240" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="285" font-size="14" fill="#646A73">数据安全</text>
+<text x="1240" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">任意乱序到达均自动收敛到同一状态</text>
+<line x1="889.3" y1="299" x2="1240" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="323" font-size="14" fill="#646A73">工程代价</text>
+<text x="1240" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">历史墓碑持续膨胀，需定期快照压缩</text>
+<line x1="889.3" y1="337" x2="1240" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="361" font-size="14" fill="#646A73">最佳场景</text>
+<text x="1240" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">离线富文本协作、白板与共享清单</text>
+<text x="40" y="431" font-size="12" fill="#646A73" data-role="source">来源：RFC 9110 §13、PouchDB Conflicts Guide、CRDT.tech、Yjs &amp; Automerge Documentation</text>
+</svg>

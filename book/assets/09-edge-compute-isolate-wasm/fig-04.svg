@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 714" width="1200" height="714">
+<rect x="0" y="0" width="1200" height="714" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">并行子请求可将 6 路扇出均值压低 82%，超 6 路触发分批翻倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">边缘 CPU 4 ms、下游均值 35 ms / P99 80 ms、单请求 6 并发出站连接上限下的总耗时</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">Smart Placement 提示：</text>
+<text x="279.8" y="155.9" font-size="14" fill="#1F2329">当单请求需多次串行往返中心数据库时，应启用 Smart Placement 把函数迁至靠近数据源的节点，避免跨洲多跳 RTT。</text>
+<rect x="234.5" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="252.5" y="211" font-size="13" fill="#646A73">串行 await 均值耗时</text>
+<rect x="411.9" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="429.9" y="211" font-size="13" fill="#646A73">并行 Promise.all 均值耗时</text>
+<rect x="625.1" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="643.1" y="211" font-size="13" fill="#646A73">并行分批 P99 耗时</text>
+<text x="220.5" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">K = 1 子请求（1 批）</text>
+<rect x="234.5" y="230" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="230" width="52" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="294.5" y="244.5" font-size="13" fill="#646A73">39 ms</text>
+<rect x="234.5" y="254" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="254" width="52" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="294.5" y="268.5" font-size="13" fill="#646A73">39 ms</text>
+<rect x="234.5" y="278" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="278" width="112" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="354.5" y="292.5" font-size="13" fill="#646A73">84 ms</text>
+<text x="220.5" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">K = 3 子请求（1 批）</text>
+<rect x="234.5" y="318" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="318" width="145.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="387.8" y="332.5" font-size="13" fill="#646A73">109 ms</text>
+<rect x="234.5" y="342" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="342" width="52" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="294.5" y="356.5" font-size="13" fill="#646A73">39 ms</text>
+<rect x="234.5" y="366" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="366" width="112" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="354.5" y="380.5" font-size="13" fill="#646A73">84 ms</text>
+<text x="220.5" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">K = 6 子请求（1 批上限）</text>
+<rect x="234.5" y="406" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="406" width="285.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="527.8" y="420.5" font-size="13" fill="#646A73">214 ms</text>
+<rect x="234.5" y="430" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="430" width="52" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="294.5" y="444.5" font-size="13" fill="#646A73">39 ms</text>
+<rect x="234.5" y="454" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="454" width="112" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="354.5" y="468.5" font-size="13" fill="#646A73">84 ms</text>
+<text x="220.5" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">K = 12 子请求（拆 2 批）</text>
+<rect x="234.5" y="494" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="494" width="565.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="807.8" y="508.5" font-size="13" fill="#646A73">424 ms</text>
+<rect x="234.5" y="518" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="518" width="98.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="341.2" y="532.5" font-size="13" fill="#646A73">74 ms</text>
+<rect x="234.5" y="542" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="542" width="218.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="461.2" y="556.5" font-size="13" fill="#646A73">164 ms</text>
+<text x="220.5" y="620.9" font-size="14" fill="#1F2329" text-anchor="end">K = 18 子请求（拆 3 批）</text>
+<rect x="234.5" y="582" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="582" width="845.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1087.7" y="596.5" font-size="13" fill="#646A73">634 ms</text>
+<rect x="234.5" y="606" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="606" width="145.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="387.8" y="620.5" font-size="13" fill="#646A73">109 ms</text>
+<rect x="234.5" y="630" width="925.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="234.5" y="630" width="325.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="567.8" y="644.5" font-size="13" fill="#646A73">244 ms</text>
+<text x="40" y="690" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Workers 6 并发连接上限与 Smart Placement 文档、calc/09.py 算例 3</text>
+</svg>

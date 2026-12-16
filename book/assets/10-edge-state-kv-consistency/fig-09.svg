@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 658" width="1200" height="658">
+<rect x="0" y="0" width="1200" height="658" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">边缘状态与全球一致性上线前六项架构门禁</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">阻断 KV 误当强一致库、全局单 Actor 热点、RYW 读写分裂与中心存储共模雪崩</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">架构红线：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">边缘 KV 并非零中心依赖的去中心存储：2025-06-12 Cloudflare 2h28m 事故警示，承载核心认证与开关的 KV 需具备本地陈旧兜底与静态降级路径。</text>
+<rect x="40" y="198" width="1120" height="396" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="532" width="1118" height="61" rx="11" fill="#F0F4FF"/>
+<rect x="41" y="532" width="11" height="11" fill="#F0F4FF"/>
+<rect x="1148" y="532" width="11" height="11" fill="#F0F4FF"/>
+<line x1="40" y1="242" x2="1160" y2="242" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="304" x2="1159" y2="304" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="346" x2="1159" y2="346" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="408" x2="1159" y2="408" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="470" x2="1159" y2="470" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="532" x2="1159" y2="532" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="532" x2="1159" y2="532" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="198" width="1120" height="396" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
+<text x="180.5" y="225" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="512.4" y="225" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="837.1" y="225" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
+<text x="58" y="277.9" font-size="14" fill="#1F2329">KV 写频</text>
+<text x="180.5" y="277.9" font-size="14" fill="#1F2329">用边缘 KV 存高频计数器或库存扣减</text>
+<text x="512.4" y="266.9" font-size="14" fill="#1F2329">超 1 write/s 报错且脏读率趋近</text>
+<text x="512.4" y="288.9" font-size="14" fill="#1F2329">100%</text>
+<text x="837.1" y="266.9" font-size="14" fill="#1F2329">仅存读多写少配置，高频写迁 Actor/</text>
+<text x="837.1" y="288.9" font-size="14" fill="#1F2329">主库</text>
+<text x="58" y="329.9" font-size="14" fill="#1F2329">负缓存</text>
+<text x="180.5" y="329.9" font-size="14" fill="#1F2329">刚写入 KV 新键立刻在异地读取依赖</text>
+<text x="512.4" y="329.9" font-size="14" fill="#1F2329">命中 60 s 负缓存误判数据不存在</text>
+<text x="837.1" y="329.9" font-size="14" fill="#1F2329">写后读走主路径或回传版本/位点令牌</text>
+<text x="58" y="370.9" font-size="14" fill="#1F2329">Actor</text>
+<text x="58" y="392.9" font-size="14" fill="#1F2329">粒度</text>
+<text x="180.5" y="381.9" font-size="14" fill="#1F2329">全站限流/在线数挤进单个全局 DO</text>
+<text x="512.4" y="370.9" font-size="14" fill="#1F2329">逼近 1,000 req/s 排队放大至</text>
+<text x="512.4" y="392.9" font-size="14" fill="#1F2329">25.5×</text>
+<text x="837.1" y="381.9" font-size="14" fill="#1F2329">按租户/房间/用户分片，负载 ≤ 70%</text>
+<text x="58" y="443.9" font-size="14" fill="#1F2329">RYW 修复</text>
+<text x="180.5" y="443.9" font-size="14" fill="#1F2329">写主库后下一请求直读落后区域副本</text>
+<text x="512.4" y="443.9" font-size="14" fill="#1F2329">用户刚改完资料刷新又变回旧值</text>
+<text x="837.1" y="432.9" font-size="14" fill="#1F2329">透传 Session Bookmark 等副本追平</text>
+<text x="837.1" y="454.9" font-size="14" fill="#1F2329">再读</text>
+<text x="58" y="505.9" font-size="14" fill="#1F2329">灰度收敛</text>
+<text x="180.5" y="505.9" font-size="14" fill="#1F2329">靠最终一致 KV 实时切流无会话粘滞</text>
+<text x="512.4" y="494.9" font-size="14" fill="#1F2329">60 s 窗内数百万请求跨 POP 反复</text>
+<text x="512.4" y="516.9" font-size="14" fill="#1F2329">横跳</text>
+<text x="837.1" y="494.9" font-size="14" fill="#1F2329">用 Cookie 锁定会话版本 + 缩短</text>
+<text x="837.1" y="516.9" font-size="14" fill="#1F2329">cacheTtl</text>
+<text x="58" y="567.9" font-size="14" fill="#245BDB" font-weight="bold">共模韧性</text>
+<text x="180.5" y="556.9" font-size="14" fill="#245BDB" font-weight="bold">关键认证/开关硬依赖单一边缘 KV 无</text>
+<text x="180.5" y="578.9" font-size="14" fill="#245BDB" font-weight="bold">兜底</text>
+<text x="512.4" y="556.9" font-size="14" fill="#245BDB" font-weight="bold">底层中心存储故障致全线服务 2h+</text>
+<text x="512.4" y="578.9" font-size="14" fill="#245BDB" font-weight="bold">中断</text>
+<text x="837.1" y="567.9" font-size="14" fill="#245BDB" font-weight="bold">内置静态回退默认值 + 独立降级通道</text>
+<text x="40" y="634" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare KV/DO/D1 Docs、Cloudflare 2025-06-12 复盘、Jepsen Consistency</text>
+</svg>

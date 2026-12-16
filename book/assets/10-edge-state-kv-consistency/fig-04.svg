@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 658" width="1200" height="658">
+<rect x="0" y="0" width="1200" height="658" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">单线程 Actor 逼近 1,000 req/s 满载时排队延迟跃增至 25.5 倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单次提交耗时 1.0 ms（上限 1,000 req/s）下 M/D/1 排队等待与 Actor 总耗时曲线</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">分片原则：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">避免把全站计数、全局排行榜压进单个全局 Durable Object；按房间/租户/用户实体分片并将单对象负载控制在 70% 以下。</text>
+<rect x="227.7" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="245.7" y="211" font-size="13" fill="#646A73">Actor 排队等待耗时 Wq</text>
+<rect x="424.2" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="442.2" y="211" font-size="13" fill="#646A73">Actor 总处理耗时（S+Wq）</text>
+<text x="213.7" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">20% 负载（200 req/s）</text>
+<rect x="227.7" y="230" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="230" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="239.7" y="244.5" font-size="13" fill="#646A73">0.12 ms</text>
+<rect x="227.7" y="254" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="254" width="37.2" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="272.9" y="268.5" font-size="13" fill="#646A73">1.12 ms</text>
+<text x="213.7" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">50% 负载（500 req/s）</text>
+<rect x="227.7" y="294" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="294" width="16.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="252.3" y="308.5" font-size="13" fill="#646A73">0.5 ms</text>
+<rect x="227.7" y="318" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="318" width="49.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="285.5" y="332.5" font-size="13" fill="#646A73">1.5 ms</text>
+<text x="213.7" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">80% 负载（800 req/s）</text>
+<rect x="227.7" y="358" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="358" width="66.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="302.1" y="372.5" font-size="13" fill="#646A73">2 ms</text>
+<rect x="227.7" y="382" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="382" width="99.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="335.3" y="396.5" font-size="13" fill="#646A73">3 ms</text>
+<text x="213.7" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">90% 负载（900 req/s）</text>
+<rect x="227.7" y="422" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="422" width="149.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="385.1" y="436.5" font-size="13" fill="#646A73">4.5 ms</text>
+<rect x="227.7" y="446" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="446" width="182.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="418.3" y="460.5" font-size="13" fill="#646A73">5.5 ms</text>
+<text x="213.7" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">95% 负载（950 req/s）</text>
+<rect x="227.7" y="486" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="486" width="315.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="551.1" y="500.5" font-size="13" fill="#646A73">9.5 ms</text>
+<rect x="227.7" y="510" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="510" width="348.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="584.3" y="524.5" font-size="13" fill="#646A73">10.5 ms</text>
+<text x="213.7" y="576.9" font-size="14" fill="#1F2329" text-anchor="end">98% 负载（980 req/s）</text>
+<rect x="227.7" y="550" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="550" width="813.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1049.2" y="564.5" font-size="13" fill="#646A73">24.5 ms</text>
+<rect x="227.7" y="574" width="932.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.7" y="574" width="846.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1082.5" y="588.5" font-size="13" fill="#646A73">25.5 ms</text>
+<text x="40" y="634" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Durable Objects Rules/Limits 与 calc/10.py 算例 3（M/D/1 模型）</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 530" width="1200" height="530">
+<rect x="0" y="0" width="1200" height="530" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">±10% 至 ±20% TTL 抖动即可削去 98% 以上齐步过期脉冲</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">10,000 批量对象（TTL 300 s，稳态均值 33.33 QPS；无抖动齐步脉冲 10,000 QPS）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">对比无抖动基线：</text>
+<text x="198.4" y="155.9" font-size="14" fill="#1F2329">无抖动时 10,000 对象在 1 s 内齐步过期形成 10,000 QPS 尖峰（峰均比 300×）；加 ±10% 抖动即直降 98.33% 至 166.67 QPS。</text>
+<rect x="252.9" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="270.9" y="211" font-size="13" fill="#646A73">抖动后过期峰值 QPS</text>
+<rect x="427.7" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="445.7" y="211" font-size="13" fill="#646A73">稳态平均回源基线</text>
+<text x="238.9" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">±5% 抖动（分散至 30 s）</text>
+<rect x="252.9" y="230" width="907.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.9" y="230" width="793.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1054.6" y="244.5" font-size="13" fill="#646A73">333.33 QPS</text>
+<rect x="252.9" y="254" width="907.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.9" y="254" width="79.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="340.2" y="268.5" font-size="13" fill="#646A73">33.33 QPS</text>
+<text x="238.9" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">±10% 抖动（分散至 60 s）</text>
+<rect x="252.9" y="294" width="907.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.9" y="294" width="396.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="657.7" y="308.5" font-size="13" fill="#646A73">166.67 QPS</text>
+<rect x="252.9" y="318" width="907.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.9" y="318" width="79.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="340.2" y="332.5" font-size="13" fill="#646A73">33.33 QPS</text>
+<text x="238.9" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">±20% 抖动（分散至 120 s）</text>
+<rect x="252.9" y="358" width="907.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.9" y="358" width="198.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="459.3" y="372.5" font-size="13" fill="#646A73">83.33 QPS</text>
+<rect x="252.9" y="382" width="907.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.9" y="382" width="79.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="340.2" y="396.5" font-size="13" fill="#646A73">33.33 QPS</text>
+<text x="238.9" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">±50% 抖动（分散至 300 s）</text>
+<rect x="252.9" y="422" width="907.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.9" y="422" width="79.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="340.2" y="436.5" font-size="13" fill="#646A73">33.33 QPS</text>
+<rect x="252.9" y="446" width="907.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="252.9" y="446" width="79.4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="340.2" y="460.5" font-size="13" fill="#646A73">33.33 QPS</text>
+<text x="40" y="506" font-size="12" fill="#646A73" data-role="source">来源：AWS Builders' Library (Jitter) 与 calc/07.py 算例 4</text>
+</svg>

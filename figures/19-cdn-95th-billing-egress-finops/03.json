@@ -1,0 +1,60 @@
+{
+  "type": "bars",
+  "title": "跨云回源出口税算术：CHR 跌至 60% 月烧 17 万美元，零出口源站归零",
+  "subtitle": "按 calc/19.py 算例 2（全球月交付 5 PB = 5,000 TB，对比公网 $0.085/GB、Shield 削减 60%、专线 $0.02/GB）",
+  "unit": "千 USD/月",
+  "series": [
+    {
+      "name": "公有云公网直连回源",
+      "tone": "risk"
+    },
+    {
+      "name": "叠加 Origin Shield（-60%）",
+      "tone": "contrast"
+    },
+    {
+      "name": "Direct Connect / 专线回源",
+      "tone": "good"
+    }
+  ],
+  "rows": [
+    {
+      "label": "CHR 95%（回源 250 TB）",
+      "values": [
+        21.25,
+        8.5,
+        5.0
+      ]
+    },
+    {
+      "label": "CHR 90%（回源 500 TB）",
+      "values": [
+        42.5,
+        17.0,
+        10.0
+      ]
+    },
+    {
+      "label": "CHR 80%（回源 1,000 TB）",
+      "values": [
+        85.0,
+        34.0,
+        20.0
+      ]
+    },
+    {
+      "label": "CHR 60%（回源 2,000 TB）",
+      "values": [
+        170.0,
+        68.0,
+        40.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "零出口源站选项（$0/月）",
+    "text": "采用同云零出口（如 S3 直连 CloudFront）或零出口对象存储（Cloudflare R2 / Backblaze B2 经 Bandwidth Alliance），无论 CHR 波动到多少，源站出口税恒为 $0/月。",
+    "tone": "good"
+  },
+  "source": "来源：calc/19.py 算例 2、AWS S3 & CloudFront Pricing、Cloudflare R2 & Bandwidth Alliance"
+}

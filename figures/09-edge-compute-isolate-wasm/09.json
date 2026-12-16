@@ -1,0 +1,57 @@
+{
+  "type": "table",
+  "title": "边缘计算函数上线前六项资源与安全门禁",
+  "subtitle": "拦截同步大包 OOM、CPU 超限、6 连接排队、递归回环与侧信道暴露风险",
+  "columns": [
+    "门禁项",
+    "高危反模式",
+    "线上后果",
+    "推荐工程基线"
+  ],
+  "rows": [
+    [
+      "内存流式化",
+      "await resp.text() 全量读入大响应体",
+      "并发触发 128 MB 配额 OOM 强杀",
+      "用 ReadableStream / HTMLRewriter 流式处理"
+    ],
+    [
+      "CPU 预算",
+      "在边缘做全量大图压缩或复杂回溯正则",
+      "击穿 10 ms CPU 配额返 1102 错误",
+      "重 CPU 任务下沉中心或换线性正则"
+    ],
+    [
+      "子请求扇出",
+      "for 循环串行 await 10+ 下游接口",
+      "墙钟叠加至 400 ms+，超 6 连接排队",
+      "Promise.all 并发控制 ≤ 6 + Smart Placement"
+    ],
+    [
+      "递归防环",
+      "fetch() 透传动态 URL 无跳数校验",
+      "320 ms 内自激放大 13.1 万次耗尽配额",
+      "校验非负 X-Edge-Hops ≤ 3 与目标白名单"
+    ],
+    [
+      "流缓冲释放",
+      "消费 fetch 响应时漏读/漏取消 body",
+      "滞留流缓冲推高 128 MB（旧运行时占 6 槽）",
+      "try/finally 中显式调用 body.cancel()"
+    ],
+    [
+      "多租户隔离",
+      "在全局模块变量中缓存用户会话态",
+      "同 Isolate 复用导致跨请求串号泄漏",
+      "仅放只读配置进全局，用户态限定请求作用域"
+    ]
+  ],
+  "highlight_row": 0,
+  "tone": "main",
+  "callout": {
+    "label": "开发红线",
+    "text": "边缘沙箱存在热复用：避免将用户凭证、请求对象或临时缓存挂在全局模块作用域，未消费的 fetch 响应体在 finally 中显式 cancel() 释放内存。",
+    "tone": "risk"
+  },
+  "source": "来源：Cloudflare Workers Limits/Security、Fastly Compute Docs、Wasmtime Security"
+}

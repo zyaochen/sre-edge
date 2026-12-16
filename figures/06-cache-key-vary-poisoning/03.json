@@ -1,0 +1,27 @@
+{
+  "type": "table",
+  "title": "Vary: User-Agent 把 10 万槽位的热 URL 覆盖率从 100% 砸穿至 0.33%",
+  "subtitle": "单 POP 100,000 缓存槽位承载 20,000 个热点 URL 时五种 Vary 策略的碎片化对比",
+  "columns": [
+    "Vary 与归一化策略",
+    "每 URL 变体数",
+    "装满 2 万 URL 需槽位",
+    "10 万槽最多放 URL",
+    "热 URL 覆盖率"
+  ],
+  "rows": [
+    ["无 Vary（纯静态单变体）", "1", "20,000", "20,000.0", { "text": "100.00%", "tone": "good", "bold": true }],
+    ["归一化：3 设备 × 2 压缩（推荐）", "6", "120,000", "16,666.7", { "text": "83.33%", "tone": "good" }],
+    ["未归一化 Accept-Encoding(12) × 3 设备", "36", "720,000", "2,777.8", { "text": "13.89%", "tone": "contrast" }],
+    ["Vary: User-Agent（1,500 活跃 UA）", { "text": "1,500", "tone": "risk" }, "30,000,000", { "text": "66.7", "tone": "risk" }, { "text": "0.33%", "tone": "risk" }],
+    ["Vary: * 或 Vary: Cookie（RFC 9111）", "每会话唯一", "∞", { "text": "0.0", "tone": "risk" }, { "text": "0.00%", "tone": "risk" }]
+  ],
+  "highlight_row": 1,
+  "tone": "good",
+  "callout": {
+    "label": "碎片真相",
+    "text": "10 万槽位在 Vary: User-Agent 下连 67 个完整热 URL 都装不下；归一为 3 设备 × 2 压缩立刻恢复到 83.33% 覆盖。",
+    "tone": "main"
+  },
+  "source": "来源：RFC 9111 §4.1、Cloudflare Vary 文档与 calc/06.py 算例 2"
+}

@@ -1,0 +1,20 @@
+{
+  "type": "bars",
+  "title": "L1 与 L2 Origin Shield 串联把联合命中率从 85% 推升至 97%",
+  "subtitle": "500,000 QPS 下仅 L1 边缘缓存（85%）vs L1 + L2 Origin Shield（80% 二级命中）的穿透与回源对比",
+  "unit": " kQPS",
+  "series": [
+    { "name": "L1 边缘穿透流量", "tone": "base" },
+    { "name": "最终抵达源站回源 QPS", "tone": "main" }
+  ],
+  "rows": [
+    { "label": "仅 L1 边缘 POP（无 Shield，CHR 85.0%）", "values": [75.0, 75.0] },
+    { "label": "L1 85% + L2 Shield 80%（联合 97.0%）", "values": [75.0, 15.0] }
+  ],
+  "callout": {
+    "label": "串联杠杆",
+    "text": "按联合公式 1-(1-0.85)(1-0.80)=97.0%，Origin Shield 直接把源站回源从 75.0 kQPS 削减 80.0% 至 15.0 kQPS。",
+    "tone": "good"
+  },
+  "source": "来源：Cloudflare Tiered Cache、CloudFront Origin Shield 与 calc/05.py 算例 1"
+}

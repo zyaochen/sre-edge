@@ -1,0 +1,57 @@
+{
+  "type": "table",
+  "title": "全球 RUM 与合成拨测体系上线前六项架构门禁",
+  "subtitle": "消灭幸存者偏差、全球假绿、跨域全零计时、采集器反噬主业务与 CrUX 误用",
+  "columns": [
+    "治理维度",
+    "高危反模式",
+    "线上后果",
+    "推荐工程基线"
+  ],
+  "rows": [
+    [
+      "幸存者偏差",
+      "只部署页面内 JS RUM，无带外网络错误通道",
+      "DNS/TLS 故障导致 80% 报错隐身，大盘假绿",
+      "启用 W3C NEL + Reporting API 并关联边缘日志"
+    ],
+    [
+      "区域切片",
+      "只对全球混合可用性与平均 LCP 配 P0 告警",
+      "单个国家 15% 中断仅令全球混合错误率升至 0.47% 漏报",
+      "按“国家 × 重点 ASN × POP”加权切片独立告警"
+    ],
+    [
+      "跨域归因",
+      "CDN 静态域名未下发 Timing-Allow-Origin",
+      "Resource Timing 网络耗时全 0，无法定位慢源",
+      "静态域名按源白名单配 TAO + Server-Timing"
+    ],
+    [
+      "拨测视角",
+      "全用云数据中心专线探针代替终端体验评估",
+      "看到 65 ms 假绿，无视真机 520–1,380 ms 卡顿",
+      "机房拨测与住宅 Last-Mile 探针 + RUM 交叉印证"
+    ],
+    [
+      "采样设计",
+      "全球统一 0.1% 均匀采样且慢/错请求同等丢弃",
+      "中小国家 CI 误差 ±1.95% 彻底失去告警能力",
+      "按地区流量分层加权采样 + 错误/慢请求 100% 留存"
+    ],
+    [
+      "上报安全",
+      "同步 XHR 上报或把 NEL/RUM 挂在同故障域名",
+      "拖慢离页跳转，主域名宕机时连错误也报不回",
+      "使用 sendBeacon + 独立第三方/隔离域接收端点"
+    ]
+  ],
+  "highlight_row": 0,
+  "tone": "main",
+  "callout": {
+    "label": "NEL 域名隔离原则",
+    "text": "Network Error Logging 的 report_to 接收端点必须部署在与主业务完全独立的高可用域名与基础设施上，否则主域 DNS 故障时连 NEL 报告都发不出去。",
+    "tone": "risk"
+  },
+  "source": "来源：W3C NEL、MDN sendBeacon & Timing-Allow-Origin、web.dev Web Vitals、Google SRE Book"
+}

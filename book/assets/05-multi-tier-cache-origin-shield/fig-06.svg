@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">单 Origin Shield 故障绕过可让 60 座 POP 向源站打出 60 倍扇出</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">60 POP、每秒 200 热点到期场景下三种 Shield 拓扑的稳态回源 vs 故障绕过峰值（QPS）</text>
+<rect x="40" y="135.2" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="135.2" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="163.1" font-size="14" fill="#D83931" font-weight="bold">单点防线：</text>
+<text x="148" y="163.1" font-size="14" fill="#1F2329">若仅靠单座 Shield 护源，一旦 Shield 失联且 L1 Fail-Open 直连源站，回源会瞬间从 200 QPS 跳至 12,000 QPS。</text>
+<rect x="336.7" y="207.2" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="354.7" y="218.2" font-size="13" fill="#646A73">稳态源站回源 QPS</text>
+<rect x="497.8" y="207.2" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="515.8" y="218.2" font-size="13" fill="#646A73">无 Shield / 全量绕过峰值</text>
+<text x="322.7" y="264.1" font-size="14" fill="#1F2329" text-anchor="end">单 Origin Shield 汇聚（绕过倍率 60.0×）</text>
+<rect x="336.7" y="237.2" width="823.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="336.7" y="237.2" width="11.8" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="356.6" y="251.7" font-size="13" fill="#646A73">200 QPS</text>
+<rect x="336.7" y="261.2" width="823.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="336.7" y="261.2" width="709.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1054.6" y="275.7" font-size="13" fill="#646A73">12,000 QPS</text>
+<text x="322.7" y="328.1" font-size="14" fill="#1F2329" text-anchor="end">双区域 Shield 互备（全绕过倍率 30.0×）</text>
+<rect x="336.7" y="301.2" width="823.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="336.7" y="301.2" width="23.7" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="368.4" y="315.7" font-size="13" fill="#646A73">400 QPS</text>
+<rect x="336.7" y="325.2" width="823.3" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="336.7" y="325.2" width="709.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1054.6" y="339.7" font-size="13" fill="#646A73">12,000 QPS</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Fastly Shielding、CloudFront Origin Shield 与 calc/05.py 算例 3</text>
+</svg>

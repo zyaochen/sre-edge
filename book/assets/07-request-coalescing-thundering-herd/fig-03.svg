@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 714" width="1200" height="714">
+<rect x="0" y="0" width="1200" height="714" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">不可缓存响应误走合并会令 50 并发最差延迟放大至 6,000 ms</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">源站单次耗时 120 ms 下，无 Hit-for-Miss 串行排队 vs 启用 Hit-for-Miss 并发穿透</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">串行化陷阱：</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">50 个携带 Cookie 的私有请求若误进合并等待队列，排在队尾的请求被迫串行等待 6,000 ms（放大 50×）；Hit-for-Miss 可削减 98.0% 尾延迟。</text>
+<rect x="141.3" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="159.3" y="211" font-size="13" fill="#646A73">无 Hit-for-Miss 最差延迟</text>
+<rect x="355.8" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="373.8" y="211" font-size="13" fill="#646A73">无 Hit-for-Miss 平均延迟</text>
+<rect x="570.3" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="588.3" y="211" font-size="13" fill="#646A73">启用 Hit-for-Miss 延迟</text>
+<text x="127.3" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">并发 N = 1</text>
+<rect x="141.3" y="230" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="230" width="18.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="167.7" y="244.5" font-size="13" fill="#646A73">120 ms</text>
+<rect x="141.3" y="254" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="254" width="18.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="167.7" y="268.5" font-size="13" fill="#646A73">120 ms</text>
+<rect x="141.3" y="278" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="278" width="18.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="167.7" y="292.5" font-size="13" fill="#646A73">120 ms</text>
+<text x="127.3" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">并发 N = 5</text>
+<rect x="141.3" y="318" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="318" width="92.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="241.6" y="332.5" font-size="13" fill="#646A73">600 ms</text>
+<rect x="141.3" y="342" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="342" width="55.4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="204.7" y="356.5" font-size="13" fill="#646A73">360 ms</text>
+<rect x="141.3" y="366" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="366" width="18.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="167.7" y="380.5" font-size="13" fill="#646A73">120 ms</text>
+<text x="127.3" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">并发 N = 10</text>
+<rect x="141.3" y="406" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="406" width="184.7" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="333.9" y="420.5" font-size="13" fill="#646A73">1,200 ms</text>
+<rect x="141.3" y="430" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="430" width="101.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="250.8" y="444.5" font-size="13" fill="#646A73">660 ms</text>
+<rect x="141.3" y="454" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="454" width="18.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="167.7" y="468.5" font-size="13" fill="#646A73">120 ms</text>
+<text x="127.3" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">并发 N = 25</text>
+<rect x="141.3" y="494" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="494" width="461.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="610.9" y="508.5" font-size="13" fill="#646A73">3,000 ms</text>
+<rect x="141.3" y="518" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="518" width="240.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="389.3" y="532.5" font-size="13" fill="#646A73">1,560 ms</text>
+<rect x="141.3" y="542" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="542" width="18.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="167.7" y="556.5" font-size="13" fill="#646A73">120 ms</text>
+<text x="127.3" y="620.9" font-size="14" fill="#1F2329" text-anchor="end">并发 N = 50</text>
+<rect x="141.3" y="582" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="582" width="923.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1072.5" y="596.5" font-size="13" fill="#646A73">6,000 ms</text>
+<rect x="141.3" y="606" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="606" width="470.9" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="620.1" y="620.5" font-size="13" fill="#646A73">3,060 ms</text>
+<rect x="141.3" y="630" width="1018.7" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="141.3" y="630" width="18.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="167.7" y="644.5" font-size="13" fill="#646A73">120 ms</text>
+<text x="40" y="690" font-size="12" fill="#646A73" data-role="source">来源：Fastly Request Collapsing 文档、Varnish Hit-for-Miss 与 calc/07.py 算例 2</text>
+</svg>

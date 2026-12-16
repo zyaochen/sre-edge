@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "端侧发布韧性四道防线：分阶段灰度、协议兼容、动态熔断与静态多版本",
+  "subtitle": "客户端二进制一旦发出便无法 1 分钟回滚，必须用分层发布与端网协同把故障半径关在笼中",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "1. 分阶段灰度放量",
+      "lines": [
+        "App 分段发布 1%→2%→5%→10%",
+        "统计显著性门禁驱动逐级扩桶"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 长尾协议兼容",
+      "lines": [
+        "Expand-Contract 只增不改字段",
+        "Deprecation/Sunset→426 优雅退场"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3. 动态配置与 Kill Switch",
+      "lines": [
+        "Schema 校验+签名防坏配置击穿",
+        "响应头位图 30 秒内切走故障模块"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "4. 前端多版本静态护航",
+      "lines": [
+        "旧哈希 Chunk 保留 >= 7 天防 404",
+        "vite:preloadError 与 SW 安全切换"
+      ],
+      "tone": "base"
+    }
+  ],
+  "callout": {
+    "label": "端侧发布铁律",
+    "text": "不要把“发现问题再发一版客户端”当成回滚方案：所有高风险新功能发版前都必须绑定服务端/端侧双开关 Kill Switch。",
+    "tone": "risk"
+  },
+  "source": "来源：Apple Phased Release、Google Play Staged Rollout、Google SRE Workbook、Martin Fowler Feature Toggles"
+}

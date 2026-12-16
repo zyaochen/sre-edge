@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 487" width="1300" height="487">
+<rect x="0" y="0" width="1300" height="487" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三种多 CDN 调度面在收敛速度、改造成本与故障隔离间权衡</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">DNS 层调度、应用层 302/清单调度与端侧多域 SDK 兜底的工程边界对比</text>
+<rect x="40" y="128" width="390.7" height="295" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ 权威 DNS 加权/ARC</text>
+<rect x="90" y="181" width="155.4" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="167.7" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">零端改造，受 TTL 约束</text>
+<text x="90" y="223.6" font-size="13" fill="#646A73">CNAME/ALIAS 动态改写权重</text>
+<line x1="60" y1="245" x2="410.7" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="279" font-size="14" fill="#646A73">P95 RTO</text>
+<text x="410.7" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">135–255 s</text>
+<line x1="60" y1="293" x2="410.7" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="317" font-size="14" fill="#646A73">覆盖范围</text>
+<text x="410.7" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">所有协议与浏览器</text>
+<line x1="60" y1="331" x2="410.7" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="355" font-size="14" fill="#646A73">切换粒度</text>
+<text x="410.7" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">按递归解析器/地区</text>
+<line x1="60" y1="369" x2="410.7" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="393" font-size="14" fill="#646A73">盲区</text>
+<text x="410.7" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">ISP TTL 钳制残留</text>
+<rect x="454.7" y="128" width="390.7" height="295" rx="12" fill="#F0F4FF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="466.7" y="127" width="366.7" height="3" rx="1.5" fill="#3370FF" data-role="colorline"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">✓ HTTP 302 / 清单调度</text>
+<rect x="504.7" y="181" width="161.9" height="24" rx="12" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1" data-role="pill"/>
+<text x="585.6" y="197.2" font-size="12" fill="#245BDB" text-anchor="middle" data-role="pill">适合音视频与大文件分发</text>
+<text x="504.7" y="223.6" font-size="13" fill="#646A73">调度网关返回最优商 URL</text>
+<line x1="474.7" y1="245" x2="825.3" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="279" font-size="14" fill="#646A73">P95 RTO</text>
+<text x="825.3" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">约 45 s</text>
+<line x1="474.7" y1="293" x2="825.3" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="317" font-size="14" fill="#646A73">覆盖范围</text>
+<text x="825.3" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">HLS/DASH/下载业务</text>
+<line x1="474.7" y1="331" x2="825.3" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="355" font-size="14" fill="#646A73">切换粒度</text>
+<text x="825.3" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">单会话/单分片级</text>
+<line x1="474.7" y1="369" x2="825.3" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="393" font-size="14" fill="#646A73">盲区</text>
+<text x="825.3" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">调度网关成新单点</text>
+<rect x="869.3" y="128" width="390.7" height="295" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ 端侧 SDK 多域兜底</text>
+<rect x="919.3" y="181" width="161.9" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="1000.3" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">秒级逃逸，需强版本治理</text>
+<text x="919.3" y="223.6" font-size="13" fill="#646A73">App 内置主备域名与熔断</text>
+<line x1="889.3" y1="245" x2="1240" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="279" font-size="14" fill="#646A73">P95 RTO</text>
+<text x="1240" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">约 8.5 s</text>
+<line x1="889.3" y1="293" x2="1240" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="317" font-size="14" fill="#646A73">覆盖范围</text>
+<text x="1240" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">自有移动端/桌面端</text>
+<line x1="889.3" y1="331" x2="1240" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="355" font-size="14" fill="#646A73">切换粒度</text>
+<text x="1240" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">单请求超时即切</text>
+<line x1="889.3" y1="369" x2="1240" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="393" font-size="14" fill="#646A73">盲区</text>
+<text x="1240" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">旧版本配置固化风险</text>
+<text x="40" y="463" font-size="12" fill="#646A73" data-role="source">来源：AWS Route 53 ARC、NSDI 2015 C3、SIGCOMM 2015 VDN 与 calc/03.py 算例 4</text>
+</svg>

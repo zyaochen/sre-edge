@@ -1,0 +1,44 @@
+{
+  "type": "flow",
+  "title": "跨篇故障链 2：缓存键膨胀叠加无限制端侧重试，如何将小抖动放大成源站与账单双杀",
+  "subtitle": "串联 EDGE-06 → EDGE-08 → EDGE-14 → EDGE-19 的级联放大与治理闭环",
+  "steps": [
+    {
+      "title": "1. Cache Key 爆炸",
+      "lines": [
+        "未洗 Query 或 Vary: User-Agent",
+        "CHR 从 98% 骤降至 60%",
+        "来源：EDGE-06"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "2. 端侧重试同步风暴",
+      "lines": [
+        "三层无抖动重试放大 27 倍",
+        "端侧须退避 + 熔断 + 预算",
+        "来源：EDGE-14"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "3. 跨云回源税暴涨",
+      "lines": [
+        "5 PB 业务 60% CHR 月烧 17 万",
+        "Origin Shield + R2 清零出口税",
+        "来源：EDGE-19"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "4. 2-Hit 准入与护源",
+      "lines": [
+        "防冷尾污染 + 请求折叠",
+        "守住 92–96% CHR 稳态",
+        "来源：EDGE-05 / 07 / 19"
+      ],
+      "tone": "good"
+    }
+  ],
+  "source": "来源：EDGE-05/06/07/14/19 定量模型联合推演"
+}

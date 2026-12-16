@@ -1,0 +1,38 @@
+{
+  "type": "milestones",
+  "title": "从 CAA 300 万证书吊销到 2025 年 OCSP 退场重塑边缘吊销治理",
+  "subtitle": "2020 至 2025 年公开证书吊销事件与 Let's Encrypt 架构演进关键节点",
+  "items": [
+    {
+      "when": "2020-02-29",
+      "title": "Let's Encrypt CAA 复检缺陷",
+      "tone": "risk",
+      "lines": [
+        "影响约 2.6% 活跃证书（约 300 万张）",
+        "通知后不到 48 小时重签超 170 万张（5 天合规期限）",
+        "暴露手工管理证书与无自动轮换短板"
+      ]
+    },
+    {
+      "when": "2025-01 / 05",
+      "title": "Must-Staple 停签与 6 天证书路线",
+      "tone": "contrast",
+      "lines": [
+        "2025-01-30 停签无历史记录账户 Must-Staple",
+        "2025-05-07 移除证书 OCSP URL 并停签全量 Must-Staple",
+        "推出 6 天短周期证书缩小吊销窗口"
+      ]
+    },
+    {
+      "when": "2025-08-06",
+      "title": "Let's Encrypt 正式关闭 OCSP 服务",
+      "tone": "main",
+      "lines": [
+        "OCSP Responder 全面下线",
+        "吊销状态全面迁移至 CRLs 与浏览器内置列表",
+        "边缘代理需停用对 Must-Staple 的强依赖"
+      ]
+    }
+  ],
+  "source": "来源：Let's Encrypt 官方公告 (2020-02-29 / 2024-12-05 / 2025-01-16 / 2025-08-06)"
+}

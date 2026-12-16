@@ -1,0 +1,40 @@
+{
+  "type": "bars",
+  "title": "500 kbps 弱网下载 200 KB JSON，裁剪与压缩把总耗时从 3.6 s 压至 0.72 s",
+  "subtitle": "按 calc/13.py 算例 5（RTT = 200 ms，含 2-RTT = 400 ms 握手）；对比纯传输耗时与端到端总耗时",
+  "unit": " ms",
+  "series": [
+    {
+      "name": "纯弱网带宽传输耗时",
+      "tone": "main"
+    },
+    {
+      "name": "含 2-RTT 握手总耗时",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "未压缩 JSON（200.0 KB）",
+      "values": [3200.0, 3600.0]
+    },
+    {
+      "label": "gzip 压缩 3.5×（57.1 KB）",
+      "values": [914.3, 1314.3]
+    },
+    {
+      "label": "Brotli 压缩 4.5×（44.4 KB）",
+      "values": [711.1, 1111.1]
+    },
+    {
+      "label": "裁剪 + Protobuf + Brotli（20.0 KB）",
+      "values": [320.0, 720.0]
+    }
+  ],
+  "callout": {
+    "label": "5 倍弱网提速",
+    "text": "带宽跌破 1 Mbps 后，协议层多省 1 个 RTT 的收益远不及把臃肿的 200 KB 聚合 JSON 瘦身并压至 20 KB。",
+    "tone": "good"
+  },
+  "source": "来源：calc/13.py 算例 5、RFC 7932 Brotli"
+}

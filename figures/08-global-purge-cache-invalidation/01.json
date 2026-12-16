@@ -1,0 +1,45 @@
+{
+  "type": "flow",
+  "title": "内容更新首选不可变版本化，次选标签 Soft Purge，禁日常全清",
+  "subtitle": "从「原子指针切换」到「百毫秒全局定向失效」的四级失效决策路径",
+  "steps": [
+    {
+      "title": "① 不可变静态资产",
+      "lines": [
+        "内容哈希文件名 + 1年 immutable",
+        "新版本上传后原子切 HTML"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "② 入口短缓存/协商",
+      "lines": [
+        "HTML 短 TTL 或 no-cache",
+        "保留旧版资产 ≥ 7 天"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "③ 定向标签 Soft Purge",
+      "lines": [
+        "按 Surrogate-Key 标为 stale",
+        "配合 SWR 后台平滑刷新"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "④ 硬清仅留安全止血",
+      "lines": [
+        "URL/Tag 硬清用于泄露投毒",
+        "全站 Purge All 仅作最后手段"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "callout": {
+    "label": "核心原则",
+    "text": "把 90% 的静态资产更新变成「新 URL 发布」，把昂贵的全局 Purge 留给动态页面、紧急下架与缓存投毒止血。",
+    "tone": "main"
+  },
+  "source": "来源：RFC 8246/9111、Cloudflare Instant Purge、Fastly Surrogate-Key 与 AWS CloudFront 文档"
+}

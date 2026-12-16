@@ -1,0 +1,52 @@
+{
+  "type": "compare",
+  "title": "过载疏导优先用社区标签与 DNS 协同而非无限加长 AS",
+  "subtitle": "单 POP 链路或算力逼近过载红线时的三种入向疏导手段对比",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✗",
+      "title": "AS-Path Prepending",
+      "subtitle": "重复压入自身 ASN 拉长路径",
+      "tone": "base",
+      "verdict": "可控性弱、易失效",
+      "rows": [
+        ["层级", "BGP 第 2 步"],
+        ["粒度", "上游全网跳数"],
+        ["确定性", "低（约 6k AS 无效）"],
+        ["风险", "增劫持面与震荡"]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "BGP 社区与局部撤流",
+      "subtitle": "Action Community + 拆细前缀",
+      "tone": "base",
+      "verdict": "秒级压流、依赖上游",
+      "rows": [
+        ["层级", "改写对端权重"],
+        ["粒度", "按上游邻居降权"],
+        ["确定性", "中高（需验语义）"],
+        ["风险", "跨商不统一易误配"]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "Anycast + DNS 混合溢出",
+      "subtitle": "多块前缀配加权 DNS 调度",
+      "tone": "main",
+      "primary": true,
+      "verdict": "推荐：精准削峰与平滑溢流",
+      "rows": [
+        ["层级", "DNS 选块 + BGP 兜底"],
+        ["粒度", "按地区 1% 步进"],
+        ["确定性", "高（受 TTL 约束）"],
+        ["风险", "需维护多组前缀"]
+      ]
+    }
+  ],
+  "source": "来源：RFC 4271/8326、Marcos et al. (IMC 2020) 与主流边缘架构实践"
+}

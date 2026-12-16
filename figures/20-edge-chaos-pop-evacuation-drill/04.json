@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "多商一键切流 DNS TTL 长尾：3600s TTL 切后 10 分钟仍留 83.3% 黑洞流量",
+  "subtitle": "按 calc/20.py 算例 2（含 5% 强缓存 300s 违规 ISP 递归解析器；比较切换后 60s 与 600s 残余流量）",
+  "unit": "% 残余黑洞流量",
+  "series": [
+    {
+      "name": "切流后 60 秒残余流量",
+      "tone": "main"
+    },
+    {
+      "name": "切流后 600 秒（10 分钟）残余流量",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "TTL = 30 s（等效中断 0.36 min）",
+      "values": [
+        4.0,
+        0.0
+      ]
+    },
+    {
+      "label": "TTL = 60 s（等效中断 0.60 min）",
+      "values": [
+        4.0,
+        0.0
+      ]
+    },
+    {
+      "label": "TTL = 300 s（等效中断 2.50 min）",
+      "values": [
+        80.0,
+        0.0
+      ]
+    },
+    {
+      "label": "TTL = 3,600 s（等效中断 30.0 min）",
+      "values": [
+        98.3,
+        83.3
+      ]
+    }
+  ],
+  "callout": {
+    "label": "60 秒黄金平衡点",
+    "text": "把多 CDN 调度记录 TTL 控在 30–60 秒，既能避免超低 TTL 带来过量 DNS 解析查询费，又能将全球一键切流后的等效黑洞中断压在 36 秒以内——比 3,600 秒 TTL 快整整 50 倍。",
+    "tone": "good"
+  },
+  "source": "来源：calc/20.py 算例 2、AWS Route 53 DNS Failover、Cloudflare Load Balancing"
+}

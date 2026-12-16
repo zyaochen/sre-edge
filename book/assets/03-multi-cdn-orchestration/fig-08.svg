@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三次单商全局故障印证数据面、控制面与配置面均存在共模风险</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2021 至 2025 年三起官方复盘的触发机制、持续窗口与多 CDN 逃逸启示</text>
+<line x1="40" y1="342" x2="1160" y2="342" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="226.7" y1="334" x2="226.7" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="76.7" y="128" width="300" height="186" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="226.7" cy="342" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="92.7" y="156.6" font-size="13" fill="#D83931" font-weight="bold">2021-06-08</text>
+<text x="92.7" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Fastly 全局报错事故</text>
+<text x="92.7" y="205.6" font-size="13" fill="#646A73">09:47 UTC 爆发，85% 网络返回错误</text>
+<text x="92.7" y="225.6" font-size="13" fill="#646A73">5 月 12 日部署缺陷由合法配置触发</text>
+<text x="92.7" y="245.6" font-size="13" fill="#646A73">49 min 内 95% 恢复（10:36 开始恢复）</text>
+<text x="92.7" y="265.6" font-size="13" fill="#646A73">启示：单商全网同构软件无隔离域</text>
+<line x1="600" y1="334" x2="600" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="450" y="128" width="300" height="186" rx="12" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="milestone"/>
+<circle cx="600" cy="342" r="7" fill="#FF8800" stroke="#FFFFFF" stroke-width="2"/>
+<text x="466" y="156.6" font-size="13" fill="#D46B08" font-weight="bold">2023-11-02</text>
+<text x="466" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Cloudflare 控制面断电</text>
+<text x="466" y="205.6" font-size="13" fill="#646A73">11:43 UTC 起，PDX-04 供电与接地故障</text>
+<text x="466" y="225.6" font-size="13" fill="#646A73">DR 17:57 恢复大部，11 月 4 日 04:25 完结</text>
+<text x="466" y="245.6" font-size="13" fill="#646A73">数据面正常但客户无法改配置与看日志</text>
+<text x="466" y="265.6" font-size="13" fill="#646A73">启示：控制面不可依赖单商主仪表盘</text>
+<line x1="973.3" y1="334" x2="973.3" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="823.3" y="128" width="300" height="186" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="973.3" cy="342" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="839.3" y="156.6" font-size="13" fill="#D83931" font-weight="bold">2025-11-18</text>
+<text x="839.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Cloudflare 特征文件全局</text>
+<text x="839.3" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">5xx</text>
+<text x="839.3" y="230.6" font-size="13" fill="#646A73">11:20–14:30 核心恢复，17:06 全系统恢复</text>
+<text x="839.3" y="250.6" font-size="13" fill="#646A73">ClickHouse r0 权限变更致特征文件翻倍</text>
+<text x="839.3" y="270.6" font-size="13" fill="#646A73">超 200 上限引发 FL2 Rust unwrap 崩溃</text>
+<text x="839.3" y="290.6" font-size="13" fill="#646A73">启示：备商温热在线才能绕过全网配置毒丸</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Fastly 官方复盘 (2021-06-08) 与 Cloudflare 官方复盘 (2023-11-04 / 2025-11-18)</text>
+</svg>

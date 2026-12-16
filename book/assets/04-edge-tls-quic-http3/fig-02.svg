@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 610" width="1200" height="610">
+<rect x="0" y="0" width="1200" height="610" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">200 ms 跨洲链路下 QUIC 把冷启动 TTFB 压至 405 与 205 ms</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">四种 HTTPS 建连路径在 20/80/200 ms RTT 下的首字节时间拆解（含 5 ms 边缘处理，不含 DNS）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">往返红利：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">200 ms 跨洲链路下，QUIC 1-RTT 比 TLS 1.3 省 200.0 ms，0-RTT 再省 200.0 ms，TTFB 降至 205.0 ms。</text>
+<rect x="236.9" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="254.9" y="211" font-size="13" fill="#646A73">TLS 1.2 全量 (4 RTT)</text>
+<rect x="417" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="435" y="211" font-size="13" fill="#646A73">TLS 1.3 全量 (3 RTT)</text>
+<rect x="597.1" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="615.1" y="211" font-size="13" fill="#646A73">QUIC 1-RTT (2 RTT)</text>
+<rect x="772.5" y="200" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="790.5" y="211" font-size="13" fill="#646A73">QUIC 0-RTT (1 RTT)</text>
+<text x="222.9" y="280.9" font-size="14" fill="#1F2329" text-anchor="end">同城近网（RTT 20 ms）</text>
+<rect x="236.9" y="230" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="230" width="89" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="333.9" y="244.5" font-size="13" fill="#646A73">85 ms</text>
+<rect x="236.9" y="254" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="254" width="68.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="313" y="268.5" font-size="13" fill="#646A73">65 ms</text>
+<rect x="236.9" y="278" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="278" width="47.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="292" y="292.5" font-size="13" fill="#646A73">45 ms</text>
+<rect x="236.9" y="302" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="302" width="26.2" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="271.1" y="316.5" font-size="13" fill="#646A73">25 ms</text>
+<text x="222.9" y="392.9" font-size="14" fill="#1F2329" text-anchor="end">跨区骨干（RTT 80 ms）</text>
+<rect x="236.9" y="342" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="342" width="340.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="585.2" y="356.5" font-size="13" fill="#646A73">325 ms</text>
+<rect x="236.9" y="366" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="366" width="256.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="501.4" y="380.5" font-size="13" fill="#646A73">245 ms</text>
+<rect x="236.9" y="390" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="390" width="172.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="417.7" y="404.5" font-size="13" fill="#646A73">165 ms</text>
+<rect x="236.9" y="414" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="414" width="89" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="333.9" y="428.5" font-size="13" fill="#646A73">85 ms</text>
+<text x="222.9" y="504.9" font-size="14" fill="#1F2329" text-anchor="end">跨洲弱网（RTT 200 ms）</text>
+<rect x="236.9" y="454" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="454" width="842.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1087.7" y="468.5" font-size="13" fill="#646A73">805 ms</text>
+<rect x="236.9" y="478" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="478" width="633.4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="878.3" y="492.5" font-size="13" fill="#646A73">605 ms</text>
+<rect x="236.9" y="502" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="502" width="424" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="668.9" y="516.5" font-size="13" fill="#646A73">405 ms</text>
+<rect x="236.9" y="526" width="923.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="236.9" y="526" width="214.6" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="459.5" y="540.5" font-size="13" fill="#646A73">205 ms</text>
+<text x="40" y="586" font-size="12" fill="#646A73" data-role="source">来源：RFC 8446、RFC 9000/9001 与 calc/04.py 算例 1</text>
+</svg>

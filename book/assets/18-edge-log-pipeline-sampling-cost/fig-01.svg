@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 496" width="1200" height="496">
+<rect x="0" y="0" width="1200" height="496" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">边缘海量日志与指标四级漏斗：本地聚合、分层采样、Zstd 压缩与冷热分层</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">千万 QPS 边缘集群绝不能把原始访问日志全量直灌跨洲中心，须在边缘与区域级层层收口</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">第一性原理：</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">指标走低基数全量（绝不采样丢监控精度），原始日志走高价值分层采样与就地冷归档（绝不拿跨洲专线搬运 99% 的正常 200 OK）。</text>
+<rect x="40" y="198" width="238" height="234" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">1. 边缘 POP 本地</text>
+<text x="60" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">聚合</text>
+<text x="60" y="295.9" font-size="14" fill="#646A73">1,000 万 QPS → 691 TB/d 原</text>
+<text x="60" y="317.9" font-size="14" fill="#646A73">始流</text>
+<text x="60" y="339.9" font-size="14" fill="#646A73">就地提炼低基数指标（POP×</text>
+<text x="60" y="361.9" font-size="14" fill="#646A73">状态×协议）</text>
+<text x="60" y="383.9" font-size="14" fill="#646A73">剥离 URL/IP/request_id 护</text>
+<text x="60" y="405.9" font-size="14" fill="#646A73">住 TSDB</text>
+<rect x="334" y="198" width="238" height="234" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="354" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">2. 分层与自适应动</text>
+<text x="354" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">态采样</text>
+<text x="354" y="295.9" font-size="14" fill="#646A73">5xx 故障 100% / 慢请求</text>
+<text x="354" y="317.9" font-size="14" fill="#646A73">50% 留存</text>
+<text x="354" y="339.9" font-size="14" fill="#646A73">正常 2xx 降至 0.5%–1.0%</text>
+<text x="354" y="361.9" font-size="14" fill="#646A73">抽样</text>
+<text x="354" y="383.9" font-size="14" fill="#646A73">突发故障时单 POP 自动提档</text>
+<text x="354" y="405.9" font-size="14" fill="#646A73">保证据</text>
+<rect x="628" y="198" width="238" height="234" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="648" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">3. 背压盘缓冲 +</text>
+<text x="648" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">Zstd 批传</text>
+<text x="648" y="295.9" font-size="14" fill="#646A73">50 GiB 本地 NVMe 环形缓冲</text>
+<text x="648" y="317.9" font-size="14" fill="#646A73">抗抖</text>
+<text x="648" y="339.9" font-size="14" fill="#646A73">RFC 8878 Zstd L3 压掉</text>
+<text x="648" y="361.9" font-size="14" fill="#646A73">6.5× 带宽</text>
+<text x="648" y="383.9" font-size="14" fill="#646A73">断连超时自动切 2% 应急异常</text>
+<text x="648" y="405.9" font-size="14" fill="#646A73">模式</text>
+<rect x="922" y="198" width="238" height="234" rx="12" fill="#F6F1FE" stroke="#AD82F7" stroke-width="1.5" data-role="step"/>
+<text x="942" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">4. 区域就地冷归档</text>
+<text x="942" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">与分层</text>
+<text x="942" y="295.9" font-size="14" fill="#646A73">热 7 天 SSD + 温 23 天 + 冷</text>
+<text x="942" y="317.9" font-size="14" fill="#646A73">335 天</text>
+<text x="942" y="339.9" font-size="14" fill="#646A73">Parquet 列式叠加 2× 二次</text>
+<text x="942" y="361.9" font-size="14" fill="#646A73">压缩</text>
+<text x="942" y="383.9" font-size="14" fill="#646A73">存储年化 TCO 较全热直降</text>
+<text x="942" y="405.9" font-size="14" fill="#646A73">97.1%</text>
+<polyline points="284,315 318,315" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,309 328,315 318,321" fill="#8F959E"/>
+<polyline points="578,315 612,315" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,309 622,315 612,321" fill="#8F959E"/>
+<polyline points="872,315 906,315" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,309 916,315 906,321" fill="#8F959E"/>
+<text x="40" y="472" font-size="12" fill="#646A73" data-role="source">来源：Cloudflare Logpush、Fastly Streaming Logs、OTel Collector Resiliency、RFC 8878 Zstd</text>
+</svg>

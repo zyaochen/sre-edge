@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">分段发布 Day 1 暂停仅波及 10 万设备，全量直发首日放大 40 倍至 400 万</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/15.py 算例 1（1,000 万 DAU，隐蔽缺陷崩溃率 5%，分段放量对比首日 40% 自动更新直发）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">暂停不等于撤回：</text>
+<text x="198.4" y="155.9" font-size="14" fill="#1F2329">App Store 与 Google Play 暂停放量只能阻止新增设备下载，已安装的 1%–5% 设备仍需依赖端侧 Kill Switch 立即止损。</text>
+<rect x="243.1" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="261.1" y="211" font-size="13" fill="#646A73">暴露新版本设备数</text>
+<rect x="401.3" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="419.3" y="211" font-size="13" fill="#646A73">实际触发崩溃用户数</text>
+<text x="229.1" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">分段 Day 1 暂停（1%）</text>
+<rect x="243.1" y="230" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="230" width="20.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="272" y="244.5" font-size="13" fill="#646A73">10万台</text>
+<rect x="243.1" y="254" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="254" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="255.1" y="268.5" font-size="13" fill="#646A73">0.5万台</text>
+<text x="229.1" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">分段 Day 2 暂停（2%）</text>
+<rect x="243.1" y="294" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="294" width="41.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="292.9" y="308.5" font-size="13" fill="#646A73">20万台</text>
+<rect x="243.1" y="318" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="318" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="255.1" y="332.5" font-size="13" fill="#646A73">1万台</text>
+<text x="229.1" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">分段 Day 3 暂停（5%）</text>
+<rect x="243.1" y="358" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="358" width="104.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="355.6" y="372.5" font-size="13" fill="#646A73">50万台</text>
+<rect x="243.1" y="382" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="382" width="5.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="256.3" y="396.5" font-size="13" fill="#646A73">2.5万台</text>
+<text x="229.1" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">分段 Day 4 暂停（10%）</text>
+<rect x="243.1" y="422" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="422" width="209" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="460.1" y="436.5" font-size="13" fill="#646A73">100万台</text>
+<rect x="243.1" y="446" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="446" width="10.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="261.5" y="460.5" font-size="13" fill="#646A73">5万台</text>
+<text x="229.1" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">全量直发首日吸收（40%）</text>
+<rect x="243.1" y="486" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="486" width="836" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1087.1" y="500.5" font-size="13" fill="#646A73">400万台</text>
+<rect x="243.1" y="510" width="916.9" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.1" y="510" width="41.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="292.9" y="524.5" font-size="13" fill="#646A73">20万台</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：calc/15.py 算例 1、Apple App Store Connect Phased Release、Google Play Staged Rollouts</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">500 TB 资产库热冷分层加零出口冷仓，月度总成本直降 87.5%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/19.py 算例 5（5% 热资产占 80% 流量、80% 冷尾占 5% 流量，月交付 5,000 TB）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">防冷尾污染与零出口协同：</text>
+<text x="265.6" y="155.9" font-size="14" fill="#1F2329">在边缘开启 2-Hit 准入防止一次性冷尾冲刷宝贵的热缓存盘，同时把 475 TB 温冷资产迁至零出口对象存储，月总成本从 10.5 万美元</text>
+<text x="265.6" y="177.9" font-size="14" fill="#1F2329">直降至 1.31 万美元（年省 110 万美元）。</text>
+<rect x="386.4" y="222" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="404.4" y="233" font-size="13" fill="#646A73">月度源站存储费</text>
+<rect x="530.9" y="222" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="548.9" y="233" font-size="13" fill="#646A73">月度源站回源出口税</text>
+<text x="372.4" y="278.9" font-size="14" fill="#1F2329" text-anchor="end">无分层云仓 + 无准入（CHR 78%，总 $105.0k）</text>
+<rect x="386.4" y="252" width="773.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="386.4" y="252" width="78.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="473" y="266.5" font-size="13" fill="#646A73">11.5千 USD/月</text>
+<rect x="386.4" y="276" width="773.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="386.4" y="276" width="638.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1032.9" y="290.5" font-size="13" fill="#646A73">93.5千 USD/月</text>
+<text x="372.4" y="342.9" font-size="14" fill="#1F2329" text-anchor="end">热冷分层 + 2-Hit 准入（CHR 92%，总 $40.5k）</text>
+<rect x="386.4" y="316" width="773.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="386.4" y="316" width="44.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="438.8" y="330.5" font-size="13" fill="#646A73">6.5千 USD/月</text>
+<rect x="386.4" y="340" width="773.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="386.4" y="340" width="232.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="626.6" y="354.5" font-size="13" fill="#646A73">34千 USD/月</text>
+<text x="372.4" y="406.9" font-size="14" fill="#1F2329" text-anchor="end">热仓护源 + 温冷迁零出口仓（总 $13.1k）</text>
+<rect x="386.4" y="380" width="773.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="386.4" y="380" width="52.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="447" y="394.5" font-size="13" fill="#646A73">7.7千 USD/月</text>
+<rect x="386.4" y="404" width="773.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="386.4" y="404" width="36.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="431.3" y="418.5" font-size="13" fill="#646A73">5.4千 USD/月</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：calc/19.py 算例 5、Amazon S3 Storage Classes、Cloudflare R2 &amp; Origin Shield</text>
+</svg>

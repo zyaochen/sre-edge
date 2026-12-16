@@ -1,0 +1,44 @@
+{
+  "type": "bars",
+  "title": "2 GiB 文件面对 4 MiB 非对齐 Range 请求，1 MiB Slice 把回源压在 5 MiB",
+  "subtitle": "按 calc/12.py 算例 3（统一 MiB）：未开切片若退化全量回源放大 512×（2,048 MiB）；块过大跨块浪费激增",
+  "unit": " MiB",
+  "series": [
+    {
+      "name": "最坏非对齐跨块回源量",
+      "tone": "risk"
+    },
+    {
+      "name": "客户端实际请求字节",
+      "tone": "base"
+    }
+  ],
+  "rows": [
+    {
+      "label": "0.25 MiB Slice（17 子请求）",
+      "values": [4.25, 4.0]
+    },
+    {
+      "label": "1.0 MiB Slice（5 子请求，推荐）",
+      "values": [5.0, 4.0]
+    },
+    {
+      "label": "4.0 MiB Slice（2 子请求）",
+      "values": [8.0, 4.0]
+    },
+    {
+      "label": "16.0 MiB Slice（2 子请求）",
+      "values": [32.0, 4.0]
+    },
+    {
+      "label": "64.0 MiB Slice（2 子请求）",
+      "values": [128.0, 4.0]
+    }
+  ],
+  "callout": {
+    "label": "1 MiB 黄金甜点",
+    "text": "0.25 MiB 块虽放大仅 1.0625× 但产生 17 个子请求；64 MiB 块跨边界最坏拉取 128 MiB（32×）；1 MiB 兼顾两端。",
+    "tone": "good"
+  },
+  "source": "来源：calc/12.py 算例 3、Apache Traffic Server Slice Plugin、NGINX ngx_http_slice_module"
+}

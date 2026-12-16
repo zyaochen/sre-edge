@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "RFC 9000 §9 QUIC 连接迁移：脱离四元组绑定，用 PATH_CHALLENGE 守住 3× 反放大",
+  "subtitle": "蜂窝与 Wi-Fi 切换期间原 TLS 密钥与上层 HTTP/3 流状态全程保留，无需重新握手",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "端侧接口变化获取新源 IP",
+      "lines": [
+        "走出电梯/大门，手机从 Wi-Fi 切至 5G 蜂窝",
+        "TCP 四元组失效，QUIC 保留会话与 TLS 密钥"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "切用未用过的备选 CID 发包",
+      "lines": [
+        "防跨网隐私关联，客户端切换新 CID 走新网卡",
+        "Anycast 边缘按 CID 路由至原会话后端实例"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "服务端发 PATH_CHALLENGE 验证",
+      "lines": [
+        "验证完成前严格执行 3× 反放大字节限制",
+        "防止攻击者伪造源 IP 借迁移发动反射放大"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "回传 PATH_RESPONSE 恢复满速",
+      "lines": [
+        "新路径双向可达确认后解除 3× 限额",
+        "重置拥塞窗口适应新链路，HTTP/3 流无缝续传"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "服务端前置条件",
+    "text": "在 Anycast 多机集群中，QUIC 连接迁移要求四层负载均衡解析 QUIC CID 路由位（而非仅哈希源 IP:Port），否则新包会落错后端机器。",
+    "tone": "risk"
+  },
+  "source": "来源：RFC 9000 §9 Connection Migration、Google QUICHE / Meta mvfst"
+}

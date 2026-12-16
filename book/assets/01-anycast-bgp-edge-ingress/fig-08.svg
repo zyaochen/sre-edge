@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 487" width="1300" height="487">
+<rect x="0" y="0" width="1300" height="487" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">过载疏导优先用社区标签与 DNS 协同而非无限加长 AS</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单 POP 链路或算力逼近过载红线时的三种入向疏导手段对比</text>
+<rect x="40" y="128" width="390.7" height="295" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✗ AS-Path Prepending</text>
+<rect x="90" y="181" width="123.8" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="151.9" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">可控性弱、易失效</text>
+<text x="90" y="223.6" font-size="13" fill="#646A73">重复压入自身 ASN 拉长路径</text>
+<line x1="60" y1="245" x2="410.7" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="279" font-size="14" fill="#646A73">层级</text>
+<text x="410.7" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">BGP 第 2 步</text>
+<line x1="60" y1="293" x2="410.7" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="317" font-size="14" fill="#646A73">粒度</text>
+<text x="410.7" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">上游全网跳数</text>
+<line x1="60" y1="331" x2="410.7" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="355" font-size="14" fill="#646A73">确定性</text>
+<text x="410.7" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">低（约 6k AS 无效）</text>
+<line x1="60" y1="369" x2="410.7" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="393" font-size="14" fill="#646A73">风险</text>
+<text x="410.7" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">增劫持面与震荡</text>
+<rect x="454.7" y="128" width="390.7" height="295" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ BGP 社区与局部撤流</text>
+<rect x="504.7" y="181" width="136.5" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="572.9" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">秒级压流、依赖上游</text>
+<text x="504.7" y="223.6" font-size="13" fill="#646A73">Action Community + 拆细前缀</text>
+<line x1="474.7" y1="245" x2="825.3" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="279" font-size="14" fill="#646A73">层级</text>
+<text x="825.3" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">改写对端权重</text>
+<line x1="474.7" y1="293" x2="825.3" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="317" font-size="14" fill="#646A73">粒度</text>
+<text x="825.3" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">按上游邻居降权</text>
+<line x1="474.7" y1="331" x2="825.3" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="355" font-size="14" fill="#646A73">确定性</text>
+<text x="825.3" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">中高（需验语义）</text>
+<line x1="474.7" y1="369" x2="825.3" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="393" font-size="14" fill="#646A73">风险</text>
+<text x="825.3" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">跨商不统一易误配</text>
+<rect x="869.3" y="128" width="390.7" height="295" rx="12" fill="#F0F4FF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="881.3" y="127" width="366.7" height="3" rx="1.5" fill="#3370FF" data-role="colorline"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">✓ Anycast + DNS 混合溢出</text>
+<rect x="919.3" y="181" width="174.6" height="24" rx="12" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1" data-role="pill"/>
+<text x="1006.7" y="197.2" font-size="12" fill="#245BDB" text-anchor="middle" data-role="pill">推荐：精准削峰与平滑溢流</text>
+<text x="919.3" y="223.6" font-size="13" fill="#646A73">多块前缀配加权 DNS 调度</text>
+<line x1="889.3" y1="245" x2="1240" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="279" font-size="14" fill="#646A73">层级</text>
+<text x="1240" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">DNS 选块 + BGP 兜底</text>
+<line x1="889.3" y1="293" x2="1240" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="317" font-size="14" fill="#646A73">粒度</text>
+<text x="1240" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">按地区 1% 步进</text>
+<line x1="889.3" y1="331" x2="1240" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="355" font-size="14" fill="#646A73">确定性</text>
+<text x="1240" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">高（受 TTL 约束）</text>
+<line x1="889.3" y1="369" x2="1240" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="393" font-size="14" fill="#646A73">风险</text>
+<text x="1240" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">需维护多组前缀</text>
+<text x="40" y="463" font-size="12" fill="#646A73" data-role="source">来源：RFC 4271/8326、Marcos et al. (IMC 2020) 与主流边缘架构实践</text>
+</svg>

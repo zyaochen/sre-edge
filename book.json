@@ -1,0 +1,21 @@
+{
+  "title": "SRE-Edge",
+  "repo": "sre-edge",
+  "github_user": "zyaochen",
+  "author": "陈子瑶",
+  "description": "全球边缘、CDN、多商调度、边缘计算与端侧韧性的 SRE 专著：围绕路由与收敛、命中与护源、端网与体验、经济与韧性四维，覆盖 Anycast/DNS/QUIC、多级缓存护源、Wasm/Isolate、移动端弱网与离线韧性、RUM 观测与 95 计费 FinOps（22 篇、200 张配图、264 项 Runbook）",
+  "prefix": "EDGE",
+  "stages": [
+    "全球接入与路由",
+    "缓存与源站防线",
+    "边缘计算与流量治理",
+    "端侧与移动韧性",
+    "边缘可观测与经济性"
+  ],
+  "min_chars": 20000,
+  "max_chars": 48000,
+  "min_figs": 8,
+  "min_refs": 15,
+  "min_runbook_items": 8,
+  "max_inline_bold": 3
+}

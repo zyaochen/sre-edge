@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 552" width="1200" height="552">
+<rect x="0" y="0" width="1200" height="552" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">全球区域带宽单价倒挂：20% 拉美与新兴区流量吞噬 52.0% 全球带宽预算</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/19.py 算例 4（10 PB 月交付，区域单价由北美/西欧 $0.008/GB 跨越至新兴市场 $0.065/GB）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">区域优化 ROI 差 8 倍：</text>
+<text x="243.5" y="155.9" font-size="14" fill="#1F2329">在新兴市场与拉美/中东每省下 1 GB 出口带宽（通过 AVIF/AV1 编码、自适应降码率、边缘缓存或本地 IXP 互联）带来的真金白银回</text>
+<text x="243.5" y="177.9" font-size="14" fill="#1F2329">报，是北美与西欧市场的 5.6–8.1 倍。</text>
+<rect x="334.2" y="222" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="352.2" y="233" font-size="13" fill="#646A73">区域流量占比（%）</text>
+<rect x="505.3" y="222" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="523.3" y="233" font-size="13" fill="#646A73">区域带宽成本占比（%）</text>
+<text x="320.2" y="278.9" font-size="14" fill="#1F2329" text-anchor="end">北美与西欧（$0.008/GB，1.0×）</text>
+<rect x="334.2" y="252" width="825.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.2" y="252" width="754.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1096.7" y="266.5" font-size="13" fill="#646A73">60%</text>
+<rect x="334.2" y="276" width="825.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.2" y="276" width="295.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="637.7" y="290.5" font-size="13" fill="#646A73">23.5%</text>
+<text x="320.2" y="342.9" font-size="14" fill="#1F2329" text-anchor="end">亚太 Tier-1（$0.025/GB，3.1×）</text>
+<rect x="334.2" y="316" width="825.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.2" y="316" width="251.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="593.7" y="330.5" font-size="13" fill="#646A73">20%</text>
+<rect x="334.2" y="340" width="825.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.2" y="340" width="308.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="650.3" y="354.5" font-size="13" fill="#646A73">24.5%</text>
+<text x="320.2" y="406.9" font-size="14" fill="#1F2329" text-anchor="end">拉美与中东（$0.045/GB，5.6×）</text>
+<rect x="334.2" y="380" width="825.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.2" y="380" width="150.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="493.1" y="394.5" font-size="13" fill="#646A73">12%</text>
+<rect x="334.2" y="404" width="825.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.2" y="404" width="333.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="675.4" y="418.5" font-size="13" fill="#646A73">26.5%</text>
+<text x="320.2" y="470.9" font-size="14" fill="#1F2329" text-anchor="end">东南亚/南亚/非洲（$0.065/GB，8.1×）</text>
+<rect x="334.2" y="444" width="825.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.2" y="444" width="100.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="442.8" y="458.5" font-size="13" fill="#646A73">8%</text>
+<rect x="334.2" y="468" width="825.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.2" y="468" width="320.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="662.8" y="482.5" font-size="13" fill="#646A73">25.5%</text>
+<text x="40" y="528" font-size="12" fill="#646A73" data-role="source">来源：calc/19.py 算例 4、Fastly / Google Cloud CDN / Azure Bandwidth 公开区域定价阶梯、PeeringDB</text>
+</svg>

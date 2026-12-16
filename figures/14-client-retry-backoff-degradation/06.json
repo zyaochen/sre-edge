@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "title": "三类主流客户端重试预算与熔断机制的触发信号、粒度与防雪崩边界对照",
+  "subtitle": "在移动端与边缘网关按调用形态组合选用，避免过载期盲目重放或恢复期僵死",
+  "aspect": "wide",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✓",
+      "title": "SRE 自适应节流",
+      "subtitle": "Client-Side Throttling",
+      "tone": "base",
+      "rows": [
+        [
+          "控制目标",
+          "按成功/总请求比削减全量发包"
+        ],
+        [
+          "关键参数",
+          "K = 2（接受率 < 50% 起效）"
+        ],
+        [
+          "平滑特性",
+          "概率连续削峰，无需硬切全断"
+        ],
+        [
+          "适用层",
+          "高频 API 客户端与 BFF 网关"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "gRPC / Envoy 重试预算",
+      "subtitle": "Token Bucket / Budget %",
+      "tone": "base",
+      "rows": [
+        [
+          "控制目标",
+          "仅关闭重试与 Hedging，保留首包"
+        ],
+        [
+          "关键参数",
+          "10%–20% 比例或 maxTokens/2"
+        ],
+        [
+          "临界点",
+          "gRPC ratio=0.1 错误 >9.1% 扣血"
+        ],
+        [
+          "低量保护",
+          "min_retry_concurrency 兜底"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "△",
+      "title": "三态熔断器（Hystrix/R4j）",
+      "subtitle": "Closed / Open / Half-Open",
+      "tone": "base",
+      "rows": [
+        [
+          "控制目标",
+          "快速失败切换降级兜底逻辑"
+        ],
+        [
+          "触发信号",
+          "滑窗失败率或慢调用占比超阈"
+        ],
+        [
+          "风险边界",
+          "单机低频 App 样本过少易抖动"
+        ],
+        [
+          "适用层",
+          "非核心组件降级与边缘网关"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：Google SRE Book Ch.21、gRPC Retry Docs、Envoy Circuit Breaking、Resilience4j"
+}

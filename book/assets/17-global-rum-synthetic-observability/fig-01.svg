@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 424" width="1300" height="424">
+<rect x="0" y="0" width="1300" height="424" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全球边缘四维可观测闭环：真机 RUM、带外 NEL、合成拨测与边缘日志</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单一视角必然存在盲区，唯有四条遥测信号经 Request-ID 与 Server-Timing 交叉印证才能消灭假绿</text>
+<rect x="40" y="128" width="1220" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">消灭假绿第一铁律：</text>
+<text x="215.2" y="155.9" font-size="14" fill="#1F2329">不要用数据中心专线拨测替代真机体验，也不要只看页面内 JS RUM——页面打不开时 JS 根本没机会执行上报。</text>
+<rect x="40" y="198" width="263" height="162" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">1. 端侧 JS RUM</text>
+<text x="60" y="267.9" font-size="14" fill="#646A73">采真实用户</text>
+<text x="60" y="289.9" font-size="14" fill="#646A73">LCP/INP/CLS/TTFB</text>
+<text x="60" y="311.9" font-size="14" fill="#646A73">sendBeacon 离页上报，存在白屏</text>
+<text x="60" y="333.9" font-size="14" fill="#646A73">盲区</text>
+<rect x="359" y="198" width="263" height="162" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="379" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">2. 浏览器带外 NEL</text>
+<text x="379" y="267.9" font-size="14" fill="#646A73">独立捕获 DNS/TLS/TCP 握手</text>
+<text x="379" y="289.9" font-size="14" fill="#646A73">失败</text>
+<text x="379" y="311.9" font-size="14" fill="#646A73">专补 JS 未加载时的 80% 幸存者</text>
+<text x="379" y="333.9" font-size="14" fill="#646A73">偏差</text>
+<rect x="678" y="198" width="263" height="162" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="698" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">3. 多视角合成拨测</text>
+<text x="698" y="267.9" font-size="14" fill="#646A73">住宅 Last-Mile + 机房双轨主动</text>
+<text x="698" y="289.9" font-size="14" fill="#646A73">探针</text>
+<text x="698" y="311.9" font-size="14" fill="#646A73">零流量地区也能 1 分钟精准报警</text>
+<rect x="997" y="198" width="263" height="162" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<text x="1017" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">4. 边缘日志与标头</text>
+<text x="1017" y="267.9" font-size="14" fill="#646A73">Server-Timing + RFC 9211</text>
+<text x="1017" y="289.9" font-size="14" fill="#646A73">Cache-Status</text>
+<text x="1017" y="311.9" font-size="14" fill="#646A73">把端侧慢请求一跳归因到 POP 或</text>
+<text x="1017" y="333.9" font-size="14" fill="#646A73">源站</text>
+<polyline points="309,279 343,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="343,273 353,279 343,285" fill="#8F959E"/>
+<polyline points="628,279 662,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="662,273 672,279 662,285" fill="#8F959E"/>
+<polyline points="947,279 981,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="981,273 991,279 981,285" fill="#8F959E"/>
+<text x="40" y="400" font-size="12" fill="#646A73" data-role="source">来源：W3C Network Error Logging、W3C Server Timing、RFC 9211、Google SRE Book Ch.6</text>
+</svg>

@@ -1,0 +1,52 @@
+{
+  "type": "bars",
+  "title": "SQLite 长读事务阻塞 Checkpoint 60 分钟：-wal 日志从 3.9 MiB 暴涨 90 倍",
+  "subtitle": "按 calc/16.py 算例 4（4 KiB 页、默认 1000 页自动 checkpoint；对比 10 页/s 中频与 25 页/s 高频写）",
+  "unit": "MiB",
+  "series": [
+    {
+      "name": "高频写入（25 页/s ≈ 100 KiB/s）",
+      "tone": "risk"
+    },
+    {
+      "name": "中频写入（10 页/s ≈ 40 KiB/s）",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "健康短事务（1000 页自动刷盘）",
+      "values": [
+        3.93,
+        3.93
+      ]
+    },
+    {
+      "label": "只读游标阻塞 10 分钟",
+      "values": [
+        58.94,
+        23.57
+      ]
+    },
+    {
+      "label": "只读游标阻塞 30 分钟",
+      "values": [
+        176.81,
+        70.72
+      ]
+    },
+    {
+      "label": "只读游标阻塞 60 分钟",
+      "values": [
+        353.62,
+        141.45
+      ]
+    }
+  ],
+  "callout": {
+    "label": "WAL 游标防泄漏铁律",
+    "text": "绝不在 UI 列表滚动或异步网络等待期间持有未关闭的 SQLite 读事务；否则 WAL 永不截断，不仅撑爆磁盘，还会让查询与启动变慢。",
+    "tone": "risk"
+  },
+  "source": "来源：calc/16.py 算例 4、SQLite Write-Ahead Logging (WAL) & PRAGMA Documentation"
+}

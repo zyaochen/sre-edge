@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 430" width="1200" height="430">
+<rect x="0" y="0" width="1200" height="430" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">不可变资产发布需严格按「传新资产→切入口→留旧 ≥ 7 天」三步走</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">消除旧 HTML 指向已删资产或新 HTML 指向未上传资产的 404 白屏窗口</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">错配代价：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">若未留旧资产即覆盖删除，在 480 s（8 min）HTML 缓存重叠窗内，10,000 PV/min 站点将触发 80,000 次页面加载失败。</text>
+<rect x="40" y="198" width="238" height="168" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">① 上传带哈希新资产</text>
+<text x="60" y="267.9" font-size="14" fill="#646A73">app.b2c3.js 先传至对象存储</text>
+<text x="60" y="289.9" font-size="14" fill="#646A73">设 max-age=31536000,</text>
+<text x="60" y="311.9" font-size="14" fill="#646A73">immutable</text>
+<rect x="334" y="198" width="238" height="168" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="354" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">② 验证可读再切</text>
+<text x="354" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">HTML</text>
+<text x="354" y="295.9" font-size="14" fill="#646A73">拨测确认新资产全区 200</text>
+<text x="354" y="317.9" font-size="14" fill="#646A73">发布新 index.html 并 Soft</text>
+<text x="354" y="339.9" font-size="14" fill="#646A73">Purge</text>
+<rect x="628" y="198" width="238" height="168" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<text x="648" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">③ 双版本共存期</text>
+<text x="648" y="267.9" font-size="14" fill="#646A73">覆盖缓存重叠窗 480 s</text>
+<text x="648" y="289.9" font-size="14" fill="#646A73">叠加 SPA 长会话 3,600 s</text>
+<rect x="922" y="198" width="238" height="168" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="942" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">④ 延迟回收旧资产</text>
+<text x="942" y="267.9" font-size="14" fill="#646A73">旧 app.a1b2.js 至少留 ≥ 7 天</text>
+<text x="942" y="289.9" font-size="14" fill="#646A73">防止未刷新页懒加载 404</text>
+<polyline points="284,282 318,282" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,276 328,282 318,288" fill="#8F959E"/>
+<polyline points="578,282 612,282" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,276 622,282 612,288" fill="#8F959E"/>
+<polyline points="872,282 906,282" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,276 916,282 906,288" fill="#8F959E"/>
+<text x="40" y="406" font-size="12" fill="#646A73" data-role="source">来源：MDN HTTP Caching、web.dev HTTP Cache、AWS CloudFront Versioned File Names 与 calc/08.py 算例 3</text>
+</svg>

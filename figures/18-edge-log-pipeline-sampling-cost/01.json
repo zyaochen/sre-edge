@@ -1,0 +1,49 @@
+{
+  "type": "flow",
+  "title": "边缘海量日志与指标四级漏斗：本地聚合、分层采样、Zstd 压缩与冷热分层",
+  "subtitle": "千万 QPS 边缘集群绝不能把原始访问日志全量直灌跨洲中心，须在边缘与区域级层层收口",
+  "steps": [
+    {
+      "title": "1. 边缘 POP 本地聚合",
+      "lines": [
+        "1,000 万 QPS → 691 TB/d 原始流",
+        "就地提炼低基数指标（POP×状态×协议）",
+        "剥离 URL/IP/request_id 护住 TSDB"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 分层与自适应动态采样",
+      "lines": [
+        "5xx 故障 100% / 慢请求 50% 留存",
+        "正常 2xx 降至 0.5%–1.0% 抽样",
+        "突发故障时单 POP 自动提档保证据"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3. 背压盘缓冲 + Zstd 批传",
+      "lines": [
+        "50 GiB 本地 NVMe 环形缓冲抗抖",
+        "RFC 8878 Zstd L3 压掉 6.5× 带宽",
+        "断连超时自动切 2% 应急异常模式"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "4. 区域就地冷归档与分层",
+      "lines": [
+        "热 7 天 SSD + 温 23 天 + 冷 335 天",
+        "Parquet 列式叠加 2× 二次压缩",
+        "存储年化 TCO 较全热直降 97.1%"
+      ],
+      "tone": "extra"
+    }
+  ],
+  "callout": {
+    "label": "第一性原理",
+    "text": "指标走低基数全量（绝不采样丢监控精度），原始日志走高价值分层采样与就地冷归档（绝不拿跨洲专线搬运 99% 的正常 200 OK）。",
+    "tone": "good"
+  },
+  "source": "来源：Cloudflare Logpush、Fastly Streaming Logs、OTel Collector Resiliency、RFC 8878 Zstd"
+}

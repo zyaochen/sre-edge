@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 530" width="1200" height="530">
+<rect x="0" y="0" width="1200" height="530" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">500 RPS 热点页面遭遇一次 1 小时投毒即可污染 180 万次访问</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单 POP 500 RPS 目标页面在不同 TTL 下单次恶意投毒请求的受害访问量（万次）与小时保活次数</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">不对称放大：</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">24 小时 TTL 下，仅 1 次带恶意 X-Forwarded-Host 的请求就能向后续 4,320 万次正常请求广播毒响应。</text>
+<rect x="248.5" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="266.5" y="211" font-size="13" fill="#646A73">单次投毒污染量（万次请求）</text>
+<rect x="475.7" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="493.7" y="211" font-size="13" fill="#646A73">维持 1 小时污染需攻击次数</text>
+<text x="234.5" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">TTL = 60 s（1 分钟）</text>
+<rect x="248.5" y="230" width="911.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="248.5" y="230" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="260.5" y="244.5" font-size="13" fill="#646A73">3</text>
+<rect x="248.5" y="254" width="911.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="248.5" y="254" width="11.8" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="268.3" y="268.5" font-size="13" fill="#646A73">60</text>
+<text x="234.5" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">TTL = 300 s（5 分钟）</text>
+<rect x="248.5" y="294" width="911.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="248.5" y="294" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="260.5" y="308.5" font-size="13" fill="#646A73">15</text>
+<rect x="248.5" y="318" width="911.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="248.5" y="318" width="4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="260.5" y="332.5" font-size="13" fill="#646A73">12</text>
+<text x="234.5" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">TTL = 3,600 s（1 小时）</text>
+<rect x="248.5" y="358" width="911.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="248.5" y="358" width="35.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="291.8" y="372.5" font-size="13" fill="#646A73">180</text>
+<rect x="248.5" y="382" width="911.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="248.5" y="382" width="4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="260.5" y="396.5" font-size="13" fill="#646A73">1</text>
+<text x="234.5" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">TTL = 86,400 s（24 小时）</text>
+<rect x="248.5" y="422" width="911.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="248.5" y="422" width="846.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1103.1" y="436.5" font-size="13" fill="#646A73">4,320</text>
+<rect x="248.5" y="446" width="911.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="248.5" y="446" width="4" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="260.5" y="460.5" font-size="13" fill="#646A73">1</text>
+<text x="40" y="506" font-size="12" fill="#646A73" data-role="source">来源：PortSwigger Practical Web Cache Poisoning (2018) 与 calc/06.py 算例 4</text>
+</svg>

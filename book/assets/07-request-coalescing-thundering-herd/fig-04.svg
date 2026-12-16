@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 455" width="1300" height="455">
+<rect x="0" y="0" width="1300" height="455" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">主流边缘代理的请求合并、防串行与异步刷新原语对照</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Varnish、Fastly 与 NGINX 在防惊群与防串行阻塞上的关键配置与默认值</text>
+<rect x="40" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ Varnish Cache</text>
+<text x="90" y="191.6" font-size="13" fill="#646A73">Waitinglist + Hit-for-Miss</text>
+<line x1="60" y1="213" x2="410.7" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="247" font-size="14" fill="#646A73">请求合并</text>
+<text x="410.7" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">同键 miss 入 waitinglist</text>
+<line x1="60" y1="261" x2="410.7" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="285" font-size="14" fill="#646A73">防串行</text>
+<text x="410.7" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Hit-for-Miss（120s TTL）</text>
+<line x1="60" y1="299" x2="410.7" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="323" font-size="14" fill="#646A73">异步刷新</text>
+<text x="410.7" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Grace Mode 后台刷新</text>
+<line x1="60" y1="337" x2="410.7" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="361" font-size="14" fill="#646A73">默认安全</text>
+<text x="410.7" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Cookie/Auth 自动 pass</text>
+<rect x="454.7" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✓ Fastly VCL</text>
+<text x="504.7" y="191.6" font-size="13" fill="#646A73">Request Collapsing + Shield</text>
+<line x1="474.7" y1="213" x2="825.3" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="247" font-size="14" fill="#646A73">请求合并</text>
+<text x="825.3" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">默认对 miss 开启合并</text>
+<line x1="474.7" y1="261" x2="825.3" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="285" font-size="14" fill="#646A73">防串行</text>
+<text x="825.3" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">pass / hit-for-pass</text>
+<line x1="474.7" y1="299" x2="825.3" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="323" font-size="14" fill="#646A73">异步刷新</text>
+<text x="825.3" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">支持 SWR 与 SIE</text>
+<line x1="474.7" y1="337" x2="825.3" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="361" font-size="14" fill="#646A73">多级护源</text>
+<text x="825.3" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Origin Shield 两级合并</text>
+<rect x="869.3" y="128" width="390.7" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">△ NGINX proxy_cache</text>
+<text x="919.3" y="191.6" font-size="13" fill="#646A73">显式加锁与后台子请求</text>
+<line x1="889.3" y1="213" x2="1240" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="247" font-size="14" fill="#646A73">请求合并</text>
+<text x="1240" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">proxy_cache_lock（默认关）</text>
+<line x1="889.3" y1="261" x2="1240" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="285" font-size="14" fill="#646A73">锁超时</text>
+<text x="1240" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">lock_timeout/age 默认 5s</text>
+<line x1="889.3" y1="299" x2="1240" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="323" font-size="14" fill="#646A73">异步刷新</text>
+<text x="1240" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">background_update（1.11.10）</text>
+<line x1="889.3" y1="337" x2="1240" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="361" font-size="14" fill="#646A73">必要配套</text>
+<text x="1240" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">配 use_stale updating</text>
+<text x="40" y="431" font-size="12" fill="#646A73" data-role="source">来源：Varnish 6.0 LTS Built-in VCL、Fastly Docs、NGINX ngx_http_proxy_module</text>
+</svg>

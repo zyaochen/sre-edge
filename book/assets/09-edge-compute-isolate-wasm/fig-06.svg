@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">无跳数保护的二路边缘递归回环 320 ms 即放大至 13.1 万请求</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">每跳扇出 b=2、单跳 20 ms 时不同递归深度的累计放大请求数（对照 max_hops=3 上限 15 次）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">防环硬规：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">边缘函数发起出站 fetch 前校验并递增自定义跳数头（如 X-Edge-Hops），超出 3 跳立即返回 508 Loop Detected 熔断。</text>
+<rect x="214.5" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="232.5" y="211" font-size="13" fill="#646A73">无保护累计生成请求数</text>
+<rect x="400.3" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="418.3" y="211" font-size="13" fill="#646A73">设 max_hops=3 封顶值（15 次）</text>
+<text x="200.5" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">深度 3 跳（60 ms）</text>
+<rect x="214.5" y="230" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="230" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="226.5" y="244.5" font-size="13" fill="#646A73">15 次</text>
+<rect x="214.5" y="254" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="254" width="4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="226.5" y="268.5" font-size="13" fill="#646A73">15 次</text>
+<text x="200.5" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">深度 4 跳（80 ms）</text>
+<rect x="214.5" y="294" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="294" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="226.5" y="308.5" font-size="13" fill="#646A73">31 次</text>
+<rect x="214.5" y="318" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="318" width="4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="226.5" y="332.5" font-size="13" fill="#646A73">15 次</text>
+<text x="200.5" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">深度 8 跳（160 ms）</text>
+<rect x="214.5" y="358" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="358" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="226.5" y="372.5" font-size="13" fill="#646A73">511 次</text>
+<rect x="214.5" y="382" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="382" width="4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="226.5" y="396.5" font-size="13" fill="#646A73">15 次</text>
+<text x="200.5" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">深度 12 跳（240 ms）</text>
+<rect x="214.5" y="422" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="422" width="52.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="275" y="436.5" font-size="13" fill="#646A73">8,191 次</text>
+<rect x="214.5" y="446" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="446" width="4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="226.5" y="460.5" font-size="13" fill="#646A73">15 次</text>
+<text x="200.5" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">深度 16 跳（320 ms）</text>
+<rect x="214.5" y="486" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="486" width="840.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1062.7" y="500.5" font-size="13" fill="#646A73">131,071 次</text>
+<rect x="214.5" y="510" width="945.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="214.5" y="510" width="4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="226.5" y="524.5" font-size="13" fill="#646A73">15 次</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：calc/09.py 算例 5（二路分支递归回环示意模型）</text>
+</svg>

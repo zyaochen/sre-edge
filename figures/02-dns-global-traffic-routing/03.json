@@ -1,0 +1,43 @@
+{
+  "type": "bars",
+  "title": "TTL 缩至 10s 让权威 QPS 放大 14.78 倍",
+  "subtitle": "300 万活跃缓存槽位下不同 TTL 的标准权威 QPS；基准 300s 为 9,122.8 QPS",
+  "source": "来源：本篇 calc/02.py 算例 2 输出",
+  "unit": " QPS",
+  "rows": [
+    {
+      "label": "TTL 3600s",
+      "value": 826.3,
+      "tone": "base",
+      "note": "0.09×"
+    },
+    {
+      "label": "TTL 300s（基准）",
+      "value": 9122.8,
+      "tone": "good",
+      "note": "1.00×"
+    },
+    {
+      "label": "TTL 60s",
+      "value": 35875.6,
+      "tone": "main",
+      "note": "3.93×"
+    },
+    {
+      "label": "TTL 30s",
+      "value": 60608.4,
+      "tone": "contrast",
+      "note": "6.64×"
+    },
+    {
+      "label": "TTL 10s",
+      "value": 134850.7,
+      "tone": "risk",
+      "note": "14.78×"
+    }
+  ],
+  "ref": {
+    "value": 50000,
+    "label": "5万 QPS 预算线"
+  }
+}

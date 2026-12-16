@@ -1,0 +1,34 @@
+{
+  "type": "line",
+  "title": "丢包升至 5% 时 HTTP/3 消除 TCP 队头阻塞把页面耗时压低 32.3%",
+  "subtitle": "8 条并行资源流（每流 12 包，RTT=80 ms）在 0%–5% 随机丢包下的页面完成耗时对比",
+  "x": {
+    "title": "随机丢包率 p",
+    "labels": ["0.0%", "0.5%", "1.0%", "2.0%", "5.0%"]
+  },
+  "y": {
+    "title": "页面完成耗时",
+    "min": 140,
+    "max": 480,
+    "unit": " ms"
+  },
+  "series": [
+    {
+      "name": "HTTP/2（单 TCP 共享队头阻塞）",
+      "values": [160.0, 188.8, 217.6, 275.2, 448.0],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "HTTP/3（QUIC 多流独立重传）",
+      "values": [160.0, 191.6, 213.5, 243.2, 303.5],
+      "tone": "main",
+      "labels": true
+    }
+  ],
+  "notes": [
+    { "series": 1, "index": 1, "text": "0.5% 低丢包近乎打平" },
+    { "series": 1, "index": 4, "text": "5% 弱网省 144.5 ms (-32.3%)" }
+  ],
+  "source": "来源：RFC 9000/9114、Google QUIC (SIGCOMM 2017) 与 calc/04.py 算例 4"
+}

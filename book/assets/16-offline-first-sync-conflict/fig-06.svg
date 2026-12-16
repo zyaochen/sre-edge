@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">物理壁钟 LWW 静默丢更新概率：时钟差 60 s 时，30 s 内后写仍有 36% 被吞</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/16.py 算例 3（双端独立时钟误差服从正态分布，对比常规 NTP σ=5 s 与弱时钟手机 σ=60 s）</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">绝不信任手机壁钟：</text>
+<text x="215.2" y="155.9" font-size="14" fill="#1F2329">手机系统时钟可被用户手动修改或跨时区漂移，用客户端 Date.now() 做 LWW 裁决会在毫无报错的情况下静默覆盖用户的新修改。</text>
+<rect x="194.5" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="212.5" y="211" font-size="13" fill="#646A73">弱同步手机时钟（σ = 60 s）</text>
+<rect x="416.4" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="434.4" y="211" font-size="13" fill="#646A73">常规 NTP 时钟（σ = 5 s）</text>
+<text x="180.5" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">双端编辑间隔 5 s</text>
+<rect x="194.5" y="230" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="230" width="801.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1003.8" y="244.5" font-size="13" fill="#646A73">47.65% 丢新写概率</text>
+<rect x="194.5" y="254" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="254" width="403.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="605.7" y="268.5" font-size="13" fill="#646A73">23.98% 丢新写概率</text>
+<text x="180.5" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">双端编辑间隔 15 s</text>
+<rect x="194.5" y="294" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="294" width="722.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="925.3" y="308.5" font-size="13" fill="#646A73">42.98% 丢新写概率</text>
+<rect x="194.5" y="318" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="318" width="28.4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="230.9" y="332.5" font-size="13" fill="#646A73">1.69% 丢新写概率</text>
+<text x="180.5" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">双端编辑间隔 30 s</text>
+<rect x="194.5" y="358" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="358" width="608.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="810.9" y="372.5" font-size="13" fill="#646A73">36.18% 丢新写概率</text>
+<rect x="194.5" y="382" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="382" width="4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="206.5" y="396.5" font-size="13" fill="#646A73">0% 丢新写概率</text>
+<text x="180.5" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">双端编辑间隔 60 s</text>
+<rect x="194.5" y="422" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="422" width="403.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="605.7" y="436.5" font-size="13" fill="#646A73">23.98% 丢新写概率</text>
+<rect x="194.5" y="446" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="446" width="4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="206.5" y="460.5" font-size="13" fill="#646A73">0% 丢新写概率</text>
+<text x="180.5" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">双端编辑间隔 180 s</text>
+<rect x="194.5" y="486" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="486" width="28.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="230.9" y="500.5" font-size="13" fill="#646A73">1.69% 丢新写概率</text>
+<rect x="194.5" y="510" width="965.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="194.5" y="510" width="4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="206.5" y="524.5" font-size="13" fill="#646A73">0% 丢新写概率</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：calc/16.py 算例 3、Hybrid Logical Clocks (Kulkarni et al., 2014)、Local-First Software</text>
+</svg>

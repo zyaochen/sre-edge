@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 714" width="1200" height="714">
+<rect x="0" y="0" width="1200" height="714" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">跨洲光纤与绕行将 1 至 2 跳强一致写锁在 76 至 462 ms</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">光纤折射率 n=1.47（v≈203,940 km/s）下理论直线 RTT、典型绕行 RTT 与两跳共识耗时</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">物理边界：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">无论软件如何优化，凡要求全球跨洲强一致提交的写操作，延迟下界均由真空光速与光纤折射率刚性支配。</text>
+<rect x="301.9" y="200" width="12" height="12" rx="3" fill="#BBBFC4"/>
+<text x="319.9" y="211" font-size="13" fill="#646A73">光纤直线物理下界 RTT</text>
+<rect x="490.5" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="508.5" y="211" font-size="13" fill="#646A73">含 1.35× 绕行典型 RTT</text>
+<rect x="681.3" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="699.3" y="211" font-size="13" fill="#646A73">2-RTT 跨洲共识写耗时</text>
+<text x="287.9" y="268.9" font-size="14" fill="#1F2329" text-anchor="end">东京 ↔ 新加坡（5,310 km）</text>
+<rect x="301.9" y="230" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="230" width="84.8" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="394.7" y="244.5" font-size="13" fill="#646A73">52.07 ms</text>
+<rect x="301.9" y="254" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="254" width="124.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="434.1" y="268.5" font-size="13" fill="#646A73">76.3 ms</text>
+<rect x="301.9" y="278" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="278" width="248.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="558.4" y="292.5" font-size="13" fill="#646A73">152.6 ms</text>
+<text x="287.9" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">纽约 ↔ 伦敦（5,570 km）</text>
+<rect x="301.9" y="318" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="318" width="89" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="398.8" y="332.5" font-size="13" fill="#646A73">54.62 ms</text>
+<rect x="301.9" y="342" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="342" width="129.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="439.8" y="356.5" font-size="13" fill="#646A73">79.74 ms</text>
+<rect x="301.9" y="366" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="366" width="259.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="569.6" y="380.5" font-size="13" fill="#646A73">159.48 ms</text>
+<text x="287.9" y="444.9" font-size="14" fill="#1F2329" text-anchor="end">纽约 ↔ 法兰克福（6,200 km）</text>
+<rect x="301.9" y="406" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="406" width="99" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="408.9" y="420.5" font-size="13" fill="#646A73">60.8 ms</text>
+<rect x="301.9" y="430" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="430" width="143.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="453.3" y="444.5" font-size="13" fill="#646A73">88.08 ms</text>
+<rect x="301.9" y="454" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="454" width="287" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="596.8" y="468.5" font-size="13" fill="#646A73">176.17 ms</text>
+<text x="287.9" y="532.9" font-size="14" fill="#1F2329" text-anchor="end">东京 ↔ 美东弗吉尼亚（10,850 km）</text>
+<rect x="301.9" y="494" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="494" width="173.3" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="483.2" y="508.5" font-size="13" fill="#646A73">106.4 ms</text>
+<rect x="301.9" y="518" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="518" width="243.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="553.6" y="532.5" font-size="13" fill="#646A73">149.64 ms</text>
+<rect x="301.9" y="542" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="542" width="487.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="797.4" y="556.5" font-size="13" fill="#646A73">299.29 ms</text>
+<text x="287.9" y="620.9" font-size="14" fill="#1F2329" text-anchor="end">伦敦 ↔ 悉尼（17,000 km）</text>
+<rect x="301.9" y="582" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="582" width="271.6" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="581.4" y="596.5" font-size="13" fill="#646A73">166.72 ms</text>
+<rect x="301.9" y="606" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="606" width="376.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="686.3" y="620.5" font-size="13" fill="#646A73">231.07 ms</text>
+<rect x="301.9" y="630" width="858.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="301.9" y="630" width="752.8" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1062.6" y="644.5" font-size="13" fill="#646A73">462.13 ms</text>
+<text x="40" y="690" font-size="12" fill="#646A73" data-role="source">来源：Spanner (OSDI 2012) 跨区 RTT 原则与 calc/10.py 算例 1</text>
+</svg>

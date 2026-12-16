@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 466" width="1200" height="466">
+<rect x="0" y="0" width="1200" height="466" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">准入过滤加顺序聚合把边缘 NVMe 寿命从 1.01 年延至 4.54 年</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">40 Gbps 边缘节点（15.36 TB NVMe，按 WAF=1.0 对应 1 DWPD/5 年 NAND 擦写预算折算）对比</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">闪存红线：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">40 Gbps 节点日出向 432.0 TB；1-Hit 写盘 34.56 TB/天经 FTL 放大成 76.03 TB/天（4.95 DWPD），一年即磨穿。</text>
+<rect x="271.8" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="289.8" y="211" font-size="13" fill="#646A73">1-Hit 无准入随机写（WAF 2.2）</text>
+<rect x="524.2" y="200" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="542.2" y="211" font-size="13" fill="#646A73">2-Hit 准入 + 顺序聚合（WAF 1.4）</text>
+<text x="257.8" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">日均 NAND 实际写入（TB/天）</text>
+<rect x="271.8" y="230" width="888.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.8" y="230" width="823.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1103.1" y="244.5" font-size="13" fill="#646A73">76.03</text>
+<rect x="271.8" y="254" width="888.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.8" y="254" width="183.3" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="463.1" y="268.5" font-size="13" fill="#646A73">16.93</text>
+<text x="257.8" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">等效日均全盘写入 DWPD</text>
+<rect x="271.8" y="294" width="888.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.8" y="294" width="53.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="333.4" y="308.5" font-size="13" fill="#646A73">4.95</text>
+<rect x="271.8" y="318" width="888.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.8" y="318" width="11.9" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="291.7" y="332.5" font-size="13" fill="#646A73">1.1</text>
+<text x="257.8" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">按标称耐久推算盘龄（年）</text>
+<rect x="271.8" y="358" width="888.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.8" y="358" width="10.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="290.7" y="372.5" font-size="13" fill="#646A73">1.01</text>
+<rect x="271.8" y="382" width="888.2" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="271.8" y="382" width="49.2" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="328.9" y="396.5" font-size="13" fill="#646A73">4.54</text>
+<text x="40" y="442" font-size="12" fill="#646A73" data-role="source">来源：RIPQ (FAST 2015)、Kangaroo (SOSP 2021)、Baleen (FAST 2024) 与 calc/05.py 算例 4</text>
+</svg>

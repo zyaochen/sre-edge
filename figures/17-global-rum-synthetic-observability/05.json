@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "端到源站零断点归因链：TAO、Server-Timing 与 Cache-Status",
+  "subtitle": "用三枚标准化 HTTP 响应头把边缘黑盒透明化，让前端 RUM 一眼看清慢在 CDN 命中还是回源",
+  "aspect": "wide",
+  "steps": [
+    {
+      "title": "1. 浏览器 Timing 阶段",
+      "lines": [
+        "Navigation/Resource Timing 拆网络段",
+        "跨域静态源须配 Timing-Allow-Origin"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 边缘 Cache-Status",
+      "lines": [
+        "RFC 9211 标明 hit/miss/fwd 与 ttl",
+        "区分边缘命中快回与回源穿透慢回"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "3. Server-Timing 耗时",
+      "lines": [
+        "注入 cdn-pop、edge-waf、origin;dur",
+        "浏览器原生解析入 entry.serverTiming"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "4. 全链路 Trace 关联",
+      "lines": [
+        "携带 Request-ID 与 Traceparent 关联",
+        "下钻边缘实时日志与源站 APM 调用链"
+      ],
+      "tone": "base"
+    }
+  ],
+  "callout": {
+    "label": "跨域全零陷阱",
+    "text": "若图片/JS 托管在独立静态域名（如 cdn.example.net）却未下发 Timing-Allow-Origin，浏览器会把 DNS/TCP/TLS/TTFB 全部安全置零。",
+    "tone": "risk"
+  },
+  "source": "来源：MDN PerformanceResourceTiming、Timing-Allow-Origin、Server-Timing、RFC 9211"
+}
