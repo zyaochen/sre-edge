@@ -1,19 +1,17 @@
 # EDGE-13｜端侧与移动韧性｜移动端弱网与网络切换韧性：蜂窝/Wi-Fi 黑洞、QUIC 连接迁移、Happy Eyeballs 与断点续传
 
-> **一句话**：全球边缘 POP 把服务端到运营商骨干的延迟压到了 15 毫秒以内，但手机用户走出电梯、穿过地铁隧道或连上机场认证 Wi-Fi 时，最后一公里的网络切换黑洞与深 FIFO 排队随时可以把端到端耗时拖回 15 秒；守住移动端体验的工程手段，是用 QUIC 连接迁移叠加 OS 路径回调终结 TCP RTO 死等，用 RFC 8305 Happy Eyeballs 与 DPLPMTUD 跨过 IPv6/UDP/MTU 静默黑洞，用 Brotli 瘦身与上行优先级隔离化解弱网 Bufferbloat，并用 tus/HTTP 断点续传把高断线率大文件上传的流量放大压回线性区间。
+> 全球边缘 POP 已将服务端到运营商骨干网的延迟压缩至 15 毫秒以内，但手机走出电梯、穿过地铁隧道或接入机场认证 Wi-Fi 时，最后一公里的切换中断与深 FIFO 排队仍会把端到端耗时拖到 15 秒。端侧容错依赖四项协同手段：用 QUIC 连接迁移加操作系统路径回调消除 TCP RTO 盲等，用 RFC 8305 Happy Eyeballs 与 DPLPMTUD 绕开 IPv6、UDP 和 MTU 静默丢包，用 Brotli 压缩加前后台上行隔离缓解 Bufferbloat，并用 tus/HTTP 断点续传把高断线率大文件上传的流量放大压回线性区间。
 >
-> 🎯 **这篇文档解决什么问题**：定量拆解移动 App 在真实弱网、双栈切换与大文件上传中最易导致“明明信号满格却一直转圈”的五类最后一公里陷阱：1）走出家门或电梯从衰减 Wi-Fi 切到 5G 时，旧 TCP 连接绑定死原四元组，被动等待 4 轮指数退避 RTO（`1+2+4+8 s`）叠加重新握手会让界面卡死 `15.15 s`；接入操作系统路径回调主动废除旧连接池可压至 `1.15 s`，而启用 RFC 9000 §9 QUIC 连接迁移（切换预签发未用 Connection ID 并复用原 TLS 1.3 密钥与流状态）仅需 `240 ms`（提速 `63.12×`）；2）运营商或家庭路由器出现 IPv6 静默黑洞（SYN 无回包亦无 ICMP 报错）时，纯串行双栈回退耗时长达 `7,040–7,400 ms`，而 RFC 8305 Happy Eyeballs v2 在 `250 ms` 延迟后并发拉起 IPv4，把建连压稳在 `290–650 ms`（快 `11.38×–24.28×`）；3）弱网上传 `100 MiB` 视频或诊断包，按每 `10 MiB` 段 `30%` 断线率的离散马尔可夫上界模型核算，无续传整包重试的单次成功率仅 `2.82%`、期望总消耗高达 `1,146.71 MiB`（`11.47×` 放大），改用 tus/HTTP `Upload-Offset` 断点续传仅需 `142.86 MiB`（`1.43×`，立省 `87.54%` 流量）；4）后台并发上传打满 `1–2 Mbps` 弱网上行时，路由器 `512 KiB` 深 FIFO 队列（Bufferbloat）会把同机前台支付 API 的排队延迟拖至 `4,194.3 ms` / `2,097.2 ms`（RFC 8290 §5.2.2 FQ-CoDel 稳守 `5–12 ms`）；5）在 `500 kbps` / `200 ms` RTT 地铁弱网下载 `200 KB` 首页 JSON，未压缩总耗时 `3,600.0 ms`，经字段裁剪 + Protobuf + RFC 7932 Brotli 瘦身至 `20 KB` 后总耗时仅 `720.0 ms`（提速 `5.0×`）。
->
-> 使用方式：第 1 章拆解蜂窝/Wi-Fi 假在线黑洞的 TCP 四元组根因，对比被动 RTO 等待、OS 路径监听废旧池（Apple `NWPathMonitor` / Android `NetworkCallback`）与 RFC 9000 QUIC 连接迁移及 MPTCP 的恢复耗时与边界；第 2 章解析 IPv6 黑洞与 UDP 443 封锁下的 RFC 8305 Happy Eyeballs v2、Happy Eyeballs v3 + RFC 9460 HTTPS/SVCB 竞速，以及 RFC 8899 DPLPMTUD（`1,200 B` 基底）与 RFC 8952 Captive Portal 假在线识别；第 3 章用精确离散概率模型推导弱网大文件上传的整包重试灾难，拆解 tus 1.0.0 与 IETF HTTP 可恢复上传草案的 `Upload-Offset` 协议设计；第 4 章量化弱网上行 Bufferbloat（RFC 8290 FQ-CoDel）与窄带载荷压缩（RFC 7932 Brotli + 字段裁剪）的端侧收益；第 5 章给出纯标准库 Python Happy Eyeballs v2 异步竞速实现、tus 1.0.0 断点续传客户端状态机，以及一起地铁通勤切网叠加后台上传 Bufferbloat 拖垮前台下单的示意推演；值班与发版弱网回归直接翻至第 6 章 12 项 Runbook 清单。文中公开资料核对于 2026 年 12 月。
+> 本文基于 5 个定量模型拆解移动端弱网与切网问题：Wi-Fi 切 5G 的恢复耗时（`15.15 s` 降至 `240 ms`）；IPv6 静默丢包建连竞速（`7,040–7,400 ms` 降至 `290–650 ms`）；`100 MiB` 上传断点续传（`1,146.71 MiB` 降至 `142.86 MiB`）；`512 KiB` FIFO 上行 Bufferbloat（`4,194.3 ms` 对比 FQ-CoDel `5–12 ms`）；以及 `500 kbps` 窄带下 `200 KB` 首页 JSON 压缩（`3,600.0 ms` 降至 `720.0 ms`）。文中公开资料核对于 2026 年 12 月。
 
-## 导读 · 先给结论
+## 核心结论
 
-- **切网黑洞的 99% 耗时花在被动等死 TCP 超时，QUIC 连接迁移与 OS 路径回调可将断流压降 13–63 倍**：TCP 连接刚性绑定 `(源 IP, 源端口, 目的 IP, 目的端口)` 四元组，手机从 Wi-Fi 切入 5G 后旧四元组静默失效，按 RFC 9293 指数退避等待 `1+2+4+8 = 15 s` 叠加 DNS 与 3-RTT 重连高达 `15.15 s` [[7]](https://datatracker.ietf.org/doc/html/rfc9293)。按 `calc/13.py` 算例 1 核算，通过 Apple `Network.framework` (`NWPathMonitor`) [[16]](https://developer.apple.com/documentation/network) 与 Android `ConnectivityManager` (`NetworkCallback`) [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state) 感知切网并立即废弃旧连接池可压至 `1.15 s`（`13.17×` 提速）；进一步启用 RFC 9000 §9 QUIC 连接迁移（脱离四元组改用 Connection ID，经 `PATH_CHALLENGE`/`PATH_RESPONSE` 路径验证且遵守验证前 `3×` 反放大限制）仅需 `240 ms`（`63.12×` 提速），但前提是边缘四层负载均衡支持基于 QUIC CID 的一致性路由 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) [[19]](https://developer.android.com/develop/connectivity/cronet) [[20]](https://github.com/facebook/mvfst) [[21]](https://github.com/google/quiche)。
-- **IPv6 黑洞、MTU 碎片丢包与 Captive Portal 是移动建连三大静默杀手，需用竞速与基底探测兜底**：RFC 8305（Happy Eyeballs v2）规定 DNS `Resolution Delay = 50 ms` 与 `Connection Attempt Delay = 250 ms` [[3]](https://datatracker.ietf.org/doc/html/rfc8305)；算例 2 表明面对 IPv6 静默黑洞，纯串行等待 `7 s` SYN 超时导致总建连耗时 `7,040–7,400 ms`，而 Happy Eyeballs v2 将其压稳在 `290–650 ms`（快 `11.38×–24.28×`），并正经由 Happy Eyeballs v3 与 RFC 9460 DNS `HTTPS`/`SVCB` 记录扩展至 HTTP/3 与 HTTP/2 竞速 [[4]](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3) [[5]](https://datatracker.ietf.org/doc/html/rfc9460)。同时，蜂窝/VPN 隧道应遵守 RFC 8899 DPLPMTUD `1,200 B` 安全基底（与 QUIC 最小 UDP 载荷一致）避开 PMTUD 黑洞 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) [[9]](https://datatracker.ietf.org/doc/html/rfc8899)，并在连接前识别 RFC 8952 Captive Portal 避免把酒店认证页劫持误报成后端证书故障 [[10]](https://datatracker.ietf.org/doc/html/rfc8952)。
-- **高断线率弱网下整包上传成本呈几何级发散，断点续传可省去近九成流量**：用精确离散分段模型（算例 3）核算 `100 MiB` 文件按 `10 MiB` 分段在每段 `5% / 10% / 20% / 30%` 断线率下的期望总传输量：无续传整包重传在 `20%` 断线率时消耗 `415.66 MiB`（`4.16×`）、`30%` 时发散至 `1,146.71 MiB`（`11.47×`，单次成功率跌至 `2.82%`）；采用 tus 1.0.x [[14]](https://tus.io/protocols/resumable-upload) 或 IETF HTTP 可恢复上传草案 [[13]](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload) 的 `HEAD` 查询 `Upload-Offset` + `PATCH` 续传后，相同 `30%` 断线率仅耗 `142.86 MiB`（`1.43×`，立省 `87.54%` 流量）。
-- **窄带弱网的体验瓶颈不只在网络本身，还在于 App 后台自造的 Bufferbloat 与臃肿载荷**：算例 4 显示当后台大包上传打满 `1–2 Mbps` 上行时，路由器 `512 KiB` 深 FIFO 队列可制造 `4,194.3 ms` / `2,097.2 ms` 的排队延迟（Bufferbloat），远超 RFC 8290 §5.2.2 FQ-CoDel 考虑单 MTU 串行化后的 `5–12 ms` 目标 [[11]](https://datatracker.ietf.org/doc/html/rfc8290) [[12]](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)；算例 5 显示在 `500 kbps` / `200 ms` RTT 弱网下载 `200 KB` 首页 JSON，未压缩耗时 `3,600.0 ms`，经 RFC 7932 Brotli [[15]](https://datatracker.ietf.org/doc/html/rfc7932) 与字段裁剪 + Protobuf 瘦身至 `20 KB` 后压至 `720.0 ms`（快 `5.0×`）。因此移动端须实施“前台交易高优、后台上传限速让路、载荷默认 Brotli 瘦身”三位一体治理。
+- **切网断流的 99% 耗时花在等待失效 TCP 超时，QUIC 连接迁移与 OS 路径回调可将恢复耗时压降 13–63 倍**：TCP 连接绑定 `(源 IP, 源端口, 目的 IP, 目的端口)` 四元组。手机从 Wi-Fi 切入 5G 后旧四元组静默失效，按 RFC 9293 指数退避等待 `1+2+4+8 = 15 s` 再加 DNS 与 3-RTT 重连，总耗时达 `15.15 s` [[7]](https://datatracker.ietf.org/doc/html/rfc9293)。按 `calc/13.py` 算例 1 核算，接入 Apple `Network.framework` (`NWPathMonitor`) [[16]](https://developer.apple.com/documentation/network) 与 Android `ConnectivityManager` (`NetworkCallback`) [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state) 感知切网并关闭旧连接池，可将恢复压至 `1.15 s`（`13.17×` 提速）。启用 RFC 9000 §9 QUIC 连接迁移后，客户端改用 Connection ID 标识会话，经 `PATH_CHALLENGE`/`PATH_RESPONSE` 完成路径验证并遵守验证前 `3×` 反放大限制，恢复仅需 `240 ms`（`63.12×` 提速）。服务端前置条件是边缘四层负载均衡支持按 QUIC CID 做一致性路由 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) [[19]](https://developer.android.com/develop/connectivity/cronet) [[20]](https://github.com/facebook/mvfst) [[21]](https://github.com/google/quiche)。
+- **IPv6 静默丢包、MTU 隧道超限与 Captive Portal 是移动建连的三类高频静默故障**：RFC 8305（Happy Eyeballs v2）设定 DNS `Resolution Delay = 50 ms` 与 `Connection Attempt Delay = 250 ms` [[3]](https://datatracker.ietf.org/doc/html/rfc8305)。算例 2 表明，面对 IPv6 静默丢包，纯串行等待 `7 s` SYN 超时耗时 `7,040–7,400 ms`，而 Happy Eyeballs v2 将建连压稳在 `290–650 ms`（快 `11.38×–24.28×`）。Happy Eyeballs v3 与 RFC 9460 DNS `HTTPS`/`SVCB` 记录正把这一机制扩展到 HTTP/3 与 HTTP/2 协议竞速 [[4]](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3) [[5]](https://datatracker.ietf.org/doc/html/rfc9460)。在蜂窝与 VPN 隧道场景，传输层应遵循 RFC 8899 DPLPMTUD `1,200 B` 安全基底以避开 PMTUD 丢包 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) [[9]](https://datatracker.ietf.org/doc/html/rfc8899)，并提前识别 RFC 8952 Captive Portal 状态，避免将酒店认证页劫持误判为后端证书故障 [[10]](https://datatracker.ietf.org/doc/html/rfc8952)。
+- **高断线率弱网下整包上传成本呈几何级发散，断点续传可节省近九成流量**：算例 3 按 `10 MiB` 分段核算 `100 MiB` 文件在 `5% / 10% / 20% / 30%` 段断线率下的期望流量。无续传整包重传在 `20%` 断线率时消耗 `415.66 MiB`（`4.16×`），在 `30%` 时发散至 `1,146.71 MiB`（`11.47×`，单次成功率仅 `2.82%`）。改用 tus 1.0.x [[14]](https://tus.io/protocols/resumable-upload) 或 IETF HTTP 可恢复上传草案 [[13]](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload) 的 `HEAD` 查偏移加 `PATCH` 续传后，相同 `30%` 断线率仅耗 `142.86 MiB`（`1.43×`），节省 `87.54%` 流量。
+- **窄带弱网的延迟瓶颈常来自 App 后台自造的 Bufferbloat 与冗余载荷**：算例 4 显示，后台大包上传占满 `1–2 Mbps` 上行时，路由器 `512 KiB` 深 FIFO 队列会引入 `4,194.3 ms` 和 `2,097.2 ms` 的排队延迟，远高于 RFC 8290 §5.2.2 FQ-CoDel 计入单 MTU 串行化后的 `5–12 ms` 目标 [[11]](https://datatracker.ietf.org/doc/html/rfc8290) [[12]](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)。算例 5 显示，在 `500 kbps` 带宽与 `200 ms` RTT 下下载 `200 KB` 首页 JSON，未压缩耗时 `3,600.0 ms`。经 RFC 7932 Brotli [[15]](https://datatracker.ietf.org/doc/html/rfc7932) 与字段裁剪加 Protobuf 压缩至 `20 KB` 后，总耗时降至 `720.0 ms`（快 `5.0×`）。移动端须同步落实前台交易高优、后台上传限速让路与默认 Brotli 压缩。
 
-本篇在全书四个核心维度上的落点如下：在路由与收敛维度上，打通 DNS `HTTPS`/`SVCB` 记录、Happy Eyeballs v2/v3 双栈与协议竞速以及 Anycast QUIC CID 一致性路由的最后一公里闭环；在命中与护源维度上，剖析大包无续传重试与盲目切网重连给边缘接入层带来的无效流量放大，用 `Upload-Offset` 分块续传与载荷瘦身削平端侧噪声；在端网与体验维度上，系统化解蜂窝/Wi-Fi 假在线黑洞、MTU 隧道黑洞、Captive Portal 劫持与弱网上行 Bufferbloat 四大移动杀手；在经济与韧性维度上，用 5 个精确数学模型与 12 条弱网损伤回归 Runbook 把移动端的网络不可靠性收敛在端侧可自愈的边界内。
+本篇在全书四个核心维度上的落点如下：路由与收敛侧覆盖 DNS `HTTPS`/`SVCB` 记录、Happy Eyeballs v2/v3 双栈与协议竞速，以及 Anycast QUIC CID 一致性路由；命中与护源侧用 `Upload-Offset` 分块续传与载荷裁剪削减无续传重试和无效重连流量；端网与体验侧治理蜂窝/Wi-Fi 假在线断流、MTU 隧道丢包、Captive Portal 劫持与弱网上行 Bufferbloat 四类故障；经济与韧性侧通过 5 个定量模型与 12 条弱网回归 Runbook，把移动最后一公里的网络波动收口到端侧自愈范围内。
 
 ![移动端弱网与切换韧性四层主线：双栈竞速、连接迁移、窄带瘦身与断点续传](assets/13-mobile-weak-network-resilience/fig-01.svg)
 
@@ -28,19 +26,19 @@
 
 ---
 
-## 第 1 章 · 蜂窝与 Wi-Fi 切换黑洞：TCP 四元组枷锁与 QUIC 连接迁移
+## 第 1 章 · 蜂窝与 Wi-Fi 切换断流：TCP 四元组绑定与 QUIC 连接迁移
 
-打开任何大型移动 App 的端侧网络监控大盘，都会看到一条反直觉的曲线：边缘 POP 服务端监测到的 HTTP/2 P99 耗时只有 `60 ms`，但手机端真实上报的请求 P99 却高挂在 `6–15 s`，而且高度集中在早上 8 点出门进电梯、午休走出写字楼、傍晚下地铁进站这三个时段。
+打开大型移动 App 的端侧网络监控大盘，常能看到一条反直觉的曲线：边缘 POP 服务端监测到的 HTTP/2 P99 耗时只有 `60 ms`，但手机端真实上报的请求 P99 却停留在 `6–15 s`。这类长尾请求高度集中在早上 8 点出门进电梯、午休走出写字楼和傍晚进地铁站三个时段。
 
-这种“服务端一切绿灯、客户端大面积超时”的幽灵现象，绝大多数源于移动设备最日常的动作——网络接口切换（Network Handover）与衰减 Wi-Fi 假在线黑洞。当用户拎着手机离开公司或家庭路由器覆盖区时，Wi-Fi 信号强度（RSSI）跌至 `-85 dBm` 以下，此时操作系统尚未彻底断开 Wi-Fi 关联（手机状态栏依然挂着一格 Wi-Fi 图标），但无线空口丢包率已经飙近 100%。即便几秒钟后操作系统（例如 Apple Connectivity Assist / Wi-Fi Assist [[17]](https://support.apple.com/en-us/127686)）决定将流量切换到 5G/LTE 蜂窝网，App 里正在进行中的 TCP 长连接也已经彻底报废。
+这种“服务端正常、客户端超时”的偏差，多数来自移动设备高频发生的网络接口切换（Network Handover）与衰减 Wi-Fi 假在线中断。用户携带手机离开办公区或家庭路由器覆盖范围时，Wi-Fi 信号强度（RSSI）跌至 `-85 dBm` 以下。此时操作系统尚未断开 Wi-Fi 关联，状态栏仍显示一格 Wi-Fi 图标，但空口丢包率已经接近 100%。即便几秒后操作系统（如 Apple Connectivity Assist / Wi-Fi Assist [[17]](https://support.apple.com/en-us/127686)）将默认路由切到 5G/LTE 蜂窝网，App 内已建立的 TCP 长连接也已失效。
 
-### 1.1 TCP 四元组绑定与算例 1：15.15 秒黑洞是如何拼出来的
+### 1.1 TCP 四元组绑定与算例 1：15.15 秒切换卡顿的耗时拆解
 
-RFC 9293 定义的 TCP 协议以 `(源 IP, 源端口, 目的 IP, 目的端口)` 唯一标识一条连接 [[7]](https://datatracker.ietf.org/doc/html/rfc9293)。手机从 Wi-Fi（例如局域网 NAT 地址 `192.168.1.42`）切换到 5G 蜂窝网（例如运营商 CGNAT 地址 `100.64.88.19`）的瞬间，源 IP 与源端口全部改变——原 TCP 连接在物理上已成孤儿。
+RFC 9293 定义的 TCP 协议以 `(源 IP, 源端口, 目的 IP, 目的端口)` 唯一标识一条连接 [[7]](https://datatracker.ietf.org/doc/html/rfc9293)。手机从 Wi-Fi（如局域网 NAT 地址 `192.168.1.42`）切换到 5G 蜂窝网（如运营商 CGNAT 地址 `100.64.88.19`）后，源 IP 与源端口同时变化，原 TCP 连接在传输层已失去可达路径。
 
-更糟糕的是，因为旧 Wi-Fi 路由器在空口静默丢包，既没有给手机回发 TCP `RST`，也没有发回 ICMP 不可达消息。运行在旧 socket 上的 HTTP/2 客户端浑然不觉，只能老老实实执行 TCP 指数退避（按 RFC 9293 §3.8.1 引用的 RFC 6298 §2.4 标准初始/最小 RTO `1.0 s` 计，Linux 内核 `TCP_RTO_MIN` 实为 `200 ms` 但 4–5 轮退避仍迅速跨过十秒）：第 1 次等 `1 s`、第 2 次等 `2 s`、第 3 次等 `4 s`、第 4 次等 `8 s`……如果上层应用没有主动介入，短短 4 轮重试就已经白白耗去 `15.0 s`，直到应用超时熔断后才在新 5G 网卡上重新走一遍 DNS、TCP 三次握手、TLS 1.3 握手和 HTTP 请求。
+由于旧 Wi-Fi 路由器在空口静默丢包，既不会向手机返回 TCP `RST`，也不会返回 ICMP 不可达消息。运行在旧 socket 上的 HTTP/2 客户端无从察觉连接已断，只能继续按 TCP 指数退避等待重传。按 RFC 9293 §3.8.1 引用的 RFC 6298 §2.4 标准，初始和最小 RTO 为 `1.0 s`。Linux 内核的 `TCP_RTO_MIN` 实为 `200 ms`，但 4–5 轮指数退避仍会很快跨过 10 秒：第 1 次等 `1 s`，第 2 次等 `2 s`，第 3 次等 `4 s`，第 4 次等 `8 s`。上层应用若不介入，4 轮退避即消耗 `15.0 s`，直到应用超时熔断后，客户端才在新 5G 网卡上重走 DNS、TCP 三次握手、TLS 1.3 握手和 HTTP 请求。
 
-用 `calc/13.py` 的 `model1_network_switch_recovery` 量化设定 `5G 新路径 RTT = 40 ms`、`DNS = 30 ms` 时，三种端侧传输栈从切网发生到首包恢复的真实耗时（注：算例中 TCP+OS 回调按应用层防抖并等待默认路由切稳后废旧池设 `1,000 ms`，QUIC 按内置路径探测与预签发 CID 主动迁移设 `200 ms`，两者差值既包含 `800 ms` 切换决策保守度，也包含 `110 ms` DNS + 2-RTT 握手节省）：
+用 `calc/13.py` 的 `model1_network_switch_recovery` 计算 `5G 新路径 RTT = 40 ms`、`DNS = 30 ms` 时，三种端侧传输栈从切网发生到首包恢复的耗时。算例中，TCP+OS 回调按应用层防抖并等待默认路由切稳后废旧池计为 `1,000 ms`，QUIC 按内置路径探测与预签发 CID 主动迁移计为 `200 ms`。两者差值包含 `800 ms` 切换决策保守度，也包含 `110 ms` 的 DNS 与 2-RTT 握手节省。
 
 | 端侧传输栈与切换策略 | 死链等待 / 切网感知耗时 | 重建 / 验证往返开销 | 端到端总恢复耗时 | 相对被动 TCP 提速 |
 |---|---:|---:|---:|---:|
@@ -50,44 +48,44 @@ RFC 9293 定义的 TCP 协议以 `(源 IP, 源端口, 目的 IP, 目的端口)` 
 
 ![Wi-Fi 切 5G 黑洞下，QUIC 连接迁移 240 ms 恢复，较被动 TCP 快 63 倍](assets/13-mobile-weak-network-resilience/fig-02.svg)
 
-图 2 揭示了一个关键事实：传统 TCP 切网断流的 15.15 秒里，99.0% 的时间（15,000 ms）根本不是花在建新连接上，而是花在“不知道旧连接已经死了”的盲目等待上。哪怕退一步暂时不迁 HTTP/3，仅仅是在客户端接入操作系统原生路径回调，切网后 `1 秒` 内果断废弃旧 TCP 连接池并在新接口重建，就能立刻拿到 `13.17×` 的恢复提速；而叠加 QUIC 连接迁移后，端到端恢复更是压进人眼几乎无感的 `240 ms`（提速 `63.12×`）。
+图 2 给出了一项关键拆解：传统 TCP 切网断流的 15.15 秒里，99.0% 的时间（15,000 ms）耗在“未察觉旧连接已失效”的盲等上，实际重建新连接仅占 150 ms。即便暂时不迁 HTTP/3，客户端只要接入操作系统原生路径回调，切网后在 `1 秒` 内主动关闭旧 TCP 连接池并在新接口重建，就能将恢复速度提升 `13.17×`。叠加 QUIC 连接迁移后，端到端恢复可压低至 `240 ms`（提速 `63.12×`）。
 
 ### 1.2 RFC 9000 §9 QUIC 连接迁移机理与边缘 L4 路由前置条件
 
-RFC 9000 第 9 节（Connection Migration）从协议设计之初就为移动互联网解开了四元组枷锁 [[1]](https://datatracker.ietf.org/doc/html/rfc9000)：QUIC 不再以源 IP 与源端口标识连接，而是用显式封装在报文头中的 Connection ID（CID） 标识会话。当终端从 Wi-Fi 切换至 5G 时，完整的迁移闭环分四步进行（支持该特性的工业级开源传输栈包括 Google `quiche` / Android `Cronet` [[19]](https://developer.android.com/develop/connectivity/cronet) [[21]](https://github.com/google/quiche) 与 Meta `mvfst` [[20]](https://github.com/facebook/mvfst)）：
+RFC 9000 第 9 节（Connection Migration）将传输会话与四元组解耦 [[1]](https://datatracker.ietf.org/doc/html/rfc9000)：QUIC 用报文头中显式携带的 Connection ID（CID）标识连接，不再绑定源 IP 与源端口。支持该特性的开源传输栈包括 Google `quiche` / Android `Cronet` [[19]](https://developer.android.com/develop/connectivity/cronet) [[21]](https://github.com/google/quiche) 与 Meta `mvfst` [[20]](https://github.com/facebook/mvfst)。终端从 Wi-Fi 切换至 5G 时，迁移流程分四步执行：
 
-1. **客户端切换预签发未用 CID 从新网卡发包**：为了防止第三方网络嗅探者把用户家里 Wi-Fi IP 和 5G 蜂窝 IP 关联成同一人，RFC 9000 §9.5 强制规定客户端从不同本地地址发包时禁止复用同一 Connection ID（MUST NOT reuse），而是切换至服务端此前通过 `NEW_CONNECTION_ID` 帧预先签发的一个未使用 CID，同时保留原 TLS 1.3 加密上下文与 HTTP/3 流状态继续发包（参见 [EDGE-04](./04-edge-tls-quic-http3.md)）；
-2. **边缘 L4 负载均衡按 CID 路由回原后端实例**：这是落地 QUIC 连接迁移时最容易漏掉的服务端前置条件。传统四层负载均衡（如早期 ECMP 或基于五元组哈希的 LVS/Maglev）在看到客户端源 IP 从 Wi-Fi 变成 5G 后，会把新报文哈希到集群里的另一台完全不知道该会话密钥的边缘代理机器上，导致迁移当场失败、触发 Stateless Reset 退回完整重建。因此边缘四层网关应解析 QUIC 固定位置的 CID 路由比特位（将后端节点 ID 编码进服务端签发的每个 CID 中），把同一连接不同源 IP 与新 CID 的包精准送回原终结实例；
-3. **服务端发起 `PATH_CHALLENGE` 验证并严守 `3×` 反放大**：收到来自未知新源地址的报文后，服务端不能贸然把海量下行视频流立刻灌向新 IP（否则攻击者可伪造受害者 IP 借迁移发动流量放大攻击）。RFC 9000 规定，在完成新路径可达性验证前，服务端发往未验证地址的总字节数不得超过从该地址收到字节数的 `3 倍`（Anti-Amplification Limit），同时立即回发携带 8 字节随机令牌的 `PATH_CHALLENGE` 帧（按 RFC 9000 §8.2.1，包含 `PATH_CHALLENGE` 或 `PATH_RESPONSE` 的探测数据报还需填充至至少 `1,200 bytes` 以同步验证新路径 MTU）[[1]](https://datatracker.ietf.org/doc/html/rfc9000)；
-4. **客户端原路回传 `PATH_RESPONSE` 完成迁移**：客户端在新路径上将原随机令牌封装进 `PATH_RESPONSE` 帧回传，服务端确认双向可达后解除 `3×` 限制，重置拥塞控制器以适应新 5G 链路带宽，上层所有未完成的 HTTP/3 请求与流媒体下载无缝续跑。
+1. **客户端切换预签发未用 CID 从新网卡发包**：为防止网络嗅探者把用户的 Wi-Fi IP 与 5G IP 关联为同一设备，RFC 9000 §9.5 规定客户端从不同本地地址发包时禁止复用同一 Connection ID（MUST NOT reuse）。客户端会切换到服务端经 `NEW_CONNECTION_ID` 帧预先签发的未使用 CID，同时复用原 TLS 1.3 加密上下文与 HTTP/3 流状态继续发包（参见 [EDGE-04](./04-edge-tls-quic-http3.md)）。
+2. **边缘 L4 负载均衡按 CID 路由回原后端实例**：这是落地 QUIC 连接迁移时最常遗漏的服务端条件。传统四层负载均衡（如早期 ECMP 或五元组哈希的 LVS/Maglev）看到客户端源 IP 从 Wi-Fi 变为 5G 后，会把报文哈希到集群内另一台不含该会话密钥的边缘代理，导致迁移失败并触发 Stateless Reset，迫使客户端退回完整重建。边缘四层网关应解析 QUIC 固定偏移的 CID 路由位（服务端在签发 CID 时将节点 ID 编码其中），将同一连接的新源 IP 报文送回原终结实例。
+3. **服务端发起 `PATH_CHALLENGE` 验证并严守 `3×` 反放大**：收到未知新源地址发来的报文后，服务端不能直接向新 IP 推送大流量下行数据，否则攻击者可伪造源 IP 发动反射放大攻击。RFC 9000 规定，在新路径完成可达性验证前，服务端发往未验证地址的字节数不得超过收到字节数的 `3 倍`（Anti-Amplification Limit）。服务端同步回发带 8 字节随机令牌的 `PATH_CHALLENGE` 帧；按 RFC 9000 §8.2.1，承载 `PATH_CHALLENGE` 或 `PATH_RESPONSE` 的探测数据报还须填充至至少 `1,200 bytes`，以顺带验证新路径 MTU [[1]](https://datatracker.ietf.org/doc/html/rfc9000)。
+4. **客户端原路回传 `PATH_RESPONSE` 完成迁移**：客户端在新路径上将随机令牌封装进 `PATH_RESPONSE` 帧回传。服务端确认双向可达后解除 `3×` 限制，并重置拥塞控制器以适配新 5G 链路带宽，上层未完成的 HTTP/3 请求与流媒体下载得以续传。
 
 ![RFC 9000 §9 QUIC 连接迁移：脱离四元组绑定，用 PATH_CHALLENGE 守住 3× 反放大](assets/13-mobile-weak-network-resilience/fig-03.svg)
 
 ### 1.3 三类切网与多径机制选型对照（QUIC 迁移 vs MPTCP vs OS 路径监听）
 
-现实移动网络环境极为复杂：大约仍有 3%–8% 的企业防火墙、校园网或老旧运营商 NAT 网关会对 `UDP 443` 限速甚至彻底封锁。因此没有任何单一协议可以包打天下，端侧网络栈需要清楚三类主流机制的适用边界并形成多层兜底：
+现实移动网络中，约有 3%–8% 的企业防火墙、校园网或老旧运营商 NAT 网关会对 `UDP 443` 限速或直接丢弃。单一协议无法覆盖全部网络环境，端侧传输栈应明确三类机制的适用边界并组合兜底：
 
 ![三类移动端切网与多径方案的内核依赖、中间盒穿越与工程边界对照](assets/13-mobile-weak-network-resilience/fig-04.svg)
 
-- **首选主路径：QUIC 连接迁移（HTTP/3 [[2]](https://datatracker.ietf.org/doc/html/rfc9114)）**：完全运行在用户态，无需等待老旧操作系统内核升级，接入 Android `Cronet` [[19]](https://developer.android.com/develop/connectivity/cronet) 或 iOS `URLSession` / `Network.framework` [[16]](https://developer.apple.com/documentation/network) 即可全平台落地；在 UDP 畅通的绝大多数移动网络里提供亚秒级无缝切换。
-- **特定高价值交互补充：Multipath TCP（RFC 8684 [[6]](https://datatracker.ietf.org/doc/html/rfc8684)）**：允许单条 TCP 连接在内核态同时维护 Wi-Fi 与蜂窝两条子流（Subflows），Apple 在 iOS 的 Siri、Apple Music 等自有基础设施中大规模应用了 MPTCP。但它的缺点在于两端内核与中间防火墙均需放行 MPTCP TCP Option，通用公网边缘部署门槛高，通常不作为普通业务的首选通用方案。
-- **全平台必备底层兜底：OS 路径回调 + 主动废除死连接池**：无论是否启用 HTTP/3，当 UDP 被封锁退回 TCP/HTTP2 时，iOS 应通过 `Network.framework` 的 `NWPathMonitor` [[16]](https://developer.apple.com/documentation/network)（监听 `path.status`、接口类型变化及 `isExpensive`）、Android 应通过 `ConnectivityManager.registerDefaultNetworkCallback` (`NetworkCallback`) [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)（严禁继续依赖已废弃且易漏报的隐式广播）实时捕捉网络切换事件——一旦默认网卡变更或原路径失效，立刻关闭旧 TCP 连接池中的所有闲置与挂起 socket，并仅对幂等请求（`GET`/`HEAD` 或带幂等键的写请求，见 [EDGE-14](./14-client-retry-backoff-degradation.md)）在新路径快速重建重发，彻底消灭 15 秒 RTO 死等；此外，若希望在 TCP 路径上进一步省去 1-RTT 握手，可评估 RFC 7413 TCP Fast Open（TFO）[[8]](https://datatracker.ietf.org/doc/html/rfc7413)，但受中间盒丢弃带数据 SYN 与 NAT 兼容性限制，现网收益通常弱于直接迁向 QUIC 0-RTT/连接迁移。
+- **首选主路径：QUIC 连接迁移（HTTP/3 [[2]](https://datatracker.ietf.org/doc/html/rfc9114)）**：运行在用户态，无需等待老旧操作系统内核升级。接入 Android `Cronet` [[19]](https://developer.android.com/develop/connectivity/cronet) 或 iOS `URLSession` / `Network.framework` [[16]](https://developer.apple.com/documentation/network) 即可跨平台落地，在 UDP 畅通的移动网络下提供亚秒级无缝切换。
+- **特定交互补充：Multipath TCP（RFC 8684 [[6]](https://datatracker.ietf.org/doc/html/rfc8684)）**：允许单条 TCP 连接在内核态同时维护 Wi-Fi 与蜂窝两条子流（Subflows），Apple 在 iOS 的 Siri、Apple Music 等自有基础设施中已有规模化应用。但两端内核与中间防火墙均须放行 MPTCP TCP Option，公网通用边缘部署门槛高，通常不作为普通业务的首选方案。
+- **全平台底层兜底：OS 路径回调 + 主动废除旧连接池**：当 UDP 被封锁退回 TCP/HTTP2 时，iOS 应通过 `Network.framework` 的 `NWPathMonitor` [[16]](https://developer.apple.com/documentation/network) 监听 `path.status`、接口类型与 `isExpensive` 变化；Android 应使用 `ConnectivityManager.registerDefaultNetworkCallback` (`NetworkCallback`) [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)，不再依赖已废弃且易漏报的隐式广播。默认网卡切换或原路径失效时，客户端立即关闭旧 TCP 连接池里的闲置与挂起 socket，并仅对幂等请求（`GET`/`HEAD` 或带幂等键的写请求，见 [EDGE-14](./14-client-retry-backoff-degradation.md)）在新路径快速重建重发，避免 15 秒 RTO 盲等。若希望在 TCP 路径再省 1-RTT 握手，可评估 RFC 7413 TCP Fast Open（TFO）[[8]](https://datatracker.ietf.org/doc/html/rfc7413)，但受中间盒丢弃带数据 SYN 与 NAT 兼容性限制，现网收益通常低于直接迁往 QUIC 0-RTT 与连接迁移。
 
 ---
 
-## 第 2 章 · 建连三大静默杀手：IPv6 黑洞、MTU 碎片丢包与 Captive Portal
+## 第 2 章 · 移动建连三类静默故障：IPv6 丢包、MTU 超限与 Captive Portal
 
-就算手机老老实实待在原地没有切换网络，移动端在发起首次建连时依然频繁撞上三类“静默黑洞”：数据包发出去石沉大海、既没有 `RST` 也没有报错，导致客户端白等十几秒。
+即便终端停在原地未切换网络，移动端首次建连仍会高频撞上三类静默故障：数据包发出后既没有 `RST` 也没有 ICMP 报错，客户端只能耗尽超时计时器。
 
-### 2.1 算例 2：RFC 8305 Happy Eyeballs v2 如何跨过 IPv6 黑洞（以及向 v3 演进）
+### 2.1 算例 2：RFC 8305 Happy Eyeballs v2 跨过 IPv6 静默丢包与 v3 演进
 
-随着全球移动运营商全面推行双栈（Dual-Stack）与 IPv6-Only + NAT64，许多家庭光猫或企业路由器错误地向终端通告了不可达的 IPv6 前缀。此时 DNS 解析同时返回了 `AAAA`（IPv6）和 `A`（IPv4）记录。如果客户端严格按照 RFC 6724 优先级先串行尝试 `AAAA` 地址，面对一个丢弃所有 IPv6 SYN 包的静默黑洞，客户端要干等 3 轮 SYN 指数退避（`1 + 2 + 4 = 7.0 s`，在部分默认配置更保守的系统上可达 `21 s`）才会灰头土脸地回退到正常的 IPv4 地址。
+全球移动运营商已广泛部署双栈（Dual-Stack）与 IPv6-Only + NAT64，但不少家庭光猫或企业路由器仍会向终端通告不可达的 IPv6 前缀。此时 DNS 同时返回 `AAAA`（IPv6）和 `A`（IPv4）记录。客户端若严格按 RFC 6724 优先级串行尝试 `AAAA`，遇到静默丢弃 IPv6 SYN 的黑洞后，需干等 3 轮 SYN 指数退避（`1 + 2 + 4 = 7.0 s`，在更保守的系统默认配置下可达 `21 s`）才会回退到 IPv4。
 
-IETF 在 RFC 8305（Happy Eyeballs Version 2）中用两项极其克制的竞速定时器彻底根治了这个问题 [[3]](https://datatracker.ietf.org/doc/html/rfc8305)：
-1. **DNS `Resolution Delay = 50 ms`**：客户端并发查询 `AAAA` 与 `A` 记录；若 `A` 记录先回来，客户端仅额外等待 `50 ms` 给 `AAAA` 一个机会，超时即不再苦等，直接用 `A` 记录建连（同时保留地址族交错排序，如 `[v6_1, v4_1, v6_2, v4_2]`）；
-2. **建连 `Connection Attempt Delay = 250 ms`**：客户端首先向首选地址（IPv6）发起异步非阻塞建连；如果 `250 ms` 内仍未完成握手，不必取消 IPv6，直接并发向下一个备选地址族（IPv4）发起第二条连接尝试。哪条连接先握手成功就采用哪条，并立刻关闭取消另一条，避免浪费服务端资源与造成地址族无序冲击。
+RFC 8305（Happy Eyeballs Version 2）用两个克制的竞速定时器解决了这一问题 [[3]](https://datatracker.ietf.org/doc/html/rfc8305)：
+1. **DNS `Resolution Delay = 50 ms`**：客户端并发查询 `AAAA` 与 `A` 记录。若 `A` 记录先返回，客户端仅额外等待 `50 ms` 给 `AAAA` 机会，超时即用 `A` 记录建连，同时保持地址族交错排序（如 `[v6_1, v4_1, v6_2, v4_2]`）。
+2. **建连 `Connection Attempt Delay = 250 ms`**：客户端先向首选地址（IPv6）发起异步非阻塞建连。若 `250 ms` 内未完成握手，客户端保留 IPv6 尝试，同时并发向备选地址族（IPv4）发起第二条连接。先完成握手的一条胜出，客户端立即关闭另一条连接，避免浪费服务端资源或引发地址族无序冲击。
 
-用 `calc/13.py` 的 `model2_happy_eyeballs_ipv6_blackhole` 对比在 IPv6 静默黑洞下（纯串行等待 `7,000 ms` SYN 超时）与 RFC 8305 Happy Eyeballs v2（`250 ms` 延迟并发）完成 TCP + TLS 1.3（2-RTT）的总耗时：
+用 `calc/13.py` 的 `model2_happy_eyeballs_ipv6_blackhole` 对比 IPv6 静默丢包场景（纯串行等待 `7,000 ms` SYN 超时）与 RFC 8305 Happy Eyeballs v2（`250 ms` 延迟并发）完成 TCP + TLS 1.3（2-RTT）的总耗时：
 
 | 正常 IPv4 链路 RTT | 纯串行回退总耗时（ms） | Happy Eyeballs v2 总耗时（ms） | 建连提速倍率 |
 |---:|---:|---:|---:|
@@ -98,51 +96,51 @@ IETF 在 RFC 8305（Happy Eyeballs Version 2）中用两项极其克制的竞速
 
 ![IPv6 静默黑洞下，RFC 8305 Happy Eyeballs 把建连耗时压在 290–650 ms](assets/13-mobile-weak-network-resilience/fig-05.svg)
 
-图 5 直观说明，仅凭一个 `250 ms` 的并发错峰定时器，就能把 IPv6 黑洞带来的 `7+ 秒` 灾难性卡顿削减 `11.38×–24.28×`。而在 HTTP/3 普及的今天，IETF 正通过 Happy Eyeballs v3（`draft-ietf-happy-happyeyeballs-v3`） [[4]](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3) 结合 RFC 9460 DNS `HTTPS`/`SVCB` 记录 [[5]](https://datatracker.ietf.org/doc/html/rfc9460) 将同一套竞速思想推广到传输层协议——客户端在首次解析域名时直接从 `HTTPS` 记录拿到 `alpn="h3,h2"` 与 IP 提示，并发错峰竞速 `QUIC/HTTP3` 与 `TCP/HTTP2`：UDP 443 畅通时秒用 0/1-RTT HTTP/3，UDP 被企业防火墙静默丢弃时 200–300 ms 内无感回落 HTTP/2，且短时记忆失败结果避免每次请求都重复撞墙。
+图 5 表明，单靠 `250 ms` 的并发错峰定时器，就能把 IPv6 静默丢包造成的 `7+ 秒` 卡顿压缩 `11.38×–24.28×`。在 HTTP/3 普及阶段，IETF 正通过 Happy Eyeballs v3（`draft-ietf-happy-happyeyeballs-v3`）[[4]](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3) 结合 RFC 9460 DNS `HTTPS`/`SVCB` 记录 [[5]](https://datatracker.ietf.org/doc/html/rfc9460)，把竞速机制推广到传输协议层。客户端首次解析域名即可从 `HTTPS` 记录获取 `alpn="h3,h2"` 与 IP 提示，并发错峰尝试 `QUIC/HTTP3` 与 `TCP/HTTP2`：UDP 443 畅通时直接使用 0/1-RTT HTTP/3，UDP 被企业防火墙静默丢弃时在 200–300 ms 内回落 HTTP/2，并短时缓存失败状态以防每次建连重复受阻。
 
-### 2.2 蜂窝与 VPN 隧道里的 PMTUD 黑洞与 RFC 8899 `1,200 B` 安全基底
+### 2.2 蜂窝与 VPN 隧道的 PMTUD 静默丢包与 RFC 8899 `1,200 B` 安全基底
 
-第二种静默黑洞藏在数据包长度里。标准以太网的 MTU 是 `1,500 B`，但移动蜂窝网络普遍叠加了 GTP-U 隧道封装、IPv6 40 字节基础头、PPPoE 或企业 IPsec/WireGuard VPN，导致实际端到端路径 MTU 往往跌至 `1,360–1,420 B` 甚至 `1,280 B`。
+第二类静默故障源于数据包长度。标准以太网 MTU 为 `1,500 B`，但移动蜂窝网常叠加 GTP-U 隧道封装、IPv6 40 字节基础头、PPPoE 或企业 IPsec/WireGuard VPN，端到端路径 MTU 往往降至 `1,360–1,420 B` 甚至 `1,280 B`。
 
-传统路径 MTU 发现（PMTUD）依赖沿途路由器在丢弃超长包时回发 ICMP `Fragmentation Needed`（IPv4）或 `Packet Too Big`（IPv6）。可现实中无数安全策略粗暴地全局禁用了 ICMP，导致客户端发出的 `1,452 B` 大包在半路被静默吞噬——表现出来的症状极其诡异：小报文（如 `ping` 和 TLS ClientHello）全部畅通，一旦服务端回传大证书链或客户端发送大 JSON/图片包就彻底卡死超时。
+传统路径 MTU 发现（PMTUD）依赖沿途路由器在丢弃超长包时回发 ICMP `Fragmentation Needed`（IPv4）或 `Packet Too Big`（IPv6）。然而大量安全策略直接禁用了 ICMP，致使客户端发出的 `1,452 B` 大包在中途静默丢弃。线上症状高度典型：小报文（如 `ping` 和 TLS ClientHello）全部畅通，但服务端回传大证书链或客户端发送大 JSON、图片包时就会持续超时。
 
-RFC 8899（DPLPMTUD，数据报传输层路径 MTU 发现）[[9]](https://datatracker.ietf.org/doc/html/rfc8899) 与 RFC 9000 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) 给出了不依赖 ICMP 的根治方案：
-- 将安全基底载荷上限 `BASE_PLPMTU` 锁定在 `1,200 bytes`（这也是 RFC 9000 规定 QUIC Initial 包强制填充的下限，保证低于 IPv6 最小 MTU `1,280 B` 扣减 IP/UDP 头后的安全空间）；
-- 握手与业务数据始终优先以 `1,200 B` 安全包稳定通行，同时在后台异步发送少量探测包逐步向上试探 `1,350 B`、`1,400 B`；若探测包石沉大海（无 ACK），仅放弃提升而不影响业务流；若已提升的路径突发隧道切换引发大包连续丢失，立刻触发黑洞检测回退至 `1,200 B` 基底；
-- 对仍走 TCP 的业务路径，边缘网关应同时开启 TCP MSS Clamping（将 IPv4/IPv6 SYN 包里的 MSS 钳制在安全值如 `1,360` / `1,220`）并在服务端启用内核 `tcp_mtu_probing`。
+RFC 8899（DPLPMTUD，数据报传输层路径 MTU 发现）[[9]](https://datatracker.ietf.org/doc/html/rfc8899) 与 RFC 9000 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) 给出了不依赖 ICMP 的解法：
+- 将安全基底载荷上限 `BASE_PLPMTU` 锁定在 `1,200 bytes`。这一数值与 RFC 9000 规定的 QUIC Initial 包最小填充长度一致，低于 IPv6 最小 MTU `1,280 B` 扣除 IP/UDP 头后的安全空间。
+- 握手与业务数据始终优先以 `1,200 B` 安全包稳定通行，后台异步发送少量探测包逐步试探 `1,350 B`、`1,400 B`。若探测包未收到 ACK，仅放弃提大 MTU，不影响主业务流；若已提大的路径因隧道切换出现大包连丢，立即触发黑洞检测并回退到 `1,200 B` 基底。
+- 对仍走 TCP 的业务路径，边缘网关应开启 TCP MSS Clamping（将 IPv4/IPv6 SYN 包中的 MSS 钳制在 `1,360` / `1,220` 等安全值），并在服务端启用内核 `tcp_mtu_probing`。
 
-### 2.3 RFC 8952 Captive Portal 假在线识别：别把酒店登录页当成服务端故障
+### 2.3 RFC 8952 Captive Portal 认证状态识别与告警隔离
 
-第三类“满格 Wi-Fi 却彻底断网”发生在机场、高铁站、酒店和咖啡馆的强制门户（Captive Portal）Wi-Fi。手机刚刚连上 Wi-Fi 时，DHCP 已成功分配局域网私有 IP，Wi-Fi 图标满格，但未经浏览器网页认证前，路由器会劫持所有外网 HTTP 流量重定向到登录页，并直接丢弃或用自签名证书拦截 HTTPS 443 流量。
+第三类“信号满格但外网不可达”发生在机场、高铁站、酒店和咖啡馆的强制门户（Captive Portal）Wi-Fi。手机接入这类热点后，DHCP 已分配局域网私有 IP，状态栏显示满格 Wi-Fi，但在完成网页认证前，路由器会劫持外网 HTTP 流量并重定向到登录页，同时直接丢弃或用自签名证书拦截 HTTPS 443 流量。
 
-如果移动 App 单纯检查“本地网卡是否连上 Wi-Fi”就开始狂刷业务 API，不仅会触发海量 `SSLHandshakeException` / 证书校验失败告警（干扰正常安全监控与端侧 RUM，见 [EDGE-17](./17-global-rum-synthetic-observability.md)），还可能把劫持返回的 HTML 错误页误当 JSON 解析导致端侧崩溃。遵循 RFC 8952（Captive Portal Architecture）[[10]](https://datatracker.ietf.org/doc/html/rfc8952) 与现代移动 OS 能力：
-- 依赖操作系统级网络验证标志（Android 直接读取 `NetworkCapabilities.NET_CAPABILITY_VALIDATED` 且无 `NET_CAPABILITY_CAPTIVE_PORTAL` [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)；iOS `NWPath` 本身不直接暴露 `isCaptivePortal` 布尔属性，通常结合 `NWPath.status == .satisfied`、RFC 8952 DHCP/RA 门户 API 响应及业务轻量明文探针或 TLS 握手特征联合识别 [[16]](https://developer.apple.com/documentation/network)）；
-- 当检测到处于未验证 Captive Portal 状态时，前端主动暂停后台同步与重连风暴，向用户清晰展示“当前 Wi-Fi 需要网页认证”的轻量横幅而非生硬的“服务器异常”，并引导用户一键跳转认证或切换蜂窝网络。
+如果移动 App 仅凭“本地 Wi-Fi 已关联”就开始高频请求业务 API，会触发大量 `SSLHandshakeException` 与证书校验失败告警，污染安全监控与端侧 RUM（见 [EDGE-17](./17-global-rum-synthetic-observability.md)）。更常见的是，客户端把被劫持返回的 HTML 页面当作 JSON 解析，直接引发崩溃。遵循 RFC 8952（Captive Portal Architecture）[[10]](https://datatracker.ietf.org/doc/html/rfc8952) 与现代移动 OS 能力，端侧应落实两项保护：
+- 依赖操作系统级网络验证标志：Android 直接检查 `NetworkCapabilities.NET_CAPABILITY_VALIDATED` 且不含 `NET_CAPABILITY_CAPTIVE_PORTAL` [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)。iOS 的 `NWPath` 不直接暴露 `isCaptivePortal` 布尔属性，通常结合 `NWPath.status == .satisfied`、RFC 8952 DHCP/RA 门户 API 响应，以及业务轻量明文探针或 TLS 握手特征联合判定 [[16]](https://developer.apple.com/documentation/network)。
+- 检测到未验证的 Captive Portal 状态时，客户端主动暂停后台同步与重试，向用户展示“当前 Wi-Fi 需要网页认证”的提示条而非“服务器异常”，并引导用户跳转认证或切换蜂窝网络。
 
 ---
 
-## 第 3 章 · 弱网大文件断点续传：从几何级重传浪费到 tus / HTTP `Upload-Offset`
+## 第 3 章 · 弱网大文件断点续传：离散重传模型与 tus / HTTP `Upload-Offset`
 
-下载大文件靠 RFC 9110 `Range` 与边缘 Slice 缓存（见 [EDGE-12](./12-streaming-media-edge-delivery.md)），而移动端上传大文件（用户拍摄的 100 MiB 短视频、高清照片组、端侧崩溃日志包、车载传感器回传）面临比下载恶劣数倍的环境：移动蜂窝上行带宽往往只有下行的 1/5 到 1/10，发射功率受限且进电梯、穿隧道随时断流。
+大文件下载可依赖 RFC 9110 `Range` 与边缘 Slice 缓存（见 [EDGE-12](./12-streaming-media-edge-delivery.md)），但移动端上传大文件（如 100 MiB 短视频、高清照片组、端侧崩溃日志包、车载传感器回传）面临的环境更严苛。移动蜂窝上行带宽往往只有下行的 1/5 到 1/10，终端发射功率受限，进电梯或穿隧道随时中断连接。
 
-### 3.1 算例 3：精确离散模型揭示整包上传的指数级流量黑洞
+### 3.1 算例 3：离散分段模型下的整包重传流量放大
 
-许多团队在早期图省事，直接用一个普通 `POST /upload` 表单把 `100 MiB` 文件一股脑往上传，失败就让客户端重头再来。让我们用 `calc/13.py` 的 `model3_resumable_upload_expected_traffic` 从严格概率论算清这笔代价。
+不少团队在早期直接用普通 `POST /upload` 表单整包上传 `100 MiB` 文件，一旦失败就从头重传。下面用 `calc/13.py` 的 `model3_resumable_upload_expected_traffic` 量化这一策略的流量代价。
 
-将 `100 MiB` 文件划分为 $`N = 10`$ 个 `10 MiB` 连续传输段，假设弱网环境下每传输 `10 MiB` 发生一次连接中断的独立概率为 $`p`$（单段顺利传完的概率为 $`q = 1 - p`$；为简化解析上界，建模按断线前耗尽当前 10 MiB 段计，若按段内均匀随机时刻断线则期望重传量会相应折减半段）：
-- **整包无续传（任一段断线即丢弃已传字节从 0 重传）**：单次尝试一次性成功传完 10 段的概率是 $`q^{10}`$；单次尝试在失败或成功前平均消耗的段数为 $`\sum_{k=1}^{10} q^{k-1} = \frac{1 - q^{10}}{p}`$；因成功平均需要 $`1 / q^{10}`$ 次独立尝试，故最终成功上传 `100 MiB` 的精确期望总消耗段数为：
+将 `100 MiB` 文件划分为 $`N = 10`$ 个 `10 MiB` 连续传输段，假设弱网下每传 `10 MiB` 发生一次连接中断的独立概率为 $`p`$，单段顺利传完的概率为 $`q = 1 - p`$。为获得简明解析上界，模型按断线前耗尽当前 10 MiB 段计；若按段内均匀随机时刻断线，期望重传量会相应减少半段。
+- **整包无续传（任一段断线即丢弃已传字节从 0 重传）**：单次尝试连续传完 10 段的概率为 $`q^{10}`$。单次尝试在失败或成功前平均消耗的段数为 $`\sum_{k=1}^{10} q^{k-1} = \frac{1 - q^{10}}{p}`$，成功平均需要 $`1 / q^{10}`$ 次独立尝试，故最终成功上传 `100 MiB` 的期望总消耗段数为：
 
 $$
 E_{\mathrm{whole}} = \frac{1 - q^{N}}{p \cdot q^{N}}
 $$
 
-- **分段断点续传（每传完 `10 MiB` 持久化服务端 `Upload-Offset`，断线后仅重传失败段）**：每段独立服从几何分布，平均只需 $`1 / q`$ 次即可成功，因此精确期望总消耗段数仅为：
+- **分段断点续传（每传完 `10 MiB` 持久化服务端 `Upload-Offset`，断线后仅重传失败段）**：每段独立服从几何分布，平均只需 $`1 / q`$ 次即可成功，期望总消耗段数仅为：
 
 $$
 E_{\mathrm{resumable}} = \frac{N}{q}
 $$
 
-将每 `10 MiB` 断线率 $`p \in \{5\%, 10\%, 20\%, 30\%\}`$ 代入 `calc/13.py`，得到如下触目惊心的对照表：
+将每 `10 MiB` 断线率 $`p \in \{5\%, 10\%, 20\%, 30\%\}`$ 代入 `calc/13.py`，得到如下对照数据：
 
 | 每 10 MiB 断线率 $`p`$ | 整包单次成功率 $`q^{10}`$ | 整包重传期望流量（MiB） | 整包放大倍率 | 断点续传期望流量（MiB） | 续传放大倍率 | 断点续传节省流量 |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -153,28 +151,28 @@ $$
 
 ![断线率 30% 时 100 MiB 整包重试耗 1,146.7 MiB，续传仅 142.9 MiB](assets/13-mobile-weak-network-resilience/fig-06.svg)
 
-图 6 的数学结论非常冷酷：当网络质量恶化到每传 10 MiB 有 30% 概率抖动断线（在高铁、地铁或老旧电梯楼道极其常见），整包上传一次性成功的概率暴跌至仅 `2.82%`，用户手机平均要硬烧掉 `1.12 GiB`（`1,146.71 MiB`，`11.47×`） 流量和电量才能把一个 100 MiB 文件传上去——实际体验里，用户早在第 3 次卡在 85% 失败时就已经关掉 App 流失了。改用断点续传后，总流量稳稳压在 `142.86 MiB`（`1.43×`），立省 `87.54%` 带宽，而且如果把续传块粒度进一步细化到 `2–4 MiB`，单块断线率更低，期望放大倍率将进一步收敛至 `1.1×` 以内。
+图 6 的计算结果非常明确：当网络质量降至每传 10 MiB 有 30% 概率断线（高铁、地铁或地下车库常见），整包上传一次成功的概率跌到 `2.82%`。手机平均要消耗 `1.12 GiB`（`1,146.71 MiB`，`11.47×`）流量才能完成 100 MiB 上传；在实际交互中，用户往往在第 3 次卡在 85% 失败时就放弃关闭了 App。改用断点续传后，总流量控制在 `142.86 MiB`（`1.43×`），节省 `87.54%` 带宽。若进一步把续传块粒度细化到 `2–4 MiB`，单块断线率更低，期望放大倍率可压低到 `1.1×` 以内。
 
 ### 3.2 工业标准协议：tus 1.0.x 与 IETF HTTP 可恢复上传草案
 
-与其各业务线自己发明五花八门且漏洞百出的私有分片接口，边缘上传网关应优先对接成熟事实标准 tus 1.0.0 [[14]](https://tus.io/protocols/resumable-upload) 或跟进标准化中的 IETF `draft-ietf-httpbis-resumable-upload` [[13]](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload)。两者在“服务端持久化偏移 + `HEAD` 查询 `Upload-Offset` + `PATCH` 续传”理念上高度一致，但在协议细节上存在明显区别：tus 1.0.0 以 `Tus-Resumable: 1.0.0` 版本头、`POST` 创建会话、`application/offset+octet-stream` 续传并由 `409 Conflict` 标示偏移冲突；而 IETF HTTPBIS 草案取消了 `Tus-Resumable`，改用 `Upload-Complete` 布尔头、`104 Upload Resumption Supported` 信息响应与 `application/partial-upload` 媒体类型。以下以现网生态最成熟的 tus 1.0.0 四步闭环为例拆解：
+与其在各业务线重复设计不兼容的私有分片接口，边缘上传网关应优先对接事实标准 tus 1.0.0 [[14]](https://tus.io/protocols/resumable-upload) 或跟进 IETF `draft-ietf-httpbis-resumable-upload` [[13]](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload)。两者都遵循“服务端持久化偏移 + `HEAD` 查询 `Upload-Offset` + `PATCH` 续传”的思路，协议细节上有所差异：tus 1.0.0 使用 `Tus-Resumable: 1.0.0` 版本头、`POST` 创建会话、`application/offset+octet-stream` 续传并用 `409 Conflict` 标示偏移冲突；IETF HTTPBIS 草案则取消了 `Tus-Resumable`，改用 `Upload-Complete` 布尔头、`104 Upload Resumption Supported` 信息响应与 `application/partial-upload` 媒体类型。下面以现网生态最成熟的 tus 1.0.0 四步流程为例拆解：
 
-1. **创建可恢复会话（`POST`）**：客户端先携带 `Upload-Length: 104857600`、`Tus-Resumable: 1.0.0` 及可选元数据向上传入口发起 `POST`，服务端分配唯一不可猜测的上传资源 URI（如 `Location: /uploads/24e533e02ec3...`）并返回 `201 Created`；
-2. **分块流式追加（`PATCH`）**：客户端按弱网自适应块大小（典型 `1–4 MiB`）向该 URI 发送 `PATCH`，请求头携带 `Upload-Offset: <当前偏移>`、`Content-Type: application/offset+octet-stream` 与 `Tus-Resumable: 1.0.0`（可选 `Upload-Checksum` 校验单块完整性；按 tus checksum 扩展规范 `sha1` 为必选算法，`sha256` 需先经 `OPTIONS` 响应头 `Tus-Checksum-Algorithm` 确认服务端支持）。服务端落盘后返回 `204 No Content` 与更新后的 `Upload-Offset`；
-3. **断线无歧义恢复（`HEAD`）**：一旦地铁进隧道断流、甚至 App 被系统杀后台重启，客户端绝不盲猜自己传到了哪，而是先向持久化在本地 SQLite 的上传 URI 发出轻量 `HEAD` 请求；服务端返回真实已落盘的 `Upload-Offset: 73400320`（并附 `Cache-Control: no-store` 防止任何中间代理缓存旧偏移）；客户端直接 `seek(73400320)` 从断点无缝续传；
-4. **乐观锁防乱序覆盖（`409 Conflict`）**：若因切网重试导致客户端携带了过期的 `Upload-Offset`，服务端严格比对偏移并返回 `409 Conflict`，迫使客户端重新 `HEAD` 同步真实位点，彻底杜绝字节错位或数据静默覆盖。
+1. **创建可恢复会话（`POST`）**：客户端携带 `Upload-Length: 104857600`、`Tus-Resumable: 1.0.0` 及可选元数据向上传入口发起 `POST`。服务端分配唯一不可猜测的上传资源 URI（如 `Location: /uploads/24e533e02ec3...`）并返回 `201 Created`。
+2. **分块流式追加（`PATCH`）**：客户端按弱网自适应块大小（典型 `1–4 MiB`）向该 URI 发送 `PATCH`，请求头携带 `Upload-Offset: <当前偏移>`、`Content-Type: application/offset+octet-stream` 与 `Tus-Resumable: 1.0.0`。单块完整性可由 `Upload-Checksum` 校验；按 tus checksum 扩展规范，`sha1` 为必选算法，`sha256` 需先经 `OPTIONS` 响应头 `Tus-Checksum-Algorithm` 确认服务端支持。服务端落盘后返回 `204 No Content` 与更新后的 `Upload-Offset`。
+3. **断线无歧义恢复（`HEAD`）**：地铁进隧道断流或 App 被系统杀后台重启后，客户端不猜测已传进度，而是向持久化在本地 SQLite 的上传 URI 发起轻量 `HEAD` 请求。服务端返回已落盘的 `Upload-Offset: 73400320`，并附带 `Cache-Control: no-store` 防止中间代理缓存旧偏移。客户端直接 `seek(73400320)` 从断点续传。
+4. **乐观锁防乱序覆盖（`409 Conflict`）**：若切网重试导致客户端携带过期的 `Upload-Offset`，服务端严格比对偏移并返回 `409 Conflict`。客户端据此重新发起 `HEAD` 同步真实位点，避免字节错位或数据静默覆盖。
 
 ---
 
-## 第 4 章 · 弱网上行 Bufferbloat 治理与窄带载荷极致瘦身
+## 第 4 章 · 弱网上行 Bufferbloat 治理与窄带载荷压缩
 
-即便解决了切网黑洞、双栈黑洞和大文件续传，移动弱网下还有两类经常让服务端 SRE 百思不得其解的延迟杀手：同一台手机自己造出的上行缓冲膨胀（Bufferbloat），以及在 500 kbps 窄带上裸传几百 KB 冗余 JSON。
+解决了切网断流、双栈黑洞与大文件续传之后，移动弱网下还有两类容易被服务端监控遗漏的延迟来源：同一台手机后台自造的上行缓冲膨胀（Bufferbloat），以及在 500 kbps 窄带上明文传输几百 KB 冗余 JSON。
 
-### 4.1 算例 4：512 KiB 深 FIFO 缓冲膨胀如何把前台支付拖垮至 4 秒
+### 4.1 算例 4：512 KiB 深 FIFO 队列对前台交易延迟的影响
 
-Bufferbloat（缓冲膨胀 [[12]](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)）指家用 Wi-Fi 路由器、光猫或蜂窝基站为了追求跑分吞吐，在出口队列配置了极其深厚的无管理 FIFO 缓冲区（常见 `512 KiB` 至 `2 MiB`）。只要没有大流量上传，这些深缓冲区平时空着、看起来风平浪静；可一旦手机上某个后台线程开始上传高清图片、崩溃 Dump 或全量行为埋点，TCP 拥塞控制（如 Cubic）就会把上行链路与路由器 FIFO 队列彻底塞满，直到队列溢出丢包才降速。
+Bufferbloat（缓冲膨胀 [[12]](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)）指家用 Wi-Fi 路由器、光猫或蜂窝基站为了拉高吞吐跑分，在出口队列配置了很深的无管理 FIFO 缓冲区（常见 `512 KiB` 至 `2 MiB`）。平时没有大流量上传时队列为空，延迟表现正常；一旦手机后台线程开始上传高清图片、崩溃 Dump 或全量行为埋点，TCP 拥塞控制（如 Cubic）会把上行链路与路由器 FIFO 队列填满，直到队列溢出丢包才降速。
 
-排在这堆大上传包后面的，恰恰是用户此刻在前台点击的“下单支付”或“发送消息”小包。用 `calc/13.py` 的 `model4_bufferbloat_vs_fq_codel` 计算当 `512 KiB`（`4,194,304 bits`）深 FIFO 队列被后台上传塞满时，对比部署了 RFC 8290 FQ-CoDel 的排队延迟落差（严格遵循 RFC 8290 §5.2.2：FQ-CoDel 默认 `target = 5.0 ms`，但在低速链路上应不低于单个 `1,500 B` MTU 的串行化耗时——即 `1 Mbps` 取 `12.0 ms`、`2 Mbps` 取 `6.0 ms`、`>= 5 Mbps` 保持 `5.0 ms`）[[11]](https://datatracker.ietf.org/doc/html/rfc8290)：
+排在这些大上传包后面的，正是用户此时在前台点击的“下单支付”或“发送消息”小包。用 `calc/13.py` 的 `model4_bufferbloat_vs_fq_codel` 计算 `512 KiB`（`4,194,304 bits`）深 FIFO 队列被后台上传填满时的排队延迟，并与部署了 RFC 8290 FQ-CoDel 的链路对比。遵循 RFC 8290 §5.2.2，FQ-CoDel 默认 `target = 5.0 ms`，在低速链路上不低于单个 `1,500 B` MTU 的串行化耗时，即 `1 Mbps` 取 `12.0 ms`、`2 Mbps` 取 `6.0 ms`、`>= 5 Mbps` 保持 `5.0 ms` [[11]](https://datatracker.ietf.org/doc/html/rfc8290)：
 
 | 弱网上行可用带宽 | 512 KiB 深 FIFO 排队延迟（ms） | RFC 8290 FQ-CoDel 有效目标（ms） | 排队延迟劣化倍数 |
 |---:|---:|---:|---:|
@@ -186,15 +184,15 @@ Bufferbloat（缓冲膨胀 [[12]](https://www.bufferbloat.net/projects/bloat/wik
 
 ![弱网上行满载时 512 KiB FIFO 队列积压达 4,194 ms，FQ-CoDel 稳在 5–12 ms](assets/13-mobile-weak-network-resilience/fig-07.svg)
 
-图 7 给移动客户端架构师敲响了警钟：你无法强迫全世界几亿用户去升级家里老旧光猫的路由器固件打开 FQ-CoDel，但你完全可以管住自己 App 的后台上行行为。只要你的 App 在 `1–2 Mbps` 弱网上行里放任日志/视频上传全速发包，你就在亲手把自家前台核心交易接口的 RTT 拖进 `2.1–4.2 秒` 的泥潭。端侧必须落地的两条硬规矩是：
-- **前后台请求队列严格优先级分离**：前台用户交互 API 永远享有最高调度优先级；一旦有前台活跃交易请求在飞，客户端网络层主动暂停或将后台埋点/图片/预取上传限速（例如压低至当前估算上行带宽的 `30%` 以下或推迟到 Wi-Fi 空闲态）；
-- **服务端与端侧协同启用延迟感知拥塞控制**：在边缘与端侧 QUIC 栈优先采用 BBR 等基于带宽和最小 RTT 探测而非“塞满缓冲直到丢包”的拥塞控制算法（见 [EDGE-04](./04-edge-tls-quic-http3.md)），从发送端抑制把中转 FIFO 队列打满的冲动。
+图 7 说明了端侧管控的必要性：业务团队无法推动全球用户升级家用光猫固件去开启 FQ-CoDel，但可以约束 App 自身的后台上行行为。在 `1–2 Mbps` 弱网上行里放任日志或视频全速上传，等同于把自家前台核心交易接口的 RTT 拉高到 `2.1–4.2 秒`。端侧必须落实两条硬约束：
+- **前后台请求队列严格优先级分离**：前台用户交互 API 始终享有最高调度优先级。一旦有前台活跃交易请求在飞，客户端网络层主动暂停后台埋点、图片和预取上传，或将其限速到当前估算上行带宽的 `30%` 以下，并优先推迟到 Wi-Fi 空闲时段执行。
+- **服务端与端侧协同启用延迟感知拥塞控制**：在边缘与端侧 QUIC 栈优先采用 BBR 等基于带宽和最小 RTT 探测的拥塞控制算法（见 [EDGE-04](./04-edge-tls-quic-http3.md)），从发送端避免把中转 FIFO 队列塞满。
 
-### 4.2 算例 5：500 kbps 地铁弱网下，载荷瘦身与 Brotli 压缩带来 5 倍端到端提速
+### 4.2 算例 5：500 kbps 弱网下的载荷裁剪与 Brotli 压缩收益
 
-在高速宽带下，延迟的矛盾主要集中在握手 RTT；但当用户跌入 `500 kbps`（`0.5 Mbps`）且 `RTT = 200 ms` 的地铁车厢或偏远乡村基站，带宽传输本身立刻取代 RTT 成为绝对瓶颈。此时前端工程师往首页聚合接口里顺手多塞了 50 个未用字段、长 URL 埋点参数和冗余嵌套 JSON，就会带来毁灭性的白屏体验。
+在高速宽带下，延迟矛盾主要集中在握手 RTT。但用户进入 `500 kbps`（`0.5 Mbps`）且 `RTT = 200 ms` 的地铁车厢或偏远乡村基站后，带宽传输本身会取代 RTT 成为首要瓶颈。此时首页聚合接口里如果携带 50 个未用字段、长 URL 埋点参数和冗余嵌套 JSON，会直接拉长首屏白屏时间。
 
-用 `calc/13.py` 的 `model5_weak_network_payload_compression` 核算在 `500 kbps` 带宽、`200 ms` RTT（此处以已缓存 DNS 下的 1-RTT 建连 + 1-RTT HTTP 请求响应 = `2-RTT / 400 ms` 计，与算例 1 完整冷启 TCP+TLS1.3+HTTP 3-RTT 口径区分）下，下载一份 `200.0 KB`（`200,000 B`）原始首页 JSON 的四种演进方案：
+用 `calc/13.py` 的 `model5_weak_network_payload_compression` 核算在 `500 kbps` 带宽、`200 ms` RTT 下下载 `200.0 KB`（`200,000 B`）原始首页 JSON 的四种方案。此处按已缓存 DNS 下的 1-RTT 建连加 1-RTT HTTP 请求响应共 `2-RTT / 400 ms` 计，以区别于算例 1 的冷启动 3-RTT 口径：
 
 | 载荷传输与压缩方案 | 线上传输体积（KB） | 纯网络传输耗时（ms） | 含 2-RTT 握手总耗时（ms） | 相对未压缩提速 |
 |---|---:|---:|---:|---:|
@@ -205,7 +203,7 @@ Bufferbloat（缓冲膨胀 [[12]](https://www.bufferbloat.net/projects/bloat/wik
 
 ![500 kbps 弱网下载 200 KB JSON，裁剪与压缩把总耗时从 3.6 s 压至 0.72 s](assets/13-mobile-weak-network-resilience/fig-08.svg)
 
-图 8 说明了弱网性能优化的杠杆顺序：在 `500 kbps` 窄带上，辛辛苦苦把 TLS 省掉 1 个 RTT 只快了 `200 ms`，而开启边缘动态 Brotli（RFC 7932 [[15]](https://datatracker.ietf.org/doc/html/rfc7932)，动态接口推荐压缩等级 4–5 兼顾边缘 CPU 与压缩率，静态资源构建期预压等级 11） 并配合端侧按需字段裁剪与紧凑二进制序列化（Protobuf），能把传输耗时从 `3,200 ms` 砍到 `320 ms`，端到端总耗时从 `3.60 s` 直降至 `0.72 s`（`5.0×` 提速）。对于移动端图片与列表缩略图，还应在检测到蜂窝弱网时自动降级分辨率与切换 WebP/AVIF 编码，绝不把桌面端 4K 原图硬塞给地铁里的手机。
+图 8 展示了弱网优化的杠杆排序：在 `500 kbps` 窄带上，省去 1 个 TLS RTT 只快 `200 ms`，而开启边缘动态 Brotli（RFC 7932 [[15]](https://datatracker.ietf.org/doc/html/rfc7932)）并配合字段裁剪和紧凑二进制序列化（Protobuf），能把传输耗时从 `3,200 ms` 压至 `320 ms`，端到端总耗时从 `3.60 s` 降至 `0.72 s`（`5.0×` 提速）。动态接口建议采用 Brotli 压缩等级 4–5 以兼顾边缘 CPU 与压缩率，静态资源在构建期预压至等级 11。针对移动端图片与列表缩略图，检测到蜂窝弱网时还应自动降级分辨率并切换 WebP/AVIF 编码，避免向手机下发桌面端 4K 原图。
 
 ---
 
@@ -213,7 +211,7 @@ Bufferbloat（缓冲膨胀 [[12]](https://www.bufferbloat.net/projects/bloat/wik
 
 ### 5.1 实现 1：遵循 RFC 8305 的纯标准库 Python `asyncio` Happy Eyeballs v2 竞速建连器
 
-下面的纯标准库 Python 实现（要求 Python `>= 3.11`，因使用 `asyncio.timeout`）完整落地了 RFC 8305 的核心逻辑：① 并发查询 `AAAA` 与 `A` 记录——若 `A` 先返则多等 `50 ms` `Resolution Delay` 给 `AAAA` 机会，若 `AAAA` 先返也给予 `50 ms` 等待 `A`（若 `AAAA` 为空则等 `A` 完结），绝不误杀 IPv4 备选并正确 `await` 被取消的 DNS 任务；② 按 IPv6 / IPv4 交替排布候选地址；③ 按 `250 ms` 错峰拉起后续连接，且当前一候选立刻失败（如 `ECONNREFUSED`）时无需干等 `250 ms` 立即拉起下一个；④ 一旦任意一条连接胜出立即通过 `asyncio.wait(..., FIRST_COMPLETED)` 立刻返回并取消剩余所有在途黑洞任务，不死等挂起的 IPv6 任务也不泄漏 FD。注：若上层建立 TLS 连接（如 443 端口），向 `asyncio.open_connection(host=ip, ..., ssl=ssl_ctx, server_hostname=host)` 传原始 IP 时必须显式传入原始域名 `server_hostname=host` 以发送正确 SNI 并校验服务器证书。
+下面的纯标准库 Python 实现要求 Python `>= 3.11`（使用 `asyncio.timeout`），落地了 RFC 8305 的四项核心逻辑：第一，并发查询 `AAAA` 与 `A` 记录。若 `A` 先返回，多等 `50 ms` 的 `Resolution Delay` 给 `AAAA` 机会；若 `AAAA` 先返回，也留 `50 ms` 等待 `A`（若 `AAAA` 为空则等 `A` 完成），避免丢弃 IPv4 备选并正确 `await` 已取消的 DNS 任务。第二，按 IPv6 与 IPv4 交替排布候选地址。第三，每隔 `250 ms` 错峰发起下一个候选连接；当前一候选立即失败（如 `ECONNREFUSED`）时不等满 `250 ms`，直接拉起下一个。第四，任意一条连接胜出后立即经 `asyncio.wait(..., FIRST_COMPLETED)` 返回，并取消其余挂起任务，避免等待黑洞任务或泄漏文件描述符。若用于 443 端口 TLS 建连，向 `asyncio.open_connection(host=ip, ..., ssl=ssl_ctx, server_hostname=host)` 传 IP 时须显式传入原始域名 `server_hostname=host`，以正确发送 SNI 并校验服务器证书。
 
 ```python
 #!/usr/bin/env python3
@@ -354,7 +352,7 @@ if __name__ == "__main__":
 
 ### 5.2 实现 2：遵循 tus 1.0.0 协议的纯标准库 Python 断点续传状态机客户端
 
-以下脚本完整实现了 tus 1.0.0 客户端的稳态容错闭环：① `POST` 创建上传会话（生产移动端落盘至本地 SQLite 跨进程保活）；② 分块 `PATCH` 携带 `Upload-Offset`、`Tus-Resumable: 1.0.0` 与单块校验头（默认使用 tus checksum 必选的 `sha1`，若经 `OPTIONS` 确认支持 `sha256` 可切换）；③ 统一按 `consecutive_failures` 计数并执行真实指数退避（杜绝重置计数导致的死循环），`HEAD` 查询偏移同样置于 `try/except` 保护之下；④ 清晰区分可恢复状态（网络断线、`409 Conflict`、`460 Checksum Mismatch`、`429`/`5xx`）与不可恢复终止状态（`404`/`410` 会话过期、`412` 版本不兼容）。
+以下脚本实现了 tus 1.0.0 客户端的容错状态机：先由 `POST` 创建上传会话（生产移动端应落盘至本地 SQLite 以跨进程保活），再以分块 `PATCH` 携带 `Upload-Offset`、`Tus-Resumable: 1.0.0` 与单块校验头追加数据。默认校验算法取 tus checksum 扩展必选的 `sha1`，经 `OPTIONS` 确认服务端支持后可切换为 `sha256`。脚本统一按 `consecutive_failures` 累计失败次数并执行指数退避，防止因计数被重置陷入死循环，同时将 `HEAD` 偏移查询也包在 `try/except` 中保护。错误处理严格区分可恢复状态（网络断线、`409 Conflict`、`460 Checksum Mismatch`、`429`/`5xx`）与不可恢复状态（`404`/`410` 会话过期、`412` 版本不兼容）。
 
 ```python
 #!/usr/bin/env python3
@@ -471,14 +469,14 @@ if __name__ == "__main__":
     print("UPLOAD COMPLETE:", res_url)
 ```
 
-### 5.3 【示意】算例推演：早高峰通勤切网、后台日志 Bufferbloat 与整包上传的三重连环拖死
+### 5.3 【示意】算例推演：通勤切网、后台上行排队与整包重传叠加导致的下单超时
 
-把本章算例 1、3、4、5 串成一个在内容社交与电商 App 中真实高发的复合弱网排障推演（本节为基于前文模型构造的示意算例，不指向特定真实机构）：
+下面将本章算例 1、3、4、5 串成一个在内容社交与电商 App 中高发的复合弱网排障场景（本节为基于前文模型构造的示意算例，不指向特定真实机构）：
 
-- **08:15（走出写字楼电梯，15 秒 Wi-Fi 黑洞）**：用户刷完短视频准备下单，走出大门时手机仍挂着一格衰减 Wi-Fi。该版本 App 尚未开启 Cronet QUIC 连接迁移，也没有在 `NWPathMonitor`/`NetworkCallback` 切网回调里主动废除旧 TCP 连接池。点击“去支付”后，请求落在已静默失联的旧 HTTP/2 socket 上，按算例 1 硬生生卡在 `1+2+4+8 = 15 s` 的 TCP RTO 死等里。
-- **08:16（切入拥挤 4G，后台日志打爆上行引发 Bufferbloat）**：15 秒后手机切回 4G，恰好 App 的诊断 SDK 检测到“刚恢复联网”，瞬间拉起一条 `100 MiB` 无续传日志与用户草稿视频整包上传，把当前仅 `1.5 Mbps` 的地铁口弱网上行与基站深 FIFO 队列彻底塞满。按算例 4，深 FIFO 队列把同机前台再次点击的支付 API 排队延迟拖到 `2.5 s+`；同时每次经过信号盲区断流，`100 MiB` 整包上传都从 0 重传（按算例 3 放大数倍），进一步持续占据上行管道。
-- **08:17（臃肿首页 JSON 雪上加霜）**：支付超时返回首页，客户端重刷一份 `200 KB` 未裁剪的首页聚合 JSON（且误漏 `Accept-Encoding: br`），在剩余不足 `500 kbps` 的有效带宽下又白白转了 `3.6 s` 圈（算例 5），用户彻底退出 App，而服务端监控面板上 2xx 成功率依然显示 `99.98%`。
-- **端网协同根治**：团队分四步闭环修复——① 接入 Cronet / `URLSession` HTTP/3 并联合边缘 L4 开启 QUIC CID 一致性路由，同时在 TCP 回落分支绑定 OS 路径回调主动废旧池（切网恢复从 `15.15 s` 降至 `0.24–1.15 s`）；② 端侧网络调度器将诊断日志与后台上传硬锁定为最低优先级，前台有交易请求在飞时自动让路限速；③ 大于 `5 MiB` 的所有端侧上传强制迁移至 tus `2 MiB` 断点续传；④ 首页聚合接口裁剪 60% 冗余字段并全量开启边缘 Brotli 压缩，地铁弱网首屏 P95 骤降 70% 以上。
+- **08:15（走出写字楼电梯，触发 15 秒 Wi-Fi 假在线断流）**：用户刷完短视频准备下单，走出大门时手机仍挂着一格衰减 Wi-Fi。该版本 App 既未开启 Cronet QUIC 连接迁移，也没有在 `NWPathMonitor`/`NetworkCallback` 切网回调中关闭旧 TCP 连接池。点击“去支付”后，请求落在已静默失联的旧 HTTP/2 socket 上，按算例 1 卡在 `1+2+4+8 = 15 s` 的 TCP RTO 退避等待中。
+- **08:16（切入拥挤 4G，后台整包上传塞满上行引发 Bufferbloat）**：15 秒后手机切回 4G，App 的诊断 SDK 检测到网络恢复，立即拉起一条 `100 MiB` 无续传日志与草稿视频整包上传。该上传将地铁口仅 `1.5 Mbps` 的弱网上行与基站深 FIFO 队列填满。按算例 4，深 FIFO 队列把同机前台再次点击的支付 API 排队延迟拉长至 `2.5 s+`。用户经过信号盲区断流时，`100 MiB` 整包上传又从 0 重传（按算例 3 放大数倍），持续占用上行管道。
+- **08:17（未压缩首页 JSON 叠加延迟）**：支付超时返回首页后，客户端重刷一份 `200 KB` 未裁剪的首页聚合 JSON，且请求漏带 `Accept-Encoding: br`。在剩余不足 `500 kbps` 的有效带宽下，加载又消耗了 `3.6 s`（算例 5），用户最终退出 App，而服务端监控面板的 2xx 成功率仍显示 `99.98%`。
+- **端网协同修复**：团队分四步完成治理。首先，接入 Cronet / `URLSession` HTTP/3 并配合边缘 L4 开启 QUIC CID 一致性路由，同时在 TCP 回落分支绑定 OS 路径回调主动清理旧池，将切网恢复从 `15.15 s` 降至 `0.24–1.15 s`。其次，端侧网络调度器将诊断日志与后台上传设为最低优先级，前台有交易请求在飞时自动限速让路。再次，大于 `5 MiB` 的端侧上传统一迁移至 tus `2 MiB` 断点续传。最后，首页聚合接口裁剪 60% 冗余字段并开启边缘 Brotli 压缩，地铁弱网首屏 P95 下降超过 70%。
 
 ![移动端弱网与网络切换韧性上线前六项架构门禁](assets/13-mobile-weak-network-resilience/fig-09.svg)
 
@@ -525,13 +523,11 @@ if __name__ == "__main__":
   ```bash
   curl -sS -H "Accept-Encoding: br, gzip" -D - -o /dev/null -w "size_download=%{size_download}B total=%{time_total}s\n" https://api.example.com/v1/home | grep -iE '^(HTTP/|content-encoding:|vary:|size_download=)'
   ```
-- [ ] **#12 在端侧 RUM 埋点按网络切换、IP 族、协议与错误阶段分维度监控长尾**：确认客户端埋点独立上报 `dns_ms`、`tcp_or_quic_connect_ms`、`tls_ms`、`ttfb_ms`、`protocol(h2/h3)`、`ip_family(v4/v6)` 及 `handover_occurred` 标记，使值班人员一眼区分“边缘慢”还是“端侧切网黑洞/IPv6 黑洞”。
+- [ ] **#12 在端侧 RUM 埋点按网络切换、IP 族、协议与错误阶段分维度监控长尾**：确认客户端埋点独立上报 `dns_ms`、`tcp_or_quic_connect_ms`、`tls_ms`、`ttfb_ms`、`protocol(h2/h3)`、`ip_family(v4/v6)` 及 `handover_occurred` 标记，使值班人员可直接区分“边缘慢”与“端侧切网断流或 IPv6 静默丢包”。
 
----
+移动端弱网与网络切换治理的前提，是承认最后一公里连接随时可能中断，并把容错前移到端侧传输栈与边缘接入层的协同设计中。工程落点可以归结为四条：用 OS 路径回调与 QUIC 连接迁移把切网恢复压至 `0.24–1.15 s`；用 Happy Eyeballs、DPLPMTUD `1,200 B` 基底和 Captive Portal 识别绕开静默建连故障；用 tus / HTTP `Upload-Offset` 续传把弱网大文件流量放大控制在 `1.43×`；用前后台上行隔离与 Brotli 载荷裁剪压平弱网排队与传输延迟。
 
-## 本章小结
-
-移动端弱网与网络切换治理的核心认知转变，是承认“最后一公里天生不可靠”，并把容错逻辑前移到端侧传输栈与边缘接入层的协同设计里。全章五个精确模型勾勒出完整的最后一公里韧性拼图：面对 Wi-Fi 切 5G 的假在线黑洞，99% 的卡顿来自被动等待 TCP 指数退避 RTO，接入 OS 路径回调主动废旧池能把恢复从 `15.15 s` 压至 `1.15 s`，而配合边缘 CID 路由落地 RFC 9000 QUIC 连接迁移更可压缩至 `240 ms`（`63.12×` 提速）；面对双栈与中间盒静默黑洞，RFC 8305 Happy Eyeballs v2（及整合 `HTTPS`/`SVCB` 记录的 v3）以 `250 ms` 错峰竞速把 IPv6 黑洞建连压降 `11–24×`，RFC 8899 `1,200 B` 基底与 RFC 8952 门户识别堵死了 MTU 丢包与假在线证书误报；面对弱网大文件上传，精确马尔可夫模型证明 `30%` 段断线率下整包重试会烧掉 `11.47×`（`1,146.7 MiB`）流量，而 tus / HTTP `Upload-Offset` 断点续传稳守 `1.43×` 立省 `87.5%`；面对窄带延迟，隔离后台上传杜绝 `512 KiB` FIFO 带来的 `2–4 s` Bufferbloat 并以 Brotli + 字段裁剪把 `500 kbps` 首屏耗时压缩 `5×`。解决了单次请求的弱网连通性之后，下一章 [EDGE-14](./14-client-retry-backoff-degradation.md) 将聚焦更大规模的群体失效风险：当百万台在线手机同时遭遇边缘抖动时，如何靠全抖动退避、客户端重试预算与首屏静态兜底开关阻止客户端把一次小抖动放大成彻底击穿源站的重试风暴。
+解决了单台设备的弱网连通性后，下一篇 [EDGE-14](./14-client-retry-backoff-degradation.md) 转向群体失效场景：当百万台在线设备同时遭遇边缘抖动时，如何借助全抖动退避、客户端重试预算与首屏静态兜底开关阻止局部波动演变为压垮源站的重试风暴。
 
 ---
 
