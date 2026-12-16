@@ -1,26 +1,24 @@
 # EDGE-21｜索引｜边缘与端侧排障 Runbook 总表与公开事故案例库
 
-> **一句话**：本篇将《SRE-Edge》20 篇正文收束为两座可现场检索的实战索引库——涵盖五大阶段、240 项正文检查（叠加 `EDGE-21` 与 `EDGE-22` 各 12 项治理与算术清单，全书精确 264 项）的 Runbook 总表，以及严格按五类信息源标签归档的案例全库（26 篇次公开一手案例 + 21 组配套 `calc/NN.py` 机制示意推演），并剖析三条跨越接入、缓存、端侧与可观测的端到端边缘故障链。
+> 本篇将《SRE-Edge》20 篇正文收束为两座可现场检索的索引库：涵盖五大阶段、240 项正文检查的 Runbook 总表，以及按五类信息源标签归档的案例库（26 篇次公开一手案例与 21 组配套 `calc/NN.py` 示意推演）。叠加 `EDGE-21` 与 `EDGE-22` 各 12 项治理与算术清单，全书共 264 项检查。
 >
-> 🎯 **这篇文档解决什么问题**：1）在 P0 全球接入/回源雪崩止血、大促与新业务边缘上线评审、月度 95 计费与日志 FinOps 审计、以及季度 Game Day 逃逸演练四类高频现场，30 秒内按图索骥反查到 240 项正文 Runbook 中最该优先执行的条目；2）提供单条本地 Python 对账命令，随时核验全书 23 篇 Markdown、200 张 SVG、264 项 Runbook 与 434 条正文一手引用的零偏差一致性；3）将全书 26 篇次公开一手事故/厂商公告/审计报告与 21 组机制推演按六大根因分类归档，并串联三条跨阶段故障链与截断闸门；4）给出 12 项组织级治理 Runbook，把静态清单落成 CI 机械门禁与季度实弹演练闭环。
->
-> 使用方式：第 1 章核对全书统计口径与本地复算脚本；第 2 章按四类现场反查优先篇目；第 3 章按五阶段查阅 240 项正文 Runbook 全表；第 4 章检索 26 篇次公开一手案例与 21 组机制示意推演；第 5 章剖析三条跨篇级联故障链；第 6 章执行本篇 12 项 Runbook 治理清单；第 7 章查 12 本 SRE 兄弟书延伸导航与 20 条精选一手文献。文中公开资料核对于 2026 年 12 月。
+> 后文同时提供仓库复算脚本、四类现场 30 秒反查表，以及三条端到端边缘故障链与截断闸门。文中公开资料核对于 2026 年 12 月。
 
-## 导读 · 先给结论
+## 核心结论
 
-- 全书 22 篇（加总览 23 篇）精确收束为 264 项 Runbook 与 200 张矢量配图：20 篇正文（`EDGE-01..20`）合计 `759,564` 字符、180 张配图、240 项正文 Runbook（五阶段各 48 项）与 434 条实测 HTTP 200 参考文献；叠加总览 `EDGE-00`（2 图）与两篇索引卷 `EDGE-21` / `EDGE-22`（各 9 图、各 12 项 Runbook），全书总计 264 项检查与 200 张 SVG。
-- 严格执行五类案例信息源标签，零虚构组织与数字：全书正文共收录 26 篇次公开一手案例（20 篇次【公开事故】、5 篇次【公开事件·审计报告】、1 篇次【厂商公告】）与 21 组配套 `calc/NN.py` 的无具名【示意】推演；所有公开事故均直接链接运营方一手复盘或权威调查，原文未披露数字绝不脑补。
-- 真正摧毁全球边缘体验的往往源于跨层非线性级联放大：单商 BGP/配置失误（Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2020-07-17 / 2022-06-21 [[2]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/) [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/)、Meta 2021-10-04 [[5]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)）叠加高 TTL、QUIC 降级失配 [[13]](https://datatracker.ietf.org/doc/html/rfc9000) 与冷缓存 50 倍回源海啸，或缓存键膨胀 [[11]](https://datatracker.ietf.org/doc/html/rfc9111) 叠加无抖动端侧重试与全局均值监控假绿，才把局部波动推向全网瘫痪。
-- 清单必须落成机械门禁与季度实弹演练：遵循 Google SRE 可靠性测试与过载治理原则 [[6]](https://sre.google/sre-book/testing-reliability/) [[7]](https://sre.google/sre-book/addressing-cascading-failures/) [[8]](https://sre.google/sre-book/handling-overload/)、Principles of Chaos Engineering [[9]](https://principlesofchaos.org/)、RFC 5861 陈旧缓存兜底 [[12]](https://datatracker.ietf.org/doc/html/rfc5861) 与 FinOps Framework [[20]](https://www.finops.org/framework/)，通过 `tools/check_book.py`、`tools/arith.py` 与季度 2% 金丝雀 Game Day 让 264 项检查持续运转。
+- **全书 22 篇（加总览 23 篇）共收束 264 项 Runbook 与 200 张矢量配图**：20 篇正文（`EDGE-01..20`）合计 180 张配图、240 项正文 Runbook（五阶段各 48 项）与 434 条实测 HTTP 200 参考文献。加上总览 `EDGE-00`（2 图）与两篇索引卷 `EDGE-21`、`EDGE-22`（各 9 图、各 12 项 Runbook），全书共 264 项检查与 200 张 SVG。
+- **严格执行五类案例信息源标签，零虚构组织与数据**：全书正文共收录 26 篇次公开一手案例（20 篇次【公开事故】、5 篇次【公开事件·审计报告】、1 篇次【厂商公告】）与 21 组配套 `calc/NN.py` 的无具名【示意】推演。所有公开案例均直接链接运营方一手复盘或权威调查，原文未披露数字不作补写。
+- **大范围边缘中断多源于跨层非线性级联放大**：Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2020-07-17 / 2022-06-21 [[2]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/) [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) 与 Meta 2021-10-04 [[5]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 表明，单商 BGP 或配置失误若叠加高 TTL、QUIC 降级失配 [[13]](https://datatracker.ietf.org/doc/html/rfc9000) 与冷缓存 50 倍回源冲击，会将局部故障放大为全局不可用。同理，缓存键膨胀 [[11]](https://datatracker.ietf.org/doc/html/rfc9111) 叠加无抖动端侧重试与全局均值监控漏报，也会让局部波动演变为跨层事故。
+- **检查清单须落地为 CI 机械门禁与季度演练**：遵循 Google SRE 可靠性测试与过载治理原则 [[6]](https://sre.google/sre-book/testing-reliability/) [[7]](https://sre.google/sre-book/addressing-cascading-failures/) [[8]](https://sre.google/sre-book/handling-overload/)、Principles of Chaos Engineering [[9]](https://principlesofchaos.org/)、RFC 5861 陈旧缓存兜底 [[12]](https://datatracker.ietf.org/doc/html/rfc5861) 与 FinOps Framework [[20]](https://www.finops.org/framework/)，借助 `tools/check_book.py`、`tools/arith.py` 与季度 2% 金丝雀 Game Day 让 264 项检查持续执行。
 
 ![全书五大阶段各收 48 项正文 Runbook，加两篇索引卷共 264 项检查](assets/21-edge-runbook-index/fig-01.svg)
 
-图 1 汇总了全书各阶段的 Runbook 与配图规模分布；本篇各章定位如下：
+图 1 汇总了全书各阶段的 Runbook 与配图规模分布，各章定位如下：
 
 | 章节 | 核心产出 | 适用角色 |
 |---|---|---|
-| 第 1 章 · 统计对账 | 五阶段真实规模表 + 仓库实时复算脚本 | 全体读者 |
-| 第 2 章 · 场景反查 | P0 止血、上线评审、成本审计、季度演练四矩阵 | 值班 SRE / 架构师 / FinOps |
+| 第 1 章 · 统计核对 | 五阶段规模表与仓库实时复算脚本 | 全体读者 |
+| 第 2 章 · 场景反查 | P0 止血、上线评审、成本审计、季度演练四类反查表 | 值班 SRE / 架构师 / FinOps |
 | 第 3 章 · 240 项总表 | `EDGE-01..20` 全量 240 项检查项与动作映射 | 边缘与端侧工程团队 |
 | 第 4 章 · 案例全库 | 26 篇次公开一手案例 + 21 组机制示意推演 | 架构评审 / 复盘负责人 |
 | 第 5 章 · 跨篇故障链 | 3 条端到端边缘级联故障链与截断闸门 | 边缘总控 / 灾备负责人 |
@@ -29,11 +27,11 @@
 
 ---
 
-## 第 1 章 · 索引设计原则与全书统计对账
+## 第 1 章 · 索引设计原则与全书统计核对
 
-本索引坚持三条硬原则：第一，所有规模数字均可由仓库内单条本地命令实时复算，绝不手填死数；第二，第 3 章忠实映射全部 240 项正文 Runbook，第 6 章单独以 `- [ ]` 列出本篇 12 项组织级治理清单，避免与正文重复计数；第三，跨篇复用的代表性全球事故按篇次忠实记录并标明原篇锚点。
+本索引遵循三条原则。第一，所有规模数字均可由仓库内单条本地命令实时复算，不手工维护死数。第二，第 3 章完整映射全部 240 项正文 Runbook，第 6 章以 `- [ ]` 单列本篇 12 项组织级治理清单，避免与正文重复计数。第三，跨篇复用的公开事故按篇次如实记录并标注原篇锚点。
 
-### 1.1 全书五阶段与索引卷规模对账
+### 1.1 全书五阶段与索引卷规模核对
 
 | 阶段 | 篇目 | 篇数 | 正文字符数 | 配图 | Runbook | 一手引用 |
 |---|---|---:|---:|---:|---:|---:|
@@ -46,7 +44,7 @@
 | 索引与总览 | `EDGE-00,21,22` | 3 | 实时复算 | 20 | 24 | 40 |
 | 全书合计 | `EDGE-00..22` | 23 | 实时复算 | 200 | 264 | 474 |
 
-单篇正文字符覆盖 `27,582`（`EDGE-05`）至 `47,613`（`EDGE-12`），全部 20 篇正文与两篇索引卷均通过 `tools/check_book.py --all` 零错误零警告验收，且全书 20 份 `calc/01..20.py` 与 `tools/arith.py` 均通过 `--selftest`。
+单篇正文字符覆盖 `27,582`（`EDGE-05`）至 `47,613`（`EDGE-12`），以上字符数为初版基线，修订后的实时规模以下节复算脚本输出为准。全部 20 份 `calc/01..20.py` 与 `tools/arith.py` 均通过 `--selftest`。
 
 ### 1.2 仓库根目录实时复算验证命令
 
@@ -69,7 +67,7 @@ EOF
 
 ---
 
-## 第 2 章 · 四类高频现场 30 秒快速反查矩阵
+## 第 2 章 · 四类高频现场 30 秒快速反查表
 
 ![四类边缘高频现场（P0 止血 / 上线评审 / 成本审计 / 季度演练）反查矩阵](assets/21-edge-runbook-index/fig-02.svg)
 
@@ -78,8 +76,8 @@ EOF
 | 单国/单运营商白屏、全局大盘却全绿 | [EDGE-17](./17-global-rum-synthetic-observability.md)、[EDGE-01](./01-anycast-bgp-edge-ingress.md) | W3C NEL 隔离接收域名、国家×ASN 切片、住宅拨测 | `rum_bias`、`simpson_mask` |
 | 主 CDN 全局 `503` 或 BGP 撤回需整网逃逸 | [EDGE-02](./02-dns-global-traffic-routing.md)、[EDGE-03](./03-multi-cdn-orchestration.md)、[EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 独立权威 DNS `TTL <= 60 s`、备商保温、阶梯切流 | `dns_ttl_drain`、`pop_spill` |
 | 源站回源 QPS 突然暴涨 5–50 倍 | [EDGE-05](./05-multi-tier-cache-origin-shield.md)、[EDGE-06](./06-cache-key-vary-poisoning.md)、[EDGE-07](./07-request-coalescing-thundering-herd.md)、[EDGE-08](./08-global-purge-cache-invalidation.md) | Cache Key 白名单、请求折叠、Origin Shield、抖动刷新 | `origin_amp`、`vary_card`、`herd_collapse` |
-| 移动端弱网高卡顿、接口重试把边缘打穿 | [EDGE-13](./13-mobile-weak-network-resilience.md)、[EDGE-14](./14-client-retry-backoff-degradation.md)、[EDGE-16](./16-offline-first-sync-conflict.md) | 退避抖动与重试预算、端侧熔断、离线同步限速 | `mobile_loss_tput`、`retry_amp`、`sync_queue_drain` |
-| 客户端发版崩溃或老版本长尾协议炸裂 | [EDGE-15](./15-client-release-hotfix-longtail.md)、[EDGE-09](./09-edge-compute-isolate-wasm.md) | 分阶段放量最小样本、30 s 位图熔断、Safe Mode、Protobuf 兼容 | `rollout_sample`、`longtail_compat` |
+| 移动端弱网高卡顿、接口重试把边缘压垮 | [EDGE-13](./13-mobile-weak-network-resilience.md)、[EDGE-14](./14-client-retry-backoff-degradation.md)、[EDGE-16](./16-offline-first-sync-conflict.md) | 退避抖动与重试预算、端侧熔断、离线同步限速 | `mobile_loss_tput`、`retry_amp`、`sync_queue_drain` |
+| 客户端发版崩溃或老版本长尾协议不兼容 | [EDGE-15](./15-client-release-hotfix-longtail.md)、[EDGE-09](./09-edge-compute-isolate-wasm.md) | 分阶段放量最小样本、30 s 位图熔断、Safe Mode、Protobuf 兼容 | `rollout_sample`、`longtail_compat` |
 | 音视频首帧慢、晚高峰卡顿或 DDoS/WAF 误杀 | [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md)、[EDGE-12](./12-streaming-media-edge-delivery.md)、[EDGE-04](./04-edge-tls-quic-http3.md) | XDP 限速、WAF 影子灰度、LL-HLS ABR、QUIC 回退 | `ddos_drop_cap`、`abr_rebuffer`、`handshake_rtt` |
 | CDN 95 计费突发暴涨、日志或回源出口费失控 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md)、[EDGE-19](./19-cdn-95th-billing-egress-finops.md) | 30 h 削顶卸荷、R2/B2 零出口源站、Zstd 分层动态采样 | `billing_95th`、`log_egress_cost` |
 
@@ -110,7 +108,7 @@ EOF
 | [EDGE-02](./02-dns-global-traffic-routing.md) | `#2` | 检查项 2 · 校验预降 TTL 与双活排空水位：迁移前用 `dig @<auth_ns>… |
 | [EDGE-02](./02-dns-global-traffic-routing.md) | `#3` | 检查项 3 · 审计权威 QPS 增幅与速率配额水位：核查托管权威 QPS 与 `REFU… |
 | [EDGE-02](./02-dns-global-traffic-routing.md) | `#4` | 检查项 4 · 拨测 EDNS0 ECS 双栈回显与作用域聚合：执行 `dig @<aut… |
-| [EDGE-02](./02-dns-global-traffic-routing.md) | `#5` | 检查项 5 · 量化 DoH 与无 ECS 公共递归跨区错配：在 RUM 中对费用客户端出… |
+| [EDGE-02](./02-dns-global-traffic-routing.md) | `#5` | 检查项 5 · 量化 DoH 与无 ECS 公共递归跨区错配：在 RUM 中核对客户端出… |
 | [EDGE-02](./02-dns-global-traffic-routing.md) | `#6` | 检查项 6 · 核查 SOA 负缓存参数与公共递归定点刷新：执行 `dig @<auth_… |
 | [EDGE-02](./02-dns-global-traffic-routing.md) | `#7` | 检查项 7 · 核验 RFC 8914 扩展错误码（EDE）快速归因：执行 `dig @8… |
 | [EDGE-02](./02-dns-global-traffic-routing.md) | `#8` | 检查项 8 · 逐级校验 DNSSEC 签名链、通配符 NSEC 与回滚门禁：跑 `del… |
@@ -166,7 +164,7 @@ EOF
 | [EDGE-06](./06-cache-key-vary-poisoning.md) | `#4` | 4. 主动探测未键控代理头投毒面（`X-Forwarded-Host` 等）：仅在预发环境… |
 | [EDGE-06](./06-cache-key-vary-poisoning.md) | `#5` | 5. 检查 Fat GET 与未键控参数反射风险：在预发或已确认入键的隔离参数上分别发送带… |
 | [EDGE-06](./06-cache-key-vary-poisoning.md) | `#6` | 6. 排查错误状态码缓存投毒（CPDoS）配置：检查 CDN 与自建 NGINX 的 `p… |
-| [EDGE-06](./06-cache-key-vary-poisoning.md) | `#7` | 7. 主动验证 Web Cache Deception 路径与扩展名防线：先携带测试费用号… |
+| [EDGE-06](./06-cache-key-vary-poisoning.md) | `#7` | 7. 主动验证 Web Cache Deception 路径与扩展名防线：先携带测试会话… |
 | [EDGE-06](./06-cache-key-vary-poisoning.md) | `#8` | 8. 核查认证响应与 `Set-Cookie` 严防入池规则：在边缘日志中检索所有同时满足… |
 | [EDGE-06](./06-cache-key-vary-poisoning.md) | `#9` | 9. 应急抗 DDoS 缓存规则变更前的三项红线复核：在遭遇流量攻击准备紧急加严边缘缓存规… |
 | [EDGE-06](./06-cache-key-vary-poisoning.md) | `#10` | 10. 检查动静域名 Cookie 作用域隔离：对主站登录或会话接口核对响应中的 `Set… |
@@ -181,7 +179,7 @@ EOF
 | [EDGE-07](./07-request-coalescing-thundering-herd.md) | `#7` | 7. 核查批量对象的周期性锯齿回源脉冲（诊断齐步过期）：在监控面板查看源站 QPS 过去… |
 | [EDGE-07](./07-request-coalescing-thundering-herd.md) | `#8` | 8. 核查 `stale-if-error` 分级清单（防漏配与防误配）：对核心读路径与交… |
 | [EDGE-07](./07-request-coalescing-thundering-herd.md) | `#9` | 9. 演练验证源站 503 时的边缘陈旧续命是否真有效：在预发环境对已缓存热页构造源站强制… |
-| [EDGE-07](./07-request-coalescing-thundering-herd.md) | `#10` | 10. 检查热点 404 缺失路径与 5xx 负缓存护栏：在源站日志按状态码筛选过去 10… |
+| [EDGE-07](./07-request-coalescing-thundering-herd.md) | `#10` | 10. 检查热点 404 缺失路径与 5xx 负缓存约束：在源站日志按状态码筛选过去 10… |
 | [EDGE-07](./07-request-coalescing-thundering-herd.md) | `#11` | 11. 监控源站回源连接池与边缘回源并发上限：检查边缘向源站池配置的并发连接上限与超时参数… |
 | [EDGE-07](./07-request-coalescing-thundering-herd.md) | `#12` | 12. 线上突发回源惊群的 3 分钟止血顺序：1）先检查边缘监控区分「单热点过期惊群」「批… |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#1` | 1. 核查内容更新后「Purge 返回成功但用户仍看旧页」的四大根因：固定单个边缘 IP… |
@@ -192,10 +190,10 @@ EOF
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#6` | 6. 检查对象存储与前端 CI/CD 是否存在误删旧版资产隐患：审查前端构建部署流水线脚本… |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#7` | 7. 核查发布期 404 白屏是否被边缘长负缓存锁死：对刚发布的新资产 URL 探测状态码… |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#8` | 8. 审计 Purge 控制面调用频率与队列堆积：查询过去 24 小时 CDN Purge… |
-| [EDGE-08](./08-global-purge-cache-invalidation.md) | `#9` | 9. 审计 `Purge All` 权限边界与误操作护栏：列举所有持有 CDN API T… |
+| [EDGE-08](./08-global-purge-cache-invalidation.md) | `#9` | 9. 审计 `Purge All` 权限边界与误操作约束：列举所有持有 CDN API T… |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#10` | 10. 验证多商 CDN 环境下跨商 Purge 编排同步率：对同时挂在多家 CDN 上的… |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#11` | 11. 演练合规紧急下架（Hard Purge）的全球端到端 P99 生效时长：在预发隔离… |
-| [EDGE-08](./08-global-purge-cache-invalidation.md) | `#12` | 12. 误发全站 `Purge All` 引发源站回源雪崩时的 3 分钟应急止血：按顺序执… |
+| [EDGE-08](./08-global-purge-cache-invalidation.md) | `#12` | 12. 误发全站 `Purge All` 引发源站回源过载时的 3 分钟应急止血：按顺序执… |
 
 
 ### 3.3 阶段 3：边缘计算与流量治理（EDGE-09..12，共 48 项）
@@ -206,7 +204,7 @@ EOF
 | [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#2` | 2. 本地复现并量化边缘函数内存峰值与流式改造验证：用本地 `workerd` / `wr… |
 | [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#3` | 3. 静态代码扫描排查「未关闭 `fetch()` 响应体」内存与流泄露：在边缘函数代码库… |
 | [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#4` | 4. 审计边缘函数串行 `await` 与出站并发分批瓶颈：检查 `src/` 中是否存在… |
-| [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#5` | 5. 验证递归回环护栏（`X-Edge-Hops`）是否真实生效：向预发边缘端点手工注入超… |
+| [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#5` | 5. 验证递归回环上限（`X-Edge-Hops`）是否真实生效：向预发边缘端点手工注入超… |
 | [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#6` | 6. 扫描 V8 Isolate 模块顶层作用域排查跨请求串号风险：检查所有边缘脚本顶层… |
 | [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#7` | 7. 核查边缘函数冷启动占比与跨区 P99 尾延迟毛刺：对冷门地区 POP 连续发 5 次… |
 | [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#8` | 8. 检查代码包体积与运行时硬配额余量：构建产物后统计未压缩打包体积（如 Cloudfla… |
@@ -216,12 +214,12 @@ EOF
 | [EDGE-09](./09-edge-compute-isolate-wasm.md) | `#12` | 12. 线上突发 1102/OOM 或递归风暴时的 3 分钟应急止血：按顺序执行：1）在边… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#1` | 1. 审计边缘 KV 写入频率与 `429` 同键写冲突：在边缘状态监控按 Key 维度统… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#2` | 2. 排查「刚写入新键异地却读到 `null`」的负缓存陷阱：跨两个不同洲的边缘节点先后执… |
-| [EDGE-10](./10-edge-state-kv-consistency.md) | `#3` | 3. 定位单一 Durable Object / Actor 热点排队雪崩：按对象实例 I… |
+| [EDGE-10](./10-edge-state-kv-consistency.md) | `#3` | 3. 定位单一 Durable Object / Actor 热点排队过载：按对象实例 I… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#4` | 4. 核查 Durable Object 是否存在违背 Input/Output Gate… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#5` | 5. 主动验证区域只读副本的 Read-Your-Writes（RYW）会话一致性：向预发… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#6` | 6. 核对跨洲强一致写路径的物理 RTT 预算：用跨洲拨测对比关键写接口实测 P50/P9… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#7` | 7. 审计边缘 Feature Flag 灰度发布是否存在跨 POP 横跳：在灰度切换后… |
-| [EDGE-10](./10-edge-state-kv-consistency.md) | `#8` | 8. 检查边缘 KV 不可达时的降级兜底演练（防 2025-06-12 类共模雪崩）：在预… |
+| [EDGE-10](./10-edge-state-kv-consistency.md) | `#8` | 8. 检查边缘 KV 不可达时的降级兜底演练（防 2025-06-12 类共模故障）：在预… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#9` | 9. 核查边缘 KV 键大小、值体积与命名空间配额余量：定期审计写入 KV 的最大 Key… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#10` | 10. 检查区域只读副本的复制滞后（Replication Lag）告警阈值：监控各区域边… |
 | [EDGE-10](./10-edge-state-kv-consistency.md) | `#11` | 11. 区分「无状态配置只读存储」与「可写业务状态」的存储选型评审：对每个新接入边缘计算的… |
@@ -268,7 +266,7 @@ EOF
 | [EDGE-13](./13-mobile-weak-network-resilience.md) | `#10` | 核查移动端前后台上行队列隔离，防后台上传自造 Bufferbloat |
 | [EDGE-13](./13-mobile-weak-network-resilience.md) | `#11` | 核验核心移动端 API 已开启 RFC 7932 Brotli 压缩并检查响应体积预算 |
 | [EDGE-13](./13-mobile-weak-network-resilience.md) | `#12` | 在端侧 RUM 埋点按网络切换、IP 族、协议与错误阶段分维度监控长尾 |
-| [EDGE-14](./14-client-retry-backoff-degradation.md) | `#1` | 全局链路审计：绘制全链路重试配置矩阵，清除中间层嵌套重试 |
+| [EDGE-14](./14-client-retry-backoff-degradation.md) | `#1` | 全局链路审计：绘制端到端重试配置表，清除中间层嵌套重试 |
 | [EDGE-14](./14-client-retry-backoff-degradation.md) | `#2` | 核验边缘网关与客户端均已启用比例重试预算（`<= 10%–20%`） |
 | [EDGE-14](./14-client-retry-backoff-degradation.md) | `#3` | 审计所有写接口（`POST` 下单/支付/领券）的 `Idempotency-Key` 端… |
 | [EDGE-14](./14-client-retry-backoff-degradation.md) | `#4` | 验证端侧退避使用真随机源 Full Jitter 且绝不自动重试非瞬态 `4xx` |
@@ -277,7 +275,7 @@ EOF
 | [EDGE-14](./14-client-retry-backoff-degradation.md) | `#7` | 校验移动端熔断器与操作系统切网事件联动 |
 | [EDGE-14](./14-client-retry-backoff-degradation.md) | `#8` | 审计所有 Hedged Requests 配置，严守 P95 触发延迟与 `<= 5%`… |
 | [EDGE-14](./14-client-retry-backoff-degradation.md) | `#9` | 校验边缘只读首屏接口已配置 RFC 5861 `stale-if-error` 且静态预渲… |
-| [EDGE-14](./14-client-retry-backoff-degradation.md) | `#10` | 季度混沌演练：“源站强返 `503` 两分钟后突然放开”，验收零自激雪崩恢复 |
+| [EDGE-14](./14-client-retry-backoff-degradation.md) | `#10` | 季度混沌演练：“源站强返 `503` 两分钟后突然放开”，验收零自激过载恢复 |
 | [EDGE-14](./14-client-retry-backoff-degradation.md) | `#11` | 核验浏览器 Service Worker 离线兜底脚本不缓存错误页/登录页且版本清理干净 |
 | [EDGE-14](./14-client-retry-backoff-degradation.md) | `#12` | 在边缘与端侧 RUM 埋点分离统计“原始请求”与“重试请求”及“本地节流拒绝” |
 | [EDGE-15](./15-client-release-hotfix-longtail.md) | `#1` | 核验 iOS/Android 商店发布管线默认启用分阶段放量，禁止一键 100% 直发 |
@@ -289,7 +287,7 @@ EOF
 | [EDGE-15](./15-client-release-hotfix-longtail.md) | `#7` | 演练响应头位图 Kill Switch，验证 30 秒内精准关闭高危新功能 |
 | [EDGE-15](./15-client-release-hotfix-longtail.md) | `#8` | 混沌演练客户端“通过 Schema 但引发逻辑闪退的坏配置”与启动连续崩溃 Safe Mo… |
 | [EDGE-15](./15-client-release-hotfix-longtail.md) | `#9` | 校验跨端 JS OTA（如 Expo EAS Update）严格绑定 `runtimeVe… |
-| [EDGE-15](./15-client-release-hotfix-longtail.md) | `#10` | 审计 Web SPA 部署脚本，彻底移除静态资源 `--delete` 并配置 `>= 7… |
+| [EDGE-15](./15-client-release-hotfix-longtail.md) | `#10` | 审计 Web SPA 部署脚本，移除静态资源 `--delete` 并配置 `>= 7… |
 | [EDGE-15](./15-client-release-hotfix-longtail.md) | `#11` | #11 核验边缘 `/assets/*` 缺失返回纯净且不被缓存的 `404`（不含 `i… |
 | [EDGE-15](./15-client-release-hotfix-longtail.md) | `#12` | 核查 Service Worker 更新流程未盲目强切旧版活标签页缓存 |
 | [EDGE-16](./16-offline-first-sync-conflict.md) | `#1` | 核验 Web 端已申请 `StorageManager.persist()` 且写前检查… |
@@ -321,43 +319,43 @@ EOF
 | [EDGE-17](./17-global-rum-synthetic-observability.md) | `#9` | 审计全球合成拨测节点清单，强制包含核心市场住宅宽带 Last-Mile 探针与本地递归 D… |
 | [EDGE-17](./17-global-rum-synthetic-observability.md) | `#10` | 核查发布门禁与值班手册，严禁拿 28 天滞后的 Chrome CrUX 当实时告警或灰度拦… |
 | [EDGE-17](./17-global-rum-synthetic-observability.md) | `#11` | 分别压测 JS RUM 端侧零重试熔断与 NEL 独立采集网关对浏览器内核批量重试的限流隔离 |
-| [EDGE-17](./17-global-rum-synthetic-observability.md) | `#12` | 开展季度“假绿盲区”盲测对抗演练（GameDay） |
-| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#1` | 实测演练“中心日志集群彻底断网 15 分钟”，验证主业务反代 P99 延迟与可用性零受影响 |
+| [EDGE-17](./17-global-rum-synthetic-observability.md) | `#12` | 开展季度“监控漏报盲区”盲测对抗演练（GameDay） |
+| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#1` | 实测演练中心日志集群断网 15 分钟，验证主业务代理 P99 延迟与可用性零受影响 |
 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#2` | 验证边缘代理磁盘缓冲独立挂载配额与 `when_full = "drop_newest"`… |
-| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#3` | 实测三档水位自动降级与恢复期排空限速，杜绝二次踩踏 |
+| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#3` | 实测三档水位自动降级与恢复期排空限速，防止二次过载 |
 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#4` | 审计 Prometheus / Loki 全量边缘指标标签基数，清零无界动态标签 |
-| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#5` | 注入 10 万条随机 404 扫描 URL 压测路径模板化护栏 |
+| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#5` | 注入 10 万条随机 404 扫描 URL 压测路径模板化约束 |
 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#6` | 校验多跳 TraceID 确定性哈希采样一致性 |
-| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#7` | 校验分层采样下 `5xx` 100% 召回、单 POP 提档隔离与大雪崩绝对速率封顶 |
+| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#7` | 校验分层采样下 `5xx` 100% 召回、单 POP 提档隔离与大故障速率封顶 |
 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#8` | 校验边缘 Zstd 压缩比、批次大小与 CPU 开销平衡 |
 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#9` | 审计跨洲日志传输路径，确保普通全量合规日志就地写入区域对象存储 |
 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#10` | 核验热索引 7 天 TTL、对象存储 23+335 天 Lifecycle 规则与 Par… |
-| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#11` | 核验采样权重还原与边缘指标口径对费用 |
-| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#12` | 月度可观测 FinOps 成本巡检（守住 3%–5% 红线） |
+| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#11` | 核验采样权重还原与边缘指标口径一致性 |
+| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | `#12` | 月度可观测 FinOps 成本巡检（守住 3%–5% 上限） |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#1` | 核验 95 计费实时 5 分钟超峰计数器与当月自然天数动态联动 |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#2` | 核对所有 CDN 合同的 95 计费口径细节（聚合 vs 拆区、出向 vs 双向 Max） |
-| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#3` | 实测演练“30 小时溢峰自动切备商卸荷”且验证性能门禁优先权 |
+| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#3` | 实测演练 30 小时溢峰自动切备商卸荷并验证性能门禁优先权 |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#4` | 在边缘访问日志中联合 RFC 9211 `Cache-Status` 与 `bytes_s… |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#5` | 验收所有静态大库与高频媒体均已启用 Origin Shield / Tiered Cach… |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#6` | 审计零出口对象存储的 API 请求费（Class A/B Operations）无隐性失控 |
-| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#7` | 审计多 CDN 月度保底承诺进度与边际单价，消灭沉没保底与高价超额 |
-| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#8` | 校验多 CDN 权重切流未引发冷缓存回源暴涨（防切商反噬） |
-| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#9` | 建立按四大洲拆分的“每 TB 边缘总成本”周报，聚焦高单价区 ROI |
+| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#7` | 审计多 CDN 月度保底承诺进度与边际单价，消除沉没保底与超额罚价 |
+| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#8` | 校验多 CDN 权重切流未引发冷缓存回源激增 |
+| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#9` | 建立按四大洲拆分的每 TB 边缘总成本周报，聚焦高单价区 ROI |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#10` | 验证边缘 2-Hit 防冷尾污染准入、显式缓存有效期与缓存盘命中率提升效果 |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#11` | 压测大文件防盗链签名校验（200/403/410 三态）与并发流/速率双封顶 |
-| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#12` | 上线每日异常费用熔断告警（防盗刷、死循环重试与配置误改烧钱） |
+| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | `#12` | 上线每日异常费用熔断告警（防盗刷、死循环重试与配置误改超支） |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#1` | 每月核验全网核心 POP 晚高峰静态稳定水位红线（`<= 60%`） |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#2` | 季度实弹演练单 POP BGP RFC 8326 优雅排空与 MANRS 出口过滤校验 |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#3` | 审计权威 DNS 托管物理隔离性与全链路 CNAME 最小 TTL（`<= 60 s`） |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#4` | 验证多商逃逸 CLI / API 凭据与无控制面依赖的“断网逃生箱” |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#2` | 季度演练单 POP BGP RFC 8326 优雅排空与 MANRS 出口过滤校验 |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#3` | 审计权威 DNS 托管物理隔离性与完整 CNAME 链最小 TTL（`<= 60 s`） |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#4` | 验证多商逃逸 CLI / API 凭据与无控制面依赖的隔离操作链路 |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#5` | 核查备商常年 `5%–10%` 真实保温底流与配置一致性（TLS / WAF / 回源头） |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#6` | 实测 Top-10k 热键清单独立落盘与一键冷缓存预热吞吐 |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#7` | 演练“中心源站 100% 断连”场景下的 `stale-if-error=86400` 兜… |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#7` | 演练中心源站 100% 断连下的 `stale-if-error=86400` 兜底存活 |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#8` | 验证边缘双源自动故障转移（Origin Failover）与静态降级快照新鲜度 |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#9` | 强制验收所有混沌注入实验均已绑定 30 秒自动止损条件（Stop Condition） |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#9` | 强制验收所有混沌注入实验已绑定 30 秒自动止损条件（Stop Condition） |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#10` | 核对单次混沌演练爆炸半径与月度错误预算红线（`<= 5%` 月预算） |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#11` | 演练“故障修复后回切主商”的慢坡重建防二次击穿流程 |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#12` | 每次 Game Day 结束后 48 小时内输出无责复盘与隐藏耦合整改闭环 |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#11` | 演练故障修复后回切主商的慢坡重建防二次过载流程 |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#12` | 每次 Game Day 结束后 48 小时内输出无责复盘与隐患整改追踪 |
 
 
 ---
@@ -370,80 +368,80 @@ EOF
 
 | 篇目 | 阶段 | 标签 | 事件 / 报告名称 | 核心教训与机制要点 |
 |---|---|---|---|---|
-| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | 【公开事故】 | 2022-06-21 Cloudflare 19 座核心机房 BGP 策 | 略重排事故 |
-| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | 【公开事故】 | 2021-10-04 Meta / Facebook 骨干断连引发全球 | DNS BGP 自动撤路由事故 |
-| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | 【公开事故】 | 2020-07-17 Cloudflare 亚特兰大骨干路由策略误吸全网 | 流量事故 |
-| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 【公开事故】 | Slack DNSSEC 灰度与 24 小时负缓存自锁（2021-09- | 30） |
-| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 【公开事故】 | Akamai akamaiedge.net 映射退化引发全球 SERVF | AIL（2021-07-22） |
-| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 【公开事故】 | Cloudflare 1.1.1.1 公共递归全球撤流与 DoH 逃逸对 | 照（2025-07-14） |
-| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 【公开事故】 | Dyn Managed DNS 遭 Mirai DDoS 与 CNAME | 间接放大（2016-10-21） |
-| [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | 【公开事故】 | Fastly 2021-06-08 合法客户配置触发全网 85% 报错 | 见正文一手复盘剖析 |
-| [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | 【公开事故】 | Cloudflare 2023-11-02 PDX-04 断电导致控制面 | 失联 |
-| [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | 【公开事故】 | Cloudflare 2025-11-18 Bot Management | 特征文件翻倍引发全局 5xx |
-| [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | 【公开事故】 | Let's Encrypt 2020-02-29 CAA 复检缺陷引发约 | 300 万证书紧急吊销 |
-| [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | 【厂商公告】 | Let's Encrypt 2025-08-06 正式关闭 OCSP 服 | 务并转向 CRL 与短周期证书 |
-| [EDGE-05](./05-multi-tier-cache-origin-shield.md) | 缓存与源站防线 | 【公开事故】 | Cloudflare 2022-10-25 Tiered Cache 软 | 件缺陷引发近 6 小时 HTTP 530 |
-| [EDGE-06](./06-cache-key-vary-poisoning.md) | 缓存与源站防线 | 【公开事故】 | Valve Steam 商店 2015-12-25 圣诞节应急缓存误配致 | 约 3.4 万费用号串页 |
-| [EDGE-06](./06-cache-key-vary-poisoning.md) | 缓存与源站防线 | 【公开事件·审计报告】 | USENIX Security 2020 / 2022 对 Alexa | Top 5K 的 WCD 实测普查 |
-| [EDGE-07](./07-request-coalescing-thundering-herd.md) | 缓存与源站防线 | 【公开事件·审计报告】 | Facebook NSDI 2013 Memcache Thunderi | ng Herd 与 Lease 实测削峰 |
-| [EDGE-08](./08-global-purge-cache-invalidation.md) | 缓存与源站防线 | 【公开事件·审计报告】 | Facebook 联合 Firefox 49（`immutable`）与 | Chrome 刷新优化削减 60% 静态资源请求 |
-| [EDGE-08](./08-global-purge-cache-invalidation.md) | 缓存与源站防线 | 【公开事件·审计报告】 | Cloudflare 2024 Coreless Purge 将全球多维 | Purge 延迟压入 150 ms |
-| [EDGE-09](./09-edge-compute-isolate-wasm.md) | 边缘计算与流量治理 | 【公开事件·审计报告】 | AWS Firecracker（NSDI 2020）与边缘多租户隔离架构 | 分水岭 |
-| [EDGE-10](./10-edge-state-kv-consistency.md) | 边缘计算与流量治理 | 【公开事故】 | Cloudflare 2025-06-12 Workers KV 底层存 | 储故障致 2 小时 28 分钟全局中断 |
-| [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) | 边缘计算与流量治理 | 【公开事故】 | 2023 年 10 月 CVE-2023-44487 全球联合披露实测峰 | 值 |
-| [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) | 边缘计算与流量治理 | 【公开事故】 | 2019-07-02 Cloudflare 全球 WAF ReDoS 2 | 7 分钟全网 502 复盘 |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Fastly 2021 年 6 月 8 日全球 CDN 中断（约 49 分钟） | 一位客户推送的合法配置变更意外触发了 2021 年 5 月 12 日随软件部署引入… |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Cloudflare 2020 年 7 月 17 日骨干路由事故（约 27 分钟）… | 2020 年事故中，一处骨干路由器配置变更意外将骨干流量全部引向单一节点亚特兰大引… |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Cloudflare 2023 年 11 月 2 日控制面与分析平台中断（主控约… | 托管核心控制面设施的第三方波特兰数据中心（PDX-04）发生连续市电与备电故障；尽… |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Meta（Facebook）2021 年 10 月 4 日全球骨干 BGP 撤回事… | 常规骨干网维护命令意外切断了全部骨干数据中心互联，安全审计工具未能拦住该指令；随即… |
+| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | 【公开事故】 | 2022-06-21 Cloudflare 19 座核心机房 BGP 策略重排事故 | 策略顺序错位致站点前缀撤回 |
+| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | 【公开事故】 | 2021-10-04 Meta / Facebook 骨干断连与全球 DNS BGP 自动撤路由事故 | 自撤路由与带外控制面循环耦合 |
+| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | 【公开事故】 | 2020-07-17 Cloudflare 亚特兰大骨干路由误吸全网流量事故 | 骨干策略变更误导流量至单节点拥塞 |
+| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 【公开事故】 | Slack DNSSEC 灰度与 24 小时负缓存自锁（2021-09-30） | DNSSEC 验证失败叠加长 SOA 负缓存 |
+| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 【公开事故】 | Akamai `akamaiedge.net` 映射退化引发全球 SERVFAIL（2021-07-22） | Edge DNS 路由表更新触发大范围解析失败 |
+| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 【公开事故】 | Cloudflare 1.1.1.1 公共递归全球撤流与 DoH 逃逸对照（2025-07-14） | 公共递归撤流与多解析商冗余对照 |
+| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 【公开事故】 | Dyn Managed DNS 遭 Mirai DDoS 与 CNAME 间接放大（2016-10-21） | 单权威托管叠加 CNAME 链放大中断 |
+| [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | 【公开事故】 | Fastly 2021-06-08 合法客户配置触发全网 85% 报错 | 单 CDN 潜伏缺陷缺乏局部隔离边界 |
+| [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | 【公开事故】 | Cloudflare 2023-11-02 PDX-04 断电导致控制面失联 | 控制面隐性单机房依赖与数据面静态稳定 |
+| [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | 【公开事故】 | Cloudflare 2025-11-18 Bot Management 特征文件翻倍引发全局 5xx | 特征配置超限触发全局边缘代理报错 |
+| [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | 【公开事故】 | Let's Encrypt 2020-02-29 CAA 复检缺陷引发约 300 万证书紧急吊销 | 自动化证书全量轮换能力不可或缺 |
+| [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | 【厂商公告】 | Let's Encrypt 2025-08-06 正式关闭 OCSP 服务 | 转向 CRL 与短周期证书，清查 Must-Staple |
+| [EDGE-05](./05-multi-tier-cache-origin-shield.md) | 缓存与源站防线 | 【公开事故】 | Cloudflare 2022-10-25 Tiered Cache 软件缺陷引发近 6 小时 HTTP 530 | 分层缓存上层故障须具备本地降级旁路 |
+| [EDGE-06](./06-cache-key-vary-poisoning.md) | 缓存与源站防线 | 【公开事故】 | Valve Steam 商店 2015-12-25 应急缓存误配致约 3.4 万用户串页 | 抗攻击加严缓存规则未排除私有会话页 |
+| [EDGE-06](./06-cache-key-vary-poisoning.md) | 缓存与源站防线 | 【公开事件·审计报告】 | USENIX Security 2020 / 2022 对 Alexa Top 5K 的 WCD 实测普查 | 路径解析差异导致的 Web Cache Deception |
+| [EDGE-07](./07-request-coalescing-thundering-herd.md) | 缓存与源站防线 | 【公开事件·审计报告】 | Facebook NSDI 2013 Memcache Thundering Herd 与 Lease 实测削峰 | 热点缓存过期惊群与租约折叠机制 |
+| [EDGE-08](./08-global-purge-cache-invalidation.md) | 缓存与源站防线 | 【公开事件·审计报告】 | Facebook 联合 Firefox 49（`immutable`）与 Chrome 刷新优化 | 内容哈希加 `immutable` 削减 60% 静态回源 |
+| [EDGE-08](./08-global-purge-cache-invalidation.md) | 缓存与源站防线 | 【公开事件·审计报告】 | Cloudflare 2024 Coreless Purge 全球多维刷新架构 | 全球多维缓存失效延迟压入 150 ms |
+| [EDGE-09](./09-edge-compute-isolate-wasm.md) | 边缘计算与流量治理 | 【公开事件·审计报告】 | AWS Firecracker（NSDI 2020）与边缘多租户隔离架构 | 微虚机与 Isolate 的冷启动与隔离权衡 |
+| [EDGE-10](./10-edge-state-kv-consistency.md) | 边缘计算与流量治理 | 【公开事故】 | Cloudflare 2025-06-12 Workers KV 底层存储故障致 2 小时 28 分钟中断 | 边缘强依赖中心 KV 引发共模不可用 |
+| [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) | 边缘计算与流量治理 | 【公开事故】 | 2023 年 10 月 CVE-2023-44487（HTTP/2 Rapid Reset）全球联合披露 | 协议流重置攻击突破传统 L7 速率阈值 |
+| [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) | 边缘计算与流量治理 | 【公开事故】 | 2019-07-02 Cloudflare 全球 WAF ReDoS 27 分钟全网 502 复盘 | 灾难性回溯正则耗尽全网边缘 CPU |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Fastly 2021 年 6 月 8 日全球 CDN 中断（约 49 分钟） | 单商软件缺陷需靠独立多 CDN 跨商逃逸 |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Cloudflare 2020-07-17 / 2022-06-21 骨干与 19 机房 BGP 事故 | 全局配置同步下发须改分批灰度与前缀校验 |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Cloudflare 2023 年 11 月 2 日控制面与分析平台中断 | 紧急逃逸与数据面运行均不得依赖单商控制面 |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Meta（Facebook）2021 年 10 月 4 日全球骨干 BGP 撤回事故 | 逃逸与带外运维通道必须物理隔离故障域 |
 
 ### 4.2 机制示意推演库（21 组，均配套 `calc/NN.py` 定量复算）
 
-| 篇目 | 阶段 | 示意推演主题 | 关联定量算术与机制闭环 |
+| 篇目 | 阶段 | 示意推演主题 | 关联定量算术与机制验证 |
 |---|---|---|---|
-| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | 区域 4-POP 非对称溢出级联雪崩与单点探针误撤场景 | 配套 calc/NN.py 定量推演 |
-| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 大型促销切流遭遇 TTL 钳制与高 SOA 负缓存叠加的复合雪崩 | 配套 calc/NN.py 定量推演 |
-| [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | 纯冷备 CDN 紧急逃逸引发源站打穿与双商极限环震荡 | 配套 calc/NN.py 定量推演 |
-| [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | 跨节点 STEK 票据密钥失步叠加 RSA 长链引发边缘 CPU 打满与 | 2-RTT 退化 |
-| [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | 全局无过滤开启 0-RTT 导致弱网重放重复扣款与 UDP 拦截拉爆 P | 95 |
-| [EDGE-05](./05-multi-tier-cache-origin-shield.md) | 缓存与源站防线 | 单 Origin Shield 绕过叠加 1-Hit 扫描导致源站打穿与 | 盘阵磨损 |
-| [EDGE-06](./06-cache-key-vary-poisoning.md) | 缓存与源站防线 | 大促投放叠加 `Vary: User-Agent` 引发回源 13 倍过 | 载与未键控头投毒 |
-| [EDGE-07](./07-request-coalescing-thundering-herd.md) | 缓存与源站防线 | 短 TTL 热点惊群叠加私有接口误走合并引发双线雪崩 | 配套 calc/NN.py 定量推演 |
-| [EDGE-08](./08-global-purge-cache-invalidation.md) | 缓存与源站防线 | 误触发全站 `Purge All` 叠加前端早删旧静态包引发双杀故障 | 配套 calc/NN.py 定量推演 |
-| [EDGE-09](./09-edge-compute-isolate-wasm.md) | 边缘计算与流量治理 | 边缘聚合函数「漏关响应体 + 整包解析 + 无跳数校验」三连爆 | 配套 calc/NN.py 定量推演 |
-| [EDGE-10](./10-edge-state-kv-consistency.md) | 边缘计算与流量治理 | 误用边缘 KV 存高频库存叠加全局单 Actor 限流引发双线过载 | 配套 calc/NN.py 定量推演 |
-| [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) | 边缘计算与流量治理 | 算例推演 | 分布式住宅代理撞库叠加全站误开 JS 挑战的双重次生事故 |
-| [EDGE-12](./12-streaming-media-edge-delivery.md) | 边缘计算与流量治理 | 算例推演 | 体育赛事 LL-HLS 因 `_HLS_msn` 参数透传与缺失 Shield 引… |
-| [EDGE-13](./13-mobile-weak-network-resilience.md) | 端侧与移动韧性 | 算例推演 | 早高峰通勤切网、后台日志 Bufferbloat 与整包上传的三重连环拖死 |
-| [EDGE-14](./14-client-retry-backoff-degradation.md) | 端侧与移动韧性 | 算例推演 | 零点大促 2 分钟 DB 抖动如何被 4 层无抖动重试放大成 45 分钟全球雪崩 |
-| [EDGE-15](./15-client-release-hotfix-longtail.md) | 端侧与移动韧性 | 算例推演 | 一条未校验的远程配置如何让千万台手机冷启动秒退变砖 |
-| [EDGE-16](./16-offline-first-sync-conflict.md) | 端侧与移动韧性 | 算例推演 | 晚高峰区域断网 15 分钟恢复后的 200 万 QPS 离线回放风暴 |
-| [EDGE-17](./17-global-rum-synthetic-observability.md) | 边缘可观测与经济性 | 算例推演 | 一场单国运营商中间盒异常为何让全球监控绿灯长明 2 小时 |
-| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | 边缘可观测与经济性 | 算例推演 | 一次跨洲日志中心维护如何反向拖死边缘 POP 主业务 |
-| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | 边缘可观测与经济性 | 算例推演 | 一次 37 小时游戏大补丁发布如何制造 45 万美元双杀事故 |
-| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 季度 Game Day 推演 | 一场单 POP 摘除 + 主商逃逸实弹演练如何提前拆掉三颗雷 |
+| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | 区域 4-POP 非对称溢出级联过载与单点探针误撤场景 | 配套 `calc/01.py` 定量推演 |
+| [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | 大型促销切流遭遇 TTL 钳制与高 SOA 负缓存叠加的复合故障 | 配套 `calc/02.py` 定量推演 |
+| [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | 纯冷备 CDN 紧急逃逸引发源站过载与双商震荡 | 配套 `calc/03.py` 定量推演 |
+| [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | 跨节点 STEK 票据密钥失步叠加 RSA 长链引发边缘 CPU 饱和与 2-RTT 退化 | 配套 `calc/04.py` 定量推演 |
+| [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | 全局无过滤开启 0-RTT 导致弱网重放重复扣款与 UDP 拦截拉高 P95 | 配套 `calc/04.py` 定量推演 |
+| [EDGE-05](./05-multi-tier-cache-origin-shield.md) | 缓存与源站防线 | 单 Origin Shield 绕过叠加 1-Hit 扫描导致源站过载与盘阵磨损 | 配套 `calc/05.py` 定量推演 |
+| [EDGE-06](./06-cache-key-vary-poisoning.md) | 缓存与源站防线 | 大促投放叠加 `Vary: User-Agent` 引发回源 13 倍过载与未键控头投毒 | 配套 `calc/06.py` 定量推演 |
+| [EDGE-07](./07-request-coalescing-thundering-herd.md) | 缓存与源站防线 | 短 TTL 热点惊群叠加私有接口误走合并引发双线过载 | 配套 `calc/07.py` 定量推演 |
+| [EDGE-08](./08-global-purge-cache-invalidation.md) | 缓存与源站防线 | 误发全站 `Purge All` 叠加前端早删旧静态包引发回源与白屏复合故障 | 配套 `calc/08.py` 定量推演 |
+| [EDGE-09](./09-edge-compute-isolate-wasm.md) | 边缘计算与流量治理 | 边缘聚合函数漏关响应体、整包解析与无跳数校验叠加 OOM | 配套 `calc/09.py` 定量推演 |
+| [EDGE-10](./10-edge-state-kv-consistency.md) | 边缘计算与流量治理 | 误用边缘 KV 存高频库存叠加全局单 Actor 限流引发双线过载 | 配套 `calc/10.py` 定量推演 |
+| [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) | 边缘计算与流量治理 | 分布式住宅代理撞库叠加全站误开 JS 挑战的次生事故 | 配套 `calc/11.py` 定量推演 |
+| [EDGE-12](./12-streaming-media-edge-delivery.md) | 边缘计算与流量治理 | 体育赛事 LL-HLS 因 `_HLS_msn` 参数透传与缺失 Shield 引发回源放大 | 配套 `calc/12.py` 定量推演 |
+| [EDGE-13](./13-mobile-weak-network-resilience.md) | 端侧与移动韧性 | 早高峰通勤切网、后台日志 Bufferbloat 与整包上传的三重延迟叠加 | 配套 `calc/13.py` 定量推演 |
+| [EDGE-14](./14-client-retry-backoff-degradation.md) | 端侧与移动韧性 | 零点大促 2 分钟 DB 抖动被 4 层无抖动重试放大成 45 分钟全局过载 | 配套 `calc/14.py` 定量推演 |
+| [EDGE-15](./15-client-release-hotfix-longtail.md) | 端侧与移动韧性 | 未校验远程配置导致大规模终端冷启动连续闪退 | 配套 `calc/15.py` 定量推演 |
+| [EDGE-16](./16-offline-first-sync-conflict.md) | 端侧与移动韧性 | 晚高峰区域断网 15 分钟恢复后的 200 万 QPS 离线回放峰值 | 配套 `calc/16.py` 定量推演 |
+| [EDGE-17](./17-global-rum-synthetic-observability.md) | 边缘可观测与经济性 | 单国运营商中间盒异常在全局均值大盘下隐身 2 小时 | 配套 `calc/17.py` 定量推演 |
+| [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | 边缘可观测与经济性 | 跨洲日志中心维护经同步通道反向阻塞边缘 POP 主业务 | 配套 `calc/18.py` 定量推演 |
+| [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | 边缘可观测与经济性 | 37 小时游戏大补丁分发触发 95 超额与回源激增 | 配套 `calc/19.py` 定量推演 |
+| [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 季度单 POP 摘除与主商阶梯逃逸演练暴露三处隐性耦合 | 配套 `calc/20.py` 定量推演 |
 
 ---
 
 ## 第 5 章 · 三条跨阶段端到端边缘故障链与截断闸门
 
-### 5.1 故障链 1：路由/控制面失误 → 高 TTL 滞留 → 冷缓存 50 倍回源海啸
+### 5.1 故障链 1：路由与控制面失误 → 高 TTL 滞留 → 冷缓存 50 倍回源冲击
 
 ![故障链 1：BGP/DNS 误配触发高 TTL 滞留与 50 倍冷回源雪崩](assets/21-edge-runbook-index/fig-04.svg)
 
-Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2022-06-21 [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) 与 Meta 2021-10-04 [[5]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 共同揭示了最致命的全局故障链：当主 CDN 或骨干 BGP 异常时，若权威 DNS 耦合在受损控制面上（Cloudflare 2023-11-02 [[4]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)），或记录 TTL 设为 `3,600 s`，10 分钟后仍有 `83.3%` 流量滞留黑洞；而流量涌入平时 0% 命中的冷备商瞬间触发 `50 倍` 回源海啸。截断闸门：物理独立权威 DNS（`TTL <= 60 s` [[16]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)）+ 备商常年 `5%–10%` 保温 + Top-10k 热键预热 + 请求折叠与 Origin Shield + `10% → 30% → 60% → 100%` 阶梯切流。
+Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2022-06-21 [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) 与 Meta 2021-10-04 [[5]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 指向同一条全局级联链。当主 CDN 或骨干 BGP 异常时，若权威 DNS 耦合在受损控制面上（如 Cloudflare 2023-11-02 [[4]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)），或记录 TTL 设为 `3,600 s`，切流 10 分钟后仍有 `83.3%` 流量滞留黑洞。流量涌入平时 0% 命中的冷备商后，又会立即触发 `50 倍` 回源冲击。截断闸门由五项组成：物理独立权威 DNS（`TTL <= 60 s` [[16]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)）、备商常年 `5%–10%` 保温、Top-10k 热键预热、请求折叠配 Origin Shield，以及 `10% → 30% → 60% → 100%` 阶梯切流。
 
-### 5.2 故障链 2：Cache Key 膨胀 → 无抖动端侧重试风暴 → 跨云回源与 95 计费双杀
+### 5.2 故障链 2：Cache Key 膨胀 → 无抖动端侧重试风暴 → 跨云回源与 95 计费超支
 
 ![跨篇故障链 2：缓存键膨胀叠加无限制端侧重试，如何将小抖动放大成源站与账单双杀](assets/21-edge-runbook-index/fig-05.svg)
 
-URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-cache-key-vary-poisoning.md)）将命中率从 `98%` 击穿至 `60%`；源站变慢触发移动端、边缘与内部三层各自重试 `3 次`（最坏 `64 倍` 放大，[EDGE-14](./14-client-retry-backoff-degradation.md)）；月底清算时，公有云公网回源出口税（`$0.085/GB` [[19]](https://aws.amazon.com/s3/pricing/)）叠加突破 `36 小时` 削顶线的 95 计费悬崖（[EDGE-19](./19-cdn-95th-billing-egress-finops.md)），制造出技术与财务双杀。截断闸门：白名单 Cache Key + 边缘 2-Hit 防冷污准入 + 端侧带抖动退避与 `<= 10%` 重试预算 + Origin Shield / 零出口存储（R2 [[18]](https://developers.cloudflare.com/r2/pricing/)）+ 30 h 95 削顶自动卸荷。
+URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-cache-key-vary-poisoning.md)）会使命中率从 `98%` 跌至 `60%`。源站变慢后，移动端、边缘与内部服务三层各自重试 `3 次`，最坏放大 `64 倍`（[EDGE-14](./14-client-retry-backoff-degradation.md)）。月底结算时，公有云公网回源出口税（`$0.085/GB` [[19]](https://aws.amazon.com/s3/pricing/)）叠加突破 `36 小时` 削顶线的 95 计费跳变（[EDGE-19](./19-cdn-95th-billing-egress-finops.md)），同步造成源站过载与费用失控。截断闸门由五项组成：白名单 Cache Key、边缘 2-Hit 防冷污准入、端侧带抖动退避与 `<= 10%` 重试预算、Origin Shield 配零出口存储（R2 [[18]](https://developers.cloudflare.com/r2/pricing/)），以及 30 小时 95 削顶自动卸荷。
 
-### 5.3 故障链 3：客户端长尾破坏性发版 → JS RUM 幸存者偏差 → 全球均值假绿隐身
+### 5.3 故障链 3：客户端长尾破坏性发版 → JS RUM 幸存者偏差 → 全局均值监控漏报
 
 ![跨篇故障链 3：端侧发版缺长尾兼容叠加监控假绿，如何让单国瘫痪隐身数小时](assets/21-edge-runbook-index/fig-06.svg)
 
-新版本未校验 18 个月老客户端长尾兼容或下发了逻辑闪退的远程配置（[EDGE-15](./15-client-release-hotfix-longtail.md)），引发某占全球 `3%` 流量的国家 `15%` 用户白屏；因 `80%` 失败死在 JS 前，页面内 JS RUM 低估 `4.2×–4.8×`（[EDGE-17](./17-global-rum-synthetic-observability.md)），经全球混合均值稀释后总大盘可用性高达 `99.531%` 全程绿灯。截断闸门：Protobuf 破坏性变更 CI 拦截 + 启动 Safe Mode 与 30 s 响应头位图 Kill Switch + 独立域名 W3C NEL [[15]](https://w3c.github.io/network-error-logging/) + 住宅拨测 + 国家×ASN×POP 切片告警 + 分层日志 `100%` 保留 `5xx`（[EDGE-18](./18-edge-log-pipeline-sampling-cost.md)）。
+新版本未校验 18 个月老客户端长尾兼容，或下发了引发逻辑闪退的远程配置（[EDGE-15](./15-client-release-hotfix-longtail.md)），导致某占全球 `3%` 流量的国家出现 `15%` 用户白屏。由于 `80%` 失败发生在 JS 执行前，页面内 JS RUM 低估真实故障 `4.2×–4.8×`（[EDGE-17](./17-global-rum-synthetic-observability.md)）；再经全球均值稀释，总大盘可用性仍显示 `99.531%` 绿灯。截断闸门包括：Protobuf 破坏性变更 CI 拦截、启动 Safe Mode 与 30 s 响应头位图 Kill Switch、独立域名 W3C NEL [[15]](https://w3c.github.io/network-error-logging/)、住宅拨测、国家×ASN×POP 切片告警，以及分层日志 `100%` 保留 `5xx`（[EDGE-18](./18-edge-log-pipeline-sampling-cost.md)）。
 
 ![全书 20 篇正文核心公开事故与审计报告精选速查（按六大根因分类）](assets/21-edge-runbook-index/fig-07.svg)
 
@@ -455,18 +453,18 @@ URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-
 
 ![将 264 项 Runbook 转化为持续机械门禁的六条组织治理准则](assets/21-edge-runbook-index/fig-09.svg)
 
-- [ ] **#1 建立边缘配置与契约 CI 机械门禁**：将 Cache Key 白名单校验、NGINX/VCL 语法校验、Protobuf/OpenAPI 破坏性变更检查（`buf breaking`）与静态规则门禁接入合并前流水线，杜绝配置毒丸直推全球。
-- [ ] **#2 为全书 26 条核心算术红线配置线上监控基线联动**：把 `tools/arith.py` 对应的 `TTL <= 60 s`、单 POP 高峰 `<= 60%`、95 削顶 `30 h` 预警、Byte Hit Ratio 突降与切片可用性红线直接编码为告警规则。
+- [ ] **#1 建立边缘配置与契约 CI 机械门禁**：将 Cache Key 白名单校验、NGINX/VCL 语法校验、Protobuf/OpenAPI 破坏性变更检查（`buf breaking`）与静态规则门禁接入合并前流水线，防止错误配置直推全球。
+- [ ] **#2 为全书 26 条核心算术红线配置线上监控基线联动**：把 `tools/arith.py` 对应的 `TTL <= 60 s`、单 POP 高峰 `<= 60%`、95 削顶 `30 h` 预警、Byte Hit Ratio 突降与切片可用性红线编码为告警规则。
 - [ ] **#3 实行多 CDN 备商每日配置一致性与证书自动巡检**：每日自动化比对主备商 TLS 证书到期时间、WAF 规则集、Cache-Control 策略、回源鉴权头与 Origin Shield 开关，确认 `5%–10%` 真实保温底流错误率偏差 `< 0.05%`。
-- [ ] **#4 周期性审计“断网逃生箱”与独立权威 DNS 控制面隔离性**：每季度在切断主 CDN 控制台与主云管控平面的跳板机上实测独立 DNS 逃逸令牌、离线 Top-10k 热键清单与只读降级快照可达性，杜绝隐性循环依赖。
+- [ ] **#4 周期性审计隔离逃逸通道与独立权威 DNS 控制面隔离性**：每季度在切断主 CDN 控制台与主云管控平面的跳板机上，实测独立 DNS 逃逸令牌、离线 Top-10k 热键清单与只读降级快照可达性，消除隐性循环依赖。
 - [ ] **#5 每周复核四维可观测盲区覆盖率（RUM / NEL / 住宅拨测 / 边缘日志）**：抽检 NEL 独立接收域名、跨域 `Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status` [[14]](https://datatracker.ietf.org/doc/html/rfc9211) 完整率，确保 `国家 × Top ASN × POP` 切片覆盖总流量 `>= 95%`。
 - [ ] **#6 每周审计边缘日志背压、TSDB 基数与分层动态采样权重**：核对单 POP 磁盘缓冲余量、`100%` 留存 `5xx` 异常与 `1%` 正常请求加权还原精度，拦截未经审批的高基数标签进入时序指标。
-- [ ] **#7 每周核算高单价大洲（拉美/中东/新兴区）每 TB 总交付成本**：按大洲拆解带宽单价、AVIF/AV1 渗透率与 Byte Hit Ratio，确保媒体压缩与边缘缓存投入优先流向 ROI 高出欧美 `5.6×–8.1×` 的高单价区。
-- [ ] **#8 每月 20 日跑多 CDN 保底进度与 95 削顶水位盘点**：对照合同保底量、超额单价与 5 分钟超峰点数，以单周期 `<= 10%` 步长提前平滑修正路由权重，杜绝月底沉没保底与 36 小时破崖罚金。
-- [ ] **#9 每季度执行一次小半径单 POP 优雅摘除（RFC 8326）实弹 Game Day**：在 `<= 2%` 低谷 POP 上先过静态稳定容量校验，再以 `(65535,0)` 社区 [[10]](https://datatracker.ietf.org/doc/html/rfc8326) 与 MANRS 出口过滤 [[17]](https://manrs.org/) 验证连接平滑排空，识别不兼容 RFC 8326 的特殊运营商 Peer。
-- [ ] **#10 每季度演练一次多商阶梯切流与源站断连 `stale-if-error` 生存实验**：强制绑定连续 2 窗口（30 秒）自动熔断止损与 `<= 5%` 月错误预算红线，实测备商预热闸门、双源降级快照与恢复期慢坡回切流程。
-- [ ] **#11 每次端侧大版本发布落实最小灰度样本量与 30 秒位图 Kill Switch 演练**：严格按基线崩溃率核定灰度停留人数与 24 小时周期，并在预发验证坏配置启动连续闪退自动触发 Safe Mode 回落内置默认配置。
-- [ ] **#12 演练与真实事故后 48 小时内闭环缺陷并同步更新对应 Runbook**：把每一次实弹暴露的隐性耦合录入缺陷库，在下一次季度 Game Day 回归验真后方算关闭。
+- [ ] **#7 每周核算高单价大洲（拉美/中东/新兴区）每 TB 总交付成本**：按大洲拆解带宽单价、AVIF/AV1 渗透率与 Byte Hit Ratio，使媒体压缩与边缘缓存投入优先流向 ROI 高出欧美 `5.6×–8.1×` 的高单价区。
+- [ ] **#8 每月 20 日跑多 CDN 保底进度与 95 削顶水位盘点**：对照合同保底量、超额单价与 5 分钟超峰点数，以单周期 `<= 10%` 步长提前平滑修正路由权重，避免月底沉没保底与 36 小时超额罚金。
+- [ ] **#9 每季度执行一次小半径单 POP 优雅摘除（RFC 8326）生产 Game Day**：在 `<= 2%` 低谷 POP 上先过静态稳定容量校验，再以 `(65535,0)` 社区 [[10]](https://datatracker.ietf.org/doc/html/rfc8326) 与 MANRS 出口过滤 [[17]](https://manrs.org/) 验证连接平滑排空，识别不兼容 RFC 8326 的运营商 Peer。
+- [ ] **#10 每季度演练一次多商阶梯切流与源站断连 `stale-if-error` 生存实验**：强制绑定连续 2 窗口（30 秒）自动熔断止损与 `<= 5%` 月错误预算上限，实测备商预热闸门、双源降级快照与恢复期慢坡回切流程。
+- [ ] **#11 每次端侧大版本发布落实最小灰度样本量与 30 秒位图 Kill Switch 演练**：按基线崩溃率核定灰度停留人数与 24 小时周期，并在预发验证坏配置启动连续闪退后自动触发 Safe Mode 回落内置默认配置。
+- [ ] **#12 演练与真实事故后 48 小时内完成缺陷整改并同步更新对应 Runbook**：将每次演练暴露的隐性耦合录入缺陷库，在下一次季度 Game Day 回归确认后方算关闭。
 
 ---
 
@@ -478,7 +476,7 @@ URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-
 | SRE-Network | 骨干 BGP/ECMP、内核协议栈、BBR 拥塞控制与丢包微突发底层原理 | [zyaochen.github.io/sre-network](https://zyaochen.github.io/sre-network/) |
 | SRE-System | Linux 内核调度、内存回收、页缓存与网卡中断/XDP 底层调优 | [zyaochen.github.io/sre-system](https://zyaochen.github.io/sre-system/) |
 | SRE-Data | 中心源站数据库、复制共识、分布式缓存一致性与数据密集型系统设计（含 DATA-23/24） | [zyaochen.github.io/sre-data](https://zyaochen.github.io/sre-data/) |
-| SRE-Observability | 全栈日志、指标、链路追踪存储引擎架构与后端告警治理底座 | [zyaochen.github.io/sre-observability](https://zyaochen.github.io/sre-observability/) |
+| SRE-Observability | 全栈日志、指标、链路追踪存储引擎架构与后端告警治理引擎 | [zyaochen.github.io/sre-observability](https://zyaochen.github.io/sre-observability/) |
 | SRE-Security | 零信任身份、证书体系、供应链签名、WAF/纵深防御安全基线 | [zyaochen.github.io/sre-security](https://zyaochen.github.io/sre-security/) |
 | SRE-Runtime | JVM/Go/Python/Node.js/Rust 服务运行时 GC、协程与尾部延迟治理 | [zyaochen.github.io/sre-runtime](https://zyaochen.github.io/sre-runtime/) |
 | SRE-Control | 反馈控制理论、自适应限流、过载保护数学、金丝雀序贯检验与稳态判据 | [zyaochen.github.io/sre-control](https://zyaochen.github.io/sre-control/) |
