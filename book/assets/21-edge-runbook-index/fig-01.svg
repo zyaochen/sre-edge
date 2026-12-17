@@ -1,56 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 658" width="1200" height="658">
-<rect x="0" y="0" width="1200" height="658" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 680" width="1200" height="680">
+<rect x="0" y="0" width="1200" height="680" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全书五大阶段各收 48 项正文 Runbook，加两篇索引卷共 264 项检查</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">全部 22 篇均严格配备 12 项可验收 Runbook 清单，形成端到端全球边缘运维基线</text>
-<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
-<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#34C724"/>
 <text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">264 项全链路覆盖：</text>
-<text x="218.9" y="155.9" font-size="14" fill="#1F2329">20 篇正文合计 240 项、约 76 万字符与 180 张配图；叠加总览与两篇索引卷后全书精确达到 264 项 Runbook 与 200 张 SVG 配图。</text>
-<rect x="328.9" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
-<text x="346.9" y="211" font-size="13" fill="#646A73">本阶段 Runbook 检查项数</text>
-<rect x="533.7" y="200" width="12" height="12" rx="3" fill="#34C724"/>
-<text x="551.7" y="211" font-size="13" fill="#646A73">对应矢量架构/算术配图数</text>
-<text x="314.9" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 1 · 全球接入与路由（01–04）</text>
-<rect x="328.9" y="230" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="230" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="1040.9" y="244.5" font-size="13" fill="#646A73">48项 Runbook</text>
-<rect x="328.9" y="254" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="254" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
-<text x="864.9" y="268.5" font-size="13" fill="#646A73">36项 Runbook</text>
-<text x="314.9" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 2 · 缓存与源站防线（05–08）</text>
-<rect x="328.9" y="294" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="294" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="1040.9" y="308.5" font-size="13" fill="#646A73">48项 Runbook</text>
-<rect x="328.9" y="318" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="318" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
-<text x="864.9" y="332.5" font-size="13" fill="#646A73">36项 Runbook</text>
-<text x="314.9" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 3 · 边缘计算与流量治理（09–12）</text>
-<rect x="328.9" y="358" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="358" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="1040.9" y="372.5" font-size="13" fill="#646A73">48项 Runbook</text>
-<rect x="328.9" y="382" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="382" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
-<text x="864.9" y="396.5" font-size="13" fill="#646A73">36项 Runbook</text>
-<text x="314.9" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 4 · 端侧与移动韧性（13–16）</text>
-<rect x="328.9" y="422" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="422" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="1040.9" y="436.5" font-size="13" fill="#646A73">48项 Runbook</text>
-<rect x="328.9" y="446" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="446" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
-<text x="864.9" y="460.5" font-size="13" fill="#646A73">36项 Runbook</text>
-<text x="314.9" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 5 · 边缘可观测与经济性（17–20）</text>
-<rect x="328.9" y="486" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="486" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="1040.9" y="500.5" font-size="13" fill="#646A73">48项 Runbook</text>
-<rect x="328.9" y="510" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="510" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
-<text x="864.9" y="524.5" font-size="13" fill="#646A73">36项 Runbook</text>
-<text x="314.9" y="576.9" font-size="14" fill="#1F2329" text-anchor="end">索引与总览（00、21、22）</text>
-<rect x="328.9" y="550" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="550" width="352" height="20" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="688.9" y="564.5" font-size="13" fill="#646A73">24项 Runbook</text>
-<rect x="328.9" y="574" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="328.9" y="574" width="293.4" height="20" rx="4" fill="#34C724" data-role="bar"/>
-<text x="630.2" y="588.5" font-size="13" fill="#646A73">20项 Runbook</text>
-<text x="40" y="634" font-size="12" fill="#646A73" data-role="source">来源：sre-edge 仓库 book/01..22-*.md 实时统计对账</text>
+<text x="218.9" y="155.9" font-size="14" fill="#1F2329">20 篇正文合计 240 项、719,064 字符（约 71.9 万）与 180 张配图；叠加总览与两篇索引卷后全书精确达到 264 项 Runbook 与 200 张</text>
+<text x="218.9" y="177.9" font-size="14" fill="#1F2329">SVG 配图。</text>
+<rect x="328.9" y="222" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="346.9" y="233" font-size="13" fill="#646A73">本阶段 Runbook 检查项数</text>
+<rect x="533.7" y="222" width="12" height="12" rx="3" fill="#34C724"/>
+<text x="551.7" y="233" font-size="13" fill="#646A73">对应矢量架构/算术配图数</text>
+<text x="314.9" y="278.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 1 · 全球接入与路由（01–04）</text>
+<rect x="328.9" y="252" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="252" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1040.9" y="266.5" font-size="13" fill="#646A73">48项 Runbook</text>
+<rect x="328.9" y="276" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="276" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="864.9" y="290.5" font-size="13" fill="#646A73">36项 Runbook</text>
+<text x="314.9" y="342.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 2 · 缓存与源站防线（05–08）</text>
+<rect x="328.9" y="316" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="316" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1040.9" y="330.5" font-size="13" fill="#646A73">48项 Runbook</text>
+<rect x="328.9" y="340" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="340" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="864.9" y="354.5" font-size="13" fill="#646A73">36项 Runbook</text>
+<text x="314.9" y="406.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 3 · 边缘计算与流量治理（09–12）</text>
+<rect x="328.9" y="380" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="380" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1040.9" y="394.5" font-size="13" fill="#646A73">48项 Runbook</text>
+<rect x="328.9" y="404" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="404" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="864.9" y="418.5" font-size="13" fill="#646A73">36项 Runbook</text>
+<text x="314.9" y="470.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 4 · 端侧与移动韧性（13–16）</text>
+<rect x="328.9" y="444" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="444" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1040.9" y="458.5" font-size="13" fill="#646A73">48项 Runbook</text>
+<rect x="328.9" y="468" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="468" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="864.9" y="482.5" font-size="13" fill="#646A73">36项 Runbook</text>
+<text x="314.9" y="534.9" font-size="14" fill="#1F2329" text-anchor="end">阶段 5 · 边缘可观测与经济性（17–20）</text>
+<rect x="328.9" y="508" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="508" width="704.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1040.9" y="522.5" font-size="13" fill="#646A73">48项 Runbook</text>
+<rect x="328.9" y="532" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="532" width="528" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="864.9" y="546.5" font-size="13" fill="#646A73">36项 Runbook</text>
+<text x="314.9" y="598.9" font-size="14" fill="#1F2329" text-anchor="end">索引与总览（00、21、22）</text>
+<rect x="328.9" y="572" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="572" width="352" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="688.9" y="586.5" font-size="13" fill="#646A73">24项 Runbook</text>
+<rect x="328.9" y="596" width="831.1" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="328.9" y="596" width="293.4" height="20" rx="4" fill="#34C724" data-role="bar"/>
+<text x="630.2" y="610.5" font-size="13" fill="#646A73">20项 Runbook</text>
+<text x="40" y="656" font-size="12" fill="#646A73" data-role="source">来源：sre-edge 仓库 book/01..22-*.md 实时统计对账</text>
 </svg>

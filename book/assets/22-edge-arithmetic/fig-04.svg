@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">边缘计算冷启动算术：V8 Isolate 较容器快 80 倍</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对照 tools/arith.py cold_start、ddos_drop_cap 与 media_egress_bw</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对照 tools/arith.py cold_start、kv_stale_prob 与 ddos_drop_cap</text>
 <rect x="271.6" y="139.6" width="12" height="12" rx="3" fill="#3370FF"/>
 <text x="289.6" y="150.6" font-size="13" fill="#646A73">冷启动尾延迟（ms）</text>
 <rect x="450" y="139.6" width="12" height="12" rx="3" fill="#FF8800"/>
@@ -27,5 +27,5 @@
 <rect x="271.6" y="321.6" width="888.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="271.6" y="321.6" width="162.6" height="20" rx="4" fill="#FF8800" data-role="bar"/>
 <text x="442.2" y="336.1" font-size="13" fill="#646A73">24ms</text>
-<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：tools/arith.py cold_start、calc/09.py &amp; calc/12.py</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：tools/arith.py cold_start、calc/09..11.py</text>
 </svg>

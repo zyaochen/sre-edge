@@ -6,10 +6,12 @@ referenced in book/01-anycast-bgp-edge-ingress.md and figures/01-anycast-bgp-edg
 
 Usage:
     python3 calc/01.py            # Print all model tables
+    python3 calc/01.py --json     # Print all model outputs as JSON
     python3 calc/01.py --selftest # Run assertion checks and exit 0 on pass
 """
 
 import hashlib
+import json
 import math
 import sys
 
@@ -358,6 +360,17 @@ def run_selftest():
 def main():
     if "--selftest" in sys.argv:
         run_selftest()
+        return
+
+    if "--json" in sys.argv:
+        report = {
+            "bgp_withdrawal_convergence_model": bgp_withdrawal_convergence_model(),
+            "pop_spillover_cascade_model": pop_spillover_cascade_model(),
+            "ecmp_vs_maglev_disruption_model": ecmp_vs_maglev_disruption_model(),
+            "suboptimal_routing_bdp_model": suboptimal_routing_bdp_model(),
+            "health_probe_tradeoff_model": health_probe_tradeoff_model(),
+        }
+        print(json.dumps(report, ensure_ascii=False, indent=2))
         return
 
     print("=== Model 1: BGP Withdrawal Convergence & Connection Abort ===")
