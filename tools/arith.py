@@ -13,7 +13,7 @@
   python3 tools/arith.py shield_collapse 200 4 0.80       # Multi-POP fan-out reduction with Origin Shield
   python3 tools/arith.py vary_card 12 4 3 10              # Cache key cardinality explosion & effective CHR
   python3 tools/arith.py herd_collapse 500 0.85 1000      # Request coalescing origin peak protection (QPS)
-  python3 tools/arith.py purge_qps 50000 100000 30        # Global purge fan-out & revalidation storm (QPS)
+  python3 tools/arith.py purge_qps 50000 30               # Global purge fan-out & revalidation storm (QPS)
 
   # Stage 3: Edge Compute & Traffic Governance (EDGE-09..12)
   python3 tools/arith.py cold_start 1.5 120 0.02          # V8 Isolate vs Container tail latency impact (ms)
@@ -50,6 +50,7 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+from statistics import NormalDist
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -138,7 +139,7 @@ def herd_collapse(concurrent_miss_qps, collapse_eff, origin_cap_qps):
     return f"raw_qps={raw:,.0f}, collapsed_qps={collapsed:,.0f}, origin_util={collapsed / cap * 100:.1f}%"
 
 
-def purge_qps(purged_keys, avg_qps_per_key_hot, spread_window_s):
+def purge_qps(purged_keys, spread_window_s):
     """Instant vs jittered global purge origin revalidation QPS."""
     keys = float(purged_keys)
     win = max(1.0, float(spread_window_s))
@@ -176,7 +177,7 @@ def abr_rebuffer(video_mbps, avail_mbps, buffer_s):
     b = float(buffer_s)
     if a >= v:
         return f"sustainable (surplus={a - v:.2f} Mbps, no rebuffer)"
-    stall_s = b * a / (v - a)
+    stall_s = b * v / (v - a)
     return f"deficit={v - a:.2f} Mbps, time_to_rebuffer={stall_s:.1f} s (from {b:.1f}s buffer)"
 
 
@@ -211,9 +212,12 @@ def rollout_sample(base_crash_rate, rel_jump=2.0, power=0.80):
     """Minimum cohort size per arm (two-proportion z-test, alpha=0.05) to detect rel_jump crash increase."""
     p1 = float(base_crash_rate)
     p2 = min(0.99, p1 * float(rel_jump))
+    pw = float(power)
+    if not (0.0 < pw < 1.0):
+        raise ValueError(f"power must be in (0, 1), got {pw}")
     p_bar = 0.5 * (p1 + p2)
     z_a = 1.959964
-    z_b = 0.841621 if float(power) <= 0.80 else 1.281552
+    z_b = NormalDist().inv_cdf(pw)
     n = (
         (
             z_a * math.sqrt(2 * p_bar * (1 - p_bar))
@@ -359,15 +363,17 @@ def selftest() -> int:
     assert shield_collapse(200, 4, 0.80)
     assert vary_card(12, 4, 3, 10)
     assert herd_collapse(500, 0.85, 1000)
-    assert purge_qps(50000, 100000, 30)
+    assert "1,666.7 QPS" in purge_qps(50000, 30)
     assert cold_start(1.5, 120, 0.02)
     assert kv_stale_prob(60, 1000, 5)
     assert ddos_drop_cap(1000)
-    assert abr_rebuffer(8.0, 5.5, 12.0)
+    assert "38.4 s" in abr_rebuffer(8.0, 5.5, 12.0)
+    assert "12.0 s" in abr_rebuffer(8.0, 0.0, 12.0)
     assert media_egress_bw(1_000_000, 4.5)
     assert mobile_loss_tput(80, 0.02)
     assert retry_amp(3, 0.30, 4)
-    assert rollout_sample(0.001)
+    assert "23,511" in rollout_sample(0.001, 2.0, 0.80)
+    assert rollout_sample(0.001, 2.0, 0.90) != rollout_sample(0.001, 2.0, 0.95)
     assert longtail_compat(0.92, 18)
     assert sync_queue_drain(5000, 200)
     rc = run_chapter("all")

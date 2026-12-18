@@ -1,7 +1,7 @@
 {
   "type": "flow",
   "title": "故障链 1：BGP/DNS 误配触发高 TTL 滞留与 50 倍冷回源雪崩",
-  "subtitle": "串联 EDGE-01 → EDGE-02 → EDGE-03 → EDGE-07 → EDGE-20 的四道截断闸门",
+  "subtitle": "串联 EDGE-01 → EDGE-02 → EDGE-03 → EDGE-07 → EDGE-20 的五道截断闸门",
   "steps": [
     {
       "title": "1. 路由/控制面失误",

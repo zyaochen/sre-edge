@@ -6,9 +6,11 @@ referenced in book/02-dns-global-traffic-routing.md and figures/02-dns-global-tr
 
 Usage:
     python3 calc/02.py            # Print all model tables
+    python3 calc/02.py --json     # Print all model outputs as JSON
     python3 calc/02.py --selftest # Run assertion checks and exit 0 on pass
 """
 
+import json
 import sys
 
 
@@ -412,6 +414,17 @@ def run_selftest():
 def main():
     if "--selftest" in sys.argv:
         run_selftest()
+        return
+
+    if "--json" in sys.argv:
+        report = {
+            "ttl_residual_decay_model": ttl_residual_decay_model(),
+            "authoritative_qps_ttl_budget_model": authoritative_qps_ttl_budget_model(),
+            "ecs_granularity_tradeoff_model": ecs_granularity_tradeoff_model(),
+            "negative_caching_outage_model": negative_caching_outage_model(),
+            "cname_chain_tail_latency_model": cname_chain_tail_latency_model(),
+        }
+        print(json.dumps(report, ensure_ascii=False, indent=2))
         return
 
     print("=== Model 1: TTL Residual Traffic Decay After Cutover ===")

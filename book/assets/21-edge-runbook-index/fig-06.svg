@@ -26,7 +26,7 @@
 <text x="942" y="174.7" font-size="18" fill="#1F2329" font-weight="bold">4. 分层采样全量</text>
 <text x="942" y="202.7" font-size="18" fill="#1F2329" font-weight="bold">留错</text>
 <text x="942" y="232.3" font-size="14" fill="#646A73">100% 留 5xx + 1% 正常抽样</text>
-<text x="942" y="254.3" font-size="14" fill="#646A73">降本 326 倍且零漏报异常</text>
+<text x="942" y="254.3" font-size="14" fill="#646A73">降本 327 倍且零漏报异常</text>
 <text x="942" y="276.3" font-size="14" fill="#646A73">来源：EDGE-18</text>
 <polyline points="284,240.4 318,240.4" fill="none" stroke="#8F959E" stroke-width="2"/>
 <polygon points="318,234.4 328,240.4 318,246.4" fill="#8F959E"/>

@@ -1,4 +1,4 @@
-# EDGE-22｜索引｜边缘可靠性算术速查：七组公式、适用条件与复算脚本
+# EDGE-22｜索引｜边缘可靠性算术速查：六组公式、适用条件与复算脚本
 
 > 全球边缘与端侧架构评审中的多数误判，源自用线性均值估算非线性放大效应。本篇将全书 20 篇正文背后的定量工程归纳为 26 条可复算公式、适用条件与敏感性红线，并与仓库内零依赖 `tools/arith.py` 及 20 份 `calc/01..20.py`（共 100 个定量模型）一一对应。
 >
@@ -10,7 +10,7 @@
 - **仓库内 `tools/arith.py` 为纯 Python 3 标准库实现，单条命令覆盖全仓自检**：无需安装第三方依赖，运行 `python3 tools/arith.py --selftest` 即可在 2 秒内完成 26 条速查公式断言与 `calc/01..20.py` 全部 100 个模型的完整性校验。
 - **每条公式必须连同失效边界一并核对**：Mathis 丢包吞吐上限假设单流 TCP Reno 且丢包独立随机，不适用于 BBRv2 与突发丢包 [[13]](https://dl.acm.org/doi/10.1145/263932.264023)。两比例 z 检验灰度样本量假设设备错误独立同分布，不适用于聚集性机房故障。95 计费 36 小时模型以 30 天 5 分钟采样计费周期为前提，31 天月份或拆区独立计费合同须按条款修正。
 
-![五组 26 个可复算公式与 20 份章节脚本覆盖全球边缘全栈定量工程](assets/22-edge-arithmetic/fig-01.svg)
+![六组 26 个可复算公式与 20 份章节脚本覆盖全球边缘全栈定量工程](assets/22-edge-arithmetic/fig-01.svg)
 
 ---
 
@@ -98,7 +98,7 @@ python3 tools/arith.py multi_cdn_avail 0.999 0.999 0.05
 # avail=99.99490%, yearly_downtime=26.81 min (indep=0.53m, ccf=26.28m)
 ```
 
-适用条件与失效边界：独立双活理论年停机仅 `0.53 min`（6 个 9），但 `5%` 的共因耦合会把年停机放大 `50 倍` 至 `26.81 min`。若备商平时无真流保温，真实切流还会叠加冷缓存回源过载惩罚，详见 [EDGE-03](./03-multi-cdn-orchestration.md)。
+适用条件与失效边界：独立双活理论年停机仅 `0.53 min`（6 个 9），但 `5%` 的共因耦合会把年停机放大 `51 倍` 至 `26.81 min`。若备商平时无真流保温，真实切流还会叠加冷缓存回源过载惩罚，详见 [EDGE-03](./03-multi-cdn-orchestration.md)。
 
 ### 2.4 `handshake_rtt`：TCP+TLS 1.2、TLS 1.3 与 QUIC 1-RTT / 0-RTT 建连时延
 
@@ -203,7 +203,7 @@ python3 tools/arith.py herd_collapse 500 0.85 1000
 数学式：设批量失效的热键数为 $`K`$，若 1 秒内全球同步硬刷（`Hard Purge`），最坏回源脉冲逼近 $`K`$ QPS；若通过 `stale-while-revalidate` [[6]](https://datatracker.ietf.org/doc/html/rfc5861) 与抖动窗口 $`W`$（秒）摊平，则峰值压降至 $`K / W`$：
 
 ```bash
-python3 tools/arith.py purge_qps 50000 100000 30
+python3 tools/arith.py purge_qps 50000 30
 # sync_1s_stampede=50,000 QPS, jittered_30s=1,666.7 QPS, peak_ratio=30.0x
 ```
 
@@ -272,15 +272,15 @@ python3 tools/arith.py ddos_drop_cap 1000 14.88 1.0
 
 ### 5.1 `abr_rebuffer`：流媒体 ABR 缓冲区耗尽与卡顿倒计时
 
-数学式：设当前播放码率为 $`V`$（Mbps）、可用网络吞吐为 $`A`$（Mbps，且 $`A < V`$）、播放器当前剩余缓冲时长为 $`B`$（秒），边播边下耗尽缓冲触发卡顿的时间为 [[12]](https://datatracker.ietf.org/doc/html/rfc8216)：
+数学式：设当前播放码率为 $`V`$（Mbps）、可用网络吞吐为 $`A`$（Mbps，且 $`A < V`$）、播放器当前剩余缓冲时长为 $`B`$（秒），缓冲区存量数据为 $`B \cdot V`$、净消耗速率为 $`V - A`$，边播边下耗尽缓冲触发卡顿的时间为 $`T_{\text{rebuffer}} = \frac{B \cdot V}{V - A}`$ [[12]](https://datatracker.ietf.org/doc/html/rfc8216)：
 
 ```text
-T_rebuffer = B * A / (V - A)
+T_rebuffer = B * V / (V - A)
 ```
 
 ```bash
 python3 tools/arith.py abr_rebuffer 8.0 5.5 12.0
-# deficit=2.50 Mbps, time_to_rebuffer=26.4 s (from 12.0s buffer)
+# deficit=2.50 Mbps, time_to_rebuffer=38.4 s (from 12.0s buffer)
 ```
 
 适用条件与失效边界：假设吞吐恒定且 ABR 尚未降码率。若低延迟直播（LL-HLS）缓冲仅 `2–3 s`，`2.5 Mbps` 缺口将在数秒内触发卡顿，因此低延迟场景的 ABR 降档须更积极，详见 [EDGE-12](./12-streaming-media-edge-delivery.md)。
@@ -481,7 +481,7 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 |---|---|---|---|---|
 | 1 接入路由 | `bgp_converge` | 优雅排空 vs 硬超时断流 | RFC 8326 压降 `500×` | [EDGE-01](./01-anycast-bgp-edge-ingress.md) |
 | 1 接入路由 | `dns_ttl_drain` | DNS 切流残余黑洞 | 权威 `TTL <= 60 s`（0.60m） | [EDGE-02](./02-dns-global-traffic-routing.md) |
-| 1 接入路由 | `multi_cdn_avail` | 含共因双 CDN 可用性 | `5%` CCF 放大年停机 `50×` | [EDGE-03](./03-multi-cdn-orchestration.md) |
+| 1 接入路由 | `multi_cdn_avail` | 含共因双 CDN 可用性 | `5%` CCF 放大年停机 `51×` | [EDGE-03](./03-multi-cdn-orchestration.md) |
 | 1 接入路由 | `handshake_rtt` | TLS 1.2/1.3/QUIC 建连 | QUIC 1-RTT 省 `2 RTT` | [EDGE-04](./04-edge-tls-quic-http3.md) |
 | 1 接入路由 | `quic_udp_ratio` | UDP 封锁后 H3 实占 | 必须 `<= 300 ms` 竞速回退 | [EDGE-04](./04-edge-tls-quic-http3.md) |
 | 2 缓存源站 | `origin_amp` | CHR 跌落回源倍率 | `98% -> 0%` 放大 `50×` | [EDGE-05](./05-multi-tier-cache-origin-shield.md) |
@@ -492,7 +492,7 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 | 3 计算安全 | `cold_start` | Isolate vs 容器冷启动 | 尾延迟相差 `80×` | [EDGE-09](./09-edge-compute-isolate-wasm.md) |
 | 3 计算安全 | `kv_stale_prob` | 边缘 KV 传播期旧读率 | 高频写 60s 窗必读旧值 | [EDGE-10](./10-edge-state-kv-consistency.md) |
 | 3 计算安全 | `ddos_drop_cap` | 64B 线速 Mpps 清洗量 | 100G 线速 `148.8 Mpps` | [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) |
-| 4 媒体移动 | `abr_rebuffer` | ABR 缓冲耗尽卡顿时间 | 缺口 `2.5 Mbps` 仅撑 `26.4 s` | [EDGE-12](./12-streaming-media-edge-delivery.md) |
+| 4 媒体移动 | `abr_rebuffer` | ABR 缓冲耗尽卡顿时间 | 缺口 `2.5 Mbps` 仅撑 `38.4 s` | [EDGE-12](./12-streaming-media-edge-delivery.md) |
 | 4 媒体移动 | `media_egress_bw` | 百万并发出口总带宽 | 100 万×4.5M = `4.5 Tbps` | [EDGE-12](./12-streaming-media-edge-delivery.md) |
 | 4 媒体移动 | `mobile_loss_tput` | Mathis 弱网丢包天花板 | 80ms+2% 丢包上限 `1.26 Mbps` | [EDGE-13](./13-mobile-weak-network-resilience.md) |
 | 4 媒体移动 | `retry_amp` | 多跳重试风暴放大倍率 | 3 跳×4 试最坏 `64×` | [EDGE-14](./14-client-retry-backoff-degradation.md) |
@@ -516,7 +516,7 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 
 | 篇目 | 阶段 | 计算脚本 | 包含的 5 组定量模型函数 |
 |---|---|---|---|
-| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | `calc/01.py` | `bgp_withdrawal_convergence_model`, `pop_spillover_cascade_model`, `_maglev_table`, `ecmp_vs_maglev_disruption_model`, `suboptimal_routing_bdp_model` |
+| [EDGE-01](./01-anycast-bgp-edge-ingress.md) | 全球接入与路由 | `calc/01.py` | `bgp_withdrawal_convergence_model`, `pop_spillover_cascade_model`, `ecmp_vs_maglev_disruption_model`, `suboptimal_routing_bdp_model`, `health_probe_tradeoff_model` |
 | [EDGE-02](./02-dns-global-traffic-routing.md) | 全球接入与路由 | `calc/02.py` | `ttl_residual_decay_model`, `authoritative_qps_ttl_budget_model`, `ecs_granularity_tradeoff_model`, `negative_caching_outage_model`, `cname_chain_tail_latency_model` |
 | [EDGE-03](./03-multi-cdn-orchestration.md) | 全球接入与路由 | `calc/03.py` | `model1_availability_common_mode`, `model2_cold_cache_origin_surge`, `model3_weight_oscillation_loop`, `model4_failover_rto_breakdown`, `model5_multi_cdn_commit_economics` |
 | [EDGE-04](./04-edge-tls-quic-http3.md) | 全球接入与路由 | `calc/04.py` | `model1_handshake_ttfb_breakdown`, `model2_ecdsa_vs_rsa_and_amplification`, `model3_ticket_key_desync_cpu_storm`, `model4_h2_hol_vs_h3_under_loss`, `model5_udp_block_fallback_racing` |
@@ -554,7 +554,7 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 - [ ] **#9 离线重连与本地同步评审必跑 `sync_queue_drain`**：按单端积压条数乘以区域级断网恢复并发系数核算网关峰值，强制落实客户端随机抖动退避与服务端差异化限速配额。
 - [ ] **#10 全球监控告警评审必跑 `rum_bias` 与 `simpson_mask`**：验证大盘不单靠页面内 JS RUM，接入独立域名的 W3C NEL 与住宅拨测，并在 `国家 × Top ASN × POP` 切片上独立配置告警，消除全局均值漏报。
 - [ ] **#11 成本与多商合同评审必跑 `log_egress_cost` 与 `billing_95th`**：上线前完成边缘日志分层采样与 Zstd 压缩比验证，并在 95 计费合同第 `30 h` 设自动卸荷硬线，同时对照零出口存储（R2/B2）核清跨云回源税。
-- [ ] **#12 混沌演练审批前必跑 `pop_spill` 与 `chaos_budget`**：任何单 POP 摘除必须先证最坏 `60%` 热点溢出后邻近负载 `<= 90%`（基线红线 `<= 62.5%`），且单次实验在自动熔断保护下的最坏月度错误预算消耗 `<= 5%`。
+- [ ] **#12 混沌演练审批前必跑 `pop_spill` 与 `chaos_budget`**：任何单 POP 摘除必须按最坏 `60%` 热点溢出核验基线水位——静态稳定理论基线为 `<= 62.5%`（溢出后 `100%`），日常工程基线建议 `<= 60%`（溢出后 `96%`），若要求演练期溢出后 `<= 90%` 则基线须压至 `<= 56.25%`；且单次实验在自动熔断保护下的最坏月度错误预算消耗 `<= 5%`。
 
 ---
 

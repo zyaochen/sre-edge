@@ -2,36 +2,37 @@
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">跨篇故障链 2：缓存键膨胀叠加无限制端侧重试，如何将小抖动放大成源站与账单双杀</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">串联 EDGE-06 → EDGE-08 → EDGE-14 → EDGE-19 的级联放大与治理闭环</text>
-<rect x="40" y="145.6" width="238" height="184" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
-<text x="60" y="185.9" font-size="18" fill="#1F2329" font-weight="bold">1. Cache Key 爆炸</text>
-<text x="60" y="215.5" font-size="14" fill="#646A73">未洗 Query 或 Vary:</text>
-<text x="60" y="237.5" font-size="14" fill="#646A73">User-Agent</text>
-<text x="60" y="259.5" font-size="14" fill="#646A73">CHR 从 98% 骤降至 60%</text>
-<text x="60" y="281.5" font-size="14" fill="#646A73">来源：EDGE-06</text>
-<rect x="334" y="145.6" width="238" height="184" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
-<text x="354" y="185.9" font-size="18" fill="#1F2329" font-weight="bold">2. 端侧重试同步</text>
-<text x="354" y="213.9" font-size="18" fill="#1F2329" font-weight="bold">风暴</text>
-<text x="354" y="243.5" font-size="14" fill="#646A73">三层无抖动重试放大 27 倍</text>
-<text x="354" y="265.5" font-size="14" fill="#646A73">端侧须退避 + 熔断 + 预算</text>
-<text x="354" y="287.5" font-size="14" fill="#646A73">来源：EDGE-14</text>
-<rect x="628" y="145.6" width="238" height="184" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
-<text x="648" y="185.9" font-size="18" fill="#1F2329" font-weight="bold">3. 跨云回源税暴涨</text>
-<text x="648" y="215.5" font-size="14" fill="#646A73">5 PB 业务 60% CHR 月烧</text>
-<text x="648" y="237.5" font-size="14" fill="#646A73">17 万</text>
-<text x="648" y="259.5" font-size="14" fill="#646A73">Origin Shield + R2 清零出</text>
-<text x="648" y="281.5" font-size="14" fill="#646A73">口税</text>
-<text x="648" y="303.5" font-size="14" fill="#646A73">来源：EDGE-19</text>
-<rect x="922" y="145.6" width="238" height="184" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
-<text x="942" y="185.9" font-size="18" fill="#1F2329" font-weight="bold">4. 2-Hit 准入与</text>
-<text x="942" y="213.9" font-size="18" fill="#1F2329" font-weight="bold">护源</text>
-<text x="942" y="243.5" font-size="14" fill="#646A73">防冷尾污染 + 请求折叠</text>
-<text x="942" y="265.5" font-size="14" fill="#646A73">守住 92–96% CHR 稳态</text>
-<text x="942" y="287.5" font-size="14" fill="#646A73">来源：EDGE-05 / 07 / 19</text>
-<polyline points="284,237.6 318,237.6" fill="none" stroke="#8F959E" stroke-width="2"/>
-<polygon points="318,231.6 328,237.6 318,243.6" fill="#8F959E"/>
-<polyline points="578,237.6 612,237.6" fill="none" stroke="#8F959E" stroke-width="2"/>
-<polygon points="612,231.6 622,237.6 612,243.6" fill="#8F959E"/>
-<polyline points="872,237.6 906,237.6" fill="none" stroke="#8F959E" stroke-width="2"/>
-<polygon points="906,231.6 916,237.6 906,243.6" fill="#8F959E"/>
+<rect x="40" y="143.2" width="238" height="190" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="60" y="183.5" font-size="18" fill="#1F2329" font-weight="bold">1. Cache Key 爆炸</text>
+<text x="60" y="213.1" font-size="14" fill="#646A73">未洗 Query 或 Vary:</text>
+<text x="60" y="235.1" font-size="14" fill="#646A73">User-Agent</text>
+<text x="60" y="257.1" font-size="14" fill="#646A73">CHR 从 98% 骤降至 60%</text>
+<text x="60" y="279.1" font-size="14" fill="#646A73">来源：EDGE-06</text>
+<rect x="334" y="143.2" width="238" height="190" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="354" y="183.5" font-size="18" fill="#1F2329" font-weight="bold">2. 端侧重试同步</text>
+<text x="354" y="211.5" font-size="18" fill="#1F2329" font-weight="bold">风暴</text>
+<text x="354" y="241.1" font-size="14" fill="#646A73">三层各重试 3 次最坏放大</text>
+<text x="354" y="263.1" font-size="14" fill="#646A73">64 倍</text>
+<text x="354" y="285.1" font-size="14" fill="#646A73">端侧须退避 + 熔断 + 预算</text>
+<text x="354" y="307.1" font-size="14" fill="#646A73">来源：EDGE-14</text>
+<rect x="628" y="143.2" width="238" height="190" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="648" y="183.5" font-size="18" fill="#1F2329" font-weight="bold">3. 跨云回源税暴涨</text>
+<text x="648" y="213.1" font-size="14" fill="#646A73">5 PB 业务 60% CHR 月烧</text>
+<text x="648" y="235.1" font-size="14" fill="#646A73">17 万</text>
+<text x="648" y="257.1" font-size="14" fill="#646A73">Origin Shield + R2 清零出</text>
+<text x="648" y="279.1" font-size="14" fill="#646A73">口税</text>
+<text x="648" y="301.1" font-size="14" fill="#646A73">来源：EDGE-19</text>
+<rect x="922" y="143.2" width="238" height="190" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="942" y="183.5" font-size="18" fill="#1F2329" font-weight="bold">4. 2-Hit 准入与</text>
+<text x="942" y="211.5" font-size="18" fill="#1F2329" font-weight="bold">护源</text>
+<text x="942" y="241.1" font-size="14" fill="#646A73">防冷尾污染 + 请求折叠</text>
+<text x="942" y="263.1" font-size="14" fill="#646A73">守住 92–96% CHR 稳态</text>
+<text x="942" y="285.1" font-size="14" fill="#646A73">来源：EDGE-05 / 07 / 19</text>
+<polyline points="284,238.2 318,238.2" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,232.2 328,238.2 318,244.2" fill="#8F959E"/>
+<polyline points="578,238.2 612,238.2" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,232.2 622,238.2 612,244.2" fill="#8F959E"/>
+<polyline points="872,238.2 906,238.2" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,232.2 916,238.2 906,244.2" fill="#8F959E"/>
 <text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：EDGE-05/06/07/14/19 定量模型联合推演</text>
 </svg>
