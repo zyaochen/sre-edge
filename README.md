@@ -2,6 +2,8 @@
 
 > 在线阅读：[https://zyaochen.github.io/sre-edge/](https://zyaochen.github.io/sre-edge/)
 
+> 交互游乐场：[https://zyaochen.github.io/sre-edge/playground/](https://zyaochen.github.io/sre-edge/playground/)，纯浏览器绘制的手绘风格交互演示，把 Anycast 撤路由三档剧本、DNS TTL 指数残留、Origin Shield 回源合并、缓存键 query/Vary 毒药、热点过期惊群与请求合并、边缘 isolate 冷启动密度、95 分位带宽计费七个边缘问题做成可拖参数、可回放的实验，另有时间剧场当全书结构总览；附通关徽章与单副图存图。
+
 一本面向全球边缘基础设施与端侧可靠性的个人开源工程电子书，涵盖 **22 篇专题与索引**（约 **80.4 万字**）、**200 张手绘矢量配图**、**264 项可勾选 Runbook**、**474 条公开一手参考文献**，以及可直接运行复算的纯标准库 Python 算术工具集。
 
 ## 这本书写什么
