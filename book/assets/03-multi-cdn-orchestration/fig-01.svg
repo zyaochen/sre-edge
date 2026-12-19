@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 628" width="1200" height="628">
 <rect x="0" y="0" width="1200" height="628" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">多 CDN 调度闭环需在感知、决策、执行与护源四层解耦</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">多 CDN 调度完整链路需在感知、决策、执行与护源四层解耦</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">跨两家及以上独立 CDN 的流量编排、防震荡控制与冷缓存保护架构</text>
 <rect x="40" y="128" width="895.1" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="168.8" font-size="18" fill="#646A73" font-weight="bold">数据面多商层</text>
@@ -26,7 +26,7 @@
 <text x="568.4" y="283" font-size="14" fill="#1F2329" text-anchor="middle">HTTP 302 / 清单调度</text>
 <text x="568.4" y="303" font-size="12" fill="#646A73" text-anchor="middle">RTO 约 45 s</text>
 <rect x="693.3" y="260" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="806.2" y="283" font-size="14" fill="#1F2329" text-anchor="middle">端侧 SDK 多域兜底</text>
+<text x="806.2" y="283" font-size="14" fill="#1F2329" text-anchor="middle">端侧 SDK 多域备用保障</text>
 <text x="806.2" y="303" font-size="12" fill="#646A73" text-anchor="middle">RTO 约 8.5 s</text>
 <polyline points="487.6,335 487.6,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="481.6,347 487.6,357 493.6,347" fill="#8F959E"/>
@@ -46,7 +46,7 @@
 <polygon points="481.6,463 487.6,473 493.6,463" fill="#8F959E"/>
 <rect x="40" y="476" width="895.1" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="516.8" font-size="18" fill="#D46B08" font-weight="bold">源站护盾层</text>
-<text x="60" y="538.2" font-size="12" fill="#646A73">防冷切打穿</text>
+<text x="60" y="538.2" font-size="12" fill="#646A73">防冷切压垮</text>
 <rect x="217.6" y="492" width="225.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
 <text x="330.5" y="515" font-size="14" fill="#1F2329" text-anchor="middle">Origin Shield 汇聚</text>
 <text x="330.5" y="535" font-size="12" fill="#646A73" text-anchor="middle">收敛多商回源扇出</text>

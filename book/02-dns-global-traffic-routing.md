@@ -8,8 +8,8 @@
 
 - **DNS 切流受制于最慢的那一成钳制递归，而不只是权威 TTL**：RFC 1034/1035 将 TTL 定义为缓存秒数[[1]](https://datatracker.ietf.org/doc/html/rfc1034)[[2]](https://datatracker.ietf.org/doc/html/rfc1035)，但大量递归解析器设有最小缓存下限[[12]](https://doi.org/10.1145/3355369.3355568)[[24]](https://blog.apnic.net/2019/09/27/how-to-choose-dns-ttl-values/)。在「70% 遵从 60 s、20% 钳制 300 s、10% 钳制 3,600 s」混合模型下，切流 60 s 后旧 POP 仍留 25.83% 流量，跌破 5% 需 1,800 s（30.0 分钟）。把 TTL 从 300 s 压至 10 s 会使权威标准 QPS 放大 14.78 倍（9,122.8 增至 134,850.7 QPS）。
 - **EDNS0 ECS 存在定位精度与缓存碎片的非线性折中，`/20` 作用域最稳健**：Akamai 生产实测表明，启用 ECS 可将映射距离缩短 8 倍、RTT 减半、首字节时间提升 30%，代价是权威查询量放大 8 倍[[13]](https://doi.org/10.1145/2785956.2787500)。40% 流量经 4 枢纽公共解析时，无 ECS（`/0`）带来 30.00% 跨区错配与 +12.60 ms 均值 RTT 惩罚。裸 `/24` 将单枢纽缓存切为 4,096 槽位，使 20 qps 温点 CHR 跌至 22.66%；权威聚合返回 `/20` 作用域则可把错配压至 0.80% 并保住 99.15% 热点命中[[4]](https://datatracker.ietf.org/doc/html/rfc7871)。
-- **DoT/DoH 提升链路抗干扰能力，却削弱纯 GeoDNS 的用户位置可见性**：RFC 7858（TCP 853）与 RFC 8484（HTTPS 443）在丢包 4G 下页面加载常快于 Do53，但在劣化 3G 下 DoH 成功率弱于 Do53[[5]](https://datatracker.ietf.org/doc/html/rfc7858)[[6]](https://datatracker.ietf.org/doc/html/rfc8484)[[14]](https://doi.org/10.1145/3366423.3380139)。Cloudflare `1.1.1.1` 默认不发 ECS，仅调试域 `whoami.ds.akahelp.net` 例外[[20]](https://developers.cloudflare.com/1.1.1.1/faq/)，因此全球入口需用区域 Anycast 对冲 ECS 缺失。
-- **负缓存与 DNSSEC 误撤会把 2 分钟抖动放大数十至数百倍，Serve-Stale 是核心兜底**：RFC 2308 规定 `NXDOMAIN/NODATA` 负缓存取 `min(SOA.TTL, SOA.MINIMUM)`[[3]](https://datatracker.ietf.org/doc/html/rfc2308)，RFC 9520 规定 `SERVFAIL` 缓存上限为 300 s[[10]](https://datatracker.ietf.org/doc/html/rfc9520)。正 TTL 60 s 配默认 SOA 3,600 s 时，120 s 异常会污染 100.0% 递归，并将总窗口拉至 3,720 s（62 分钟，31.00×）；未等 `.com` 24 小时 DS 过期即关签名更会锁死 86,520 s（721.00×）[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。递归开启 RFC 8767 Serve-Stale（1.8 s 超时、30 s 过期 TTL）可将权威失联等效停服压至 0[[7]](https://datatracker.ietf.org/doc/html/rfc8767)。
+- **DoT/DoH 提升链路抗干扰能力，却削弱纯 GeoDNS 的用户位置可见性**：RFC 7858（TCP 853）与 RFC 8484（HTTPS 443）在丢包 4G 下页面加载常快于 Do53，但在劣化 3G 下 DoH 成功率弱于 Do53[[5]](https://datatracker.ietf.org/doc/html/rfc7858)[[6]](https://datatracker.ietf.org/doc/html/rfc8484)[[14]](https://doi.org/10.1145/3366423.3380139)。Cloudflare 1.1.1.1 默认不发 ECS，仅调试域 `whoami.ds.akahelp.net` 例外[[20]](https://developers.cloudflare.com/1.1.1.1/faq/)，因此全球入口需用区域 Anycast 对冲 ECS 缺失。
+- **负缓存与 DNSSEC 误撤会把 2 分钟抖动放大数十至数百倍，Serve-Stale 是核心备用保障**：RFC 2308 规定 `NXDOMAIN/NODATA` 负缓存取 `min(SOA.TTL, SOA.MINIMUM)`[[3]](https://datatracker.ietf.org/doc/html/rfc2308)，RFC 9520 规定 `SERVFAIL` 缓存上限为 300 s[[10]](https://datatracker.ietf.org/doc/html/rfc9520)。正 TTL 60 s 配默认 SOA 3,600 s 时，120 s 异常会污染 100.0% 递归，并将总窗口拉至 3,720 s（62 分钟，31.00×）；未等 `.com` 24 小时 DS 过期即关签名更会锁死 86,520 s（721.00×）[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。递归开启 RFC 8767 Serve-Stale（1.8 s 超时、30 s 过期 TTL）可将权威失联等效停服压至 0[[7]](https://datatracker.ietf.org/doc/html/rfc8767)。
 - **CNAME 超过 2 跳会触发 P99 尾延迟跃升并线性扩大第三方故障面**：单跳 0.5% 的 1,000 ms UDP 超时在 1–2 跳下冷缓存 P99 为 80–160 ms，第 3 跳因累计超时率达 1.49% 使 P99 跃至 1,040 ms。实测显示 89% 头部站点依赖第三方 DNS/CDN/CA，间接依赖放大故障面达 25 倍[[15]](https://doi.org/10.1145/3419394.3423664)。CNAME 扁平化与 RFC 9460 HTTPS RR 可把多跳压回单往返[[9]](https://datatracker.ietf.org/doc/html/rfc9460)。
 
 本篇处于全书「路由与收敛」维度第二环，上承 [EDGE-01](./01-anycast-bgp-edge-ingress.md) 的 IP Anycast 入口，下启 [EDGE-03](./03-multi-cdn-orchestration.md) 的多 CDN 切换与 [EDGE-04](./04-edge-tls-quic-http3.md) 的 QUIC 卸载。底层 DNS 线格式见 [SRE-Network NET-04](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/)，密钥轮换见 [SRE-Security SEC-03](https://zyaochen.github.io/sre-security/03-pki-ca-revocation/)。
@@ -20,7 +20,7 @@
 |---|---|---|---|
 | 第 1 章 | 为何 60 s 切流 1 分钟后仍留 25.83% 流量？压到 10 s 代价多大？ | 多级递归缓存、TTL 钳制残余曲线与权威 QPS 预算 | `dig +ttlid`、`calc/02.py` |
 | 第 2 章 | DoH 普及后 GeoDNS 为何大面积错配？ECS 作用域怎么选？ | RFC 7871 源/作用域前缀、公共递归策略与 RFC 7858/8484 | `dig +subnet`、RUM 对账 |
-| 第 3 章 | 为何 2 分钟权威抖动引发 62 分钟或 24 小时故障？如何兜底？ | RFC 2308/9520 负缓存、RFC 8198 NSEC 与 RFC 8767 Serve-Stale | `dig +dnssec +edns=0`、`delv` |
+| 第 3 章 | 为何 2 分钟权威抖动引发 62 分钟或 24 小时故障？如何备用保障？ | RFC 2308/9520 负缓存、RFC 8198 NSEC 与 RFC 8767 Serve-Stale | `dig +dnssec +edns=0`、`delv` |
 | 第 4 章 | CNAME 多加 1 跳为何让 P99 翻 6 倍？裸域别名怎么解？ | 离散卷积尾延迟跃升、委托循环与 RFC 9460 HTTPS RR | `dig +trace`、`dig TYPE65` |
 | 第 5 章 | 公开 DNS 事故怎样由小配置或单点委托触发全局中断？ | DNSSEC 撤签锁死、映射 `SERVFAIL`、1.1.1.1 撤流与 Dyn 放大 | 公开复盘、外部多点拨测 |
 | 第 6 章 | 值班遇切流不收敛、解析超时或 `SERVFAIL`，前 15 分钟查什么？ | 12 项量化检查阈值、只读定界命令与分级止血动作 | `dig`、`delv`、`rndc`、`unbound-control` |
@@ -37,7 +37,7 @@
 
 1. **应用与浏览器内置缓存**：浏览器及移动端网络库在进程内维护独立 DNS 缓存。即便底层缓存过期，存量 HTTP/2、HTTP/3 与 WebSocket 长连接池仍会继续复用旧 POP IP，直到空闲超时或服务端下发 `GOAWAY`。
 2. **操作系统 Stub 与本地转发器**：Linux `systemd-resolved`、macOS `mDNSResponder`、Windows DNS Client 以及家庭路由器（`dnsmasq`）和企业私有网络转发器均保留本地缓存，部分网关转发时会重置下行 TTL。
-3. **运营商递归与公共递归集群**：ISP 城域递归池与 `8.8.8.8`、`1.1.1.1` 等 Anycast 公共递归按机房和主机分片持有数百至数千份独立缓存，切流时各分片倒计时相位彼此独立。
+3. **运营商递归与公共递归集群**：ISP 城域递归池与 8.8.8.8、1.1.1.1 等 Anycast 公共递归按机房和主机分片持有数百至数千份独立缓存，切流时各分片倒计时相位彼此独立。
 4. **权威 DNS 调度面（GSLB）**：依据查询源 IP（或 ECS 前缀）、健康探测状态与权重返回目标 IP，常见策略包括地理拓扑路由（GeoDNS）、延迟感知路由与加权轮询。
 
 RFC 1034 与 RFC 1035 将 TTL 定义为 32 位有符号秒数，要求缓存方递减并在归零后淘汰[[1]](https://datatracker.ietf.org/doc/html/rfc1034)[[2]](https://datatracker.ietf.org/doc/html/rfc1035)。但协议缺少强制合规审计，权威发布的 TTL 在公网中更像建议缓存期，难以实现全球同步硬倒计时[[12]](https://doi.org/10.1145/3355369.3355568)[[24]](https://blog.apnic.net/2019/09/27/how-to-choose-dns-ttl-values/)。
@@ -50,7 +50,7 @@ RFC 1034 与 RFC 1035 将 TTL 定义为 32 位有符号秒数，要求缓存方�
 
 $$R(t) = \sum_{i} w_i \cdot \max\left(0,\ 1 - \frac{t}{T_{\text{eff},i}}\right)$$
 
-Moura 等人在 ACM IMC 2019 论文 *Cache Me If You Can* 及 APNIC 专栏中指出，大量递归解析器为压低上游查询负载设有数十秒以上的最小缓存下限，限制了靠短 TTL 换敏捷度的上限[[12]](https://doi.org/10.1145/3355369.3355568)[[24]](https://blog.apnic.net/2019/09/27/how-to-choose-dns-ttl-values/)。开源递归器均原生提供该参数：Unbound 的 `cache-min-ttl` 默认为 `0`，文档警示将其设高（尤其超过 1 小时）会导致缓存漂移[[22]](https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html)；BIND 9 提供 `min-cache-ttl` 控制最小留存[[23]](https://bind9.readthedocs.io/en/latest/reference.html)。部分地区 ISP 与企业网关会把 30–60 s 记录强行拉高到 300 s 或 3,600 s。
+Moura 等人在 ACM IMC 2019 论文 *Cache Me If You Can* 及 APNIC 专栏中指出，大量递归解析器为压低上游查询负载设有数十秒以上的最小缓存下限，限制了靠短 TTL 换敏捷度的上限[[12]](https://doi.org/10.1145/3355369.3355568)[[24]](https://blog.apnic.net/2019/09/27/how-to-choose-dns-ttl-values/)。开源递归器均原生提供该参数：Unbound 的 `cache-min-ttl` 默认为 0，文档警示将其设高（尤其超过 1 小时）会导致缓存漂移[[22]](https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html)；BIND 9 提供 `min-cache-ttl` 控制最小留存[[23]](https://bind9.readthedocs.io/en/latest/reference.html)。部分地区 ISP 与企业网关会把 30–60 s 记录强行拉高到 300 s 或 3,600 s。
 
 运行 `python3 calc/02.py` 算例 1，对比四组示意场景，权威目标 TTL 设为 60 s：理想无钳制（100% @ 60 s）、真实混合（70% @ 60 s、20% @ 300 s、10% @ 3,600 s）、重度钳制（50% @ 60 s、30% @ 600 s、20% @ 3,600 s），以及忘记预降 TTL（仍以 3,600 s 缓存直接切换）：
 
@@ -101,7 +101,7 @@ $$q(T, \lambda) = \frac{1}{T + 1/\lambda} = \frac{\lambda}{1 + \lambda T}$$
 
 ## 第 2 章 · EDNS0 ECS 偏差与 DoH/DoT 影响：隐私加密怎样改写全球流量版图
 
-传统 GeoDNS 隐含一个前提：向权威发查询的递归 IP 与终端真实 IP 同城同网。随着 `8.8.8.8`、`1.1.1.1`、浏览器 DoH 与隐私中继接管四成以上解析流量，这一前提已被打破。
+传统 GeoDNS 隐含一个前提：向权威发查询的递归 IP 与终端真实 IP 同城同网。随着 8.8.8.8、1.1.1.1、浏览器 DoH 与隐私中继接管四成以上解析流量，这一前提已被打破。
 
 ### 2.1 EDNS0 Client Subnet（RFC 7871）原理与权威交互红线
 
@@ -112,7 +112,7 @@ Chen 等人在 ACM SIGCOMM 2015 基于 Akamai 生产数据的实测证明，启�
 两大公共递归阵营对 ECS 的策略截然不同，权威侧对接需守住两道红线：
 
 - **Google Public DNS 按 IP 自动探测与 IPv6 红线**：Google 按权威服务器 IP 地址自动探测 ECS 支持。同一权威 IP 托管的全部 Zone 均需对 ECS 查询回填匹配的 `FAMILY`、地址与 `SOURCE PREFIX-LENGTH`，非 ECS 域可回 `/0` 作用域；IPv4-only 权威收到 IPv6 客户端 ECS 查询时漏回合法 IPv6 作用域，是触发 Google 停发 ECS 的首要原因[[21]](https://developers.google.com/speed/public-dns/docs/ecs)。
-- **Cloudflare `1.1.1.1` 的无 ECS 隐私策略**：Cloudflare 官方 FAQ 明确 `1.1.1.1` 默认不发送 ECS 头，唯一例外仅限 Akamai 调试域 `whoami.ds.akahelp.net`，不向 `akamaihd.net` 等生产域发送 ECS[[20]](https://developers.cloudflare.com/1.1.1.1/faq/)。
+- **Cloudflare 1.1.1.1 的无 ECS 隐私策略**：Cloudflare 官方 FAQ 明确 1.1.1.1 默认不发送 ECS 头，唯一例外仅限 Akamai 调试域 `whoami.ds.akahelp.net`，不向 `akamaihd.net` 等生产域发送 ECS[[20]](https://developers.cloudflare.com/1.1.1.1/faq/)。
 
 ```bash
 # 同时验证权威对 IPv4 /24 与 IPv6 /56 ECS 查询的回包与 SCOPE 聚合
@@ -138,7 +138,7 @@ $$\text{CHR}(K) = \frac{\lambda_p T}{1 + \lambda_p T}, \qquad Q_{\text{up}}(K) =
 
 ![ECS /20 作用域兼顾 0.80% 错配与 99.15% 热点命中](assets/02-dns-global-traffic-routing/fig-05.svg)
 
-表中的对比揭示了两个明确边界。无 ECS（`/0`）使 3/4 的公共枢纽流量跨城绕行，形成 30.00% 全局错配与 +12.60 ms RTT 惩罚。裸 `/24` 虽把错配压至 0.10%，却把 500 qps 热点回源放大 3,604.1×，更让 20 qps 温点 CHR 跌至 22.66%（928.9× 放大）。依据 RFC 7871 第 7.2.1 节，权威可返回更短的 `SCOPE PREFIX-LENGTH` 以覆盖更宽网段；第 11.1 节也建议 ISP 递归在同区域内将源前缀截断至 `/20`[[4]](https://datatracker.ietf.org/doc/html/rfc7871)。权威在前缀树中将同 POP 连续网段聚合为 `/20` 作用域返回，仅用 256 槽位即可将错配压至 0.80%（+0.34 ms），同时保住 99.15% 热点 CHR 与 82.42% 温点 CHR，碎片削减 16 倍。前缀树编译时还需杜绝重叠作用域（如 `198.0.0.0/8` 与 `198.51.0.0/16` 返回不同答案），防止先入缓存的大段吞并子网命中[[21]](https://developers.google.com/speed/public-dns/docs/ecs)。
+表中的对比揭示了两个明确边界。无 ECS（`/0`）使 3/4 的公共枢纽流量跨城绕行，形成 30.00% 全局错配与 +12.60 ms RTT 惩罚。裸 `/24` 虽把错配压至 0.10%，却把 500 qps 热点回源放大 3,604.1×，更让 20 qps 温点 CHR 跌至 22.66%（928.9× 放大）。依据 RFC 7871 第 7.2.1 节，权威可返回更短的 `SCOPE PREFIX-LENGTH` 以覆盖更宽网段；第 11.1 节也建议 ISP 递归在同区域内将源前缀截断至 `/20`[[4]](https://datatracker.ietf.org/doc/html/rfc7871)。权威在前缀树中将同 POP 连续网段聚合为 `/20` 作用域返回，仅用 256 槽位即可将错配压至 0.80%（+0.34 ms），同时保住 99.15% 热点 CHR 与 82.42% 温点 CHR，碎片削减 16 倍。前缀树编译时还需杜绝重叠作用域（如 198.0.0.0/8 与 198.51.0.0/16 返回不同答案），防止先入缓存的大段吞并子网命中[[21]](https://developers.google.com/speed/public-dns/docs/ecs)。
 
 ### 2.3 DoT、DoH 与隐私中继对边缘调度的重构
 
@@ -162,19 +162,19 @@ SOA 记录末尾四个计时字段中，`REFRESH`/`RETRY`/`EXPIRE` 仅用于主�
 
 $$T_{\text{neg}} = \min\big(\text{SOA.TTL},\ \text{SOA.MINIMUM},\ T_{\text{resolver\_max\_ncache}}\big)$$
 
-主流递归软件均设有上限兜底。BIND 9 的 `max-ncache-ttl` 默认 10,800 s（3 小时，最高截断至 7 天）[[23]](https://bind9.readthedocs.io/en/latest/reference.html)。Unbound 的 `cache-max-negative-ttl` 默认 3,600 s（1 小时），且未单独配置 `cache-min-negative-ttl` 时 `cache-min-ttl` 会连带拉长负缓存[[22]](https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html)。对于权威超时、配置损坏或验签失败触发的 `SERVFAIL`/`REFUSED`，RFC 9520 明确缓存上限不得超过 5 分钟（300 s）[[10]](https://datatracker.ietf.org/doc/html/rfc9520)。
+主流递归软件均设有上限备用保障。BIND 9 的 `max-ncache-ttl` 默认 10,800 s（3 小时，最高截断至 7 天）[[23]](https://bind9.readthedocs.io/en/latest/reference.html)。Unbound 的 `cache-max-negative-ttl` 默认 3,600 s（1 小时），且未单独配置 `cache-min-negative-ttl` 时 `cache-min-ttl` 会连带拉长负缓存[[22]](https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html)。对于权威超时、配置损坏或验签失败触发的 `SERVFAIL`/`REFUSED`，RFC 9520 明确缓存上限不得超过 5 分钟（300 s）[[10]](https://datatracker.ietf.org/doc/html/rfc9520)。
 
 当权威出现仅 $`T_{\text{blip}} = 120\text{ s}`$（2 分钟）的短暂错误时，稳态下正记录 TTL 为 $`T_{\text{pos}}`$ 的全网递归受污染比例为 $`f_{\text{poison}} = \min(1, T_{\text{blip}}/T_{\text{pos}})`$，最坏总故障窗口为 $`T_{\text{total}} = T_{\text{blip}} + T_{\text{neg}}`$。运行 `python3 calc/02.py` 算例 4 精确积分七类配置的全网影响：
 
 | 故障与负缓存配置（权威抖动 $`T_{\text{blip}} = 120\text{ s}`$） | 峰值受污染递归占比 | 总故障窗口 | 窗口放大倍率 | 全网等效全停时长 |
 |---|---:|---:|---:|---:|
-| `NXDOMAIN/NODATA`（`SOA=3600s`，正 TTL `60s`） | 100.0% | 3,720 s（62 min） | 31.00× | 3,600.0 s（60.0 min） |
-| `NXDOMAIN/NODATA`（`SOA=3600s`，正 TTL `300s`） | 40.0% | 3,720 s（62 min） | 31.00× | 1,440.0 s（24.0 min） |
-| `NXDOMAIN/NODATA`（`SOA=900s`，正 TTL `60s`） | 100.0% | 1,020 s（17 min） | 8.50× | 900.0 s（15.0 min） |
-| `SERVFAIL` 负缓存上限（RFC 9520 `300s`，正 TTL `60s`） | 100.0% | 420 s（7 min） | 3.50× | 300.0 s（5.0 min） |
-| 收敛 SOA 负缓存（`SOA=60s`，正 TTL `300s`） | 40.0% | 180 s（3 min） | 1.50× | 36.0 s（0.6 min） |
-| DNSSEC 误撤 DS 缓存（`.com` DS TTL `86400s`，正 TTL `60s`） | 100.0% | 86,520 s（24.03 h） | 721.00× | 86,400.0 s（24.0 h） |
-| 启用 RFC 8767 Serve-Stale（权威超时兜底） | 0.0% | 120 s（2 min） | 1.00× | 0.0 s |
+| `NXDOMAIN/NODATA`（`SOA=3600s`，正 TTL 60s） | 100.0% | 3,720 s（62 min） | 31.00× | 3,600.0 s（60.0 min） |
+| `NXDOMAIN/NODATA`（`SOA=3600s`，正 TTL 300s） | 40.0% | 3,720 s（62 min） | 31.00× | 1,440.0 s（24.0 min） |
+| `NXDOMAIN/NODATA`（`SOA=900s`，正 TTL 60s） | 100.0% | 1,020 s（17 min） | 8.50× | 900.0 s（15.0 min） |
+| `SERVFAIL` 负缓存上限（RFC 9520 300s，正 TTL 60s） | 100.0% | 420 s（7 min） | 3.50× | 300.0 s（5.0 min） |
+| 收敛 SOA 负缓存（`SOA=60s`，正 TTL 300s） | 40.0% | 180 s（3 min） | 1.50× | 36.0 s（0.6 min） |
+| DNSSEC 误撤 DS 缓存（`.com` DS TTL 86400s，正 TTL 60s） | 100.0% | 86,520 s（24.03 h） | 721.00× | 86,400.0 s（24.0 h） |
+| 启用 RFC 8767 Serve-Stale（权威超时备用保障） | 0.0% | 120 s（2 min） | 1.00× | 0.0 s |
 
 ![2 分钟权威抖动经 SOA 负缓存可放大至 62 分钟](assets/02-dns-global-traffic-routing/fig-07.svg)
 
@@ -185,7 +185,7 @@ $$T_{\text{neg}} = \min\big(\text{SOA.TTL},\ \text{SOA.MINIMUM},\ T_{\text{resol
 DNSSEC 经由根区 → 顶级域 `DS` → 权威 `DNSKEY`/`RRSIG` 建立签名链，密钥轮换与托管见 [SRE-Security SEC-03](https://zyaochen.github.io/sre-security/03-pki-ca-revocation/) 与 [SEC-04](https://zyaochen.github.io/sre-security/04-cert-rotation-outages/)。在调度可用性上，DNSSEC 带来三类硬边界：
 
 1. **报文膨胀与分片风险**：附带签名后报文常超传统 512 字节 UDP 限制[[2]](https://datatracker.ietf.org/doc/html/rfc1035)甚至 1,232 字节路径 MTU，应优先选用 ECDSA P-256（算法 13）并确保权威放行 TCP 53 回退。
-2. **激进 NSEC（RFC 8198）的联动放大**：RFC 8198 允许校验递归利用缓存的 `NSEC`/`NSEC3` 区间在本地合成 `NXDOMAIN` 与 `NODATA`[[11]](https://datatracker.ietf.org/doc/html/rfc8198)。若权威对通配符记录生成残缺 `NSEC` 位图，同时做类型推导的公共递归（如 `8.8.8.8`）会连带跳过 `A` 记录查询，造成整片区域解析失败[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。
+2. **激进 NSEC（RFC 8198）的联动放大**：RFC 8198 允许校验递归利用缓存的 `NSEC`/`NSEC3` 区间在本地合成 `NXDOMAIN` 与 `NODATA`[[11]](https://datatracker.ietf.org/doc/html/rfc8198)。若权威对通配符记录生成残缺 `NSEC` 位图，同时做类型推导的公共递归（如 8.8.8.8）会连带跳过 `A` 记录查询，造成整片区域解析失败[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。
 3. **DNSSEC 回滚顺序死锁**：`.com` 的 `DS` 记录缓存 TTL 长达 86,400 s（24 小时）。应急撤回时若在注册商删除 `DS` 后未等满父区 DS TTL 老化就提前关闭权威签名，所有持旧 `DS` 的校验递归会对无签名应答返回 `SERVFAIL` 长达 24 小时，对应算例 4 中的 86,520 s（721.00×）锁死[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。安全撤回严格遵循「先删父区 DS → 等满 DS TTL 加余量并拨测确认全网转入 Insecure → 最后关区签名」。
 
 ### 3.3 RFC 8767 Serve-Stale 与 RFC 8914 EDE：把权威不可达从白屏变成降级
@@ -210,7 +210,7 @@ options {
 };
 ```
 
-注意 Serve-Stale 仅在权威不可达或超时时触发，不掩盖权威明确返回的带 `AA` 标志 `NXDOMAIN` 或签名损坏[[7]](https://datatracker.ietf.org/doc/html/rfc8767)。排障定界则依靠 RFC 8914 扩展错误码（EDE）[[8]](https://datatracker.ietf.org/doc/html/rfc8914)：`EDE 3 (Stale Answer)` 表明递归正在用过期缓存兜底失联权威；`EDE 6 (DNSSEC Bogus)`、`EDE 7 (Signature Expired)` 与 `EDE 9 (DNSKEY Missing)` 直接把根因锁定到签名发布链。
+注意 Serve-Stale 仅在权威不可达或超时时触发，不掩盖权威明确返回的带 `AA` 标志 `NXDOMAIN` 或签名损坏[[7]](https://datatracker.ietf.org/doc/html/rfc8767)。排障定界则依靠 RFC 8914 扩展错误码（EDE）[[8]](https://datatracker.ietf.org/doc/html/rfc8914)：`EDE 3 (Stale Answer)` 表明递归正在用过期缓存备用保障失联权威；`EDE 6 (DNSSEC Bogus)`、`EDE 7 (Signature Expired)` 与 `EDE 9 (DNSKEY Missing)` 直接把根因锁定到签名发布链。
 
 ```bash
 dig @8.8.8.8 www.example.com A +dnssec +edns=0 +multi
@@ -277,7 +277,7 @@ dig +short cloudflare.com HTTPS
 
 2021 年 9 月 30 日，Slack 为满足合规给 `slack.com` 开启 DNSSEC 时遭遇持续 24 小时中断，影响不到 1% 的在线用户[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。Slack 官方工程博客（2021-11-29）披露了完整因果链[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)：
 
-- **通配符 NSEC 缺陷撞上 RFC 8198 激进负缓存**：`slack.com` 托管于 Amazon Route 53（部分子区委托 NS1），与此前顺利开启 DNSSEC 的其他域名不同，它包含 `*.slack.com` 通配符记录。发布 `DS` 后，客户端向通配符查不存在的 `AAAA` 记录时，Route 53 返回了有缺陷的 `NSEC` 响应。支持激进 NSEC（RFC 8198）并做类型推导的递归器（如 Google `8.8.8.8`）缓存后直接合成 `NODATA` 并跳过 `A` 记录回退，导致 `app.slack.com` 无法解析；未按同方式推导的 `1.1.1.1` 未受影响[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。
+- **通配符 NSEC 缺陷撞上 RFC 8198 激进负缓存**：`slack.com` 托管于 Amazon Route 53（部分子区委托 NS1），与此前顺利开启 DNSSEC 的其他域名不同，它包含 `*.slack.com` 通配符记录。发布 `DS` 后，客户端向通配符查不存在的 `AAAA` 记录时，Route 53 返回了有缺陷的 `NSEC` 响应。支持激进 NSEC（RFC 8198）并做类型推导的递归器（如 Google 8.8.8.8）缓存后直接合成 `NODATA` 并跳过 `A` 记录回退，导致 `app.slack.com` 无法解析；未按同方式推导的 1.1.1.1 未受影响[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。
 - **过早关闭签名触发 24 小时 DS 死锁**：止血时 Slack 先在注册商撤除 `DS`，见报错未消又关闭了 Route 53 与 NS1 的区签名。由于 `.com` 的 `DS` 记录带有 24 小时 TTL，持旧 `DS` 的校验递归收到无签名响应后升级为 `SERVFAIL`，且托管 ZSK 已随关闭被删除无法立即重签。团队最终只能手工协调各大 ISP 与公共解析商清缓存，并等待 24 小时自然过期[[18]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。
 
 ![误撤 DNSSEC 签名叠加密钥缓存触发 24 小时 SERVFAIL](assets/02-dns-global-traffic-routing/fig-09.svg)
@@ -289,15 +289,15 @@ dig +short cloudflare.com HTTPS
 2021 年 7 月 22 日，Akamai 承载 Enhanced TLS 服务的 `akamaiedge.net` 权威解析发生全球 `SERVFAIL` 中断，直至 16:44 UTC 完成配置回滚恢复[[17]](https://blog.apnic.net/2021/07/27/opinion-why-is-this-unusual/)。原厂状态通告页面已归档，以下细节援引第三方 APNIC 专栏（2021-07-27）全文转载的 Akamai 7 月 24 日 07:35 UTC 根因报告[[17]](https://blog.apnic.net/2021/07/27/opinion-why-is-this-unusual/)：
 
 - **异常配置触发降级盲区**：一次为新产品准备的例行负载均衡配置指令存在缺陷，映射组件安全机制拒绝坏配置后回退至极简 VIP-only 模式，而该模式不支持编号大于 6145 的 Enhanced TLS 槽位[[17]](https://blog.apnic.net/2021/07/27/opinion-why-is-this-unusual/)。
-- **局部重试契约演化成全网 `SERVFAIL`**：缺失映射指令后，`akamaiedge.net` 权威按原设计返回 `SERVFAIL`。该设计初衷是在局部故障时让递归重试备用权威，但全网同步缺失令递归无处可退。分区发布告警既未自动阻断传播又误打至 Edge DNS，且 Enhanced TLS 中断波及内部工具访问，进一步拉长了响应耗时[[17]](https://blog.apnic.net/2021/07/27/opinion-why-is-this-unusual/)。
+- **局部重试约定演化成全网 `SERVFAIL`**：缺失映射指令后，`akamaiedge.net` 权威按原设计返回 `SERVFAIL`。该设计初衷是在局部故障时让递归重试备用权威，但全网同步缺失令递归无处可退。分区发布告警既未自动阻断传播又误打至 Edge DNS，且 Enhanced TLS 中断波及内部工具访问，进一步拉长了响应耗时[[17]](https://blog.apnic.net/2021/07/27/opinion-why-is-this-unusual/)。
 
 教训直指两点：权威 DNS 在动态映射失联时需降级读取「最后已知健康快照」，而不是全网返回 `SERVFAIL`。客户域名若单商 CNAME 绑死在单一 CDN 链上，需通过多 CDN 逃逸（[EDGE-03](./03-multi-cdn-orchestration.md)）隔离单商控制面共模故障。
 
 ### 5.3 【公开事故】Cloudflare 1.1.1.1 公共递归全球撤流与 DoH 逃逸对照（2025-07-14）
 
-2025 年 7 月 14 日 21:52 UTC 至 22:54 UTC，Cloudflare `1.1.1.1` 公共递归发生历时 62 分钟的全球中断，波及 Gateway DNS[[19]](https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/)。Cloudflare 官方复盘（2025-07-15）还原了完整时间线[[19]](https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/)：
+2025 年 7 月 14 日 21:52 UTC 至 22:54 UTC，Cloudflare 1.1.1.1 公共递归发生历时 62 分钟的全球中断，波及 Gateway DNS[[19]](https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/)。Cloudflare 官方复盘（2025-07-15）还原了完整时间线[[19]](https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/)：
 
-- **休眠 38 天的前缀错绑与单点刷新触发撤流**：2025 年 6 月 6 日准备预发 Data Localization Suite（DLS）拓扑时，遗留地址管理系统误将 `1.1.1.0/24`、`1.0.0.0/24` 及对应 IPv6 前缀纳入该未激活服务。7 月 14 日 21:48 UTC 向预发 DLS 新增一座离线测试机房触发全局刷新，令 `1.1.1.1` 宣告范围缩为单一离线点，21:52 UTC 起全球撤流。期间还顺带暴露了 Tata Communications India `AS4755` 对 `1.1.1.0/24` 的既存非因果旁路宣告[[19]](https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/)。
+- **休眠 38 天的前缀错绑与单点刷新触发撤流**：2025 年 6 月 6 日准备预发 Data Localization Suite（DLS）拓扑时，遗留地址管理系统误将 1.1.1.0/24、1.0.0.0/24 及对应 IPv6 前缀纳入该未激活服务。7 月 14 日 21:48 UTC 向预发 DLS 新增一座离线测试机房触发全局刷新，令 1.1.1.1 宣告范围缩为单一离线点，21:52 UTC 起全球撤流。期间还顺带暴露了 Tata Communications India `AS4755` 对 1.1.1.0/24 的既存非因果旁路宣告[[19]](https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/)。
 - **回滚长尾与 DoH 独立拓扑对照**：22:20 UTC 回滚先恢复约 77% 流量（伴随大量客户端重试），其余约 23% 边缘机因已被自动卸载本地 IP 绑定，需人工验证重配至 22:54 UTC 清零。经域名 `cloudflare-dns.com` 访问的 DoH 用户基本未受影响，因为其解析落在物理隔离的独立 IP 地址池与路由拓扑上[[19]](https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/)。
 
 该事故表明主机与客户端切忌硬编码单一公共递归 IP；将核心入口与逃逸协议拆分到独立前缀拓扑，可在控制面误操作时保留逃逸路径。
@@ -327,14 +327,14 @@ dig +short cloudflare.com HTTPS
 
 遇全球区域解析失败、切流残余居高不下、权威 QPS 异常或 GeoDNS 跨区错配告警时，值班人员按以下 12 项清单在 15 分钟内完成定界与止血：
 
-- [ ] **检查项 1 · 核验多视角解析与真实剩余 TTL**：向本地 ISP、`8.8.8.8`、`1.1.1.1`、`9.9.9.9` 及权威 NS 执行 `dig @<resolver> <domain> A +ttlid +noall +answer`；若递归返回剩余 TTL 大于权威发布值（例如权威 60 s、递归 280 s），判定存在 TTL 钳制，将旧 POP 双活保底窗口延长至 30–60 分钟。
+- [ ] **检查项 1 · 核验多视角解析与真实剩余 TTL**：向本地 ISP、8.8.8.8、1.1.1.1、9.9.9.9 及权威 NS 执行 `dig @<resolver> <domain> A +ttlid +noall +answer`；若递归返回剩余 TTL 大于权威发布值（例如权威 60 s、递归 280 s），判定存在 TTL 钳制，将旧 POP 双活保底窗口延长至 30–60 分钟。
 - [ ] **检查项 2 · 校验预降 TTL 与双活排空水位**：迁移前用 `dig @<auth_ns> <domain> A +noall +answer +ttlid` 确认已提前 ≥ `1.5 × 旧 TTL` 完成预降；切换后持续观测旧 POP RPS 与存量连接，未跌破基线 1% 且未满 `python3 calc/02.py` 算例 1 评估的 30 分钟排空线前，保留旧 IP 监听、证书与转发能力。
 - [ ] **检查项 3 · 审计权威 QPS 增幅与速率配额水位**：核查托管权威 QPS 与 `REFUSED`/限流计数，对照 `python3 calc/02.py` 算例 2 评估 TTL 与 ECS 负载；若 QPS 持续超配额 70% 或存在 10 s 以下超短 TTL，立即将非紧急静态域与 NS TTL 回调至 300 s–3,600 s 泄压。
 - [ ] **检查项 4 · 拨测 EDNS0 ECS 双栈回显与作用域聚合**：执行 `dig @<auth_ns> <domain> A +subnet=203.0.113.0/24` 与 `+subnet=2001:db8::/56` 核对 `CLIENT-SUBNET`；若 IPv6 漏回 ECS、源前缀不匹配、存在重叠作用域或全量裸返 `/24`，立即修复 IPv6 处理并收敛作用域至 `/20` 或 `/16`。
-- [ ] **检查项 5 · 量化 DoH 与无 ECS 公共递归跨区错配**：在 RUM 中对账客户端出口 ASN 与落地 POP 区域，配合 `dig @1.1.1.1 whoami.ds.akahelp.net TXT` 确认公共递归出口位置；若无 ECS 流量令单区错配率超 10% 或均值 RTT 抬升超 15 ms，切入区域 Anycast 前缀（[EDGE-01](./01-anycast-bgp-edge-ingress.md)）兜底就近接入。
+- [ ] **检查项 5 · 量化 DoH 与无 ECS 公共递归跨区错配**：在 RUM 中对账客户端出口 ASN 与落地 POP 区域，配合 `dig @1.1.1.1 whoami.ds.akahelp.net TXT` 确认公共递归出口位置；若无 ECS 流量令单区错配率超 10% 或均值 RTT 抬升超 15 ms，切入区域 Anycast 前缀（[EDGE-01](./01-anycast-bgp-edge-ingress.md)）备用保障就近接入。
 - [ ] **检查项 6 · 核查 SOA 负缓存参数与公共递归定点刷新**：执行 `dig @<auth_ns> <zone> SOA +noall +answer +ttlid` 检查 `min(SOA.TTL, SOA.MINIMUM)`；若生产区大于 300 s 列入 P1 收敛至 60 s–300 s；若已发生误删污染，修复权威后立即通过 Google Public DNS 与 Cloudflare 1.1.1.1 缓存刷新入口定点清除。
 - [ ] **检查项 7 · 核验 RFC 8914 扩展错误码（EDE）快速归因**：执行 `dig @8.8.8.8 <domain> A +dnssec +edns=0 +multi` 查 `OPT PSEUDOSECTION`；若现 `EDE 6/7/9` 直接转 DNSSEC 签名应急；若现 `EDE 3 (Stale Answer)` 说明权威失联但递归靠过期缓存续命，优先抢修权威可达性而非清缓存。
-- [ ] **检查项 8 · 逐级校验 DNSSEC 签名链、通配符 NSEC 与回滚门禁**：跑 `delv @8.8.8.8 <domain> A +rtrace` 与 `dig +dnssec <nonexistent>.<wildcard_zone> AAAA`；若 `RRSIG` 剩余有效期不足 48 小时立即轮换；应急关闭 DNSSEC 须严格按序执行：先撤父区 DS，等满 DS TTL（如 `.com` 24 h）确认全网转 Insecure，最后关闭区签名。
+- [ ] **检查项 8 · 逐级校验 DNSSEC 签名链、通配符 NSEC 与回滚校验机制**：跑 `delv @8.8.8.8 <domain> A +rtrace` 与 `dig +dnssec <nonexistent>.<wildcard_zone> AAAA`；若 `RRSIG` 剩余有效期不足 48 小时立即轮换；应急关闭 DNSSEC 须严格按序执行：先撤父区 DS，等满 DS TTL（如 `.com` 24 h）确认全网转 Insecure，最后关闭区签名。
 - [ ] **检查项 9 · 检查自建递归的 RFC 8767 Serve-Stale 配置**：在 Unbound 查 `unbound-control get_option serve-expired`，在 BIND 9 跑 `rndc serve-stale status` 并核对 `stale-cache-enable` 与 `stale-answer-enable`；未启用时配置 `serve-expired: yes`、`serve-expired-client-timeout: 1800`、`serve-expired-reply-ttl: 30` 与 `serve-expired-ttl: 86400`；BIND 9 已预配 `stale-cache-enable yes` 时，权威突发中断可执行 `rndc serve-stale on` 热开启应答。
 - [ ] **检查项 10 · 追踪 CNAME 深度、委托循环与父子胶水一致性**：执行 `dig +trace +nodnssec <domain> A` 打印完整委托链；若跨区 CNAME 超过 2 跳（冷缓存 P99 破 1,000 ms）、存在循环指向或父子 NS/胶水失步，立即实施 CNAME 扁平化并补齐父区胶水记录。
 - [ ] **检查项 11 · 核验 RFC 9460 HTTPS/SVCB 与 `A`/`AAAA` 同步**：执行 `dig @<auth_ns> <domain> HTTPS +short` 检查 `alpn`、`ipv4hint`、`ipv6hint`；若边缘已下线 HTTP/3 却仍宣告 `h3` 或地址提示残留旧 POP IP，立即与 `A`/`AAAA` 同事务刷新。
@@ -354,7 +354,7 @@ dig +short cloudflare.com HTTPS
 - **兄弟书稿对照**：
   - [SRE-Network NET-04｜UDP、QUIC、DNS 与 TLS](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/) 与 [NET-11｜互联网边界与全局调度](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/)：DNS 报文线格式、UDP 512/1232 字节分片与全球 GSLB/Anycast 分工机制。
   - [SRE-Security SEC-03｜PKI、CA 与证书吊销](https://zyaochen.github.io/sre-security/03-pki-ca-revocation/) 与 [SEC-04｜证书轮换事故](https://zyaochen.github.io/sre-security/04-cert-rotation-outages/)：深入密码学信任链与密钥轮换治理。
-  - [SRE-Control CTL-20｜全局切流控制论闭环](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)：从延迟反馈控制论角度剖析 TTL 滞后对自动切流稳定性的约束。
+  - [SRE-Control CTL-20｜全局切流控制论完整链路](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)：从延迟反馈控制论角度剖析 TTL 滞后对自动切流稳定性的约束。
 
 ---
 
@@ -410,4 +410,4 @@ dig +short cloudflare.com HTTPS
 
 ---
 
-上一篇：[EDGE-01｜全球接入与路由｜Anycast 与边缘接入：BGP 健康撤路由、ECMP 会话漂移与 POP 过载防线](./01-anycast-bgp-edge-ingress.md) · [目录](./README.md) · 下一篇：[EDGE-03｜全球接入与路由｜多 CDN 融合与实时切换：健康探测防震荡、权重收敛闭环与单商退化逃逸](./03-multi-cdn-orchestration.md)
+上一篇：[EDGE-01｜全球接入与路由｜Anycast 与边缘接入：BGP 健康撤路由、ECMP 会话漂移与 POP 过载防线](./01-anycast-bgp-edge-ingress.md) · [目录](./README.md) · 下一篇：[EDGE-03｜全球接入与路由｜多 CDN 融合与实时切换：健康探测防震荡、权重收敛完整链路与单商退化逃逸](./03-multi-cdn-orchestration.md)

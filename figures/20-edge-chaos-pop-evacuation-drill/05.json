@@ -52,7 +52,7 @@
   ],
   "callout": {
     "label": "逃逸不是终点，冷启动才是生死考",
-    "text": "多 CDN 逃逸最常演变成「主 CDN 刚切走，源站被冷备商瞬间打穿」的双杀事故；唯有平时持续向备商投喂 5%–10% 保温底流，并在切流前预热 Top-10k 热键叠加折叠与 Origin Shield，才能守住 6 万 QPS 源站红线。",
+    "text": "多 CDN 逃逸最常演变成「主 CDN 刚切走，源站被冷备商瞬间压垮」的双杀事故；唯有平时持续向备商投喂 5%–10% 保温底流，并在切流前预热 Top-10k 热键叠加折叠与 Origin Shield，才能守住 6 万 QPS 源站红线。",
     "tone": "risk"
   },
   "source": "来源：calc/20.py 算例 3、Google SRE Book Ch.21 Handling Overload、Amazon Builders' Library Load Shedding"

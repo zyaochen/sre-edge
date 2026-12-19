@@ -7,7 +7,7 @@
 ## 核心结论
 
 - **Anycast 的「就近」是 BGP 策略就近，而非物理延迟最短**：对微软 Bing 与 CDN 的实测显示，Anycast 将约 20% 终端导向次优前端[[17]](https://doi.org/10.1145/2815675.2815717)。经对等优化的商业 CDN 仍有 35% 用户出现延迟膨胀，根 DNS 则超过 95%[[19]](https://doi.org/10.1145/3452296.3472891)；D-root 存在大量超过 5,000 km 的绕行[[18]](https://doi.org/10.1145/3230543.3230547)。当商业绕路把 RTT 从 15 ms 推至 165 ms，0.1% 丢包下 Mathis 单流 TCP 吞吐上限从 30.04 Mbps 跌至 2.73 Mbps（十一分之一），256 KiB 默认接收窗在零丢包下也会锁死在 12.71 Mbps[[21]](https://doi.org/10.1145/263932.264023)。
-- **硬断会话会制造百秒路由中断，优雅撤路由与排空窗口相互独立**：RFC 4271 建议默认 Hold Time（90 s）与 eBGP MRAI（30 s）叠加出 120 s 路由中断窗口[[3]](https://datatracker.ietf.org/doc/html/rfc4271)，在 666.67 conn/s 建连速率下会丢弃 80,000 个 SYN。RFC 8326 社区 `65535:0` 通知对端将 `LOCAL_PREF` 降为 `0`，可把路由中断窗口压至 0 s[[4]](https://datatracker.ietf.org/doc/html/rfc8326)。对平均剩余寿命 180 s 的 120,000 条存量连接，仍需配 60 s–180 s 排空窗口，才能把中断率从 100.0% 降至 71.65% 与 36.79%。
+- **硬断会话会制造百秒路由中断，优雅撤路由与排空窗口相互独立**：RFC 4271 建议默认 Hold Time（90 s）与 eBGP MRAI（30 s）叠加出 120 s 路由中断窗口[[3]](https://datatracker.ietf.org/doc/html/rfc4271)，在 666.67 conn/s 建连速率下会丢弃 80,000 个 SYN。RFC 8326 社区 `65535:0` 通知对端将 `LOCAL_PREF` 降为 0，可把路由中断窗口压至 0 s[[4]](https://datatracker.ietf.org/doc/html/rfc8326)。对平均剩余寿命 180 s 的 120,000 条存量连接，仍需配 60 s–180 s 排空窗口，才能把中断率从 100.0% 降至 71.65% 与 36.79%。
 - **相关抖动下，单点探针的独立概率估算会低估五个数量级**：在 40 座 POP、单次误报 0.05% 的车队中，`2 s × 3` 连续失败在 i.i.d. 假设下月均仅 0.0065 次误撤；引入 25% 相关续错概率后跃升至 1,620.0 次/月。改用 2-of-3 独立视角多数决可压回 0.1519 次/月，同时保持 6.0 s 检测耗时与活跃 POP 底线，防止全网自撤[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 - **取模 ECMP 无法承载高频变更，Maglev 加双槽代转才是稳态方案**：RFC 2991 指出 Modulo-N 哈希在增删 1 台节点时会令 $`(N-1)/N`$ 的流改道[[8]](https://datatracker.ietf.org/doc/html/rfc2991)，64 机下线 1 台即导致 98.44% 连接重置。实测 Google Maglev（$`M = 65{,}537`$）可将总扰动压至 2.06%（1.56% 必然失效 + 0.50% 附带偏移）[[10]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)。叠加 Cloudflare Unimog 双槽代转、Meta Katran 或 QUIC Connection ID 后，计划排空重置率可降至 0.00%[[11]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)[[12]](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)[[9]](https://datatracker.ietf.org/doc/html/rfc9000)。
 - **Anycast 溢出天然非对称，真实安全水位低于均匀直觉**：4 座 100 Gbps POP 区域环中，均匀假设允许基线 75.0%；一旦最近邻 POP-B 承接 60% 溢出，临界水位即跌至 62.5%。在 70% 水位撤离 POP-A 会令 POP-B 冲上 112.0%、残余 2 座 POP 达 140.0%，进而触发区域级联过载。过载疏导应依托 BGP Action Community 与 Anycast + DNS 混合溢出，而不是反复叠加 AS-Path Prepending[[20]](https://doi.org/10.1145/3419394.3423642)。
@@ -101,7 +101,7 @@ Anycast 的容灾能力来自故障 POP 主动撤回 BGP 前缀，让全球路�
 
 在任何 POP 自动化宣告或撤销 BGP 前缀之前，入口路由控制面需要先建立密码学合法性校验。RFC 6811 定义的 BGP 前缀起源校验状态机将每条路由与经验证的 VRP（Validated ROA Payload）比对，输出三种状态[[6]](https://datatracker.ietf.org/doc/html/rfc6811)。`Valid` 表示至少一条 VRP 匹配前缀范围、长度与起源 ASN。`Invalid` 表示至少一条 VRP 覆盖该前缀，但无一匹配起源 ASN 或 `maxLength`。`NotFound` 表示无 VRP 覆盖。边界路由器不直接解析公网证书树，通过 RFC 8210 的 RTR 协议从本地双活验证缓存（如 Routinator、StayRTR）拉取增量 VRP 表[[5]](https://datatracker.ietf.org/doc/html/rfc8210)。BIRD 2.x 原生内置 `rpki` 协议模块对接 RTR[[23]](https://bird.network.cz/?get_doc&v=20&f=bird-6.html)。
 
-对边缘接入 SRE 而言，RPKI 带来一条容易在应急切流时踩空的反向约束。所有准备用于拆细吸流（例如从 `/22` 拆出 `/24`）或备用 ASN 宣告的 Anycast 前缀，都需提前签发精确匹配的 ROA。若线上 ROA 的 `maxLength` 锁在 `22`，抢修时临时拆出的 `/24` 会被部署了 Drop-Invalid 的 Tier-1 与 IXP 直接丢弃。
+对边缘接入 SRE 而言，RPKI 带来一条容易在应急切流时踩空的反向约束。所有准备用于拆细吸流（例如从 `/22` 拆出 `/24`）或备用 ASN 宣告的 Anycast 前缀，都需提前签发精确匹配的 ROA。若线上 ROA 的 `maxLength` 锁在 22，抢修时临时拆出的 `/24` 会被部署了 Drop-Invalid 的 Tier-1 与 IXP 直接丢弃。
 
 ### 2.2 撤路由收敛窗口与长连接中断算术：硬断、显式撤回与 RFC 8326 优雅排空
 
@@ -109,7 +109,7 @@ Anycast 的容灾能力来自故障 POP 主动撤回 BGP 前缀，让全球路�
 
 1. **硬断会话（最长路由中断）**：路由器断电或未启用 BFD 与显式撤路由时，上游等待 BGP Hold Timer 超时才清除路径。RFC 4271 建议默认 Hold Time 为 90 s、eBGP `MinRouteAdvertisementIntervalTimer`（MRAI）为 30 s[[3]](https://datatracker.ietf.org/doc/html/rfc4271)。两者叠加形成 120 s 路由中断窗口，期间 80,000 个新 TCP SYN 被丢弃，120,000 条存量连接全部中断。
 2. **显式 `WITHDRAW`（故障止血）**：本地守护进程（BIRD、FRR 或 ExaBGP healthcheck）在 $`T_{\text{detect}} = 6\text{ s}`$ 内确认失效并主动发出 `WITHDRAW`[[24]](https://github.com/Exa-Networks/exabgp)。这省去了 Hold Timer 等待，但全球 AS 路径逐跳扩散约需 15 s；21 s 窗口内仍会丢弃 14,000 个 SYN，且邻近 POP 没有本机 TCP 状态表，存量连接 100.0% 收到 `RST`。
-3. **RFC 8326 优雅撤路由 + 排空窗口（计划维护基线）**：RFC 8326 将 `GRACEFUL_SHUTDOWN`（`65535:0` / `0xFFFF0000`）定为标准社区[[4]](https://datatracker.ietf.org/doc/html/rfc8326)。计划下线前路由器保持数据面转发，先为前缀附带 `65535:0`，支持该标准的 eBGP 上游随即把本路径 `LOCAL_PREF` 降为建议值 `0`。FRR 的 `bgp graceful-shutdown` 可同步向 eBGP 附带 `65535:0`，并向 iBGP 下发 `LOCAL_PREF = 0`[[22]](https://docs.frrouting.org/en/latest/bgp.html)。约 15 s 收敛期间旧路径仍通畅，新建连接平滑切至备用 POP，路由中断窗口为 0 s（SYN 丢弃 0 个）。
+3. **RFC 8326 优雅撤路由 + 排空窗口（计划维护基线）**：RFC 8326 将 `GRACEFUL_SHUTDOWN`（`65535:0` / `0xFFFF0000`）定为标准社区[[4]](https://datatracker.ietf.org/doc/html/rfc8326)。计划下线前路由器保持数据面转发，先为前缀附带 `65535:0`，支持该标准的 eBGP 上游随即把本路径 `LOCAL_PREF` 降为建议值 0。FRR 的 `bgp graceful-shutdown` 可同步向 eBGP 附带 `65535:0`，并向 iBGP 下发 `LOCAL_PREF = 0`[[22]](https://docs.frrouting.org/en/latest/bgp.html)。约 15 s 收敛期间旧路径仍通畅，新建连接平滑切至备用 POP，路由中断窗口为 0 s（SYN 丢弃 0 个）。
 
 RFC 8326 消除的是路由中断窗口，无法阻止存量连接在公网切流后断开。运维方仍需下发应用层关闭提示，例如 HTTP/2 `GOAWAY` 与 HTTP/1.1 `Connection: close`，并在排空窗口 $`T_{\text{drain}}`$ 内继续应答尚未切走的请求。按指数分布建模存量连接剩余寿命，排空 $`T_{\text{drain}}`$ 后仍被强制重置的比例为：
 
@@ -284,7 +284,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 
 1. **AS-Path Prepending（重复压入自身 ASN）**：最直观也最容易被高估。在某座 POP 对上游宣告时重复压入自身 ASN（如 `prepend 64512 64512`），意在拉长路径让部分远端 AS 改选其他 POP。但 Marcos 等人在 ACM IMC 2020 的大规模测量揭示了它的实测局限：全球超过 25% 的 IPv4 前缀使用了 AS-Path Prepending，其中超过 18% 包含冗余无效的填充，约 6,000 个自治系统的 Prepending 没有达成任何入向流量工程目标，反而因人为拉长合法路径扩大了被路由劫持的攻击面[[20]](https://doi.org/10.1145/3419394.3423642)。根本原因在于 RFC 4271 选路顺序中 `LOCAL_PREF` 排在 `AS_PATH` 之前：只要上游或眼球 ISP 把某条对等口设为更高 `LOCAL_PREF`，本端压入 10 次 ASN 也挪不走一个字节。反之，若恰好越过某条跳数临界线，又可能直接把 60% 流量一次性甩给邻居，缺乏渐进可控性。
 2. **上游 Action Community 与定向邻居撤流**：主流 Tier-1 与 IXP Route Server 提供标准化的 BGP 动作社区，例如请求上游在其网内将本路由 `LOCAL_PREF` 降为备份档，或仅对特定地区邻居抑制重宣告 `NO-ANNOUNCE`。这种手段直接作用于对端的第 1 步选路权重，秒级生效且可控性强；但各家上游社区号互不统一，需要事先通过自动化模板与白名单核验并做好路由策略隔离。
-3. **Anycast + DNS 混合溢出（Multi-Prefix Anycast）**：大型边缘平台（如 Cloudflare、Fastly、大型云 CDN）的主流稳态架构，是同时持有多个 `/24` Anycast 前缀块：一套全球全节点宣告的「主前缀」，加上若干套刻意剔除热点或高压 POP 的「溢出前缀」。平时 DNS 返回主前缀；当某座 POP 接近 75% 容量红线时，全局调度器按地区、运营商或业务域名粒度，以 1%–5% 的步进将部分域名的 DNS 响应切向不含该高压 POP 的溢出前缀。这一架构既能实现百分比级精准削峰，又不触发任何 BGP 震荡；万一节点真故障，Anycast 自身仍保留秒级 BGP 兜底收敛能力，DNS 侧 TTL 残留算术见 [EDGE-02](./02-dns-global-traffic-routing.md)。
+3. **Anycast + DNS 混合溢出（Multi-Prefix Anycast）**：大型边缘平台（如 Cloudflare、Fastly、大型云 CDN）的主流稳态架构，是同时持有多个 `/24` Anycast 前缀块：一套全球全节点宣告的「主前缀」，加上若干套刻意剔除热点或高压 POP 的「溢出前缀」。平时 DNS 返回主前缀；当某座 POP 接近 75% 容量红线时，全局调度器按地区、运营商或业务域名粒度，以 1%–5% 的步进将部分域名的 DNS 响应切向不含该高压 POP 的溢出前缀。这一架构既能实现百分比级精准削峰，又不触发任何 BGP 震荡；万一节点真故障，Anycast 自身仍保留秒级 BGP 备用保障收敛能力，DNS 侧 TTL 残留算术见 [EDGE-02](./02-dns-global-traffic-routing.md)。
 
 ![过载疏导优先用社区标签与 DNS 协同而非无限加长 AS](assets/01-anycast-bgp-edge-ingress/fig-08.svg)
 
@@ -307,13 +307,13 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 
 2022 年 6 月 21 日 `06:27 UTC` 至 `07:42 UTC`，Cloudflare 遭遇波及 19 座最繁忙数据中心的严重中断，首座机房于 `06:58 UTC` 恢复，全量恢复历时 75 分钟[[13]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/)。官方复盘披露，这 19 座机房仅占全网站点数的 4%，却承载了全球 50% 的总 HTTP 请求量。
 
-- **触发与根因机制**：此前 18 个月，Cloudflare 正将最繁忙站点升级为多机房集群架构（Multi-Colo PoP, MCP）。事故当天为统一站点本地前缀的 BGP 信息社区标签，团队向脊路由器推送策略变更，却在生成配置时意外将兜底拒绝项 `REJECT-THE-REST` 排在了放行宣告项 `4-ADV-SITE-LOCALS` 与 `6-ADV-SITE-LOCALS` 之前。
+- **触发与根因机制**：此前 18 个月，Cloudflare 正将最繁忙站点升级为多机房集群架构（Multi-Colo PoP, MCP）。事故当天为统一站点本地前缀的 BGP 信息社区标签，团队向脊路由器推送策略变更，却在生成配置时意外将备用保障拒绝项 `REJECT-THE-REST` 排在了放行宣告项 `4-ADV-SITE-LOCALS` 与 `6-ADV-SITE-LOCALS` 之前。
 - **双重失效放大**：策略提交后，19 座 MCP 站点立即停止宣告站点本地前缀（外层 Anycast 客户前缀项仍位于拒绝项之前）。这一变化既切断了边缘服务器回源与团队直连机房的路径，又让依赖站点本地前缀做跨机转发的 `Multimog`（Unimog 变体）失灵，小计算簇被迫承受与大计算簇同等的流量冲击。路由撤回同时切断常规远程访问，团队改走带外通道修复，并行回滚一度互相覆盖拉长了恢复时间。
 - **防护缺口**：虽然发布存在分阶段灰度，但 MCP 站点全被排在最后一批，前期灰度未覆盖故障分支。事后 Cloudflare 改造为不依赖语句排列顺序的宣告架构，并引入针对 MCP 的专属校验与 `commit-confirm` 自动回滚。
 
 ### 5.2 【公开事故】2021-10-04 Meta / Facebook 骨干断连引发全球 DNS BGP 自动撤路由事故
 
-2021 年 10 月 4 日，Facebook（现 Meta）旗下全系服务从公网消失逾 5 小时。Cloudflare 的外部 BGP 与 `1.1.1.1` 观测记录显示，其于 `15:51 UTC` 因 Facebook 域名返回 `SERVFAIL` 立案，直到 `21:00 UTC` 才监测到 BGP 活动恢复，并于 `21:17 UTC` 达重宣告峰值[[16]](https://blog.cloudflare.com/october-2021-facebook-outage/)。次日 Meta 基础设施副总裁 Santosh Janardhan 发布的官方复盘还原了完整自锁过程[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)：
+2021 年 10 月 4 日，Facebook（现 Meta）旗下全系服务从公网消失逾 5 小时。Cloudflare 的外部 BGP 与 1.1.1.1 观测记录显示，其于 `15:51 UTC` 因 Facebook 域名返回 `SERVFAIL` 立案，直到 `21:00 UTC` 才监测到 BGP 活动恢复，并于 `21:17 UTC` 达重宣告峰值[[16]](https://blog.cloudflare.com/october-2021-facebook-outage/)。次日 Meta 基础设施副总裁 Santosh Janardhan 发布的官方复盘还原了完整自锁过程[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)：
 
 - **维护命令与审计缺陷**：例行骨干维护中，一条旨在评估全球骨干容量的命令意外切断了所有数据中心的骨干光纤连接；本应拦截高危指令的内部审计工具因软件缺陷未能阻止执行。
 - **健康撤路由引发全网不可达**：边缘设施上的权威 DNS 服务器按常规逻辑检测与主数据中心的连通性，一旦失联便自动撤回自身 BGP 路由。全球骨干同时断开后，所有权威 DNS 服务器一致宣告自身不健康并撤回 BGP 宣告。尽管服务器硬件完好，互联网已完全失去访问它们的路由。
@@ -324,7 +324,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 2020 年 7 月 17 日 `21:12 UTC` 至 `21:39 UTC`（持续 27 分钟），Cloudflare 全球流量下降约 50%，波及北美、欧洲与南美连接私有骨干网的 19 座 POP，未接入骨干的其他站点正常运转[[14]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/)。
 
 - **根因与止血**：`20:25 UTC` 纽瓦克（EWR）至芝加哥（ORD）骨干链路故障引发亚特兰大（ATL）至华盛顿特区（IAD）拥塞。`21:12 UTC` 工程师在亚特兰大路由器疏导拥塞时停用了前缀列表却保留了整条策略规则，无过滤条件的新规则将全部路由重宣告至私有骨干网，导致全网骨干流量涌向亚特兰大并使该节点过载。`21:39 UTC` 禁用亚特兰大路由器后业务恢复。
-- **机制补齐**：Cloudflare 立即全局锁定本地服务器路由的 BGP `LOCAL_PREF`，并在所有骨干 BGP 会话部署 `maximum-prefix` 熔断上限，避免单个失控路由器拖垮全网。常规对等仍优先用前缀列表过滤，`maximum-prefix` 作为会话兜底熔断。
+- **机制补齐**：Cloudflare 立即全局锁定本地服务器路由的 BGP `LOCAL_PREF`，并在所有骨干 BGP 会话部署 `maximum-prefix` 熔断上限，避免单个失控路由器拖垮全网。常规对等仍优先用前缀列表过滤，`maximum-prefix` 作为会话备用保障熔断。
 
 ### 5.4 【示意】区域 4-POP 非对称溢出级联过载与单点探针误撤场景
 
@@ -367,7 +367,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
   - [SRE-Network NET-11｜互联网边界与全局调度：自治系统、Peering、BGP 劫持泄露、Anycast 与 GSLB](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/)：底层 AS 商业生态、RFC 4271 六步选路、RPKI `maxLength` 与 ASPA 防泄露机制。
   - [SRE-Network NET-02｜IP 路由与 ECMP](https://zyaochen.github.io/sre-network/02-ip-routing-ecmp/) 与 [NET-03｜TCP 拥塞控制](https://zyaochen.github.io/sre-network/03-tcp-congestion/)：深入路由器对称哈希与长肥管道拥塞算法原理。
   - [SRE-Network NET-07｜数据中心 BGP 与 BFD](https://zyaochen.github.io/sre-network/07-dc-bgp-bfd/)：机房内部脊叶 eBGP 与百毫秒级 BFD 故障检测。
-  - [SRE-Control CTL-06｜弃载与过载保护](https://zyaochen.github.io/sre-control/06-load-shedding/) 与 [CTL-20｜全局切流控制论闭环](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)：从控制论视角统一分析健康滞回、冷却期与过载弃载。
+  - [SRE-Control CTL-06｜弃载与过载保护](https://zyaochen.github.io/sre-control/06-load-shedding/) 与 [CTL-20｜全局切流控制论完整链路](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)：从控制论视角统一分析健康滞回、冷却期与过载弃载。
   - [SRE-Platform PLT-19｜云厂商故障逃逸](https://zyaochen.github.io/sre-platform/19-cloud-provider-outage-evacuation/)：区域级逃逸与带外控制面独立性设计。
 
 ---

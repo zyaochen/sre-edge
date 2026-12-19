@@ -4,14 +4,44 @@
   "subtitle": "四种多 CDN 切换架构的 P95 端到端 RTO 四阶段分解（探测 + 决策 + 下发 + 排空）",
   "unit": " s",
   "series": [
-    { "name": "探测+决策+下发", "tone": "base" },
-    { "name": "流量排空 (P95)", "tone": "main" }
+    {
+      "name": "探测+决策+下发",
+      "tone": "base"
+    },
+    {
+      "name": "流量排空 (P95)",
+      "tone": "main"
+    }
   ],
   "rows": [
-    { "label": "标准 DNS（60s TTL，总 255.0 s）", "values": [75.0, 180.0] },
-    { "label": "ARC + 快速 DNS（30s TTL，总 135.0 s）", "values": [45.0, 90.0] },
-    { "label": "HTTP 302 / 清单调度（总 45.0 s）", "values": [25.0, 20.0] },
-    { "label": "端侧 SDK 多域兜底（总 8.5 s）", "values": [3.5, 5.0] }
+    {
+      "label": "标准 DNS（60s TTL，总 255.0 s）",
+      "values": [
+        75.0,
+        180.0
+      ]
+    },
+    {
+      "label": "ARC + 快速 DNS（30s TTL，总 135.0 s）",
+      "values": [
+        45.0,
+        90.0
+      ]
+    },
+    {
+      "label": "HTTP 302 / 清单调度（总 45.0 s）",
+      "values": [
+        25.0,
+        20.0
+      ]
+    },
+    {
+      "label": "端侧 SDK 多域备用保障（总 8.5 s）",
+      "values": [
+        3.5,
+        5.0
+      ]
+    }
   ],
   "callout": {
     "label": "收敛瓶颈",

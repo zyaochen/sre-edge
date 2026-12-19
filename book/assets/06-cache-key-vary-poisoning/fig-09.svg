@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 678" width="1200" height="678">
 <rect x="0" y="0" width="1200" height="678" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">缓存键与防投毒发布前六项硬门禁：把风险挡在上线之前</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">缓存键与防投毒发布前六项强制校验：把风险挡在上线之前</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">针对查询参数、Vary、代理头、路径规范化、认证 Cookie 与紧急止血的上线检查表</text>
 <rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
 <text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">红线原则：</text>
-<text x="148" y="155.9" font-size="14" fill="#1F2329">应急抗 DDoS 时允许开启静态兜底页或限流，绝不允许对带登录态的动态域直接勾选「忽略源站私有头强行缓存」。</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">应急抗 DDoS 时允许开启静态备用保障页或限流，绝不允许对带登录态的动态域直接勾选「忽略源站私有头强行缓存」。</text>
 <rect x="40" y="198" width="1120" height="416" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
 <rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
 <rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>

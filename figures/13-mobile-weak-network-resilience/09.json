@@ -1,6 +1,6 @@
 {
   "type": "table",
-  "title": "移动端弱网与网络切换韧性上线前六项架构门禁",
+  "title": "移动端弱网与网络切换韧性上线前六项架构校验机制",
   "subtitle": "阻断 Wi-Fi 假在线死等、IPv6 黑洞卡顿、MTU 碎片丢包、Captive Portal 误报与大文件上传崩盘",
   "columns": [
     "治理维度",

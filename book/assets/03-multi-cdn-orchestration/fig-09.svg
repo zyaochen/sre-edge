@@ -20,46 +20,47 @@
 <line x1="41" y1="304" x2="1159" y2="304" stroke="#FFBA6B" stroke-width="1"/>
 <rect x="40" y="198" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
 <text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">漂移维度</text>
-<text x="201.8" y="225" font-size="14" fill="#1F2329" font-weight="bold">典型跨商差异</text>
-<text x="515.3" y="225" font-size="14" fill="#1F2329" font-weight="bold">切流后线上症状</text>
-<text x="836.8" y="225" font-size="14" fill="#1F2329" font-weight="bold">自动化对齐护栏</text>
+<text x="215" y="225" font-size="14" fill="#1F2329" font-weight="bold">典型跨商差异</text>
+<text x="524.3" y="225" font-size="14" fill="#1F2329" font-weight="bold">切流后线上症状</text>
+<text x="841.4" y="225" font-size="14" fill="#1F2329" font-weight="bold">自动化对齐保护机制</text>
 <text x="58" y="277.9" font-size="14" fill="#D46B08" font-weight="bold">缓存键规范</text>
-<text x="201.8" y="266.9" font-size="14" fill="#D46B08" font-weight="bold">Query 大小写/排序与默认忽略参数</text>
-<text x="201.8" y="288.9" font-size="14" fill="#D46B08" font-weight="bold">不同</text>
-<text x="515.3" y="266.9" font-size="14" fill="#D46B08" font-weight="bold">切备商后 CHR 大幅下跌、源站 QPS</text>
-<text x="515.3" y="288.9" font-size="14" fill="#D46B08" font-weight="bold">急升</text>
-<text x="836.8" y="266.9" font-size="14" fill="#D46B08" font-weight="bold">统一 IaC 模板 + 合成请求核对</text>
-<text x="836.8" y="288.9" font-size="14" fill="#D46B08" font-weight="bold">X-Cache</text>
+<text x="215" y="266.9" font-size="14" fill="#D46B08" font-weight="bold">Query 大小写/排序与默认忽略参</text>
+<text x="215" y="288.9" font-size="14" fill="#D46B08" font-weight="bold">数不同</text>
+<text x="524.3" y="266.9" font-size="14" fill="#D46B08" font-weight="bold">切备商后 CHR 大幅下跌、源站</text>
+<text x="524.3" y="288.9" font-size="14" fill="#D46B08" font-weight="bold">QPS 急升</text>
+<text x="841.4" y="266.9" font-size="14" fill="#D46B08" font-weight="bold">统一 IaC 模板 + 合成请求核对</text>
+<text x="841.4" y="288.9" font-size="14" fill="#D46B08" font-weight="bold">X-Cache</text>
 <text x="58" y="339.9" font-size="14" fill="#1F2329">TLS 与协议</text>
-<text x="201.8" y="328.9" font-size="14" fill="#1F2329">证书链/ALPN/HTTP/3 开关不</text>
-<text x="201.8" y="350.9" font-size="14" fill="#1F2329">同步</text>
-<text x="515.3" y="328.9" font-size="14" fill="#1F2329">移动端证书校验失败或 0-RTT 重放</text>
-<text x="515.3" y="350.9" font-size="14" fill="#1F2329">报错</text>
-<text x="836.8" y="339.9" font-size="14" fill="#1F2329">集中 ACME 自动签发双商并每日巡检</text>
+<text x="215" y="328.9" font-size="14" fill="#1F2329">证书链/ALPN/HTTP/3 开关不</text>
+<text x="215" y="350.9" font-size="14" fill="#1F2329">同步</text>
+<text x="524.3" y="328.9" font-size="14" fill="#1F2329">移动端证书校验失败或 0-RTT 重放</text>
+<text x="524.3" y="350.9" font-size="14" fill="#1F2329">报错</text>
+<text x="841.4" y="339.9" font-size="14" fill="#1F2329">集中 ACME 自动签发双商并每日巡检</text>
 <text x="58" y="401.9" font-size="14" fill="#1F2329">回源与重试</text>
-<text x="201.8" y="390.9" font-size="14" fill="#1F2329">默认回源超时与 502 自动重试次数</text>
-<text x="201.8" y="412.9" font-size="14" fill="#1F2329">不同</text>
-<text x="515.3" y="401.9" font-size="14" fill="#1F2329">非幂等写接口双倍扣费或超时雪崩</text>
-<text x="836.8" y="390.9" font-size="14" fill="#1F2329">显式锁死回源超时与仅 GET/HEAD</text>
-<text x="836.8" y="412.9" font-size="14" fill="#1F2329">重试</text>
+<text x="215" y="390.9" font-size="14" fill="#1F2329">默认回源超时与 502 自动重试次数</text>
+<text x="215" y="412.9" font-size="14" fill="#1F2329">不同</text>
+<text x="524.3" y="401.9" font-size="14" fill="#1F2329">非幂等写接口双倍扣费或超时雪崩</text>
+<text x="841.4" y="390.9" font-size="14" fill="#1F2329">显式锁死回源超时与仅 GET/HEAD</text>
+<text x="841.4" y="412.9" font-size="14" fill="#1F2329">重试</text>
 <text x="58" y="463.9" font-size="14" fill="#1F2329">安全与 WAF</text>
-<text x="201.8" y="452.9" font-size="14" fill="#1F2329">规则集版本号与 Bot 阈值口径不</text>
-<text x="201.8" y="474.9" font-size="14" fill="#1F2329">一致</text>
-<text x="515.3" y="452.9" font-size="14" fill="#1F2329">切流瞬间误杀正常 API 或放过攻击</text>
-<text x="515.3" y="474.9" font-size="14" fill="#1F2329">流量</text>
-<text x="836.8" y="463.9" font-size="14" fill="#1F2329">先影子日志对比再切流量 + 统一放行表</text>
-<text x="58" y="525.9" font-size="14" fill="#1F2329">错误页与兜底</text>
-<text x="201.8" y="514.9" font-size="14" fill="#1F2329">stale-if-error 与 5xx 缓存时长</text>
-<text x="201.8" y="536.9" font-size="14" fill="#1F2329">不一</text>
-<text x="515.3" y="514.9" font-size="14" fill="#1F2329">源站抖动时一家续命、另一家全返</text>
-<text x="515.3" y="536.9" font-size="14" fill="#1F2329">502</text>
-<text x="836.8" y="514.9" font-size="14" fill="#1F2329">源站显式下发 Surrogate-Control 与</text>
-<text x="836.8" y="536.9" font-size="14" fill="#1F2329">SIE</text>
+<text x="215" y="452.9" font-size="14" fill="#1F2329">规则集版本号与 Bot 阈值口径不</text>
+<text x="215" y="474.9" font-size="14" fill="#1F2329">一致</text>
+<text x="524.3" y="452.9" font-size="14" fill="#1F2329">切流瞬间误杀正常 API 或放过攻击</text>
+<text x="524.3" y="474.9" font-size="14" fill="#1F2329">流量</text>
+<text x="841.4" y="463.9" font-size="14" fill="#1F2329">先影子日志对比再切流量 + 统一放行表</text>
+<text x="58" y="514.9" font-size="14" fill="#1F2329">错误页与备用</text>
+<text x="58" y="536.9" font-size="14" fill="#1F2329">保障</text>
+<text x="215" y="514.9" font-size="14" fill="#1F2329">stale-if-error 与 5xx 缓存时长</text>
+<text x="215" y="536.9" font-size="14" fill="#1F2329">不一</text>
+<text x="524.3" y="514.9" font-size="14" fill="#1F2329">源站抖动时一家续命、另一家全返</text>
+<text x="524.3" y="536.9" font-size="14" fill="#1F2329">502</text>
+<text x="841.4" y="514.9" font-size="14" fill="#1F2329">源站显式下发 Surrogate-Control</text>
+<text x="841.4" y="536.9" font-size="14" fill="#1F2329">与 SIE</text>
 <text x="58" y="576.9" font-size="14" fill="#1F2329">健康探针与</text>
 <text x="58" y="598.9" font-size="14" fill="#1F2329">闸门</text>
-<text x="201.8" y="587.9" font-size="14" fill="#1F2329">无断言安全规则且监控挂在同一厂商</text>
-<text x="515.3" y="587.9" font-size="14" fill="#1F2329">故障时切流器把两家同时标红全摘除</text>
-<text x="836.8" y="576.9" font-size="14" fill="#1F2329">ARC Assertion Rule 强制至少 1 商</text>
-<text x="836.8" y="598.9" font-size="14" fill="#1F2329">在线</text>
+<text x="215" y="587.9" font-size="14" fill="#1F2329">无断言安全规则且监控挂在同一厂商</text>
+<text x="524.3" y="587.9" font-size="14" fill="#1F2329">故障时切流器把两家同时标红全摘除</text>
+<text x="841.4" y="576.9" font-size="14" fill="#1F2329">ARC Assertion Rule 强制至少 1 商</text>
+<text x="841.4" y="598.9" font-size="14" fill="#1F2329">在线</text>
 <text x="40" y="654" font-size="12" fill="#646A73" data-role="source">来源：RFC 9111、AWS ARC 安全规则与多 CDN 运维实践</text>
 </svg>

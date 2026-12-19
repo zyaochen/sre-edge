@@ -7,7 +7,7 @@
 <text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
 <text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✗ 无请求合并</text>
 <rect x="90" y="181" width="98.3" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
-<text x="139.2" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">源站瞬时打穿</text>
+<text x="139.2" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">源站瞬时压垮</text>
 <text x="90" y="223.6" font-size="13" fill="#646A73">全网并发直接穿透</text>
 <line x1="60" y1="245" x2="410.7" y2="245" stroke="#EFF0F1" stroke-width="1"/>
 <text x="60" y="279" font-size="14" fill="#646A73">源站瞬时并发</text>
@@ -59,6 +59,6 @@
 <text x="1240" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">3,000×–12,000×</text>
 <line x1="889.3" y1="369" x2="1240" y2="369" stroke="#EFF0F1" stroke-width="1"/>
 <text x="889.3" y="393" font-size="14" fill="#646A73">防线配套</text>
-<text x="1240" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">需配 Hit-for-Miss 与健康兜底</text>
+<text x="1240" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">需配 Hit-for-Miss 与健康备用保障</text>
 <text x="40" y="463" font-size="12" fill="#646A73" data-role="source">来源：calc/07.py 算例 1（120 POP、单 POP 250 RPS、源站 RT 0.4 s）</text>
 </svg>

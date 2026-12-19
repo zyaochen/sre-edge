@@ -50,6 +50,6 @@
 <text x="908" y="270.6" font-size="13" fill="#646A73">布尔参数 collapsed 显式暴露请求合</text>
 <text x="908" y="290.6" font-size="13" fill="#646A73">并行为</text>
 <text x="908" y="310.6" font-size="13" fill="#646A73">与 NGINX 1.11.10 后台刷新共建可</text>
-<text x="908" y="330.6" font-size="13" fill="#646A73">观测闭环</text>
+<text x="908" y="330.6" font-size="13" fill="#646A73">观测流程</text>
 <text x="40" y="436" font-size="12" fill="#646A73" data-role="source">来源：RFC 5861 (2010)、USENIX NSDI (2013)、VLDB (2015)、RFC 9211 (2022)</text>
 </svg>

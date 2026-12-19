@@ -5,7 +5,7 @@
 <rect x="40" y="128" width="1220" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
 <text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">查询参数坑：</text>
-<text x="164.8" y="155.9" font-size="14" fill="#1F2329">若边缘 CDN 把 _HLS_msn 与 _HLS_part 当成不可缓存动态参数直接透传源站，百万观众的阻塞清单请求将瞬间打穿打包机连接池。</text>
+<text x="164.8" y="155.9" font-size="14" fill="#1F2329">若边缘 CDN 把 _HLS_msn 与 _HLS_part 当成不可缓存动态参数直接透传源站，百万观众的阻塞清单请求将瞬间压垮打包机连接池。</text>
 <rect x="40" y="198" width="263" height="212" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
 <text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">客户端携带目标序号阻</text>
 <text x="60" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">塞请求</text>

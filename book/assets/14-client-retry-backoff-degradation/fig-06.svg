@@ -35,7 +35,7 @@
 <text x="825.3" y="354" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">gRPC ratio=0.1 错误 ＞9.1% 扣血</text>
 <line x1="474.7" y1="368" x2="825.3" y2="368" stroke="#EFF0F1" stroke-width="1"/>
 <text x="474.7" y="392" font-size="14" fill="#646A73">低量保护</text>
-<text x="825.3" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">min_retry_concurrency 兜底</text>
+<text x="825.3" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">min_retry_concurrency 备用保障</text>
 <rect x="869.3" y="128" width="390.7" height="294" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
 <circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
 <text x="900.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
@@ -44,7 +44,7 @@
 <text x="919.3" y="222.6" font-size="13" fill="#646A73">Closed / Open / Half-Open</text>
 <line x1="889.3" y1="244" x2="1240" y2="244" stroke="#EFF0F1" stroke-width="1"/>
 <text x="889.3" y="278" font-size="14" fill="#646A73">控制目标</text>
-<text x="1240" y="278" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">快速失败切换降级兜底逻辑</text>
+<text x="1240" y="278" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">快速失败切换降级备用保障逻辑</text>
 <line x1="889.3" y1="292" x2="1240" y2="292" stroke="#EFF0F1" stroke-width="1"/>
 <text x="889.3" y="316" font-size="14" fill="#646A73">触发信号</text>
 <text x="1240" y="316" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">滑窗失败率或慢调用占比超阈</text>

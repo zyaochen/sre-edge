@@ -50,7 +50,7 @@
 <text x="919.3" y="223.6" font-size="13" fill="#646A73">多块前缀配加权 DNS 调度</text>
 <line x1="889.3" y1="245" x2="1240" y2="245" stroke="#EFF0F1" stroke-width="1"/>
 <text x="889.3" y="279" font-size="14" fill="#646A73">层级</text>
-<text x="1240" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">DNS 选块 + BGP 兜底</text>
+<text x="1240" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">DNS 选块 + BGP 备用保障</text>
 <line x1="889.3" y1="293" x2="1240" y2="293" stroke="#EFF0F1" stroke-width="1"/>
 <text x="889.3" y="317" font-size="14" fill="#646A73">粒度</text>
 <text x="1240" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">按地区 1% 步进</text>

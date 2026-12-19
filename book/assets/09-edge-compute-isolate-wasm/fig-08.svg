@@ -25,8 +25,8 @@
 <text x="466" y="250.6" font-size="13" fill="#646A73">≤125 ms、≤5 MiB、150 VM/s</text>
 <text x="466" y="270.6" font-size="13" fill="#646A73">Cloudflare 在 TLS 握手期按 SNI 预热</text>
 <text x="466" y="290.6" font-size="13" fill="#646A73">Isolate 消除冷启动</text>
-<text x="466" y="310.6" font-size="13" fill="#646A73">Wasmtime 引入护栏页与 Spectre 间接跳</text>
-<text x="466" y="330.6" font-size="13" fill="#646A73">转边界检查缓解</text>
+<text x="466" y="310.6" font-size="13" fill="#646A73">Wasmtime 引入保护机制页与 Spectre 间</text>
+<text x="466" y="330.6" font-size="13" fill="#646A73">接跳转边界检查缓解</text>
 <line x1="973.3" y1="374" x2="973.3" y2="354" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
 <rect x="823.3" y="128" width="300" height="226" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
 <circle cx="973.3" cy="382" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>

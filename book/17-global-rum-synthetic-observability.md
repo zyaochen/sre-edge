@@ -2,18 +2,18 @@
 
 > 在面向全球亿级用户的边缘网络中，最棘手的失职是区域业务已经中断而监控大盘仍显示全绿。消除监控失真的工程路径，是将页面内 JS RUM、浏览器带外 Network Error Logging（NEL）、骨干机房与住宅末梢双轨合成拨测，以及携带 `Server-Timing` 与 RFC 9211 `Cache-Status` 的边缘实时日志四维互证；告警层面用“国家 × 重点 ASN × POP”切片取代全球均值，并以地区分层加权叠加异常 100% 尾部采样平衡统计精度与上报成本。
 >
-> 本文基于 5 个定量模型界定全球边缘可观测的统计边界：页面内 JS RUM 在 `80%` 脚本前失败率下的幸存者偏差（低估 `4.2×–5.0×`）；占全球 `3%` 流量的国家出现 `15%` 中断时被全球均值稀释至 `99.531%` 可用性；`3.25–3.60 s` 慢首屏按 LCP 四段拆解区分边缘穿透（TTFB 占 `60.0%`）与前端阻塞（加载加渲染延迟占 `73.6%`）；骨干机房拨测（`65 ms`）较住宅探针（`240 ms`）及真机弱网（`520–1,380 ms`）的 `3.7×–21.2×` 偏差；以及 `10 万 PV/h` 切片从 `0.1%` 均匀采样（`±1.95%`）升级到 `10%` 分层加权采样（`±0.20%`）的精度与流量成本。文中公开资料核对于 2026 年 12 月。
+> 本文基于 5 个定量模型界定全球边缘可观测的统计边界：页面内 JS RUM 在 80% 脚本前失败率下的幸存者偏差（低估 `4.2×–5.0×`）；占全球 3% 流量的国家出现 15% 中断时被全球均值稀释至 99.531% 可用性；3.25–3.60 s 慢首屏按 LCP 四段拆解区分边缘穿透（TTFB 占 60.0%）与前端阻塞（加载加渲染延迟占 73.6%）；骨干机房拨测（65 ms）较住宅探针（240 ms）及真机弱网（520–1,380 ms）的 `3.7×–21.2×` 偏差；以及 `10 万 PV/h` 切片从 0.1% 均匀采样（`±1.95%`）升级到 10% 分层加权采样（`±0.20%`）的精度与流量成本。文中公开资料核对于 2026 年 12 月。
 
 ## 核心结论
 
-- **JS RUM 会漏掉近八成脚本前故障，须由带外 W3C NEL（`Report-To`）与边缘日志互证**：Google SRE Book 第 6 章强调黑盒与白盒监控互补 [[22]](https://sre.google/sre-book/monitoring-distributed-systems/)。算例 1 显示，若 `80%` 失败发生在脚本加载前，真实 `20%` 中断在 JS RUM 中仅报出 `4.76%`（低估 `4.20×`）。部署物理隔离域名的 W3C NEL [[12]](https://w3c.github.io/network-error-logging/) 与 Reporting API [[11]](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)，并联动边缘流日志（如 Fastly Streaming Logs [[21]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)），才能覆盖 DNS、TCP 与 TLS 建连盲区。
-- **禁止以全球混合均值作 P0 告警，必须按“国家 × 重点 ASN × POP”切片独立判定**：算例 2 显示，占全球 `3%` 流量的国家遭遇 `15%` 中断时，全球混合可用性仍维持在 `99.531%`。只有下沉至核心区域切片，并配套结果分层置信下界与流量断崖保护，才能避免单国瘫痪漏报。
-- **LCP 四段拆解叠加三枚标准响应头实现端、边、源一跳定责**：按 Web Vitals 标准（Core Web Vitals P75：LCP `<= 2.5 s`、2024 年 3 月取代 FID 的 INP `<= 200 ms`、CLS `<= 0.1`；辅助诊断指标 TTFB `<= 800 ms`）[[1]](https://web.dev/articles/vitals) [[2]](https://web.dev/articles/lcp) [[3]](https://web.dev/articles/ttfb) [[4]](https://web.dev/articles/inp)，`web.dev` 将 LCP 拆为四段 [[5]](https://web.dev/articles/optimize-lcp)。算例 3 显示同为 `3.3–3.6 s` 慢页，边缘穿透卡在 TTFB（`60.0%`），前端阻塞卡在加载与渲染延迟（`73.6%`）。打通 Navigation/Resource Timing [[6]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming) [[7]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming) [[18]](https://w3c.github.io/navigation-timing/)、`Timing-Allow-Origin` [[9]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)、`Server-Timing` [[8]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) [[13]](https://w3c.github.io/server-timing/) 与 RFC 9211 `Cache-Status` [[16]](https://datatracker.ietf.org/doc/html/rfc9211) 后，即可快速定位归属层。
-- **机房拨测、住宅探针、RUM 与 CrUX 职责分离，采样遵循地区分层加权加异常 100% 尾部上报**：算例 4 显示骨干机房拨测（`65 ms`）与真机弱网（`520–1,380 ms`）存在 `8.0×–21.2×` 延迟偏差；CrUX 是 28 天滞后滚动统计 [[14]](https://developer.chrome.com/docs/crux/)，Lighthouse 属于单机实验室审计 [[15]](https://developer.chrome.com/docs/lighthouse/overview/)。算例 5 显示 `0.1%` 均匀采样误差半宽达 `±1.95%`（`5%` 故障下达 `±4.27%`）。生产应按超大型主区 `1%–2%`、中型核心 `5%–10%`、中小国家 `25%–100%` 分层抽样，叠加错误和慢页 `100%` 尾部上报，经 `navigator.sendBeacon()` 离页异步发送 [[10]](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon) [[17]](https://github.com/GoogleChrome/web-vitals) [[19]](https://docs.datadoghq.com/real_user_monitoring/) [[20]](https://developers.cloudflare.com/analytics/web-analytics/)。
+- **JS RUM 会漏掉近八成脚本前故障，须由带外 W3C NEL（`Report-To`）与边缘日志互证**：Google SRE Book 第 6 章强调黑盒与白盒监控互补 [[22]](https://sre.google/sre-book/monitoring-distributed-systems/)。算例 1 显示，若 80% 失败发生在脚本加载前，真实 20% 中断在 JS RUM 中仅报出 4.76%（低估 4.20×）。部署物理隔离域名的 W3C NEL [[12]](https://w3c.github.io/network-error-logging/) 与 Reporting API [[11]](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)，并联动边缘流日志（如 Fastly Streaming Logs [[21]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)），才能覆盖 DNS、TCP 与 TLS 建连盲区。
+- **禁止以全球混合均值作 P0 告警，必须按“国家 × 重点 ASN × POP”切片独立判定**：算例 2 显示，占全球 3% 流量的国家遭遇 15% 中断时，全球混合可用性仍维持在 99.531%。只有下沉至核心区域切片，并配套结果分层置信下界与流量断崖保护，才能避免单国瘫痪漏报。
+- **LCP 四段拆解叠加三枚标准响应头实现端、边、源一跳定责**：按 Web Vitals 标准（Core Web Vitals P75：LCP `<= 2.5 s`、2024 年 3 月取代 FID 的 INP `<= 200 ms`、CLS `<= 0.1`；辅助诊断指标 TTFB `<= 800 ms`）[[1]](https://web.dev/articles/vitals) [[2]](https://web.dev/articles/lcp) [[3]](https://web.dev/articles/ttfb) [[4]](https://web.dev/articles/inp)，`web.dev` 将 LCP 拆为四段 [[5]](https://web.dev/articles/optimize-lcp)。算例 3 显示同为 3.3–3.6 s 慢页，边缘穿透卡在 TTFB（60.0%），前端阻塞卡在加载与渲染延迟（73.6%）。打通 Navigation/Resource Timing [[6]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming) [[7]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming) [[18]](https://w3c.github.io/navigation-timing/)、`Timing-Allow-Origin` [[9]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)、`Server-Timing` [[8]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) [[13]](https://w3c.github.io/server-timing/) 与 RFC 9211 `Cache-Status` [[16]](https://datatracker.ietf.org/doc/html/rfc9211) 后，即可快速定位归属层。
+- **机房拨测、住宅探针、RUM 与 CrUX 职责分离，采样遵循地区分层加权加异常 100% 尾部上报**：算例 4 显示骨干机房拨测（65 ms）与真机弱网（520–1,380 ms）存在 `8.0×–21.2×` 延迟偏差；CrUX 是 28 天滞后滚动统计 [[14]](https://developer.chrome.com/docs/crux/)，Lighthouse 属于单机实验室审计 [[15]](https://developer.chrome.com/docs/lighthouse/overview/)。算例 5 显示 0.1% 均匀采样误差半宽达 `±1.95%`（5% 故障下达 `±4.27%`）。生产应按超大型主区 `1%–2%`、中型核心 `5%–10%`、中小国家 `25%–100%` 分层抽样，叠加错误和慢页 100% 尾部上报，经 `navigator.sendBeacon()` 离页异步发送 [[10]](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon) [[17]](https://github.com/GoogleChrome/web-vitals) [[19]](https://docs.datadoghq.com/real_user_monitoring/) [[20]](https://developers.cloudflare.com/analytics/web-analytics/)。
 
 本篇贯通全书四条主线：路由与收敛侧用 NEL 与切片告警发现运营商末梢黑洞；命中与护源侧用 `Cache-Status` 与 `Server-Timing` 量化回源穿透；端网与体验侧用 LCP 四段归因与 `sendBeacon` 精确拆分端、边、源耗时；经济与韧性侧以 5 个定量模型平衡采样精度与采集成本，衔接下一篇 [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) 的边缘日志管道治理。
 
-![全球边缘四维可观测闭环：真机 RUM、带外 NEL、合成拨测与边缘日志](assets/17-global-rum-synthetic-observability/fig-01.svg)
+![全球边缘四维可观测流程：真机 RUM、带外 NEL、合成拨测与边缘日志](assets/17-global-rum-synthetic-observability/fig-01.svg)
 
 图 1 展示了消除全球边缘监控盲区的四维遥测结构，各章对应的问题与工具见下表：
 
@@ -29,7 +29,7 @@
 
 ## 第 1 章 · 真机埋点幸存者偏差与全球均值盲区
 
-对单数据中心内的传统后端微服务，Google SRE Book 第 6 章的“四大黄金信号（延迟、流量、错误、饱和度）”通常可由服务端监控直接捕获 [[22]](https://sre.google/sre-book/monitoring-distributed-systems/)。但业务部署到跨数百个边缘 POP、数千家运营商 ASN 与亿级移动终端的全球网络后，服务端监控会出现结构性盲区：运营商递归 DNS 污染、海缆中断引发的 Anycast 黑洞（见 [EDGE-01](./01-anycast-bgp-edge-ingress.md)）、中间盒丢弃 TLS 1.3（见 [EDGE-04](./04-edge-tls-quic-http3.md)）或缺失中间证书导致旧终端握手失败时，请求根本未抵达边缘网关，服务端错误率依然为 `0.00%`。
+对单数据中心内的传统后端微服务，Google SRE Book 第 6 章的“四大黄金信号（延迟、流量、错误、饱和度）”通常可由服务端监控直接捕获 [[22]](https://sre.google/sre-book/monitoring-distributed-systems/)。但业务部署到跨数百个边缘 POP、数千家运营商 ASN 与亿级移动终端的全球网络后，服务端监控会出现结构性盲区：运营商递归 DNS 污染、海缆中断引发的 Anycast 黑洞（见 [EDGE-01](./01-anycast-bgp-edge-ingress.md)）、中间盒丢弃 TLS 1.3（见 [EDGE-04](./04-edge-tls-quic-http3.md)）或缺失中间证书导致旧终端握手失败时，请求根本未抵达边缘网关，服务端错误率依然为 0.00%。
 
 ### 1.1 算例 1：页面内 JS RUM 幸存者偏差与 80% 脚本前故障漏报
 
@@ -53,28 +53,28 @@ $$
 
 ![JS RUM 幸存者偏差：80% 失败死在脚本前，20% 真实故障仅报出 4.8%](assets/17-global-rum-synthetic-observability/fig-02.svg)
 
-图 2 给出了直接的量化警示：单国 `20%` 用户白屏时，纯 JS RUM 表观错误率仅 `4.76%`，甚至触不到 `5.0%` 告警线；`5%` 中度断网在 JS RUM 中仅显 `1.04%`。此外还有两重失真会进一步压低表观故障率：广告拦截器屏蔽商业统计或 `/analytics` 路径（Cloudflare Web Analytics 等无 Cookie 轻量信标可降低拦截率 [[20]](https://developers.cloudflare.com/analytics/web-analytics/)，但仍无法观测主文档白屏）；以及弱网用户等待 4 秒未打开即关闭标签页，沿用 `window.onload` 或 `unload` 的旧 SDK 会丢失最慢的一批样本，使 LCP 曲线在变慢时反而显得更平滑。
+图 2 给出了直接的量化警示：单国 20% 用户白屏时，纯 JS RUM 表观错误率仅 4.76%，甚至触不到 5.0% 告警线；5% 中度断网在 JS RUM 中仅显 1.04%。此外还有两重失真会进一步压低表观故障率：广告拦截器屏蔽商业统计或 `/analytics` 路径（Cloudflare Web Analytics 等无 Cookie 轻量信标可降低拦截率 [[20]](https://developers.cloudflare.com/analytics/web-analytics/)，但仍无法观测主文档白屏）；以及弱网用户等待 4 秒未打开即关闭标签页，沿用 `window.onload` 或 `unload` 的旧 SDK 会丢失最慢的一批样本，使 LCP 曲线在变慢时反而显得更平滑。
 
 ### 1.2 用 W3C NEL、Reporting API 与边缘实时日志补齐脚本前盲区
 
 要打破“脚本未加载就无法报错”的限制，必须把故障感知下沉到浏览器网络栈原生层与边缘接入层，形成三轨互补。
 
-第一轨是 W3C Network Error Logging（NEL）[[12]](https://w3c.github.io/network-error-logging/) 与 Reporting API [[11]](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)。当客户端此前成功访问过主域名 `www.example.com` 时，边缘网关随正常响应下发 `Report-To` 和 `NEL` 两个响应头。需注意 W3C NEL 与 Chromium 的实现约束：NEL 必须依赖 Reporting API v0 的 origin 级持久化端点组 `Report-To` 才能在网络断开、文档未加载时路由报告；Reporting API v1 的文档级 `Reporting-Endpoints` 头只用于 CSP、COOP、COEP、Deprecation 与 Crash 等文档级报告，不支持 NEL，因此不可删除 `Report-To`。下发策略后，浏览器在 `max_age` 秒（如 `86400` 秒）内会对该域名及子域名的所有请求按设定比例（如 `failure_fraction: 1.0`、`success_fraction: 0.01`）由内核在后台异步发往独立采集端点。
+第一轨是 W3C Network Error Logging（NEL）[[12]](https://w3c.github.io/network-error-logging/) 与 Reporting API [[11]](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)。当客户端此前成功访问过主域名 `www.example.com` 时，边缘网关随正常响应下发 `Report-To` 和 `NEL` 两个响应头。需注意 W3C NEL 与 Chromium 的实现约束：NEL 必须依赖 Reporting API v0 的 origin 级持久化端点组 `Report-To` 才能在网络断开、文档未加载时路由报告；Reporting API v1 的文档级 `Reporting-Endpoints` 头只用于 CSP、COOP、COEP、Deprecation 与 Crash 等文档级报告，不支持 NEL，因此不可删除 `Report-To`。下发策略后，浏览器在 `max_age` 秒（如 86400 秒）内会对该域名及子域名的所有请求按设定比例（如 `failure_fraction: 1.0`、`success_fraction: 0.01`）由内核在后台异步发往独立采集端点。
 
-即便次日某国运营商出现 TCP 超时、TLS 证书链校验失败或边缘返回 `502`/`503` 空响应，页面 JS 未下载一个字节，Chromium 内核浏览器（Chrome、Edge、Android WebView）仍会在网络恢复或经备用路由时把报告带外送达。报告包含精确错误码（如 `dns.name_not_resolved`、`tcp.timed_out`、`tls.cert.authority_invalid`、`http.error`）、边缘 POP IP、耗时 `elapsed_time` 与请求方法。同时须了解 W3C NEL 的同 IP 隐私降级规则：当失败请求解析出的服务器 IP 与最初注册策略时的 IP 不同（如 DNS 投毒或多 CDN/Anycast 切换命中不同网段 IP），浏览器会将其降级为 `phase: "dns", type: "dns.address_changed"`，并清空 `status_code` 与 `elapsed_time`。线上大规模突发的 `dns.address_changed` 正是识别地区 DNS 劫持或路由漂移的直接信号，但不能指望它再携带 HTTP 或 TLS 明细。
+即便次日某国运营商出现 TCP 超时、TLS 证书链校验失败或边缘返回 502/503 空响应，页面 JS 未下载一个字节，Chromium 内核浏览器（Chrome、Edge、Android WebView）仍会在网络恢复或经备用路由时把报告带外送达。报告包含精确错误码（如 `dns.name_not_resolved`、`tcp.timed_out`、`tls.cert.authority_invalid`、`http.error`）、边缘 POP IP、耗时 `elapsed_time` 与请求方法。同时须了解 W3C NEL 的同 IP 隐私降级规则：当失败请求解析出的服务器 IP 与最初注册策略时的 IP 不同（如 DNS 投毒或多 CDN/Anycast 切换命中不同网段 IP），浏览器会将其降级为 `phase: "dns", type: "dns.address_changed"`，并清空 `status_code` 与 `elapsed_time`。线上大规模突发的 `dns.address_changed` 正是识别地区 DNS 劫持或路由漂移的直接信号，但不能指望它再携带 HTTP 或 TLS 明细。
 
 部署 NEL 须遵守三条生产纪律：
 - 接收域名与基础设施物理隔离：NEL 接收端点（如 `https://nel-ingest.example-telemetry.net/v1/nel`）必须采用与主站完全不同的根域名、不同的权威 DNS 托管商和不同的 CDN/云厂商入口。若挂在 `www.example.com/nel` 或同一家 CDN 上，主站 DNS 或 CDN 故障时 NEL 报告会同步失效。
-- 区分成功采样率与失败采样率：`failure_fraction` 建议设为 `1.0`（或高流量大区 `0.5–1.0`）以捕捉全量网络黑洞；`success_fraction` 不可设为 `1.0`，否则每次静态资源成功加载都会翻倍上报，迅速打满接收网关。生产通常设为 `0.005–0.01`（或设为 `0.0` 并由边缘日志提供成功分母）。
+- 区分成功采样率与失败采样率：`failure_fraction` 建议设为 1.0（或高流量大区 0.5–1.0）以捕捉全量网络黑洞；`success_fraction` 不可设为 1.0，否则每次静态资源成功加载都会翻倍上报，迅速打满接收网关。生产通常设为 0.005–0.01（或设为 0.0 并由边缘日志提供成功分母）。
 - 认清跨浏览器覆盖边界：截至 2026 年，W3C NEL 在 Chromium 生态支持完善，但在 Safari/WebKit 与 Firefox 上覆盖有限。因此不能只靠 NEL，还须结合 iOS 原生 SDK 的底层网络探针（记录 `NSURLSessionTaskMetrics` 错误）与第 3 章的住宅合成拨测补齐 Safari/iOS 视野。
 
-第二轨是边缘实时流日志（如 Fastly Real-Time Streaming Logs [[21]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/) 或各主流 CDN 的 Logpush/实时日志管道）。尽管边缘日志无法看到“DNS 未解析到本 POP”的完全失联，但凡请求抵达边缘 TLS 终结层，无论是 `499` 客户端中断、TLS 握手失败、边缘 WAF 误拦截（见 [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md)）还是源站 `502`/`504`，边缘日志都会在秒级全量输出，并附带 `ASN`、`country`、`POP` 与缓存状态。将边缘日志的分地区入站 QPS 突降检测与 NEL 的 `dns.*`/`tcp.*` 报错飙升联动，只要某国边缘入站 QPS 突降 15% 且 NEL 建连报错同步抬头，2 分钟内即可确认运营商末梢或路由层故障，补齐 JS RUM 幸存者偏差。
+第二轨是边缘实时流日志（如 Fastly Real-Time Streaming Logs [[21]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/) 或各主流 CDN 的 Logpush/实时日志管道）。尽管边缘日志无法看到“DNS 未解析到本 POP”的完全失联，但凡请求抵达边缘 TLS 终结层，无论是 499 客户端中断、TLS 握手失败、边缘 WAF 误拦截（见 [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md)）还是源站 502/504，边缘日志都会在秒级全量输出，并附带 `ASN`、`country`、`POP` 与缓存状态。将边缘日志的分地区入站 QPS 突降检测与 NEL 的 `dns.*`/`tcp.*` 报错飙升联动，只要某国边缘入站 QPS 突降 15% 且 NEL 建连报错同步抬头，2 分钟内即可确认运营商末梢或路由层故障，补齐 JS RUM 幸存者偏差。
 
 ### 1.3 算例 2：单地区 15% 严重中断被全球混合大盘稀释的辛普森陷阱
 
-即便边缘日志、NEL 与 JS RUM 全部接入，若告警规则仍停留在“全球混合错误率 `> 0.5%`”或“全球整体可用性 `< 99.5%`”，就会陷入第二类失真：大盘稀释与辛普森悖论（Simpson's Paradox）。
+即便边缘日志、NEL 与 JS RUM 全部接入，若告警规则仍停留在“全球混合错误率 > 0.5%”或“全球整体可用性 < 99.5%”，就会陷入第二类失真：大盘稀释与辛普森悖论（Simpson's Paradox）。
 
-全球业务流量分布高度偏斜：北美、西欧或一两个本土大区常占 60%–75% 的总请求量，而东南亚、拉美、中东或欧洲单个国家，即便拥有数百万付费用户，在全球总 QPS 中的占比往往只有 `1%–5%`。设正常地区基线错误率为 `0.02%`（可用性 `99.98%`），占全球流量份额为 $`w`$ 的单一国家或省级运营商突发故障，该地区错误率飙升至 `15.0%`（近每 6 次请求失败 1 次）。全球混合表观错误率为：
+全球业务流量分布高度偏斜：北美、西欧或一两个本土大区常占 60%–75% 的总请求量，而东南亚、拉美、中东或欧洲单个国家，即便拥有数百万付费用户，在全球总 QPS 中的占比往往只有 `1%–5%`。设正常地区基线错误率为 0.02%（可用性 99.98%），占全球流量份额为 $`w`$ 的单一国家或省级运营商突发故障，该地区错误率飙升至 15.0%（近每 6 次请求失败 1 次）。全球混合表观错误率为：
 
 $$
 e_{\mathrm{global}} = (1 - w) \cdot 0.02\% + w \cdot 15.0\%
@@ -82,7 +82,7 @@ $$
 
 用 `calc/17.py` 的 `model2_regional_simpson_weighting` 计算不同流量占比下的全球表观指标：
 
-| 故障地区占全球流量份额 $`w`$ | 该地区真实错误率 | 全球混合大盘表观错误率 | 全球混合表观可用性 | 常规 `99.5%` 全局告警表现 |
+| 故障地区占全球流量份额 $`w`$ | 该地区真实错误率 | 全球混合大盘表观错误率 | 全球混合表观可用性 | 常规 99.5% 全局告警表现 |
 |---:|---:|---:|---:|---|
 | 1.0%（中型单国/单一省网） | 15.00% | 0.170% | 99.830% | 无告警（被大盘稀释） |
 | 3.0%（区域大国主运营商） | 15.00% | 0.469% | 99.531% | 无告警（被大盘稀释） |
@@ -91,15 +91,15 @@ $$
 
 ![单地区 15% 严重中断被全球大盘稀释：占 3% 流量时全球表观错误仅 0.47%](assets/17-global-rum-synthetic-observability/fig-03.svg)
 
-图 3 说明了全球均值的盲区：占全球 `3%` 流量的大型市场出现 `15%` 中断时，全球表观可用性仍为 `99.531%`，低于 `99.5%` 告警线不会触发。跨洋路由偏离令该国 TTFB 升至 `2,500 ms` 时，全球混合 P75 也几乎没有变化。更隐蔽的是“失联拉快假象”：慢网国家因 DNS 阻断导致流量归零后，全球混合 P75 反而会下降 200 ms。
+图 3 说明了全球均值的盲区：占全球 3% 流量的大型市场出现 15% 中断时，全球表观可用性仍为 99.531%，低于 99.5% 告警线不会触发。跨洋路由偏离令该国 TTFB 升至 2,500 ms 时，全球混合 P75 也几乎没有变化。更隐蔽的是“失联拉快假象”：慢网国家因 DNS 阻断导致流量归零后，全球混合 P75 反而会下降 200 ms。
 
-对应的两项硬约束是：第一，监控下沉至“Top 30 核心国家 × Top 3–5 重点 ASN × 边缘 POP”三维切片，长尾地区归入各洲 `OTHER` 桶以控制高基数（见 [EDGE-18](./18-edge-log-pipeline-sampling-cost.md)）。第二，对每个核心切片独立核算错误率、P75 TTFB 与环比流量跌幅，结合威尔逊置信下界（Wilson Score Lower Bound）与最小样本门禁防止小样本抖动，任一核心切片超限即绕过全球均值直接触发告警。
+对应的两项硬约束是：第一，监控下沉至“Top 30 核心国家 × Top 3–5 重点 ASN × 边缘 POP”三维切片，长尾地区归入各洲 `OTHER` 桶以控制高基数（见 [EDGE-18](./18-edge-log-pipeline-sampling-cost.md)）。第二，对每个核心切片独立核算错误率、P75 TTFB 与环比流量跌幅，结合威尔逊置信下界（Wilson Score Lower Bound）与最小样本校验机制防止小样本抖动，任一核心切片超限即绕过全球均值直接触发告警。
 
 ---
 
 ## 第 2 章 · Core Web Vitals（TTFB / LCP / INP）四段归因与端边源标头贯通
 
-解决“能否发现故障”后，第二项高频难题是“发现变慢后 3 分钟内区分归属边缘、后端还是前端”。跨地域排障中最耗时的争执，往往是三方监控各自正常，而真机 LCP P75 却停留在 `3.5 s` 较差区间。
+解决“能否发现故障”后，第二项高频难题是“发现变慢后 3 分钟内区分归属边缘、后端还是前端”。跨地域排障中最耗时的争执，往往是三方监控各自正常，而真机 LCP P75 却停留在 3.5 s 较差区间。
 
 ### 2.1 Core Web Vitals 统一体验标尺：LCP、INP、CLS 与 TTFB
 
@@ -107,10 +107,10 @@ $$
 
 | 指标 | 度量维度 | 良好（Good） | 需改进（Needs Improvement） | 较差（Poor） | 与边缘网络的核心关联 |
 |---|---|---|---|---|---|
-| LCP（最大内容绘制）[[2]](https://web.dev/articles/lcp) | 首屏加载感知速度 | `<= 2.5 s` | `2.5 s – 4.0 s` | `> 4.0 s` | 受 TTFB、主图/字体 CDN 吞吐、预加载与压缩影响 |
-| INP（交互到下次绘制）[[4]](https://web.dev/articles/inp) | 全生命周期交互响应度 | `<= 200 ms` | `200 ms – 500 ms` | `> 500 ms` | 2024 年 3 月取代 FID；主受前端 JS 长任务影响，边缘脚本注入过重亦可恶化 |
-| CLS（累计布局偏移）[[1]](https://web.dev/articles/vitals) | 视觉稳定性 | `<= 0.1` | `0.1 – 0.25` | `> 0.25` | 边缘插广告、未定尺寸图片或慢字体回退（FOUT）易诱发跳动 |
-| TTFB（首字节时间）[[3]](https://web.dev/articles/ttfb) | 端到源站响应基线 | `<= 800 ms` | `800 ms – 1,800 ms` | `> 1,800 ms` | 重定向、DNS、TCP/QUIC、TLS、边缘命中与回源耗时的总和 |
+| LCP（最大内容绘制）[[2]](https://web.dev/articles/lcp) | 首屏加载感知速度 | `<= 2.5 s` | `2.5 s – 4.0 s` | > 4.0 s | 受 TTFB、主图/字体 CDN 吞吐、预加载与压缩影响 |
+| INP（交互到下次绘制）[[4]](https://web.dev/articles/inp) | 全生命周期交互响应度 | `<= 200 ms` | `200 ms – 500 ms` | > 500 ms | 2024 年 3 月取代 FID；主受前端 JS 长任务影响，边缘脚本注入过重亦可恶化 |
+| CLS（累计布局偏移）[[1]](https://web.dev/articles/vitals) | 视觉稳定性 | `<= 0.1` | `0.1 – 0.25` | > 0.25 | 边缘插广告、未定尺寸图片或慢字体回退（FOUT）易诱发跳动 |
+| TTFB（首字节时间）[[3]](https://web.dev/articles/ttfb) | 端到源站响应基线 | `<= 800 ms` | `800 ms – 1,800 ms` | > 1,800 ms | 重定向、DNS、TCP/QUIC、TLS、边缘命中与回源耗时的总和 |
 
 INP 自 2024 年 3 月取代仅测首次点击延迟的 FID [[4]](https://web.dev/articles/inp)，覆盖整个生命周期全部交互的“输入延迟 + 回调处理 + 下一帧绘制”。在边缘 Worker（见 [EDGE-09](./09-edge-compute-isolate-wasm.md)）中注入过多第三方同步脚本，会同时抬高 INP 与 LCP 渲染延迟。
 
@@ -133,13 +133,13 @@ Google `web.dev/articles/optimize-lcp` 的四段拆解法 [[5]](https://web.dev/
 
 ![LCP 四段精准归因：同样 3.3–3.6 s 慢页，根因可差在 TTFB 60% 或前端 74%](assets/17-global-rum-synthetic-observability/fig-04.svg)
 
-图 4 让归因直接落到数据：边缘穿透站点的 `1,950 ms` TTFB 占了 `60.0%`，前端拆包无法缓解，排查应直奔缓存键膨胀（[EDGE-06](./06-cache-key-vary-poisoning.md)）与 Origin Shield（[EDGE-05](./05-multi-tier-cache-origin-shield.md)）。前端阻塞站点 TTFB 仅 `350 ms`（`9.7%`），加载与渲染两段延迟却占去 `2,650 ms`（`73.6%`），扩容 CDN 无法改善，必须通过服务端 HTML 直出 preload 与拆减水合长任务治理。同时注意 W3C Navigation Timing Level 2 与 `web.dev/articles/ttfb` [[3]](https://web.dev/articles/ttfb) [[18]](https://w3c.github.io/navigation-timing/) 的口径差异：导航级总 TTFB 是 `nav.responseStart - nav.startTime`（含建连，与四段加总对齐），而 `nav.responseStart - nav.requestStart` 仅计纯请求等待耗时，埋点应同时上报以免混用。
+图 4 让归因直接落到数据：边缘穿透站点的 1,950 ms TTFB 占了 60.0%，前端拆包无法缓解，排查应直奔缓存键膨胀（[EDGE-06](./06-cache-key-vary-poisoning.md)）与 Origin Shield（[EDGE-05](./05-multi-tier-cache-origin-shield.md)）。前端阻塞站点 TTFB 仅 350 ms（9.7%），加载与渲染两段延迟却占去 2,650 ms（73.6%），扩容 CDN 无法改善，必须通过服务端 HTML 直出 preload 与拆减水合长任务治理。同时注意 W3C Navigation Timing Level 2 与 `web.dev/articles/ttfb` [[3]](https://web.dev/articles/ttfb) [[18]](https://w3c.github.io/navigation-timing/) 的口径差异：导航级总 TTFB 是 `nav.responseStart - nav.startTime`（含建连，与四段加总对齐），而 `nav.responseStart - nav.requestStart` 仅计纯请求等待耗时，埋点应同时上报以免混用。
 
 ### 2.3 端边源零断点归因：`Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status`
 
 ![端到源站零断点归因链：TAO、Server-Timing 与 Cache-Status](assets/17-global-rum-synthetic-observability/fig-05.svg)
 
-把 LCP 拆出 TTFB 和资源下载后，还需解决两个实际问题才能打通图 5 的端、边、源计时链路：第一，为什么不少站点的静态 CDN 图片在 RUM 里 `responseStart` 与 `domainLookupStart` 全是 `0`；第二，当 `TTFB = 1,950 ms` 时，如何区分其中多少毫秒耗在无线弱网 RTT、多少耗在边缘 WAF/Worker、多少耗在跨洋回源、多少耗在源站数据库。解法是配齐三枚标准 HTTP 响应头。
+把 LCP 拆出 TTFB 和资源下载后，还需解决两个实际问题才能打通图 5 的端、边、源计时链路：第一，为什么不少站点的静态 CDN 图片在 RUM 里 `responseStart` 与 `domainLookupStart` 全是 0；第二，当 `TTFB = 1,950 ms` 时，如何区分其中多少毫秒耗在无线弱网 RTT、多少耗在边缘 WAF/Worker、多少耗在跨洋回源、多少耗在源站数据库。解法是配齐三枚标准 HTTP 响应头。
 
 第一枚是 `Timing-Allow-Origin`（TAO）响应头 [[7]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming) [[9]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)。全球站点通常把图片、CSS、JS 和字体放在独立静态域名（如 `cdn.example.net`）而主文档在 `www.example.com`，以避免静态请求携带主域 Cookie。出于防范跨域隐私探测与计时侧信道攻击，W3C Resource Timing 规范规定：跨域子资源若未携带匹配页面 Origin 的 `Timing-Allow-Origin` 头，浏览器必须将其详细计时字段全部归零或置空。受影响的字段包括 `redirectStart/End`、`domainLookupStart/End`、`connectStart/End`、`secureConnectionStart`、`requestStart`、`responseStart`、`transferSize` 以及 `serverTiming` 数组。无 TAO 时浏览器仍保留粗粒度 `res.startTime` 与 `res.responseEnd`，前端虽能算出 LCP 四段轮廓，却丧失对静态 CDN 握手耗时、资源 TTFB（`responseStart`）、真实传输字节与边缘 `Server-Timing` 的观测。应在公开静态域名上显式下发精确源白名单（如 `Timing-Allow-Origin: https://www.example.com`，纯公共无状态静态库可配 `*`），同时避免在依赖 Cookie 鉴权的私有敏感 API 上配置 `*`。
 
@@ -180,10 +180,10 @@ Cache-Status: OriginShield; hit; ttl=840, EdgePOP; fwd=miss; fwd-status=200; key
 
 ![机房专线拨测假绿鸿沟：真实 4G/5G TTFB 是机房的 8 倍，新兴弱网达 21 倍](assets/17-global-rum-synthetic-observability/fig-06.svg)
 
-图 6 的倍率差距很直白：机房拨测的 `65 ms` 与成熟市场移动真机 RUM（`520 ms`）相差 `8.0×`，与新兴市场弱网真机 RUM（`1,380 ms`）相差 `21.2×`。更严重的是，当某国居民宽带运营商出现局部 DNS 污染、省级出口拥塞或中间盒丢包时，部署在同城云机房 BGP 专线上的探针根本不经由居民末梢链路，监控依然全绿。
+图 6 的倍率差距很直白：机房拨测的 65 ms 与成熟市场移动真机 RUM（520 ms）相差 8.0×，与新兴市场弱网真机 RUM（1,380 ms）相差 21.2×。更严重的是，当某国居民宽带运营商出现局部 DNS 污染、省级出口拥塞或中间盒丢包时，部署在同城云机房 BGP 专线上的探针根本不经由居民末梢链路，监控依然全绿。
 
 因此，合成拨测须实行“骨干机房探针 + 商业住宅末梢（Last-Mile）探针”双轨并行，并守住三项防失真约束：
-- 使用当地运营商原生分配的本地递归 DNS（而非硬编码 `8.8.8.8` 或 `1.1.1.1`），才能捕获地方 ISP 递归 DNS 污染与 EDNS Client Subnet（ECS）调度偏差（见 [EDGE-02](./02-dns-global-traffic-routing.md)）。
+- 使用当地运营商原生分配的本地递归 DNS（而非硬编码 8.8.8.8 或 1.1.1.1），才能捕获地方 ISP 递归 DNS 污染与 EDNS Client Subnet（ECS）调度偏差（见 [EDGE-02](./02-dns-global-traffic-routing.md)）。
 - 拆分冷连接（Cold Connection，新建 DNS、TCP/QUIC 与 TLS）与复用连接（Warm Connection）两套指标，防止长连接池掩盖首次握手失败。
 - 对首页加载、登录、下单结算等关键路径配置基于无头浏览器的多步事务拨测，不只发单条 `HTTP HEAD /healthz`。静态资源 CDN 失效或第三方 JS 死循环白屏时，`HEAD /healthz` 仍会返回 `200 OK`。
 
@@ -191,19 +191,19 @@ Cache-Status: OriginShield; hit; ttl=840, EdgePOP; fwd=miss; fwd-status=200; key
 
 ![四大全球监测手段（JS RUM / NEL / 合成拨测 / CrUX）的盲区与时效对照](assets/17-global-rum-synthetic-observability/fig-07.svg)
 
-两条职责边界不可越界：第一，不要拿 Chrome CrUX 做灰度门禁或线上告警，因为 CrUX 是 28 天滚动窗口的 P75 滞后统计 [[14]](https://developer.chrome.com/docs/crux/)，只适合月度或季度体验评估与竞品对照；第二，不要拿 Lighthouse 单机实验室跑分替代真机 RUM，Lighthouse 适合放进 CI/CD 拦截大体积未压缩图片、阻塞脚本与 CLS 回归 [[15]](https://developer.chrome.com/docs/lighthouse/overview/)，无法模拟全球运营商末梢路由与真实交互 INP。
+两条职责边界不可越界：第一，不要拿 Chrome CrUX 做灰度校验或线上告警，因为 CrUX 是 28 天滚动窗口的 P75 滞后统计 [[14]](https://developer.chrome.com/docs/crux/)，只适合月度或季度体验评估与竞品对照；第二，不要拿 Lighthouse 单机实验室跑分替代真机 RUM，Lighthouse 适合放进 CI/CD 拦截大体积未压缩图片、阻塞脚本与 CLS 回归 [[15]](https://developer.chrome.com/docs/lighthouse/overview/)，无法模拟全球运营商末梢路由与真实交互 INP。
 
 ### 3.2 算例 5：全球统一 0.1% 采样的统计失明 vs 地区分层加权 + 异常 100% 尾部采样
 
-当日 PV 跨越数亿量级，全量上报 RUM 信标（单条约 `1.5–3 KiB`）会带来数 TB 级入湖与存储费用（见 [EDGE-18](./18-edge-log-pipeline-sampling-cost.md)）。但粗暴将全球采样率统一压到 `0.1%`，会让中小国家与单一运营商切片陷入统计失明。
+当日 PV 跨越数亿量级，全量上报 RUM 信标（单条约 1.5–3 KiB）会带来数 TB 级入湖与存储费用（见 [EDGE-18](./18-edge-log-pipeline-sampling-cost.md)）。但粗暴将全球采样率统一压到 0.1%，会让中小国家与单一运营商切片陷入统计失明。
 
-设单切片每小时 `100,000` PV，均匀采样率 $`s`$ 下每小时样本量 $`n = 100,000 \cdot s`$。对真实发生率 $`p`$，95% 置信水平（$`z = 1.96`$）下正态近似半宽为：
+设单切片每小时 100,000 PV，均匀采样率 $`s`$ 下每小时样本量 $`n = 100,000 \cdot s`$。对真实发生率 $`p`$，95% 置信水平（$`z = 1.96`$）下正态近似半宽为：
 
 $$
 E_{95\%} = 1.96 \sqrt{\frac{p(1 - p)}{n}}
 $$
 
-用 `calc/17.py` 的 `model5_rum_sampling_ci_precision`（单条 `1.5 KiB`）核算四档采样率的精度与流量（`n = 100, p = 0.01` 时 $`np = 1 < 5`$，Wald 近似下界截断至 `0%`，仅作量级对比，生产告警须采用第 4 章 Wilson / Delta 置信区间）：
+用 `calc/17.py` 的 `model5_rum_sampling_ci_precision`（单条 1.5 KiB）核算四档采样率的精度与流量（`n = 100, p = 0.01` 时 $`np = 1 < 5`$，Wald 近似下界截断至 0%，仅作量级对比，生产告警须采用第 4 章 Wilson / Delta 置信区间）：
 
 | 均匀采样率 | 单切片每小时样本数 | 1.0% 基线错误率 95% CI 半宽 | 5.0% 故障错误率 95% CI 半宽 | 单切片每日上报流量 | 工程告警可用性评估 |
 |---:|---:|---:|---:|---:|---|
@@ -214,12 +214,12 @@ $$
 
 ![区域切片 0.1% 均匀采样误差达 ±1.95% 失明，10% 采样压至 ±0.20%](assets/17-global-rum-synthetic-observability/fig-08.svg)
 
-图 8 说明了采样取舍：`0.1%` 采样下 `1%` 基线误差半宽高达 `±1.95%`（`5%` 故障下达 `±4.27%`），已丧失区域告警能力；`10%` 采样可节省 90% 流量（`3.433` 降至 `0.343 GiB/d`）并把误差稳在 `±0.20%`。
+图 8 说明了采样取舍：0.1% 采样下 1% 基线误差半宽高达 `±1.95%`（5% 故障下达 `±4.27%`），已丧失区域告警能力；10% 采样可节省 90% 流量（3.433 降至 `0.343 GiB/d`）并把误差稳在 `±0.20%`。
 
 成熟平台采用“地区分层加权采样 + 异常 100% 尾部采样”：
-- 按地区动态分配采样率：边缘按 GeoIP 下发阶梯采样率 $`s_r`$，超大型主区 `1%–2%`、中型核心市场 `5%–10%`、中小国家 `25%–100%`，确保每个核心切片每小时保留 `5,000–10,000+` 条有效样本。
-- 携带反比权重 $`w_i = 1 / s_r`$（Horvitz-Thompson 估计量）：无论跨区汇总还是单切片计算 LCP/INP/TTFB P75，只要混入尾部异常样本，都须按 `sample_weight` 加权计算（或仅基于 `in_baseline_sample` 均匀基线子集算 P75），防止权重 `1.0` 的 `100%` 慢页样本把 P75 拉高。
-- 异常 `100%` 尾部采样（`w_i = 1.0`）：遇到 JS 未捕获异常、`5xx`/超时、跨域 TAO 缺失，或 `LCP > 4.0 s`、`INP > 500 ms`、`TTFB > 1.8 s` 时无视常规采样率全量上报。错误率分子计权重 `1.0`，分母计加权还原总请求，兼顾九成流量节省与低频严重异常零漏采。
+- 按地区动态分配采样率：边缘按 GeoIP 下发阶梯采样率 $`s_r`$，超大型主区 `1%–2%`、中型核心市场 `5%–10%`、中小国家 `25%–100%`，确保每个核心切片每小时保留 5,000–10,000+ 条有效样本。
+- 携带反比权重 $`w_i = 1 / s_r`$（Horvitz-Thompson 估计量）：无论跨区汇总还是单切片计算 LCP/INP/TTFB P75，只要混入尾部异常样本，都须按 `sample_weight` 加权计算（或仅基于 `in_baseline_sample` 均匀基线子集算 P75），防止权重 1.0 的 100% 慢页样本把 P75 拉高。
+- 异常 100% 尾部采样（`w_i = 1.0`）：遇到 JS 未捕获异常、`5xx`/超时、跨域 TAO 缺失，或 `LCP > 4.0 s`、`INP > 500 ms`、`TTFB > 1.8 s` 时无视常规采样率全量上报。错误率分子计权重 1.0，分母计加权还原总请求，兼顾九成流量节省与低频严重异常零漏采。
 
 ---
 
@@ -605,13 +605,13 @@ def evaluate_global_and_slices(
 
 下面将第 1–3 章的模型串成一次“三块主监控面板正常、单国用户受损 2 小时”的排障推演（本节为基于前文模型构造的工程算例，不指向特定真实机构）：
 
-- 09:00:00（导火索：某南美居民宽带运营商省网出口中间盒规则异常）：该运营商承载约占全球总流量 `3%` 的活跃终端。当日上午，其宽带汇聚网关推送了错误的深度包检测与路由过滤规则，导致访问主站 `www.example.com` 的 TLS 1.3 握手随机重置与建连失败率升至 `15.0%`。重连回退到备用路由的剩余用户绕行北美迈阿密边缘 POP，真机 TTFB P75 从 `260 ms` 升至 `1,450 ms`。
-- 09:00–11:00（三重监控失真叠加）：值班 SRE 的三块主监控面板在 2 小时内均未告警。第一重失真来自合成拨测：探针全部部署在圣保罗与迈阿密的云主机 BGP 专线机房，绕开了居民宽带末梢网关，测得的 TTFB P75 稳在 `65 ms`（算例 4）。第二重失真来自页面内 JS RUM：由于 `80%` 失败死在 TLS 握手阶段、JS 未能执行，该国切片的 JS RUM 表观错误率被幸存者偏差压低至 `~3.4%`（接近算例 1 规律），被误判为当地弱网日常波动。第三重失真来自全球均值大盘：边缘日志虽记录到局部入站微跌，但占 `3%` 流量的 `15%` 故障换算进全球混合大盘后，仅把全球错误率从 `0.02%` 推高到 `0.469%`，全球可用性仍达 `99.531%`（算例 2），未触及 `99.5%` 告警线。直到 11:00 当地投诉工单集中涌入，团队下钻单国运营商日志才定位根因。
-- 复盘后的四项改造：第一，主域名与静态域名全量启用 W3C NEL（保留 `Report-To` 持久化组），并将接收端点部署在独立权威 DNS 与异构 CDN 托管的 `nel-ingest.example-telemetry.net`，覆盖 DNS、TCP 与 TLS 阶段的 80% 盲区。第二，将纯机房拨测升级为“骨干机房 + 前 20 核心市场 Top 3 居民宽带 Last-Mile 探针”双轨体系，且强制探针使用当地运营商原生递归 DNS。第三，上线实现 2 的“国家 × 重点 ASN × POP”结果分层切片检测器，结合 Delta Method 等效样本量、Wilson 置信下界与流量断崖保护，让占全球 `3%` 流量的单国异常在 3 分钟内独立告警。第四，主站与静态 CDN 贯通 `Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status`，将跨洲绕行与缓存穿透的 MTTD 和定责时间压缩至 5 分钟以内。
+- 09:00:00（导火索：某南美居民宽带运营商省网出口中间盒规则异常）：该运营商承载约占全球总流量 3% 的活跃终端。当日上午，其宽带汇聚网关推送了错误的深度包检测与路由过滤规则，导致访问主站 `www.example.com` 的 TLS 1.3 握手随机重置与建连失败率升至 15.0%。重连回退到备用路由的剩余用户绕行北美迈阿密边缘 POP，真机 TTFB P75 从 260 ms 升至 1,450 ms。
+- 09:00–11:00（三重监控失真叠加）：值班 SRE 的三块主监控面板在 2 小时内均未告警。第一重失真来自合成拨测：探针全部部署在圣保罗与迈阿密的云主机 BGP 专线机房，绕开了居民宽带末梢网关，测得的 TTFB P75 稳在 65 ms（算例 4）。第二重失真来自页面内 JS RUM：由于 80% 失败死在 TLS 握手阶段、JS 未能执行，该国切片的 JS RUM 表观错误率被幸存者偏差压低至 ~3.4%（接近算例 1 规律），被误判为当地弱网日常波动。第三重失真来自全球均值大盘：边缘日志虽记录到局部入站微跌，但占 3% 流量的 15% 故障换算进全球混合大盘后，仅把全球错误率从 0.02% 推高到 0.469%，全球可用性仍达 99.531%（算例 2），未触及 99.5% 告警线。直到 11:00 当地投诉工单集中涌入，团队下钻单国运营商日志才定位根因。
+- 复盘后的四项改造：第一，主域名与静态域名全量启用 W3C NEL（保留 `Report-To` 持久化组），并将接收端点部署在独立权威 DNS 与异构 CDN 托管的 `nel-ingest.example-telemetry.net`，覆盖 DNS、TCP 与 TLS 阶段的 80% 盲区。第二，将纯机房拨测升级为“骨干机房 + 前 20 核心市场 Top 3 居民宽带 Last-Mile 探针”双轨体系，且强制探针使用当地运营商原生递归 DNS。第三，上线实现 2 的“国家 × 重点 ASN × POP”结果分层切片检测器，结合 Delta Method 等效样本量、Wilson 置信下界与流量断崖保护，让占全球 3% 流量的单国异常在 3 分钟内独立告警。第四，主站与静态 CDN 贯通 `Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status`，将跨洲绕行与缓存穿透的 MTTD 和定责时间压缩至 5 分钟以内。
 
-![全球 RUM 与合成拨测体系上线前六项架构门禁](assets/17-global-rum-synthetic-observability/fig-09.svg)
+![全球 RUM 与合成拨测体系上线前六项架构校验机制](assets/17-global-rum-synthetic-observability/fig-09.svg)
 
-图 9 汇总了全球边缘可观测体系上线前须逐条核验的六项门禁，对应操作见第 5 章 12 条 Runbook。
+图 9 汇总了全球边缘可观测体系上线前须逐条核验的六项校验机制，对应操作见第 5 章 12 条 Runbook。
 
 ---
 
@@ -619,7 +619,7 @@ def evaluate_global_and_slices(
 
 监控体系最大的风险在于跨国断网发生时大盘依然报绿。以下 12 项 Runbook 应在上线前逐条实测，并纳入季度盲区对抗演练。
 
-- [ ] **#1 核验主站、核心二级路由及独立静态域名已正确下发 `Report-To` 与 `NEL`，且接收域名 DNS 与 CDN 物理双隔离**：用 `curl` 分别抓取主站首页、核心二级路由与静态域名 `cdn.example.net` 的响应头，确认必需的 `Report-To` 为合法 JSON 且其 `group` 名与 `NEL` 中 `report_to` 严格一致、`failure_fraction` 为 `1.0`、`success_fraction <= 0.01`，并核查权威 NS、CNAME 链与接入 IP/ASN 均与主业务完全解耦。
+- [ ] **#1 核验主站、核心二级路由及独立静态域名已正确下发 `Report-To` 与 `NEL`，且接收域名 DNS 与 CDN 物理双隔离**：用 `curl` 分别抓取主站首页、核心二级路由与静态域名 `cdn.example.net` 的响应头，确认必需的 `Report-To` 为合法 JSON 且其 `group` 名与 `NEL` 中 `report_to` 严格一致、`failure_fraction` 为 1.0、`success_fraction <= 0.01`，并核查权威 NS、CNAME 链与接入 IP/ASN 均与主业务完全解耦。
   ```bash
   for u in https://www.example.com/ https://www.example.com/checkout https://cdn.example.net/assets/hero.avif; do
     echo "=== $u ==="; curl -sS -D - -o /dev/null "$u" | grep -iE '^(HTTP/|report-to:|nel:|reporting-endpoints:)'
@@ -631,17 +631,17 @@ def evaluate_global_and_slices(
   curl -sS -D - -o /dev/null -H "Origin: https://www.example.com" https://cdn.example.net/assets/hero.avif | grep -iE '^(HTTP/|timing-allow-origin:|cache-status:|server-timing:)'
   ```
 - [ ] **#3 审计 `Server-Timing` 与 RFC 9211 `Cache-Status` 响应头零敏感拓扑泄露**：抽检公网各入口返回的 `Server-Timing` 头，确认 `dur` 全部为合法毫秒浮点数，且绝不暴露源站私网 IP、数据库主机名、SQL 片段或调试栈；核实多 CDN 厂商统一映射至 RFC 9211 `Cache-Status` 口径。
-- [ ] **#4 验证 RUM 埋点采用 `visibilitychange`（`hidden`）+ `pagehide` + `pageshow`（BFCache 复位）+ `sendBeacon`**：在 Chrome DevTools 的 Application → Back/forward cache 面板测试往返导航，确认未注册 `unload` 监听器且 BFCache 复访正常恢复采样；抓包核实 `sendBeacon` 采用 `text/plain` 载荷、无多余 `OPTIONS` CORS preflight 预检且离页送达率 `> 95%`。
+- [ ] **#4 验证 RUM 埋点采用 `visibilitychange`（`hidden`）+ `pagehide` + `pageshow`（BFCache 复位）+ `sendBeacon`**：在 Chrome DevTools 的 Application → Back/forward cache 面板测试往返导航，确认未注册 `unload` 监听器且 BFCache 复访正常恢复采样；抓包核实 `sendBeacon` 采用 `text/plain` 载荷、无多余 `OPTIONS` CORS preflight 预检且离页送达率 > 95%。
 - [ ] **#5 实测演练同 IP“TLS 握手失败与 503 白屏”及异 IP `dns.address_changed` 两类带外 NEL 报告**：在预发域名成功加载一次种下 NEL 策略后，先在相同服务器 IP 下临时切换测试过期证书或直出 503，核实 Chrome 5 分钟内将精确的 `tls.cert.*` 与 `http.error` 报告送达独立 `nel-ingest` 端点；再单独改 `/etc/hosts` 切至另一测试 IP 制造失败，验证浏览器按 W3C 隐私规则触发 `dns.address_changed` 降级上报。
-- [ ] **#6 审计实时告警规则已下沉至“国家 × 重点 ASN × POP”切片，覆测低采样中度故障与全灭黑洞**：用回放数据依次模拟三类场景：占全球 `3%` 流量的切片错误率升至 `15%`、`1%` 采样大区（`N = 50,000`）出现 `3.0%` 中度错误率、以及某国 DNS 黑洞致估算流量骤降 `> 50%` 或 `raw_ok = 0`，验收实现 2 类型的结果分层检测器在 `5 分钟` 内全部准确告警且低峰小样本无误报。
-- [ ] **#7 校验地区分层采样权重在跨区汇总与单切片内部分位数计算中均无偏还原**：对比边缘实时访问日志请求数与 RUM 经 `sample_weight` 还原后的估算请求数（剔除已知爬虫与广告拦截器后偏差应 `< 15%`）；注入 `LCP > 4.0 s` 的测试请求，确认其在 `1%` 采样大区以 `sample_weight = 1.0` 全量入库，且核验单切片按 `sample_weight` 计算的加权 P75（或 `in_baseline_sample` 均匀子集 P75）未被 `100%` 尾部慢页人为拉偏。
+- [ ] **#6 审计实时告警规则已下沉至“国家 × 重点 ASN × POP”切片，覆测低采样中度故障与全灭黑洞**：用回放数据依次模拟三类场景：占全球 3% 流量的切片错误率升至 15%、1% 采样大区（`N = 50,000`）出现 3.0% 中度错误率、以及某国 DNS 黑洞致估算流量骤降 > 50% 或 `raw_ok = 0`，验收实现 2 类型的结果分层检测器在 5 分钟 内全部准确告警且低峰小样本无误报。
+- [ ] **#7 校验地区分层采样权重在跨区汇总与单切片内部分位数计算中均无偏还原**：对比边缘实时访问日志请求数与 RUM 经 `sample_weight` 还原后的估算请求数（剔除已知爬虫与广告拦截器后偏差应 < 15%）；注入 `LCP > 4.0 s` 的测试请求，确认其在 1% 采样大区以 `sample_weight = 1.0` 全量入库，且核验单切片按 `sample_weight` 计算的加权 P75（或 `in_baseline_sample` 均匀子集 P75）未被 100% 尾部慢页人为拉偏。
 - [ ] **#8 校验 LCP 四段归因大盘支持按 `Cache-Status`（Edge HIT / Shield HIT / Origin MISS）一键分组下钻**：检查核心性能面板是否同时展示 TTFB、资源加载延迟、资源下载耗时与元素渲染延迟四段堆叠图，确保研发一眼即可分辨边缘缓存穿透与前端主线程阻塞。
 - [ ] **#9 审计全球合成拨测节点清单，强制包含核心市场住宅宽带 Last-Mile 探针与本地递归 DNS**：盘点在跑拨测节点所属 ASN，消除“探针全堆在美欧云数据中心”的监测盲区；核对探针 DNS 设置，确保拨测经由当地运营商默认递归 DNS 解析而非硬编码公共 DNS。
-- [ ] **#10 核查发布门禁与值班手册，严禁拿 28 天滞后的 Chrome CrUX 当实时告警或灰度拦截器**：确认 CI/CD 代码合并门禁使用 Lighthouse 实验室回归审计、线上发布灰度与值班告警使用分钟级 RUM + NEL + 合成拨测，而 CrUX 仅进入月度体验评审与竞品对标报表。
-- [ ] **#11 分别压测 JS RUM 端侧零重试熔断与 NEL 独立采集网关对浏览器内核批量重试的限流隔离**：验证 RUM/NEL 上报域名与主站完全隔离连接池；当 RUM 采集网关返回 `429`/`503` 时确认前端 JS 静默丢弃、零重试风暴；同时在 NEL 独立接收网关上针对 Chromium 内核内置退避重传队列做好峰值限流与平滑丢弃，绝不反向耗尽后端日志通道或波及主业务。
-- [ ] **#12 开展季度监控失真盲测对抗演练（GameDay）**：在不提前告知值班 SRE 的前提下，在金丝雀测试域模拟“单国 10% 丢包 + 机房拨测白名单放行”的典型盲区故障，实测值班团队借助 NEL、Last-Mile 探针与地区切片告警发现并准确定责的端到端 MTTD 是否控制在 `10 分钟` 以内。
+- [ ] **#10 核查发布校验与值班手册，严禁拿 28 天滞后的 Chrome CrUX 当实时告警或灰度拦截器**：确认 CI/CD 代码合并检查使用 Lighthouse 实验室回归审计、线上发布灰度与值班告警使用分钟级 RUM + NEL + 合成拨测，而 CrUX 仅进入月度体验评审与竞品对标报表。
+- [ ] **#11 分别压测 JS RUM 端侧零重试熔断与 NEL 独立采集网关对浏览器内核批量重试的限流隔离**：验证 RUM/NEL 上报域名与主站完全隔离连接池；当 RUM 采集网关返回 429/503 时确认前端 JS 静默丢弃、零重试风暴；同时在 NEL 独立接收网关上针对 Chromium 内核内置退避重传队列做好峰值限流与平滑丢弃，绝不反向耗尽后端日志通道或波及主业务。
+- [ ] **#12 开展季度监控失真盲测对抗演练（GameDay）**：在不提前告知值班 SRE 的前提下，在金丝雀测试域模拟“单国 10% 丢包 + 机房拨测白名单放行”的典型盲区故障，实测值班团队借助 NEL、Last-Mile 探针与地区切片告警发现并准确定责的端到端 MTTD 是否控制在 10 分钟 以内。
 
-全球边缘可观测体系的核心前提，是对“大盘全绿”保持统计学警觉：用独立域名的 W3C NEL（`Report-To`）与边缘日志补齐 JS RUM 的八成脚本前盲区；用“国家 × ASN × POP”切片加结果分层 Delta Method 置信下界与流量断崖保护防止单国中断被全球均值稀释；用 LCP 四段拆解叠加 `Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status` 一跳区分边缘穿透（`60.0%` TTFB）与前端阻塞（`73.6%`）；用机房与住宅双轨拨测消除 `8.0×–21.2×` 延迟偏差并厘清 CrUX/Lighthouse 边界；用地区分层加权叠加异常 `100%` 尾部采样把误差压至 `±0.20%` 并节省九成上报流量。
+全球边缘可观测体系的核心前提，是对“大盘全绿”保持统计学警觉：用独立域名的 W3C NEL（`Report-To`）与边缘日志补齐 JS RUM 的八成脚本前盲区；用“国家 × ASN × POP”切片加结果分层 Delta Method 置信下界与流量断崖保护防止单国中断被全球均值稀释；用 LCP 四段拆解叠加 `Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status` 一跳区分边缘穿透（60.0% TTFB）与前端阻塞（73.6%）；用机房与住宅双轨拨测消除 `8.0×–21.2×` 延迟偏差并厘清 CrUX/Lighthouse 边界；用地区分层加权叠加异常 100% 尾部采样把误差压至 `±0.20%` 并节省九成上报流量。
 
 下一篇 [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) 将转向边缘海量实时日志的推送背压、高基数指标控制与跨洲回传成本治理。
 

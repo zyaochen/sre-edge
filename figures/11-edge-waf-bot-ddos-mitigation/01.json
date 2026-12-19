@@ -13,7 +13,7 @@
       "tone": "base"
     },
     {
-      "title": "HTTP/2/3 协议流状态机护栏",
+      "title": "HTTP/2/3 协议流状态机保护机制",
       "lines": [
         "限制单连接 RST_STREAM 速率与无效帧占比",
         "超阈值直接 GOAWAY 断连，阻断 Rapid Reset"

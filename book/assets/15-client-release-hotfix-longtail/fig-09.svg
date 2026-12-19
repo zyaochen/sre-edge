@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 678" width="1200" height="678">
 <rect x="0" y="0" width="1200" height="678" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">前端与移动端发布韧性上线前六项架构门禁</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">前端与移动端发布韧性上线前六项架构校验机制</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">守住灰度止损、协议长尾、配置防自毒、OTA ABI 隔离与前端静态多版本共存底线</text>
 <rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
@@ -20,51 +20,51 @@
 <line x1="41" y1="428" x2="1159" y2="428" stroke="#82A7FC" stroke-width="1"/>
 <rect x="40" y="198" width="1120" height="416" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
 <text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">治理维度</text>
-<text x="168.6" y="225" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
-<text x="515.8" y="225" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
+<text x="168.5" y="225" font-size="14" fill="#1F2329" font-weight="bold">高危反模式</text>
+<text x="516.3" y="225" font-size="14" fill="#1F2329" font-weight="bold">线上后果</text>
 <text x="820.6" y="225" font-size="14" fill="#1F2329" font-weight="bold">推荐工程基线</text>
 <text x="58" y="277.9" font-size="14" fill="#1F2329">发布放量</text>
-<text x="168.6" y="266.9" font-size="14" fill="#1F2329">新版本 App 100% 全量直发且无自动化</text>
-<text x="168.6" y="288.9" font-size="14" fill="#1F2329">崩溃门禁</text>
-<text x="515.8" y="266.9" font-size="14" fill="#1F2329">首日 40% 用户吸入致命 Bug，回</text>
-<text x="515.8" y="288.9" font-size="14" fill="#1F2329">滚无门</text>
+<text x="168.5" y="266.9" font-size="14" fill="#1F2329">新版本 App 100% 全量直发且无自动化</text>
+<text x="168.5" y="288.9" font-size="14" fill="#1F2329">崩溃校验机制</text>
+<text x="516.3" y="266.9" font-size="14" fill="#1F2329">首日 40% 用户吸入致命 Bug，回</text>
+<text x="516.3" y="288.9" font-size="14" fill="#1F2329">滚无门</text>
 <text x="820.6" y="266.9" font-size="14" fill="#1F2329">强制 1%→5%→20%→100% 分段灰度 +</text>
-<text x="820.6" y="288.9" font-size="14" fill="#1F2329">统计门禁</text>
+<text x="820.6" y="288.9" font-size="14" fill="#1F2329">统计校验机制</text>
 <text x="58" y="339.9" font-size="14" fill="#1F2329">协议演进</text>
-<text x="168.6" y="328.9" font-size="14" fill="#1F2329">直接删除 JSON/Protobuf 旧字段或变</text>
-<text x="168.6" y="350.9" font-size="14" fill="#1F2329">更类型</text>
-<text x="515.8" y="328.9" font-size="14" fill="#1F2329">一年前未升级的 36 万长尾旧端大</text>
-<text x="515.8" y="350.9" font-size="14" fill="#1F2329">面积闪退</text>
+<text x="168.5" y="328.9" font-size="14" fill="#1F2329">直接删除 JSON/Protobuf 旧字段或变</text>
+<text x="168.5" y="350.9" font-size="14" fill="#1F2329">更类型</text>
+<text x="516.3" y="328.9" font-size="14" fill="#1F2329">一年前未升级的 36 万长尾旧端大</text>
+<text x="516.3" y="350.9" font-size="14" fill="#1F2329">面积闪退</text>
 <text x="820.6" y="328.9" font-size="14" fill="#1F2329">Expand-Contract 兼容 12–18 个月 +</text>
 <text x="820.6" y="350.9" font-size="14" fill="#1F2329">426 退场</text>
 <text x="58" y="401.9" font-size="14" fill="#245BDB" font-weight="bold">配置下发</text>
-<text x="168.6" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">未做 Schema 校验与签名直接全量推送</text>
-<text x="168.6" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">配置</text>
-<text x="515.8" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">一个非法空字符串令全球千万 App</text>
-<text x="515.8" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">启动即崩溃</text>
+<text x="168.5" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">未做 Schema 校验与签名直接全量推送</text>
+<text x="168.5" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">配置</text>
+<text x="516.3" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">一个非法空字符串令全球千万 App</text>
+<text x="516.3" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">启动即崩溃</text>
 <text x="820.6" y="390.9" font-size="14" fill="#245BDB" font-weight="bold">AWS AppConfig 式校验 + 分批推送 +</text>
 <text x="820.6" y="412.9" font-size="14" fill="#245BDB" font-weight="bold">闪退安全模式</text>
 <text x="58" y="452.9" font-size="14" fill="#1F2329">Kill</text>
 <text x="58" y="474.9" font-size="14" fill="#1F2329">Switch</text>
-<text x="168.6" y="463.9" font-size="14" fill="#1F2329">依赖 12 小时远程轮询作为紧急止损通道</text>
-<text x="515.8" y="452.9" font-size="14" fill="#1F2329">故障持续半天止不住血，错误预算</text>
-<text x="515.8" y="474.9" font-size="14" fill="#1F2329">彻底烧穿</text>
+<text x="168.5" y="463.9" font-size="14" fill="#1F2329">依赖 12 小时远程轮询作为紧急止损通道</text>
+<text x="516.3" y="452.9" font-size="14" fill="#1F2329">故障持续半天止不住血，错误预算</text>
+<text x="516.3" y="474.9" font-size="14" fill="#1F2329">彻底烧穿</text>
 <text x="820.6" y="452.9" font-size="14" fill="#1F2329">边缘响应头位图或实时推送，30 秒级精准</text>
 <text x="820.6" y="474.9" font-size="14" fill="#1F2329">切流</text>
 <text x="58" y="514.9" font-size="14" fill="#1F2329">OTA</text>
 <text x="58" y="536.9" font-size="14" fill="#1F2329">兼容</text>
-<text x="168.6" y="514.9" font-size="14" fill="#1F2329">跨端 JS 热更新未绑定原生</text>
-<text x="168.6" y="536.9" font-size="14" fill="#1F2329">runtimeVersion</text>
-<text x="515.8" y="514.9" font-size="14" fill="#1F2329">新 JS 调用旧原生不存在的桥接接</text>
-<text x="515.8" y="536.9" font-size="14" fill="#1F2329">口立刻崩溃</text>
+<text x="168.5" y="514.9" font-size="14" fill="#1F2329">跨端 JS 热更新未绑定原生</text>
+<text x="168.5" y="536.9" font-size="14" fill="#1F2329">runtimeVersion</text>
+<text x="516.3" y="514.9" font-size="14" fill="#1F2329">新 JS 调用旧原生不存在的桥接接</text>
+<text x="516.3" y="536.9" font-size="14" fill="#1F2329">口立刻崩溃</text>
 <text x="820.6" y="514.9" font-size="14" fill="#1F2329">严格绑定 runtimeVersion，禁止跨原生</text>
 <text x="820.6" y="536.9" font-size="14" fill="#1F2329">ABI 推送</text>
 <text x="58" y="576.9" font-size="14" fill="#1F2329">Web</text>
 <text x="58" y="598.9" font-size="14" fill="#1F2329">SPA</text>
-<text x="168.6" y="576.9" font-size="14" fill="#1F2329">发版同步 rsync --delete 清空 CDN</text>
-<text x="168.6" y="598.9" font-size="14" fill="#1F2329">旧哈希 Chunk</text>
-<text x="515.8" y="576.9" font-size="14" fill="#1F2329">已打开旧页的在线用户点击跳转全</text>
-<text x="515.8" y="598.9" font-size="14" fill="#1F2329">部 404 白屏</text>
+<text x="168.5" y="576.9" font-size="14" fill="#1F2329">发版同步 rsync --delete 清空 CDN</text>
+<text x="168.5" y="598.9" font-size="14" fill="#1F2329">旧哈希 Chunk</text>
+<text x="516.3" y="576.9" font-size="14" fill="#1F2329">已打开旧页的在线用户点击跳转全</text>
+<text x="516.3" y="598.9" font-size="14" fill="#1F2329">部 404 白屏</text>
 <text x="820.6" y="576.9" font-size="14" fill="#1F2329">多版本保留旧资产 ＞= 7 天 +</text>
 <text x="820.6" y="598.9" font-size="14" fill="#1F2329">preloadError 安全重载</text>
 <text x="40" y="654" font-size="12" fill="#646A73" data-role="source">来源：Google SRE Workbook、Martin Fowler Feature Toggles、Protobuf Best Practices、Expo EAS、Vite</text>

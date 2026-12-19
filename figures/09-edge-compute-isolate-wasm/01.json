@@ -1,7 +1,7 @@
 {
   "type": "flow",
   "title": "边缘计算需依次过冷启动预热、CPU/内存预算与循环熔断四道关",
-  "subtitle": "请求进入多租户 V8 Isolate / Wasm 边缘沙箱时的执行生命周期与保护护栏",
+  "subtitle": "请求进入多租户 V8 Isolate / Wasm 边缘沙箱时的执行生命周期与保护保护机制",
   "steps": [
     {
       "title": "① 沙箱按需唤醒",
@@ -30,7 +30,7 @@
     {
       "title": "④ 多租户安全边界",
       "lines": [
-        "V8 Sandbox / Wasm 护栏页",
+        "V8 Sandbox / Wasm 保护机制页",
         "Spectre 时钟冻结与隔离"
       ],
       "tone": "risk"

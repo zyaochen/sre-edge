@@ -1,6 +1,6 @@
 {
   "type": "flow",
-  "title": "长尾旧版本安全演进与下线四步闭环：Expand-Contract 到 426 强更",
+  "title": "长尾旧版本安全演进与下线四步完整链路：Expand-Contract 到 426 强更",
   "subtitle": "用协议级向前/向后兼容承载日常迭代，用标准 HTTP 生命周期头平滑引导最后 1% 旧端退场",
   "aspect": "wide",
   "steps": [

@@ -5,8 +5,8 @@
 <rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="68" rx="2" fill="#34C724"/>
 <text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">化整站瘫痪为局部降级：</text>
-<text x="248.8" y="155.9" font-size="14" fill="#1F2329">未设 stale-if-error 时，常态 10 分钟 TTL 会在源站断连半小时内全部过期令整站归零；启用 24 小时陈旧兜底叠加边缘 KV 降级快</text>
-<text x="248.8" y="177.9" font-size="14" fill="#1F2329">照，即使源站彻底失联 6 小时仍保住 90% 浏览体验。</text>
+<text x="248.8" y="155.9" font-size="14" fill="#1F2329">未设 stale-if-error 时，常态 10 分钟 TTL 会在源站断连半小时内全部过期令整站归零；启用 24 小时陈旧备用保障叠加边缘 KV 降级</text>
+<text x="248.8" y="177.9" font-size="14" fill="#1F2329">快照，即使源站彻底失联 6 小时仍保住 90% 浏览体验。</text>
 <rect x="325.5" y="222" width="12" height="12" rx="3" fill="#3370FF"/>
 <text x="343.5" y="233" font-size="13" fill="#646A73">源站断连 30 分钟存活率</text>
 <rect x="520.9" y="222" width="12" height="12" rx="3" fill="#34C724"/>

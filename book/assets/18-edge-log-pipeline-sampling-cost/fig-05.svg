@@ -38,7 +38,7 @@
 <text x="942" y="339.9" font-size="14" fill="#646A73">不阻塞</text>
 <text x="942" y="361.9" font-size="14" fill="#646A73">指标聚合流独立通道 100%</text>
 <text x="942" y="383.9" font-size="14" fill="#646A73">保活</text>
-<text x="942" y="405.9" font-size="14" fill="#646A73">中心恢复后令牌桶限速防打穿</text>
+<text x="942" y="405.9" font-size="14" fill="#646A73">中心恢复后令牌桶限速防压垮</text>
 <polyline points="284,337 318,337" fill="none" stroke="#8F959E" stroke-width="2"/>
 <polygon points="318,331 328,337 318,343" fill="#8F959E"/>
 <polyline points="578,337 612,337" fill="none" stroke="#8F959E" stroke-width="2"/>

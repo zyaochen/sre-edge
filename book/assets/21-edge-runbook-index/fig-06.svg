@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="26" fill="#1F2329" font-weight="bold" data-role="title">跨篇故障链 3：端侧发版缺长尾兼容叠加监控假绿，如何让单国瘫痪隐身数小时</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">串联 EDGE-15 → EDGE-16 → EDGE-17 → EDGE-18 的端边可观测闭环</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">串联 EDGE-15 → EDGE-16 → EDGE-17 → EDGE-18 的端边可观测流程</text>
 <rect x="40" y="134.4" width="238" height="212" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
 <text x="60" y="174.7" font-size="18" fill="#1F2329" font-weight="bold">1. 破坏性发版/坏</text>
 <text x="60" y="202.7" font-size="18" fill="#1F2329" font-weight="bold">配置</text>

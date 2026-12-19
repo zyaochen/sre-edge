@@ -45,7 +45,7 @@
   ],
   "callout": {
     "label": "化整站瘫痪为局部降级",
-    "text": "未设 stale-if-error 时，常态 10 分钟 TTL 会在源站断连半小时内全部过期令整站归零；启用 24 小时陈旧兜底叠加边缘 KV 降级快照，即使源站彻底失联 6 小时仍保住 90% 浏览体验。",
+    "text": "未设 stale-if-error 时，常态 10 分钟 TTL 会在源站断连半小时内全部过期令整站归零；启用 24 小时陈旧备用保障叠加边缘 KV 降级快照，即使源站彻底失联 6 小时仍保住 90% 浏览体验。",
     "tone": "good"
   },
   "source": "来源：calc/20.py 算例 4、RFC 9111 HTTP Caching、RFC 5861 stale-if-error、CloudFront Origin Failover"

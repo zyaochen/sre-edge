@@ -33,15 +33,15 @@
 <rect x="40" y="428" width="870.6" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="468.8" font-size="18" fill="#646A73" font-weight="bold">会话复用与 0-RTT 层</text>
 <text x="60" y="490.2" font-size="12" fill="#646A73">防重放与失步</text>
-<rect x="280" y="444" width="196.9" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="378.4" y="467" font-size="14" fill="#1F2329" text-anchor="middle">每小时内存 STEK 轮换</text>
-<text x="378.4" y="487" font-size="12" fill="#646A73" text-anchor="middle">80 B AES256 跨 POP 同步</text>
-<rect x="488.9" y="444" width="196.9" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="587.3" y="467" font-size="14" fill="#1F2329" text-anchor="middle">Early-Data + 425 护栏</text>
-<text x="587.3" y="487" font-size="12" fill="#646A73" text-anchor="middle">RFC 8470 仅放行幂等 GET</text>
-<rect x="697.8" y="444" width="196.9" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="796.2" y="467" font-size="14" fill="#1F2329" text-anchor="middle">单次票据与防重放窗</text>
-<text x="796.2" y="487" font-size="12" fill="#646A73" text-anchor="middle">RFC 8446 7 天硬上限</text>
+<rect x="280" y="444" width="190.9" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="375.5" y="467" font-size="14" fill="#1F2329" text-anchor="middle">每小时内存 STEK 轮换</text>
+<text x="375.5" y="487" font-size="12" fill="#646A73" text-anchor="middle">80 B AES256 跨 POP 同步</text>
+<rect x="482.9" y="444" width="225.6" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="595.7" y="467" font-size="14" fill="#1F2329" text-anchor="middle">Early-Data + 425 保护机制</text>
+<text x="595.7" y="487" font-size="12" fill="#646A73" text-anchor="middle">RFC 8470 仅放行幂等 GET</text>
+<rect x="720.5" y="444" width="174.1" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="807.6" y="467" font-size="14" fill="#1F2329" text-anchor="middle">单次票据与防重放窗</text>
+<text x="807.6" y="487" font-size="12" fill="#646A73" text-anchor="middle">RFC 8446 7 天硬上限</text>
 <polyline points="475.3,519 475.3,531" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="469.3,531 475.3,541 481.3,531" fill="#8F959E"/>
 <rect x="40" y="544" width="870.6" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>

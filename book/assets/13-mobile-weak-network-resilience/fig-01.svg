@@ -21,8 +21,8 @@
 <text x="379" y="339.9" font-size="14" fill="#646A73">TCP 回落路径靠 OS 回调立刻废</text>
 <text x="379" y="361.9" font-size="14" fill="#646A73">弃死连接池</text>
 <rect x="678" y="198" width="263" height="190" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
-<text x="698" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">MTU 护栏与假在线门</text>
-<text x="698" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">户探测</text>
+<text x="698" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">MTU 保护机制与假在</text>
+<text x="698" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">线门户探测</text>
 <text x="698" y="295.9" font-size="14" fill="#646A73">DPLPMTUD 1,200 B 基底防隧道</text>
 <text x="698" y="317.9" font-size="14" fill="#646A73">黑洞丢包</text>
 <text x="698" y="339.9" font-size="14" fill="#646A73">识别 RFC 8952 Captive Portal</text>

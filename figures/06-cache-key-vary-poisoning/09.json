@@ -1,6 +1,6 @@
 {
   "type": "table",
-  "title": "缓存键与防投毒发布前六项硬门禁：把风险挡在上线之前",
+  "title": "缓存键与防投毒发布前六项强制校验：把风险挡在上线之前",
   "subtitle": "针对查询参数、Vary、代理头、路径规范化、认证 Cookie 与紧急止血的上线检查表",
   "columns": [
     "防线维度",
@@ -9,18 +9,48 @@
     "推荐上线基线"
   ],
   "rows": [
-    ["查询参数", "默认全量 Query 入键或黑名单漏项", "utm/fbclid 打爆键基数或投毒", "显式白名单入键 + 字典排序"],
-    ["Vary 头", "源站返 Vary: User-Agent / Cookie / *", "缓存覆盖率跌至 0%–0.33%", "边缘归一化为 3 设备 × 3 压缩"],
-    ["未键控输入", "信任 X-Forwarded-Host 或 Fat GET", "1 次恶意请求污染百万用户", "边缘剥离非白名单头 + 拒 Fat GET"],
-    ["路径与后缀", "按 .css/.js 后缀无条件强缓存", "/profile/a.css 泄露登录态私页", "认证域禁静态规则 + 校验 MIME"],
-    ["Cookie/私有头", "大促抗压时强行忽略 Cache-Control", "像 Steam 2015 发生跨账号串页", "带 Set-Cookie/Auth 响应硬拒缓存"],
-    ["诊断与止血", "缺少键诊断头与按前缀紧急 Purge", "串号后 90 min 才止血暴露 3 万+", "开启 RFC 9211 Cache-Status + 自动告警"]
+    [
+      "查询参数",
+      "默认全量 Query 入键或黑名单漏项",
+      "utm/fbclid 打爆键基数或投毒",
+      "显式白名单入键 + 字典排序"
+    ],
+    [
+      "Vary 头",
+      "源站返 Vary: User-Agent / Cookie / *",
+      "缓存覆盖率跌至 0%–0.33%",
+      "边缘归一化为 3 设备 × 3 压缩"
+    ],
+    [
+      "未键控输入",
+      "信任 X-Forwarded-Host 或 Fat GET",
+      "1 次恶意请求污染百万用户",
+      "边缘剥离非白名单头 + 拒 Fat GET"
+    ],
+    [
+      "路径与后缀",
+      "按 .css/.js 后缀无条件强缓存",
+      "/profile/a.css 泄露登录态私页",
+      "认证域禁静态规则 + 校验 MIME"
+    ],
+    [
+      "Cookie/私有头",
+      "大促抗压时强行忽略 Cache-Control",
+      "像 Steam 2015 发生跨账号串页",
+      "带 Set-Cookie/Auth 响应硬拒缓存"
+    ],
+    [
+      "诊断与止血",
+      "缺少键诊断头与按前缀紧急 Purge",
+      "串号后 90 min 才止血暴露 3 万+",
+      "开启 RFC 9211 Cache-Status + 自动告警"
+    ]
   ],
   "highlight_row": 0,
   "tone": "main",
   "callout": {
     "label": "红线原则",
-    "text": "应急抗 DDoS 时允许开启静态兜底页或限流，绝不允许对带登录态的动态域直接勾选「忽略源站私有头强行缓存」。",
+    "text": "应急抗 DDoS 时允许开启静态备用保障页或限流，绝不允许对带登录态的动态域直接勾选「忽略源站私有头强行缓存」。",
     "tone": "risk"
   },
   "source": "来源：RFC 9111/9211、Cloudflare Cache Rules、AWS CloudFront Cache Policy 与 Valve (2015)"
