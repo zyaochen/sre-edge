@@ -1,7 +1,7 @@
 {
   "type": "flow",
   "title": "跨篇故障链 3：端侧发版缺长尾兼容叠加监控假绿，如何让单国瘫痪隐身数小时",
-  "subtitle": "串联 EDGE-15 → EDGE-16 → EDGE-17 → EDGE-18 的端边可观测闭环",
+  "subtitle": "串联 EDGE-15 → EDGE-16 → EDGE-17 → EDGE-18 的端边可观测流程",
   "steps": [
     {
       "title": "1. 破坏性发版/坏配置",

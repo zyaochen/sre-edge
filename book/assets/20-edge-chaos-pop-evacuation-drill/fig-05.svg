@@ -5,7 +5,7 @@
 <rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
 <text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">逃逸不是终点，冷启动才是生死考：</text>
-<text x="332.8" y="155.9" font-size="14" fill="#1F2329">多 CDN 逃逸最常演变成「主 CDN 刚切走，源站被冷备商瞬间打穿」的双杀事故；唯有平时持续向备商投喂 5%–10% 保温</text>
+<text x="332.8" y="155.9" font-size="14" fill="#1F2329">多 CDN 逃逸最常演变成「主 CDN 刚切走，源站被冷备商瞬间压垮」的双杀事故；唯有平时持续向备商投喂 5%–10% 保温</text>
 <text x="332.8" y="177.9" font-size="14" fill="#1F2329">底流，并在切流前预热 Top-10k 热键叠加折叠与 Origin Shield，才能守住 6 万 QPS 源站红线。</text>
 <rect x="355.8" y="222" width="12" height="12" rx="3" fill="#F54A45"/>
 <text x="373.8" y="233" font-size="13" fill="#646A73">峰值源站回源 QPS（千）</text>

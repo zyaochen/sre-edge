@@ -1,6 +1,6 @@
 {
   "type": "flow",
-  "title": "非幂等写请求端侧安全重试闭环：客户端 Idempotency-Key 与服务端指纹校验",
+  "title": "非幂等写请求端侧安全重试完整链路：客户端 Idempotency-Key 与服务端指纹校验",
   "subtitle": "支付、下单与发券类 POST 请求缺幂等键就贸然重试，会把网络超时直接酿成重复扣款资损",
   "aspect": "wide",
   "steps": [

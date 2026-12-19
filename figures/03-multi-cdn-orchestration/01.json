@@ -1,6 +1,6 @@
 {
   "type": "layers",
-  "title": "多 CDN 调度闭环需在感知、决策、执行与护源四层解耦",
+  "title": "多 CDN 调度完整链路需在感知、决策、执行与护源四层解耦",
   "subtitle": "跨两家及以上独立 CDN 的流量编排、防震荡控制与冷缓存保护架构",
   "arrows": true,
   "layers": [
@@ -9,9 +9,18 @@
       "note": "温热双活",
       "tone": "base",
       "items": [
-        { "label": "CDN-A / CDN-B 接入", "sub": "独立 BGP 与控制面" },
-        { "label": "语义对齐配置", "sub": "统一缓存键与回源头" },
-        { "label": "温热基线流量", "sub": "备商保底 ≥ 20% 流量" }
+        {
+          "label": "CDN-A / CDN-B 接入",
+          "sub": "独立 BGP 与控制面"
+        },
+        {
+          "label": "语义对齐配置",
+          "sub": "统一缓存键与回源头"
+        },
+        {
+          "label": "温热基线流量",
+          "sub": "备商保底 ≥ 20% 流量"
+        }
       ]
     },
     {
@@ -19,9 +28,18 @@
       "note": "分级 RTO",
       "tone": "main",
       "items": [
-        { "label": "权威 DNS 加权/ARC", "sub": "RTO 135–255 s" },
-        { "label": "HTTP 302 / 清单调度", "sub": "RTO 约 45 s" },
-        { "label": "端侧 SDK 多域兜底", "sub": "RTO 约 8.5 s" }
+        {
+          "label": "权威 DNS 加权/ARC",
+          "sub": "RTO 135–255 s"
+        },
+        {
+          "label": "HTTP 302 / 清单调度",
+          "sub": "RTO 约 45 s"
+        },
+        {
+          "label": "端侧 SDK 多域备用保障",
+          "sub": "RTO 约 8.5 s"
+        }
       ]
     },
     {
@@ -29,19 +47,37 @@
       "note": "防极限环",
       "tone": "base",
       "items": [
-        { "label": "RUM + 合成双信号", "sub": "防单点探针误判" },
-        { "label": "滞回与步长限幅", "sub": "ΔP95>20 ms 步长 10%" },
-        { "label": "ARC 安全规则闸门", "sub": "断言与总开关防全关" }
+        {
+          "label": "RUM + 合成双信号",
+          "sub": "防单点探针误判"
+        },
+        {
+          "label": "滞回与步长限幅",
+          "sub": "ΔP95>20 ms 步长 10%"
+        },
+        {
+          "label": "ARC 安全规则闸门",
+          "sub": "断言与总开关防全关"
+        }
       ]
     },
     {
       "name": "源站护盾层",
-      "note": "防冷切打穿",
+      "note": "防冷切压垮",
       "tone": "contrast",
       "items": [
-        { "label": "Origin Shield 汇聚", "sub": "收敛多商回源扇出" },
-        { "label": "阶梯放量预算", "sub": "10%→30%→60%→100%" },
-        { "label": "独立双权威 DNS", "sub": "阻断控制面共模故障" }
+        {
+          "label": "Origin Shield 汇聚",
+          "sub": "收敛多商回源扇出"
+        },
+        {
+          "label": "阶梯放量预算",
+          "sub": "10%→30%→60%→100%"
+        },
+        {
+          "label": "独立双权威 DNS",
+          "sub": "阻断控制面共模故障"
+        }
       ]
     }
   ],

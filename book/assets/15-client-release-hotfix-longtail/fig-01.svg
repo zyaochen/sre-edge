@@ -9,7 +9,8 @@
 <rect x="40" y="198" width="263" height="190" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
 <text x="60" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">1. 分阶段灰度放量</text>
 <text x="60" y="267.9" font-size="14" fill="#646A73">App 分段发布 1%→2%→5%→10%</text>
-<text x="60" y="289.9" font-size="14" fill="#646A73">统计显著性门禁驱动逐级扩桶</text>
+<text x="60" y="289.9" font-size="14" fill="#646A73">统计显著性校验机制驱动逐级</text>
+<text x="60" y="311.9" font-size="14" fill="#646A73">扩桶</text>
 <rect x="359" y="198" width="263" height="190" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
 <text x="379" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">2. 长尾协议兼容</text>
 <text x="379" y="267.9" font-size="14" fill="#646A73">Expand-Contract 只增不改字段</text>

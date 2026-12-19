@@ -1,6 +1,6 @@
 {
   "type": "flow",
-  "title": "全球边缘四维可观测闭环：真机 RUM、带外 NEL、合成拨测与边缘日志",
+  "title": "全球边缘四维可观测流程：真机 RUM、带外 NEL、合成拨测与边缘日志",
   "subtitle": "单一视角必然存在盲区，唯有四条遥测信号经 Request-ID 与 Server-Timing 交叉印证才能消灭假绿",
   "aspect": "wide",
   "steps": [

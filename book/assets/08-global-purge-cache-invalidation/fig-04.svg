@@ -32,7 +32,7 @@
 <text x="825.3" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">配合 SWR 后台异步更新</text>
 <line x1="474.7" y1="299" x2="825.3" y2="299" stroke="#EFF0F1" stroke-width="1"/>
 <text x="474.7" y="323" font-size="14" fill="#646A73">容灾能力</text>
-<text x="825.3" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">源站 5xx 时可走 SIE 兜底</text>
+<text x="825.3" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">源站 5xx 时可走 SIE 备用保障</text>
 <line x1="474.7" y1="337" x2="825.3" y2="337" stroke="#EFF0F1" stroke-width="1"/>
 <text x="474.7" y="361" font-size="14" fill="#646A73">适用场景</text>
 <text x="825.3" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">日常文章/商品/价格发布</text>

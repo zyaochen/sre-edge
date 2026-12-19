@@ -1,56 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 620" width="1200" height="620">
 <rect x="0" y="0" width="1200" height="620" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全球边缘混沌演练与整网逃逸上线前六项硬门禁</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">每项门禁均须在季度 Game Day 实战演练中留痕验真，对应第 5 章 Runbook 逐条核对</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全球边缘混沌演练与整网逃逸上线前六项强制校验</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">每项校验机制均须在季度 Game Day 实战演练中留痕验真，对应第 5 章 Runbook 逐条核对</text>
 <rect x="40" y="128" width="1120" height="68" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="68" rx="2" fill="#3370FF"/>
-<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">Game Day 闭环文化：</text>
-<text x="240.3" y="155.9" font-size="14" fill="#1F2329">混沌演练的终极产出不是一份「一切正常」的绿灯报告，而是每一次提前挖出的隐性耦合（如忘记更新备商 TLS 证书、遗漏 WAF 规则同</text>
-<text x="240.3" y="177.9" font-size="14" fill="#1F2329">步、或逃逸脚本绑定主控认证）并在真实风暴来临前修复闭环。</text>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">Game Day 完整链路文化：</text>
+<text x="273.9" y="155.9" font-size="14" fill="#1F2329">混沌演练的终极产出不是一份「一切正常」的绿灯报告，而是每一次提前挖出的隐性耦合（如忘记更新备商 TLS 证书、遗漏 WAF</text>
+<text x="273.9" y="177.9" font-size="14" fill="#1F2329">规则同步、或逃逸脚本绑定主控认证）并在真实风暴来临前修复完整链路。</text>
 <rect x="40" y="220" width="1120" height="336" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
 <rect x="41" y="221" width="1118" height="43" rx="11" fill="#F5F6F7"/>
 <rect x="41" y="252" width="1118" height="12" fill="#F5F6F7"/>
-<rect x="41" y="348" width="1118" height="62" fill="#F0FBEF"/>
+<rect x="41" y="348" width="1118" height="42" fill="#F0FBEF"/>
 <line x1="40" y1="264" x2="1160" y2="264" stroke="#DEE0E3" stroke-width="1"/>
 <line x1="41" y1="306" x2="1159" y2="306" stroke="#EFF0F1" stroke-width="1"/>
 <line x1="41" y1="348" x2="1159" y2="348" stroke="#EFF0F1" stroke-width="1"/>
-<line x1="41" y1="410" x2="1159" y2="410" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="390" x2="1159" y2="390" stroke="#EFF0F1" stroke-width="1"/>
 <line x1="41" y1="452" x2="1159" y2="452" stroke="#EFF0F1" stroke-width="1"/>
 <line x1="41" y1="494" x2="1159" y2="494" stroke="#EFF0F1" stroke-width="1"/>
 <line x1="41" y1="348" x2="1159" y2="348" stroke="#8EE085" stroke-width="1"/>
-<line x1="41" y1="410" x2="1159" y2="410" stroke="#8EE085" stroke-width="1"/>
+<line x1="41" y1="390" x2="1159" y2="390" stroke="#8EE085" stroke-width="1"/>
 <rect x="40" y="220" width="1120" height="336" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
-<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">门禁编号与主题</text>
-<text x="253.1" y="247" font-size="14" fill="#1F2329" font-weight="bold">硬验收指标 / 达标红线</text>
-<text x="734.2" y="247" font-size="14" fill="#1F2329" font-weight="bold">未达标后果</text>
-<text x="1032.4" y="247" font-size="14" fill="#1F2329" font-weight="bold">对应 Runbook</text>
+<text x="58" y="247" font-size="14" fill="#1F2329" font-weight="bold">校验机制编号与主题</text>
+<text x="266.3" y="247" font-size="14" fill="#1F2329" font-weight="bold">硬验收指标 / 达标红线</text>
+<text x="740.5" y="247" font-size="14" fill="#1F2329" font-weight="bold">未达标后果</text>
+<text x="1034.5" y="247" font-size="14" fill="#1F2329" font-weight="bold">对应 Runbook</text>
 <text x="58" y="289.9" font-size="14" fill="#1F2329">G1 · 静态稳定余量</text>
-<text x="253.1" y="289.9" font-size="14" fill="#1F2329">单 POP 高峰水位 ＜= 60%（热点溢出不破 100%）</text>
-<text x="734.2" y="289.9" font-size="14" fill="#1F2329">单 POP 故障触发邻近多米诺雪崩</text>
-<text x="1032.4" y="289.9" font-size="14" fill="#1F2329">#1 / #2</text>
+<text x="266.3" y="289.9" font-size="14" fill="#1F2329">单 POP 高峰水位 ＜= 60%（热点溢出不破 100%）</text>
+<text x="740.5" y="289.9" font-size="14" fill="#1F2329">单 POP 故障触发邻近多米诺雪崩</text>
+<text x="1034.5" y="289.9" font-size="14" fill="#1F2329">#1 / #2</text>
 <text x="58" y="331.9" font-size="14" fill="#1F2329">G2 · 独立权威 DNS</text>
-<text x="253.1" y="331.9" font-size="14" fill="#1F2329">多 CDN 调度记录 TTL ＜= 60s 且脱离故障商托管</text>
-<text x="734.2" y="331.9" font-size="14" fill="#1F2329">主商控制面瘫痪时无法触发逃逸</text>
-<text x="1032.4" y="331.9" font-size="14" fill="#1F2329">#3 / #4</text>
-<text x="58" y="372.9" font-size="14" fill="#2EA121" font-weight="bold">G3 · 备商保温与</text>
-<text x="58" y="394.9" font-size="14" fill="#2EA121" font-weight="bold">预热</text>
-<text x="253.1" y="383.9" font-size="14" fill="#2EA121" font-weight="bold">备商常年 ＞= 5% 底流 + Top-10k 热键一键预热</text>
-<text x="734.2" y="383.9" font-size="14" fill="#2EA121" font-weight="bold">切流瞬间 50× 冷回源打穿源站</text>
-<text x="1032.4" y="383.9" font-size="14" fill="#2EA121" font-weight="bold">#5 / #6</text>
-<text x="58" y="435.9" font-size="14" fill="#1F2329">G4 · 源站断连兜底</text>
-<text x="253.1" y="435.9" font-size="14" fill="#1F2329">stale-if-error=86400 + 边缘 KV 降级页实测有效</text>
-<text x="734.2" y="435.9" font-size="14" fill="#1F2329">源站断连 10 分钟后整站 5xx 白屏</text>
-<text x="1032.4" y="435.9" font-size="14" fill="#1F2329">#7 / #8</text>
+<text x="266.3" y="331.9" font-size="14" fill="#1F2329">多 CDN 调度记录 TTL ＜= 60s 且脱离故障商托管</text>
+<text x="740.5" y="331.9" font-size="14" fill="#1F2329">主商控制面瘫痪时无法触发逃逸</text>
+<text x="1034.5" y="331.9" font-size="14" fill="#1F2329">#3 / #4</text>
+<text x="58" y="373.9" font-size="14" fill="#2EA121" font-weight="bold">G3 · 备商保温与预热</text>
+<text x="266.3" y="373.9" font-size="14" fill="#2EA121" font-weight="bold">备商常年 ＞= 5% 底流 + Top-10k 热键一键预热</text>
+<text x="740.5" y="373.9" font-size="14" fill="#2EA121" font-weight="bold">切流瞬间 50× 冷回源压垮源站</text>
+<text x="1034.5" y="373.9" font-size="14" fill="#2EA121" font-weight="bold">#5 / #6</text>
+<text x="58" y="414.9" font-size="14" fill="#1F2329">G4 · 源站断连备用</text>
+<text x="58" y="436.9" font-size="14" fill="#1F2329">保障</text>
+<text x="266.3" y="425.9" font-size="14" fill="#1F2329">stale-if-error=86400 + 边缘 KV 降级页实测有效</text>
+<text x="740.5" y="414.9" font-size="14" fill="#1F2329">源站断连 10 分钟后整站 5xx</text>
+<text x="740.5" y="436.9" font-size="14" fill="#1F2329">白屏</text>
+<text x="1034.5" y="425.9" font-size="14" fill="#1F2329">#7 / #8</text>
 <text x="58" y="477.9" font-size="14" fill="#1F2329">G5 · 30s 自动止损</text>
-<text x="253.1" y="477.9" font-size="14" fill="#1F2329">所有混沌实验强制绑定 SLO 红线自动中止与回滚</text>
-<text x="734.2" y="477.9" font-size="14" fill="#1F2329">演练失控直接演变成真实 P0 事故</text>
-<text x="1032.4" y="477.9" font-size="14" fill="#1F2329">#9 / #10</text>
-<text x="58" y="518.9" font-size="14" fill="#1F2329">G6 · 恢复期慢坡</text>
-<text x="58" y="540.9" font-size="14" fill="#1F2329">回切</text>
-<text x="253.1" y="518.9" font-size="14" fill="#1F2329">回切按 5%-＞20%-＞50%-＞90% 盯 Cache-Status</text>
-<text x="253.1" y="540.9" font-size="14" fill="#1F2329">达标</text>
-<text x="734.2" y="518.9" font-size="14" fill="#1F2329">故障修复瞬间引发第二波冷启动</text>
-<text x="734.2" y="540.9" font-size="14" fill="#1F2329">雪崩</text>
-<text x="1032.4" y="529.9" font-size="14" fill="#1F2329">#11 / #12</text>
+<text x="266.3" y="477.9" font-size="14" fill="#1F2329">所有混沌实验强制绑定 SLO 红线自动中止与回滚</text>
+<text x="740.5" y="477.9" font-size="14" fill="#1F2329">演练失控直接演变成真实 P0 事故</text>
+<text x="1034.5" y="477.9" font-size="14" fill="#1F2329">#9 / #10</text>
+<text x="58" y="529.9" font-size="14" fill="#1F2329">G6 · 恢复期慢坡回切</text>
+<text x="266.3" y="518.9" font-size="14" fill="#1F2329">回切按 5%-＞20%-＞50%-＞90% 盯 Cache-Status</text>
+<text x="266.3" y="540.9" font-size="14" fill="#1F2329">达标</text>
+<text x="740.5" y="518.9" font-size="14" fill="#1F2329">故障修复瞬间引发第二波冷启动</text>
+<text x="740.5" y="540.9" font-size="14" fill="#1F2329">雪崩</text>
+<text x="1034.5" y="529.9" font-size="14" fill="#1F2329">#11 / #12</text>
 <text x="40" y="596" font-size="12" fill="#646A73" data-role="source">来源：Google SRE Book DiRT、AWS Well-Architected Game Days、MANRS 路由安全规范</text>
 </svg>

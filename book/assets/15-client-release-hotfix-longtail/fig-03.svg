@@ -5,7 +5,7 @@
 <rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
 <text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">多阶段灰度的统计意义：</text>
-<text x="248.8" y="155.9" font-size="14" fill="#1F2329">1% 灰度（1 万人）只能以足够统计功效拦下 3 倍以上的大崩溃；+50% 的中轻度回归必须依靠 5%→10% 阶段放行门禁捕捉。</text>
+<text x="248.8" y="155.9" font-size="14" fill="#1F2329">1% 灰度（1 万人）只能以足够统计功效拦下 3 倍以上的大崩溃；+50% 的中轻度回归必须依靠 5%→10% 阶段放行校验机制捕捉。</text>
 <rect x="282.4" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
 <text x="300.4" y="211" font-size="13" fill="#646A73">80% 统计功效所需灰度占比</text>
 <rect x="500.6" y="200" width="12" height="12" rx="3" fill="#FF8800"/>

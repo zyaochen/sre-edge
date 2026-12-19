@@ -20,7 +20,7 @@
       "lines": [
         "AWS 发表 Firecracker（NSDI 2020）：≤125 ms、≤5 MiB、150 VM/s",
         "Cloudflare 在 TLS 握手期按 SNI 预热 Isolate 消除冷启动",
-        "Wasmtime 引入护栏页与 Spectre 间接跳转边界检查缓解"
+        "Wasmtime 引入保护机制页与 Spectre 间接跳转边界检查缓解"
       ]
     },
     {

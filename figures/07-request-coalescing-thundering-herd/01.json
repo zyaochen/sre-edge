@@ -1,26 +1,38 @@
 {
   "type": "flow",
-  "title": "防回源惊群需靠错峰、异步刷新、两级合并与陈旧兜底四层协作",
-  "subtitle": "热点对象 TTL 到期与源站 5xx 抖动时的边缘请求处理闭环",
+  "title": "防回源惊群需靠错峰、异步刷新、两级合并与陈旧备用保障四层协作",
+  "subtitle": "热点对象 TTL 到期与源站 5xx 抖动时的边缘请求处理完整链路",
   "steps": [
     {
       "title": "① 过期错峰层",
-      "lines": ["TTL ±10%–20% 均匀抖动", "XFetch 概率提前刷新"],
+      "lines": [
+        "TTL ±10%–20% 均匀抖动",
+        "XFetch 概率提前刷新"
+      ],
       "tone": "base"
     },
     {
       "title": "② 异步刷新层",
-      "lines": ["stale-while-revalidate", "前台零阻塞返陈旧副本"],
+      "lines": [
+        "stale-while-revalidate",
+        "前台零阻塞返陈旧副本"
+      ],
       "tone": "main"
     },
     {
       "title": "③ 两级合并层",
-      "lines": ["L1+L2 请求合并削峰", "Hit-for-Miss 防串行化"],
+      "lines": [
+        "L1+L2 请求合并削峰",
+        "Hit-for-Miss 防串行化"
+      ],
       "tone": "contrast"
     },
     {
-      "title": "④ 故障兜底层",
-      "lines": ["stale-if-error 护读可用", "强时效接口设 SIE=0"],
+      "title": "④ 故障备用保障层",
+      "lines": [
+        "stale-if-error 护读可用",
+        "强时效接口设 SIE=0"
+      ],
       "tone": "risk"
     }
   ],

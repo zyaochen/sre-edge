@@ -31,7 +31,7 @@
 <rect x="343.2" y="382" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="343.2" y="382" width="83.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
 <text x="434.8" y="396.5" font-size="13" fill="#646A73">20 s</text>
-<text x="329.2" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">端侧 SDK 多域兜底（总 8.5 s）</text>
+<text x="329.2" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">端侧 SDK 多域备用保障（总 8.5 s）</text>
 <rect x="343.2" y="422" width="816.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="343.2" y="422" width="14.6" height="20" rx="4" fill="#BBBFC4" data-role="bar"/>
 <text x="365.8" y="436.5" font-size="13" fill="#646A73">3.5 s</text>

@@ -1,7 +1,7 @@
 {
   "type": "flow",
   "title": "跨篇故障链 2：缓存键膨胀叠加无限制端侧重试，如何将小抖动放大成源站与账单双杀",
-  "subtitle": "串联 EDGE-06 → EDGE-08 → EDGE-14 → EDGE-19 的级联放大与治理闭环",
+  "subtitle": "串联 EDGE-06 → EDGE-08 → EDGE-14 → EDGE-19 的级联放大与治理流程",
   "steps": [
     {
       "title": "1. Cache Key 爆炸",

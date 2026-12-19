@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 700" width="1200" height="700">
 <rect x="0" y="0" width="1200" height="700" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">边缘 WAF、Bot 防护与 DDoS 清洗上线前六项架构门禁</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">边缘 WAF、Bot 防护与 DDoS 清洗上线前六项架构校验机制</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">阻断 ReDoS 全网自锁、未灰度规则误杀、协议流控失效、API 挑战错配与回源绕过</text>
 <rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
@@ -44,7 +44,7 @@
 <text x="143.2" y="390.9" font-size="14" fill="#1F2329">只设 MAX_CONCURRENT_STREAMS</text>
 <text x="143.2" y="412.9" font-size="14" fill="#1F2329">不限 RST_STREAM</text>
 <text x="502.7" y="390.9" font-size="14" fill="#1F2329">HTTP/2 Rapid Reset 30 倍</text>
-<text x="502.7" y="412.9" font-size="14" fill="#1F2329">CPU 放大打穿网关</text>
+<text x="502.7" y="412.9" font-size="14" fill="#1F2329">CPU 放大压垮网关</text>
 <text x="789" y="390.9" font-size="14" fill="#1F2329">限制单连接 Reset 速率与总流预算，超限立刻</text>
 <text x="789" y="412.9" font-size="14" fill="#1F2329">GOAWAY</text>
 <text x="58" y="452.9" font-size="14" fill="#1F2329">Bot</text>
@@ -62,7 +62,7 @@
 <text x="502.7" y="525.9" font-size="14" fill="#1F2329">跨 20 POP 代理池漏放 40 倍打</text>
 <text x="502.7" y="547.9" font-size="14" fill="#1F2329">垮源站认证库</text>
 <text x="789" y="525.9" font-size="14" fill="#1F2329">核心接口启用全局聚合或预分片滑动窗口 + 源</text>
-<text x="789" y="547.9" font-size="14" fill="#1F2329">站二次兜底</text>
+<text x="789" y="547.9" font-size="14" fill="#1F2329">站二次备用保障</text>
 <text x="58" y="598.9" font-size="14" fill="#1F2329">回源</text>
 <text x="58" y="620.9" font-size="14" fill="#1F2329">锁定</text>
 <text x="143.2" y="598.9" font-size="14" fill="#1F2329">源站公网 IP 仍对全网 0.0.0.0/0 开放</text>

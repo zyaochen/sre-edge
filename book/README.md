@@ -4,7 +4,7 @@
 
 本专著是 12 本 SRE 工程专著系列的第 12 部，聚焦于中心数据中心机房墙外的全部故障面——从 BGP Anycast 接入、全球权威 DNS 调度、多 CDN 编排、TLS 1.3/QUIC 协议栈，到多级缓存、Origin Shield、Cache Key 防毒化、请求折叠与全球刷新，再到 V8 Isolate/Wasm 边缘计算、边缘 KV 一致性、线速抗 DDoS/WAF、全球流媒体分发、移动端弱网与离线同步、端侧分阶段放量与长尾兼容，最终落脚于全球 RUM/NEL/住宅拨测四维可观测、边缘日志动态采样、95 计费与回源 FinOps、以及全球边缘混沌演练与整网逃逸。
 
-全书共 22 篇（20 篇正文 + 2 篇索引卷，加本总览共 23 篇 Markdown），合计约 80.4 万字（正文 20 篇 `719,064` 字）、200 张手绘架构与数据配图（SVG 矢量格式）、264 项可勾选 Runbook 检查、474 条实测 HTTP 200 一手参考文献（正文 `434` 条），并附带零第三方依赖的 Python 复算工具 `tools/arith.py`（26 条核心公式）与 20 份章节独立算例脚本 `calc/01..20.py`（100 个定量模型）。所有案例严格区分【公开事故】【公开事件·审计报告】【厂商公告】与【示意】四类信息源标签，公开事故直链运营方一手复盘，数字可溯源。
+全书共 22 篇（20 篇正文 + 2 篇索引卷，加本总览共 23 篇 Markdown），合计约 80.4 万字（正文 20 篇 719,064 字）、200 张手绘架构与数据配图（SVG 矢量格式）、264 项可勾选 Runbook 检查、474 条实测 HTTP 200 一手参考文献（正文 434 条），并附带零第三方依赖的 Python 复算工具 `tools/arith.py`（26 条核心公式）与 20 份章节独立算例脚本 `calc/01..20.py`（100 个定量模型）。所有案例严格区分【公开事故】【公开事件·审计报告】【厂商公告】与【示意】四类信息源标签，公开事故直链运营方一手复盘，数字可溯源。
 
 ![从全球接入到混沌逃逸，边缘故障多死在跨层放大而非单点失误](assets/00-overview/fig-01.svg)
 
@@ -17,7 +17,7 @@
 | 阅读路径 | 推荐读序 | 适合谁 |
 |---|---|---|
 | 路径 A · 全球接入与多 CDN 容灾 | `EDGE-01 → 02 → 03 → 04 → 20` | 网络与边缘流量 SRE、全球容灾负责人 |
-| 路径 B · 源站保护与防雪崩闭环 | `EDGE-05 → 06 → 07 → 08 → 11` | 网关/缓存架构师、核心业务后端 SRE |
+| 路径 B · 源站保护与防雪崩完整链路 | `EDGE-05 → 06 → 07 → 08 → 11` | 网关/缓存架构师、核心业务后端 SRE |
 | 路径 C · 端侧弱网、发版与离线韧性 | `EDGE-13 → 14 → 15 → 16 → 17` | 移动端/前端架构师、客户端质量与发布负责人 |
 | 路径 D · 音视频分发与边缘 FinOps | `EDGE-09 → 10 → 12 → 18 → 19` | 流媒体工程、边缘平台与云成本治理团队 |
 | 路径 E · 30 秒速查与架构评审 | `EDGE-21`（Runbook & 案例库）+ `EDGE-22`（26 公式） | 值班 On-Call、架构评审与 Game Day 指挥官 |
@@ -32,14 +32,14 @@
 |---|---|---:|---:|---:|
 | [EDGE-01](./01-anycast-bgp-edge-ingress.md) | Anycast 与边缘接入：BGP 健康撤路由、ECMP 会话漂移与 POP 过载防线 | 9 | 12 | 24 |
 | [EDGE-02](./02-dns-global-traffic-routing.md) | DNS 全球流量调度：TTL 残留算术、EDNS0 ECS 偏差、递归缓存污染与 DoH/DoT 影响 | 9 | 12 | 24 |
-| [EDGE-03](./03-multi-cdn-orchestration.md) | 多 CDN 融合与实时切换：健康探测防震荡、权重收敛闭环与单商退化逃逸 | 9 | 12 | 22 |
-| [EDGE-04](./04-edge-tls-quic-http3.md) | 边缘 TLS 卸载与 QUIC/HTTP/3：会话票据轮换、0-RTT 重放护栏与弱网传输退化 | 9 | 12 | 22 |
+| [EDGE-03](./03-multi-cdn-orchestration.md) | 多 CDN 融合与实时切换：健康探测防震荡、权重收敛完整链路与单商退化逃逸 | 9 | 12 | 22 |
+| [EDGE-04](./04-edge-tls-quic-http3.md) | 边缘 TLS 卸载与 QUIC/HTTP/3：会话票据轮换、0-RTT 重放保护机制与弱网传输退化 | 9 | 12 | 22 |
 
 ### 第二阶段 · 缓存与源站防线（EDGE-05..08）
 
 | 篇目 | 标题 | 配图 | Runbook | 一手引用 |
 |---|---|---:|---:|---:|
-| [EDGE-05](./05-multi-tier-cache-origin-shield.md) | 多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护护栏 | 9 | 12 | 20 |
+| [EDGE-05](./05-multi-tier-cache-origin-shield.md) | 多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护保护机制 | 9 | 12 | 20 |
 | [EDGE-06](./06-cache-key-vary-poisoning.md) | 缓存键设计与缓存投毒防线：查询参数爆炸、Vary 碎片化与 Web Cache Deception | 9 | 12 | 19 |
 | [EDGE-07](./07-request-coalescing-thundering-herd.md) | 请求合并与回源惊群治理：Collapsed Forwarding、stale-while-revalidate 与热点失效防雪崩 | 9 | 12 | 22 |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | 全局瞬时失效与版本化缓存：Purge 广播一致性、Surrogate-Key 级联与不可变资产策略 | 9 | 12 | 20 |
@@ -58,7 +58,7 @@
 | 篇目 | 标题 | 配图 | Runbook | 一手引用 |
 |---|---|---:|---:|---:|
 | [EDGE-13](./13-mobile-weak-network-resilience.md) | 移动端弱网与网络切换韧性：蜂窝/Wi-Fi 黑洞、QUIC 连接迁移、Happy Eyeballs 与断点续传 | 9 | 12 | 21 |
-| [EDGE-14](./14-client-retry-backoff-degradation.md) | 端侧重试、熔断与优雅降级：客户端重试风暴、本地退避抖动与首屏静态兜底开关 | 9 | 12 | 22 |
+| [EDGE-14](./14-client-retry-backoff-degradation.md) | 端侧重试、熔断与优雅降级：客户端重试风暴、本地退避抖动与首屏静态备用保障开关 | 9 | 12 | 22 |
 | [EDGE-15](./15-client-release-hotfix-longtail.md) | 前端与移动端发布韧性：灰度分桶、旧版本长尾协议兼容、动态下发与端侧 Kill Switch | 9 | 12 | 23 |
 | [EDGE-16](./16-offline-first-sync-conflict.md) | 端侧离线优先与冲突同步：本地存储配额、断网写入队列回放风暴与弱网状态合并 | 9 | 12 | 23 |
 
@@ -82,7 +82,7 @@
 
 ## 复算工具与仓库校验
 
-在仓库根目录执行以下命令，可复现全书所有算例模型与门禁检查（仅依赖 Python 3 标准库）：
+在仓库根目录执行以下命令，可复现全书所有算例模型与校验检查（仅依赖 Python 3 标准库）：
 
 ```bash
 # 运行全部 26 条核心公式与 20 份章节脚本（100 个定量模型）自检
@@ -122,5 +122,5 @@ python3 tools/check_book.py --all
 
 - [分布式算法演进录](https://zyaochen.github.io/distributed-algorithms/)：1978–2026 分布式共识、复制、事务与形式化验证算法的理论推演、企业魔改与仿真
 - [世界级生产事故解剖录](https://zyaochen.github.io/outage-anatomy/)：22 起跨层公开生产大停机的逐分钟全栈解剖、级联分类学与 12 书反查表
-- [SRE 架构评审与故障推演](https://zyaochen.github.io/sre-review-drills/)：覆盖全部 12 层的 50 道生产级开放推演题、信封背面算术与三档评估标尺
+- [SRE 架构评审与故障推演](https://zyaochen.github.io/sre-review-drills/)：覆盖全部 12 层的 50 道生产级开放推演题、快速量级估算与三档评估标尺
 - [可靠性形式化验证与故障仿真](https://zyaochen.github.io/reliability-verification/)：9 套 CI 实跑 TLA+ 双配置反例与 10 个纯标准库离散事件仿真相变实验

@@ -40,7 +40,7 @@
       "lines": [
         "M. Nottingham 定义 Cache-Status 诊断头",
         "布尔参数 collapsed 显式暴露请求合并行为",
-        "与 NGINX 1.11.10 后台刷新共建可观测闭环"
+        "与 NGINX 1.11.10 后台刷新共建可观测流程"
       ]
     }
   ],

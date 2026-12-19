@@ -1,6 +1,6 @@
 {
   "type": "flow",
-  "title": "首屏静态兜底四级渐进降级开关：从动态个性化平滑退守到端侧本地快照",
+  "title": "首屏静态备用保障四级渐进降级开关：从动态个性化平滑退守到端侧本地快照",
   "subtitle": "控制面与降级数据面彻底解耦，确保即便动态控制面一起挂掉也能靠预渲染快照保住首屏",
   "aspect": "wide",
   "steps": [
@@ -29,7 +29,7 @@
       "tone": "contrast"
     },
     {
-      "title": "Level 3：端侧本地静态兜底",
+      "title": "Level 3：端侧本地静态备用保障",
       "lines": [
         "Web Service Worker / App 本地缓存展示可读骨架",
         "离线只读 + 友好提示，暂停后台重试等待恢复"
@@ -39,7 +39,7 @@
   ],
   "callout": {
     "label": "预渲染原则",
-    "text": "静态兜底页与只读首屏 JSON 应在系统健康时定期预生成并推送至边缘对象存储；不要等核心数据库挂了才试图实时渲染降级页。",
+    "text": "静态备用保障页与只读首屏 JSON 应在系统健康时定期预生成并推送至边缘对象存储；不要等核心数据库挂了才试图实时渲染降级页。",
     "tone": "main"
   },
   "source": "来源：AWS Static Stability、RFC 5861、MDN Service Worker API、Cloudflare Waiting Room & Fastly Stale"

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 700" width="1200" height="700">
 <rect x="0" y="0" width="1200" height="700" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全球 RUM 与合成拨测体系上线前六项架构门禁</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全球 RUM 与合成拨测体系上线前六项架构校验机制</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">消灭幸存者偏差、全球假绿、跨域全零计时、采集器反噬主业务与 CrUX 误用</text>
 <rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>

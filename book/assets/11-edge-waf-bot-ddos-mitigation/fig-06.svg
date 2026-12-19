@@ -52,7 +52,7 @@
 <text x="889.3" y="354" font-size="14" fill="#646A73">API 路径</text>
 <text x="1240" y="354" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">结合 API Token / mTLS 精确准入</text>
 <line x1="889.3" y1="368" x2="1240" y2="368" stroke="#EFF0F1" stroke-width="1"/>
-<text x="889.3" y="392" font-size="14" fill="#646A73">退化兜底</text>
+<text x="889.3" y="392" font-size="14" fill="#646A73">退化备用保障</text>
 <text x="1240" y="392" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">模型异常时降级至确定性限流</text>
 <text x="40" y="462" font-size="12" fill="#646A73" data-role="source">来源：OWASP CRS Docs、Cloudflare WAF/Turnstile/Bots Docs、AWS WAF Guide、Fastly Next-Gen WAF</text>
 </svg>

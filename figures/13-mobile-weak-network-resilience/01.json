@@ -21,7 +21,7 @@
       "tone": "main"
     },
     {
-      "title": "MTU 护栏与假在线门户探测",
+      "title": "MTU 保护机制与假在线门户探测",
       "lines": [
         "DPLPMTUD 1,200 B 基底防隧道黑洞丢包",
         "识别 RFC 8952 Captive Portal 避免证书报错"

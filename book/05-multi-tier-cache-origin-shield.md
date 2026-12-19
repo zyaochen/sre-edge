@@ -1,16 +1,16 @@
-# EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护护栏
+# EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护保护机制
 
-> CDN 护源的临界指标是穿透率 `1 - CHR`，而不是表面命中率本身。当请求命中率从 `99%` 跌到 `90%`，源站承受的回源量放大 `10×`。
+> CDN 护源的临界指标是穿透率 `1 - CHR`，而不是表面命中率本身。当请求命中率从 99% 跌到 90%，源站承受的回源量放大 10×。
 >
 > 要把百座边缘 POP 的回源扇出控制在源站容量红线以内，需协同部署 L1 内存/闪存分层、抗扫描准入算法、双区域 Origin Shield 汇聚以及切片对齐的 Range 缓存。文中公开资料核对于 2026 年 12 月。
 
 ## 核心结论
 
-- **命中率每跌几个百分点，源站承受乘数级回源冲击**：在 `500,000 QPS` 总流量下，边缘请求命中率（CHR）为 `99.0%` 时源站仅承受 `5,000.0 QPS`（`1.0×`）。CHR 跌到 `98.0%` 回源翻倍至 `10,000.0 QPS`（`2.0×`），跌到 `95.0%` 放大 `5.0×`（`25,000.0 QPS`），跌到 `90.0%` 放大 `10.0×`（`50,000.0 QPS`），跌到 `80.0%` 放大 `20.0×`（`100,000.0 QPS`）。在 L1（`85.0%`）后串联一层 L2 Origin Shield（`80.0%`），联合命中率跃升至 `97.0%`，回源从 `75,000.0 QPS` 削减 `80.0%` 至 `15,000.0 QPS`（见算例 1）[[4]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) [[7]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。
-- **一次性长尾对象既稀释命中率又磨损边缘 NVMe，2-Hit 准入可同时缓解**：Zipf(`s=0.9`) 20 万对象、100 万次请求中，`36.8%` 的独立对象在窗口内仅访问一次（one-hit wonders）。相对见一次即写盘的 1-Hit LRU，改用 NGINX `proxy_cache_min_uses 2` [[10]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) 等 2-Hit 准入，或 TinyLFU / S3-FIFO [[17]](https://doi.org/10.1145/3600006.3613147) [[18]](https://doi.org/10.1145/3149371)，既把 CHR 从 `59.81%` 提升至 `63.13%`（`+3.33 pp`），又将写盘次数从 `401,945` 压低 `76.5%` 至 `94,462`（见算例 2）。
-- **闪存寿命是边缘缓存的硬物理约束**：一台 `40 Gbps`（`5.0 GB/s`，日出向 `432.0 TB`）边缘节点配 `15.36 TB` 读密集型企业 NVMe（标称 1 DWPD / 5 年），RAM 承接 `65%` 热读（`3.25 GB/s`），NVMe 承接 `35%`（`1.75 GB/s`）。采用 1-Hit 随机写时，主机日写 `34.56 TB`（`2.25` Host DWPD），乘以 FTL 写放大 `2.2` 得 `76.03 TB/天` NAND 写，等效 `4.95 DWPD`，按 WAF=1.0 擦写预算折算寿命仅 `1.01 年`。叠加 RIPQ / Kangaroo / Baleen [[15]](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang) [[16]](https://www.usenix.org/conference/fast24/presentation/wong) [[19]](https://doi.org/10.1145/3477132.3483568) 提出的准入过滤与顺序聚合后，主机日写降至 `12.10 TB`（`0.79` Host DWPD），NAND 日写降至 `16.93 TB`（`1.10 DWPD`），折算盘龄延回 `4.54 年`（见算例 4）。
-- **Origin Shield 把 60 座 POP 扇出压成 1 路，但也引入上层单点风险**：60 座边缘 POP 每秒 200 个热点到期时，单座 Shield 可把源站回源从 `12,000 QPS` 压至 `200 QPS`（`60.0×` 汇聚），双区域 Shield 压至 `400 QPS`（`30.0×`）。但若单座 Shield 故障且所有 L1 节点 Fail-Open 直连源站，回源会骤然放大 `60.0×`（见算例 3）。Cloudflare 2022 年 10 月 25 日 Tiered Cache 软件缺陷事故持续近 6 小时、峰值约 `5%` 请求返 HTTP 530，但直接命中本地 POP L1 缓存的请求不受影响 [[9]](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)。
-- **大文件 Range 请求不做切片缓存会产生 33 倍回源浪费**：对 `100 MiB` 大对象，若用户平均只看前 `3 MiB` 即滑走，整包缓存回源 `100.0 MiB`（`33.33×` 浪费）。启用 NGINX `slice 1m` 做 1 MiB 切片 [[11]](https://nginx.org/en/docs/http/ngx_http_slice_module.html) 可把回源压至 `3.0 MiB`（`1.00×`），每文件仅占 `100` 个缓存键和 3 次子请求，避免了 `256 KiB` 过细切片带来的 4 倍元数据膨胀（`400` 键、`12` 子请求，见算例 5）。
+- **命中率每跌几个百分点，源站承受乘数级回源冲击**：在 500,000 QPS 总流量下，边缘请求命中率（CHR）为 99.0% 时源站仅承受 5,000.0 QPS（1.0×）。CHR 跌到 98.0% 回源翻倍至 10,000.0 QPS（2.0×），跌到 95.0% 放大 5.0×（25,000.0 QPS），跌到 90.0% 放大 10.0×（50,000.0 QPS），跌到 80.0% 放大 20.0×（100,000.0 QPS）。在 L1（85.0%）后串联一层 L2 Origin Shield（80.0%），联合命中率跃升至 97.0%，回源从 75,000.0 QPS 削减 80.0% 至 15,000.0 QPS（见算例 1）[[4]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) [[7]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。
+- **一次性长尾对象既稀释命中率又磨损边缘 NVMe，2-Hit 准入可同时缓解**：Zipf(`s=0.9`) 20 万对象、100 万次请求中，36.8% 的独立对象在窗口内仅访问一次（one-hit wonders）。相对见一次即写盘的 1-Hit LRU，改用 NGINX `proxy_cache_min_uses 2` [[10]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) 等 2-Hit 准入，或 TinyLFU / S3-FIFO [[17]](https://doi.org/10.1145/3600006.3613147) [[18]](https://doi.org/10.1145/3149371)，既把 CHR 从 59.81% 提升至 63.13%（+3.33 pp），又将写盘次数从 401,945 压低 76.5% 至 94,462（见算例 2）。
+- **闪存寿命是边缘缓存的硬物理约束**：一台 40 Gbps（5.0 GB/s，日出向 432.0 TB）边缘节点配 15.36 TB 读密集型企业 NVMe（标称 1 DWPD / 5 年），RAM 承接 65% 热读（3.25 GB/s），NVMe 承接 35%（1.75 GB/s）。采用 1-Hit 随机写时，主机日写 34.56 TB（2.25 Host DWPD），乘以 FTL 写放大 2.2 得 `76.03 TB/天` NAND 写，等效 `4.95 DWPD`，按 WAF=1.0 擦写预算折算寿命仅 1.01 年。叠加 RIPQ / Kangaroo / Baleen [[15]](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang) [[16]](https://www.usenix.org/conference/fast24/presentation/wong) [[19]](https://doi.org/10.1145/3477132.3483568) 提出的准入过滤与顺序聚合后，主机日写降至 12.10 TB（0.79 Host DWPD），NAND 日写降至 16.93 TB（`1.10 DWPD`），折算盘龄延回 4.54 年（见算例 4）。
+- **Origin Shield 把 60 座 POP 扇出压成 1 路，但也引入上层单点风险**：60 座边缘 POP 每秒 200 个热点到期时，单座 Shield 可把源站回源从 12,000 QPS 压至 200 QPS（60.0× 汇聚），双区域 Shield 压至 400 QPS（30.0×）。但若单座 Shield 故障且所有 L1 节点 Fail-Open 直连源站，回源会骤然放大 60.0×（见算例 3）。Cloudflare 2022 年 10 月 25 日 Tiered Cache 软件缺陷事故持续近 6 小时、峰值约 5% 请求返 HTTP 530，但直接命中本地 POP L1 缓存的请求不受影响 [[9]](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)。
+- **大文件 Range 请求不做切片缓存会产生 33 倍回源浪费**：对 100 MiB 大对象，若用户平均只看前 3 MiB 即滑走，整包缓存回源 100.0 MiB（33.33× 浪费）。启用 NGINX `slice 1m` 做 1 MiB 切片 [[11]](https://nginx.org/en/docs/http/ngx_http_slice_module.html) 可把回源压至 3.0 MiB（1.00×），每文件仅占 100 个缓存键和 3 次子请求，避免了 256 KiB 过细切片带来的 4 倍元数据膨胀（400 键、12 子请求，见算例 5）。
 
 本篇在全书四个核心维度上的落点清晰可查。在路由与收敛维度，本篇解释 Origin Shield 选址为何要靠近源站而非用户以收敛跨洲扇出。在命中与护源维度，本篇建立 CHR/BHR 区分、L1+L2 联合命中率、抗扫描准入算法与 Range 切片对齐的定量模型。在端网与体验维度，本篇阐明 RFC 9213 `CDN-Cache-Control` 如何把浏览器端短缓存与边缘长缓存解耦。在经济与韧性维度，本篇核算边缘 NVMe 擦写寿命（DWPD）、Cache Reserve 长尾持久存储及 Shield 故障降级对成本与源站存活的约束。
 
@@ -29,7 +29,7 @@
 
 ## 第 1 章 · 命中率退化的非线性放大与多层串联算术
 
-在边缘 SRE 的日常沟通里，最容易引发误判的指标是「边缘命中率」：业务方看到大盘 CHR 从 `99%` 降到 `95%` 往往觉得无伤大雅，却忘了源站容量是按穿透率 `1 - CHR` 而非命中率 `CHR` 来规划的。此外，请求命中率（CHR）与字节命中率（BHR）在对象体积差异悬殊的站点上经常严重背离。
+在边缘 SRE 的日常沟通里，最容易引发误判的指标是「边缘命中率」：业务方看到大盘 CHR 从 99% 降到 95% 往往觉得无伤大雅，却忘了源站容量是按穿透率 `1 - CHR` 而非命中率 `CHR` 来规划的。此外，请求命中率（CHR）与字节命中率（BHR）在对象体积差异悬殊的站点上经常严重背离。
 
 ### 1.1 CHR 与 BHR 的工程分岔：先看清谁在消耗源站
 
@@ -38,7 +38,7 @@
 - **请求命中率（CHR, Cache/Request Hit Ratio）**：由边缘直接响应的请求数占总请求数的比例，决定源站承受的 QPS、连接数与 CPU 算力压力。
 - **字节命中率（BHR, Byte Hit Ratio）**：由边缘直接响应的字节数占总出向字节数的比例，决定源站机房的出网带宽与云对象存储回源出口税（详见 EDGE-19）。
 
-典型分岔出现在「图文混排」或「接口 + 大文件」同域名站点。假设 `95%` 的请求是 5 KiB 的热点 JSON 或小图标（CHR 达 `98%`），`5%` 的请求是 50 MiB 的冷门高清视频或模型分片（几乎全穿透）。此时站点的 CHR 看起来高达 `93%`，BHR 却可能跌破 `10%`：源站 QPS 毫无压力，源站出口带宽与云出网账单却已满载超支。
+典型分岔出现在「图文混排」或「接口 + 大文件」同域名站点。假设 95% 的请求是 5 KiB 的热点 JSON 或小图标（CHR 达 98%），5% 的请求是 50 MiB 的冷门高清视频或模型分片（几乎全穿透）。此时站点的 CHR 看起来高达 93%，BHR 却可能跌破 10%：源站 QPS 毫无压力，源站出口带宽与云出网账单却已满载超支。
 
 ### 1.2 算例 1：穿透率非线性放大曲线与 L1+L2 联合护源公式
 
@@ -54,7 +54,7 @@ $$
 H_{\mathrm{joint}} = 1 - (1 - h_1)(1 - h_2), \qquad Q_{\mathrm{origin}} = Q_{\mathrm{total}} \cdot (1 - h_1)(1 - h_2)
 $$
 
-按 `calc/05.py` 算例 1 计算单层退化曲线及 L1(`85.0%`) + L2(`80.0%`) 串联护源效果：
+按 `calc/05.py` 算例 1 计算单层退化曲线及 L1(85.0%) + L2(80.0%) 串联护源效果：
 
 | 边缘 CHR ($`H`$) | 穿透率 ($`1 - H`$) | 单层直连源站回源 QPS | 相对 99% 基线放大倍数 | 叠加 80% 吸收的 L2 Shield 后回源 QPS |
 |---:|---:|---:|---:|---:|
@@ -66,9 +66,9 @@ $$
 
 ![命中率从 99% 跌到 80% 看似只降 19 点，源站回源已放大 20 倍](assets/05-multi-tier-cache-origin-shield/fig-02.svg)
 
-图 2 展示了高命中率站点（CHR ≥ 98%）对回源波动的高度敏感性。从 `99%` 跌到 `98%` 只是 1 个百分点的波动，源站承受的 QPS 就翻倍；跌到 `90%` 是 `10.0×` 冲击，跌到 `80%` 则是 `20.0×`。对于按 `2×–3×` 峰值余量规划的源站，哪怕大盘 CHR 仍停留在看似平稳的 `95%`，源站早已进入过载排队。
+图 2 展示了高命中率站点（CHR ≥ 98%）对回源波动的高度敏感性。从 99% 跌到 98% 只是 1 个百分点的波动，源站承受的 QPS 就翻倍；跌到 90% 是 10.0× 冲击，跌到 80% 则是 20.0×。对于按 `2×–3×` 峰值余量规划的源站，哪怕大盘 CHR 仍停留在看似平稳的 95%，源站早已进入过载排队。
 
-当边缘 POP 数量从 20 座扩张到 200 座时，单 POP 分摊到的流量稀释了 10 倍，长尾对象在单个小 POP 内两次访问间隔容易超过淘汰周期，L1 命中率自然跌落到 `80%–85%`。此时串联一层 Origin Shield 汇聚全部 POP 的未命中请求，可把散落在 200 座 POP 里的零星访问重新汇聚成高密度工作集。该机制在 Cloudflare 称为 Tiered Cache [[4]](https://developers.cloudflare.com/cache/how-to/tiered-cache/)，在 Fastly 称为 Shielding [[6]](https://www.fastly.com/documentation/guides/concepts/shielding/)。AWS CloudFront 则将其命名为 Origin Shield [[7]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。即便 L1 只有 `85.0%`（穿透 `75,000.0 QPS`），只要 L2 对穿透流量实现 `80.0%` 命中，联合命中率便跃升至 `97.0%`，抵达源站的流量削减 `80.0%` 至 `15,000.0 QPS`。
+当边缘 POP 数量从 20 座扩张到 200 座时，单 POP 分摊到的流量稀释了 10 倍，长尾对象在单个小 POP 内两次访问间隔容易超过淘汰周期，L1 命中率自然跌落到 `80%–85%`。此时串联一层 Origin Shield 汇聚全部 POP 的未命中请求，可把散落在 200 座 POP 里的零星访问重新汇聚成高密度工作集。该机制在 Cloudflare 称为 Tiered Cache [[4]](https://developers.cloudflare.com/cache/how-to/tiered-cache/)，在 Fastly 称为 Shielding [[6]](https://www.fastly.com/documentation/guides/concepts/shielding/)。AWS CloudFront 则将其命名为 Origin Shield [[7]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。即便 L1 只有 85.0%（穿透 75,000.0 QPS），只要 L2 对穿透流量实现 80.0% 命中，联合命中率便跃升至 97.0%，抵达源站的流量削减 80.0% 至 15,000.0 QPS。
 
 ![L1 与 L2 Origin Shield 串联把联合命中率从 85% 推升至 97%](assets/05-multi-tier-cache-origin-shield/fig-03.svg)
 
@@ -82,9 +82,9 @@ $$
 
 Meta 在 SOSP 2013 对全球照片缓存系统的经典实证研究揭示了 CDN 流量「头部极热、尾部极长」的结构特征 [[20]](https://doi.org/10.1145/2517349.2522722)。按 `calc/05.py` 算例 2 构造一个标准解析 Zipf(`s = 0.9`) 工作负载：对象池 $`N = 200{,}000`$、观测窗口 $`W = 1{,}000{,}000`$ 次请求、单节点缓存槽位 $`C = 10{,}000`$（占全集 5%）。在窗口内按泊松到达模型精确计算：
 
-- 全窗口被访问过的独立对象中，高达 `36.8%` 是只出现过 1 次的一次性长尾对象（one-hit wonders）。
-- **1-Hit 无准入 LRU**：所有未命中对象见一次即强行插入缓存头部并写入磁盘，不仅产生 `401,945` 次磁盘写入，还会把有效热区槽位挤压至约 65%（`6,500` 槽），最终请求命中率被拉低到 `59.81%`。
-- **2-Hit 准入过滤**：以 NGINX `proxy_cache_min_uses 2` 为代表 [[10]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)，首次访问仅在轻量元数据表或布隆过滤器中登记、不写缓存体，第二次访问穿透回源并准入缓存，第三次起命中。热区 10,000 槽不再受一次性扫描驱逐。在 `calc/05.py` 解析模型中计入 2-Hit 相对 1-Hit 额外多付的一次冷准入未命中（`1.00 pp`）后，CHR 净升 `3.33` 个百分点至 `63.13%`；窗口独立对象写盘次数下界降至 `94,462` 次（下降 `76.5%`，不含非热区对象淘汰后的重复写入）。
+- 全窗口被访问过的独立对象中，高达 36.8% 是只出现过 1 次的一次性长尾对象（one-hit wonders）。
+- **1-Hit 无准入 LRU**：所有未命中对象见一次即强行插入缓存头部并写入磁盘，不仅产生 401,945 次磁盘写入，还会把有效热区槽位挤压至约 65%（6,500 槽），最终请求命中率被拉低到 59.81%。
+- **2-Hit 准入过滤**：以 NGINX `proxy_cache_min_uses 2` 为代表 [[10]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)，首次访问仅在轻量元数据表或布隆过滤器中登记、不写缓存体，第二次访问穿透回源并准入缓存，第三次起命中。热区 10,000 槽不再受一次性扫描驱逐。在 `calc/05.py` 解析模型中计入 2-Hit 相对 1-Hit 额外多付的一次冷准入未命中（1.00 pp）后，CHR 净升 3.33 个百分点至 63.13%；窗口独立对象写盘次数下界降至 94,462 次（下降 76.5%，不含非热区对象淘汰后的重复写入）。
 
 ![2-Hit 准入滤除 36.8% 一次性对象，写盘降 76.5% 且命中升 3.33 点](assets/05-multi-tier-cache-origin-shield/fig-04.svg)
 
@@ -100,14 +100,14 @@ Meta 在 SOSP 2013 对全球照片缓存系统的经典实证研究揭示了 CDN
 
 现代边缘缓存节点普遍采用「热内存（RAM）+ 大容量闪存（NVMe SSD）」两级存储。例如 Wikimedia 用前端 Varnish 管内存热区与合并请求，后端接 Apache Traffic Server 管磁盘存储 [[12]](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html) [[13]](https://wikitech.wikimedia.org/wiki/CDN)。边缘运维容易只盯住网卡 40 Gbps 吞吐，却忽略闪存物理擦写寿命（DWPD, Drive Writes Per Day）这一硬硬件上限。
 
-按 `calc/05.py` 算例 4 核算一台满载 `40 Gbps`（`5.0 GB/s`，每日总出向 `432.0 TB`）的边缘节点：
-- 内存热区承接 `65%` 字节命中（`3.25 GB/s` 零磁盘读），NVMe 承接余下 `35%`（`1.75 GB/s` 读，对两块 PCIe Gen4 企业级 NVMe 压力较小）。盘阵总容量为 `2 × 7.68 TB = 15.36 TB`，读密集型额定 `1.0 DWPD / 5 年`。
-- **1-Hit 无准入随机写**：假设占出向字节 `8%` 的未命中对象全部直接写盘，主机日写入达 `34.56 TB/天`（按 JEDEC JESD218B 主机写口径为 `2.25` Host DWPD）。叠加小对象随机写引发的 SSD FTL 内部垃圾回收写放大（WAF 取 `2.2`），实际 NAND 日写入高达 `76.03 TB/天`，等效 NAND 写入 `4.95 DWPD`。按顺序参考基线（WAF = 1.0）对应的 `1.0 DWPD / 5 年` NAND 擦写预算折算，这批企业级 NVMe 仅 `1.01 年` 就会耗尽擦写周期并成批报废。
-- **2-Hit 准入 + 顺序分段聚合**：参考 RIPQ 与 Kangaroo 架构思路 [[15]](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang) [[19]](https://doi.org/10.1145/3477132.3483568)，准入过滤把主机写入压低至原来的 35%（`12.10 TB/天`，即 `0.79` Host DWPD），并在内存写缓冲聚合为大块顺序刷盘，将 FTL 写放大压至 `1.4`。实际 NAND 日写入降至 `16.93 TB/天`（NAND 等效 `1.10 DWPD`），按同一 NAND 擦写预算折算盘龄延回 `4.54 年`，匹配服务器 4–5 年服役周期。注：企业盘标称 DWPD 按 JEDEC JESD218B 为主机写口径，已按标准随机负载内含参考 WAF，日常 SMART 主机写巡检见第 6 章 Runbook #6。
+按 `calc/05.py` 算例 4 核算一台满载 40 Gbps（5.0 GB/s，每日总出向 432.0 TB）的边缘节点：
+- 内存热区承接 65% 字节命中（3.25 GB/s 零磁盘读），NVMe 承接余下 35%（1.75 GB/s 读，对两块 PCIe Gen4 企业级 NVMe 压力较小）。盘阵总容量为 `2 × 7.68 TB = 15.36 TB`，读密集型额定 `1.0 DWPD / 5 年`。
+- **1-Hit 无准入随机写**：假设占出向字节 8% 的未命中对象全部直接写盘，主机日写入达 `34.56 TB/天`（按 JEDEC JESD218B 主机写口径为 2.25 Host DWPD）。叠加小对象随机写引发的 SSD FTL 内部垃圾回收写放大（WAF 取 2.2），实际 NAND 日写入高达 `76.03 TB/天`，等效 NAND 写入 `4.95 DWPD`。按顺序参考基线（WAF = 1.0）对应的 `1.0 DWPD / 5 年` NAND 擦写预算折算，这批企业级 NVMe 仅 1.01 年 就会耗尽擦写周期并成批报废。
+- **2-Hit 准入 + 顺序分段聚合**：参考 RIPQ 与 Kangaroo 架构思路 [[15]](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang) [[19]](https://doi.org/10.1145/3477132.3483568)，准入过滤把主机写入压低至原来的 35%（`12.10 TB/天`，即 0.79 Host DWPD），并在内存写缓冲聚合为大块顺序刷盘，将 FTL 写放大压至 1.4。实际 NAND 日写入降至 `16.93 TB/天`（NAND 等效 `1.10 DWPD`），按同一 NAND 擦写预算折算盘龄延回 4.54 年，匹配服务器 4–5 年服役周期。注：企业盘标称 DWPD 按 JEDEC JESD218B 为主机写口径，已按标准随机负载内含参考 WAF，日常 SMART 主机写巡检见第 6 章 Runbook #6。
 
 ![准入过滤加顺序聚合把边缘 NVMe 寿命从 1.01 年延至 4.54 年](assets/05-multi-tier-cache-origin-shield/fig-07.svg)
 
-这也解释了为什么 Apache Traffic Server 支持直接操作裸块设备（Raw Disk，每卷至少 `128 MB`）并用环形日志顺序写入磁盘，同时在单盘故障失效时将其标为坏盘继续用剩余盘对外服务 [[12]](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html)，目的就是压制随机小写入对闪存 FTL 的磨损。
+这也解释了为什么 Apache Traffic Server 支持直接操作裸块设备（Raw Disk，每卷至少 128 MB）并用环形日志顺序写入磁盘，同时在单盘故障失效时将其标为坏盘继续用剩余盘对外服务 [[12]](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html)，目的就是压制随机小写入对闪存 FTL 的磨损。
 
 ---
 
@@ -125,7 +125,7 @@ Origin Shield（或称 L2 汇聚缓存、Upper-Tier Cache）是全球边缘和�
 
 ### 3.2 算例 3：Origin Shield 故障绕过的 60 倍扇出风暴
 
-Origin Shield 越有效，业务对它的隐性依赖就越深。按 `calc/05.py` 算例 3 建模：假设全球有 $`M = 60`$ 座边缘 POP，每秒有 `200` 个热门对象在各 POP 同时到达 TTL 过期需要回源刷新；即便单 POP 内部启用了请求合并，每座 POP 仍需发出 1 次刷新请求：
+Origin Shield 越有效，业务对它的隐性依赖就越深。按 `calc/05.py` 算例 3 建模：假设全球有 $`M = 60`$ 座边缘 POP，每秒有 200 个热门对象在各 POP 同时到达 TTL 过期需要回源刷新；即便单 POP 内部启用了请求合并，每座 POP 仍需发出 1 次刷新请求：
 
 | Shield 拓扑形态 | 稳态源站回源 QPS | Shield 全量绕过（Fail-Open）峰值 QPS | 故障瞬时回源放大倍数 |
 |---|---:|---:|---:|
@@ -135,13 +135,13 @@ Origin Shield 越有效，业务对它的隐性依赖就越深。按 `calc/05.py
 
 ![单 Origin Shield 故障绕过可让 60 座 POP 向源站打出 60 倍扇出](assets/05-multi-tier-cache-origin-shield/fig-06.svg)
 
-图 6 点出了一个极易踩中的架构盲区。许多团队上了单座 Origin Shield 后，看见源站日常只有 `200 QPS` 回源，顺手把源站实例缩容到只能扛 `1,500 QPS`。结果某天该 Shield 机房断电或升级报错，L1 POP 触发「Shield 不可用则 Fail-Open 直连源站」的容错路径，60 座 POP 在 1 秒内同时直扑源站打出 `12,000 QPS`（放大 `60.0×`），迅速压垮缩容后的源站。
+图 6 点出了一个极易踩中的架构盲区。许多团队上了单座 Origin Shield 后，看见源站日常只有 200 QPS 回源，顺手把源站实例缩容到只能扛 1,500 QPS。结果某天该 Shield 机房断电或升级报错，L1 POP 触发「Shield 不可用则 Fail-Open 直连源站」的容错路径，60 座 POP 在 1 秒内同时直扑源站打出 12,000 QPS（放大 60.0×），迅速压垮缩容后的源站。
 
 化解这一风险需要三条硬约束：一是采用主备双区域 Shield，单座 Shield 故障时优先切向第二座 Shield 而非全部直连源站；二是把源站针对回源路径的限流熔断与 `stale-if-error` 续命提前配好（见 EDGE-07）；三是定期在容量评审中按「Shield 失效时的最大允许回源 QPS」而非稳态 200 QPS 留存源站弹性预案。
 
 ### 3.3 RFC 9213 `CDN-Cache-Control`：解耦浏览器 TTL 与边缘 TTL
 
-传统 `Cache-Control: public, max-age=3600` 的主要痛点，在于它同时约束用户浏览器与 CDN 边缘节点。设短了（如 `60 s`），用户虽能及时看到更新，却让 CDN 每分钟反复回源压垮源站；设长了（如 `86400 s`），虽然护住了源站，一旦发错版本，哪怕把 CDN 全球 Purge 干净，缓存在用户浏览器里长达 24 小时的旧页面仍无法撤回。
+传统 `Cache-Control: public, max-age=3600` 的主要痛点，在于它同时约束用户浏览器与 CDN 边缘节点。设短了（如 60 s），用户虽能及时看到更新，却让 CDN 每分钟反复回源压垮源站；设长了（如 86400 s），虽然护住了源站，一旦发错版本，哪怕把 CDN 全球 Purge 干净，缓存在用户浏览器里长达 24 小时的旧页面仍无法撤回。
 
 IETF 在 2022 年正式发布的 RFC 9213（Targeted HTTP Cache Control）定义了标准响应头 `CDN-Cache-Control` 与面向特定 CDN 的命名约定，各厂商据此扩展专有细化头（如 `Cloudflare-CDN-Cache-Control`）[[3]](https://datatracker.ietf.org/doc/html/rfc9213)。源站由此可在同一份 HTTP 响应里，给不同层级的缓存下发各自独立的生存期：
 
@@ -162,7 +162,7 @@ CDN-Cache-Control: public, max-age=86400, stale-while-revalidate=300, stale-if-e
 
 RFC 9110 §14 定义的 HTTP Range 请求 [[2]](https://datatracker.ietf.org/doc/html/rfc9110) 允许客户端只拉取大文件的一段字节区间，服务端返回 `206 Partial Content`。在边缘代理侧，如果未开启分片切片缓存，第一次收到 `Range: bytes=0-1048575` 时，代理往往为了把完整对象放进缓存而向源站发起无 Range 的整包回源。AWS CloudFront 的 Range GET 文档提示了两处容易静默退化成整包传输的条件：一是客户端请求的多个 Range 必须严格递增且不重叠；二是若源站对 Range 响应返回 `Transfer-Encoding: chunked` 而缺少精确 `Content-Length`，边缘会退回向客户端发送整个对象 [[8]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html)。
 
-NGINX 从 1.9.8 起提供 `ngx_http_slice_module`，把大对象自动拆成固定大小（如 `slice 1m`）的对齐子请求，并将 `$slice_range` 写入 `proxy_cache_key` 实现按块独立缓存 [[11]](https://nginx.org/en/docs/http/ngx_http_slice_module.html)。切片大小不能凭经验估算：太粗会浪费回源字节，太细会撑爆缓存键元数据与回源子请求开销。按 `calc/05.py` 算例 5 核算一个 `100 MiB` 大视频对象、用户在短视频滑动或进度条试看中仅消费前 `3 MiB` 时的五种配置对比：
+NGINX 从 1.9.8 起提供 `ngx_http_slice_module`，把大对象自动拆成固定大小（如 `slice 1m`）的对齐子请求，并将 `$slice_range` 写入 `proxy_cache_key` 实现按块独立缓存 [[11]](https://nginx.org/en/docs/http/ngx_http_slice_module.html)。切片大小不能凭经验估算：太粗会浪费回源字节，太细会撑爆缓存键元数据与回源子请求开销。按 `calc/05.py` 算例 5 核算一个 100 MiB 大视频对象、用户在短视频滑动或进度条试看中仅消费前 3 MiB 时的五种配置对比：
 
 | 分片缓存配置 | 回源拉取字节 | 回源冗余倍数 | 消费 3 MiB 的子请求数 | 100 MiB 对象总缓存键数 | 工程权衡结论 |
 |---|---:|---:|---:|---:|---|
@@ -174,7 +174,7 @@ NGINX 从 1.9.8 起提供 `ngx_http_slice_module`，把大对象自动拆成固�
 
 ![100 MiB 对象前 3 MiB 预览下，slice 1 MiB 兼顾零回源浪费与低键数](assets/05-multi-tier-cache-origin-shield/fig-08.svg)
 
-图 8 清晰划出了 `1 MiB–2 MiB` 的工程平衡区间：相比整包缓存清零了 `33.33×` 的回源浪费，又比 `256 KiB` 省掉 75% 的缓存键内存索引与回源子请求握手。典型 NGINX 切片与 2-Hit 准入组合配置如下：
+图 8 清晰划出了 `1 MiB–2 MiB` 的工程平衡区间：相比整包缓存清零了 33.33× 的回源浪费，又比 256 KiB 省掉 75% 的缓存键内存索引与回源子请求握手。典型 NGINX 切片与 2-Hit 准入组合配置如下：
 
 ```nginx
 proxy_cache_path /var/cache/nginx/media levels=1:2 keys_zone=media_zone:512m
@@ -206,42 +206,42 @@ location /media/ {
 
 ### 5.1 【公开事故】Cloudflare 2022-10-25 Tiered Cache 软件缺陷引发近 6 小时 HTTP 530
 
-- **时间与影响**：2022 年 10 月 25 日 `08:40 UTC` 起，Cloudflare 开始缓慢灰度一套包含缺陷的 CDN 组件升级。`14:22 UTC` 当变更推进至最大核心机房时，使用 Tiered Cache、Cloudflare Images 或 Bandwidth Alliance 的站点出现大量 HTTP 530 错误，峰值波及全网约 `5%` 请求，总计影响持续近 `6` 小时 [[9]](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)。
-- **恢复经过**：初期排查一度受同期内部 DNS 系统发布干扰，直到 `17:03 UTC` 在亚特兰大单个数据中心完成该 CDN 组件回滚并验证 530 错误下降后，启动加速全网回滚。`18:04 UTC` 全部上层节点（Upper Tiers）完成回滚且故障影响结束，全网回滚总计耗时 `87` 分钟，于 `18:30 UTC` 全部完成 [[9]](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)。
+- **时间与影响**：2022 年 10 月 25 日 `08:40 UTC` 起，Cloudflare 开始缓慢灰度一套包含缺陷的 CDN 组件升级。`14:22 UTC` 当变更推进至最大核心机房时，使用 Tiered Cache、Cloudflare Images 或 Bandwidth Alliance 的站点出现大量 HTTP 530 错误，峰值波及全网约 5% 请求，总计影响持续近 6 小时 [[9]](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)。
+- **恢复经过**：初期排查一度受同期内部 DNS 系统发布干扰，直到 `17:03 UTC` 在亚特兰大单个数据中心完成该 CDN 组件回滚并验证 530 错误下降后，启动加速全网回滚。`18:04 UTC` 全部上层节点（Upper Tiers）完成回滚且故障影响结束，全网回滚总计耗时 87 分钟，于 `18:30 UTC` 全部完成 [[9]](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)。
 - **关键架构观察**：官方复盘明确记录了一个关键细节：能够直接由本地边缘数据中心缓存（L1 Local Cache）命中的请求不受本次故障影响 [[9]](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)。这从正面印证了多层缓存的故障隔离价值：L1 的高命中率不仅平时省回源，更在上层 L2 汇聚层受损时保护绝大多数热门请求。
 
 ### 5.2 公开运维架构实践：Wikimedia CDN 的 Varnish + Apache Traffic Server 两级分工
 
 维基媒体基金会（Wikimedia Foundation）在公开的 Wikitech CDN 运维文档中完整披露了其全球多层缓存分工 [[13]](https://wikitech.wikimedia.org/wiki/CDN)：
 - **前端层（Varnish）**：部署在每个边缘 POP 最外侧，专注高频热对象内存缓存与并发回源请求合并（Request Coalescing），直接吸收热点词条突发流量，不承担大容量冷盘 IO。
-- **后端层（Apache Traffic Server, ATS）**：承接 Varnish 穿透后的大容量磁盘缓存（自 2020 年 4 月起 ATS 后端 TTL 上限封顶 `24 h`），ATS 未命中与 HTTP 304 续期请求才最终回源至 MediaWiki 应用集群 [[13]](https://wikitech.wikimedia.org/wiki/CDN)。
+- **后端层（Apache Traffic Server, ATS）**：承接 Varnish 穿透后的大容量磁盘缓存（自 2020 年 4 月起 ATS 后端 TTL 上限封顶 24 h），ATS 未命中与 HTTP 304 续期请求才最终回源至 MediaWiki 应用集群 [[13]](https://wikitech.wikimedia.org/wiki/CDN)。
 - **工程启示**：把纯内存热区加并发合并与大容量持久盘存储拆给两类各自擅长的引擎，可以避免磁盘慢 IO 阻塞前端内存快路径，让两层独立按最优参数调优。
 
 ### 5.3 【示意】单 Origin Shield 绕过叠加 1-Hit 扫描导致源站过载与盘阵磨损
 
 以下为按机制构造的示意场景，数字为 `calc/05.py` 算例推演结果。
 
-某全球媒体平台在 60 座边缘 POP 后挂载了单座 Origin Shield。平时热点每秒 200 次到期在 Shield 汇聚后，源站仅承压 `200 QPS`，源站因此被缩容至 `2,500 QPS` 容量上限。同时边缘 POP 使用传统 1-Hit LRU 未开启准入过滤，单台 `40 Gbps` 节点配 `15.36 TB` 读密集型 NVMe：
-- **慢杀伤（NVMe 提前报废）**：全网约 `36.8%` 一次性爬虫与长尾对象见一次即写盘，单节点主机日写达 `34.56 TB`、NAND 实际日写 `76.03 TB`（`4.95 DWPD`）。服役刚满 12 个月（理论寿命 `1.01 年`），多座 POP 的 NVMe 集中触发介质磨损告警并陆续只读下线，造成边缘 CHR 从 `99.0%` 跌落至 `90.0%`（源站回源放大 `10.0×`）。
-- **快过载（Shield 绕过 60× 扇出）**：在更换故障盘期间，单座 Origin Shield 因配置回滚短暂不可用，60 座 POP 触发 Fail-Open 绕过 Shield 直连源站。回源从 `200 QPS` 冲向 `12,000 QPS`（放大 `60.0×`），直接压垮仅有 `2,500 QPS` 余量的源站。
-- **根治动作**：将单 Shield 改造为双区域互备 Shield，并在源站前补齐边缘回源限流与 `stale-if-error`；边缘缓存全量开启 2-Hit/S3-FIFO 准入与顺序写聚合，把 NVMe 擦写压回 `1.10 DWPD`（盘龄延回 `4.54 年`）；对 `100 MiB` 媒体文件统一启用 `slice 1m`，清零 `33.33×` 的 Range 整包回源浪费。
+某全球媒体平台在 60 座边缘 POP 后挂载了单座 Origin Shield。平时热点每秒 200 次到期在 Shield 汇聚后，源站仅承压 200 QPS，源站因此被缩容至 2,500 QPS 容量上限。同时边缘 POP 使用传统 1-Hit LRU 未开启准入过滤，单台 40 Gbps 节点配 15.36 TB 读密集型 NVMe：
+- **慢杀伤（NVMe 提前报废）**：全网约 36.8% 一次性爬虫与长尾对象见一次即写盘，单节点主机日写达 34.56 TB、NAND 实际日写 76.03 TB（`4.95 DWPD`）。服役刚满 12 个月（理论寿命 1.01 年），多座 POP 的 NVMe 集中触发介质磨损告警并陆续只读下线，造成边缘 CHR 从 99.0% 跌落至 90.0%（源站回源放大 10.0×）。
+- **快过载（Shield 绕过 60× 扇出）**：在更换故障盘期间，单座 Origin Shield 因配置回滚短暂不可用，60 座 POP 触发 Fail-Open 绕过 Shield 直连源站。回源从 200 QPS 冲向 12,000 QPS（放大 60.0×），直接压垮仅有 2,500 QPS 余量的源站。
+- **根治动作**：将单 Shield 改造为双区域互备 Shield，并在源站前补齐边缘回源限流与 `stale-if-error`；边缘缓存全量开启 2-Hit/S3-FIFO 准入与顺序写聚合，把 NVMe 擦写压回 `1.10 DWPD`（盘龄延回 4.54 年）；对 100 MiB 媒体文件统一启用 `slice 1m`，清零 33.33× 的 Range 整包回源浪费。
 
 ---
 
 ## 第 6 章 · Runbook：多层缓存退化、Origin Shield 故障与边缘盘寿命排障清单
 
-- [ ] **1. 区分 CHR 与 BHR 双指标定界回源放大类型**：从边缘监控同时拉取过去 1 小时全站及 Top 10 域名的 `CHR`（请求命中率）与 `BHR`（字节命中率），计算穿透放大倍数 `(1 - CHR_now) / (1 - CHR_base)`；判定：CHR 跌破基线造成穿透放大 ≥ `2.0×`（例如 `99% → 98%`）查源站 QPS/CPU 瓶颈；CHR 稳定而 BHR 跌超 `10 pp` 优先查大文件 Range 切片失效或长尾冷体回源。
+- [ ] **1. 区分 CHR 与 BHR 双指标定界回源放大类型**：从边缘监控同时拉取过去 1 小时全站及 Top 10 域名的 `CHR`（请求命中率）与 `BHR`（字节命中率），计算穿透放大倍数 `(1 - CHR_now) / (1 - CHR_base)`；判定：CHR 跌破基线造成穿透放大 ≥ 2.0×（例如 `99% → 98%`）查源站 QPS/CPU 瓶颈；CHR 稳定而 BHR 跌超 10 pp 优先查大文件 Range 切片失效或长尾冷体回源。
 - [ ] **2. 分层剥离 L1 POP 与 L2 Origin Shield 命中归因**：对疑似回源飙升的路径直连测试两层缓存响应头：`curl -sSI "https://<domain>/<path>" | grep -iE '^(http/|age:|cache-control:|cdn-cache-control:|x-cache|cf-cache-status|x-served-by)'`；判定：L1 频繁 `MISS` 但 L2 `HIT` 说明边缘扩容碎片化或单 POP 容量不足；L1 与 L2 同时 `MISS` 说明存在不可缓存头（如 `Set-Cookie`/`Cache-Control: private`）或缓存键分裂（转查 EDGE-06）。
-- [ ] **3. 核查 Origin Shield 活跃状态与双区兜底路径**：确认所有边缘 POP 当前指向的 Shield 节点健康状态及回源入口 IP 分布，统计源站接入日志中 Shield IP 段与非 Shield POP IP 段的占比；判定：非 Shield 边缘 POP 直连源站占比超过 `5%`（触发 Fail-Open 绕过）且源站 QPS 逼近安全线 `80%` 时，立即切换至备用区域 Shield 并启用源站回源保护限流。
+- [ ] **3. 核查 Origin Shield 活跃状态与双区备用路径**：确认所有边缘 POP 当前指向的 Shield 节点健康状态及回源入口 IP 分布，统计源站接入日志中 Shield IP 段与非 Shield POP IP 段的占比；判定：非 Shield 边缘 POP 直连源站占比超过 5%（触发 Fail-Open 绕过）且源站 QPS 逼近安全线 80% 时，立即切换至备用区域 Shield 并启用源站回源保护限流。
 - [ ] **4. 审计 `CDN-Cache-Control` 与浏览器 `Cache-Control` 解耦状态**：抽检 HTML、静态资源与高频 API 的响应头是否按 RFC 9213 分离浏览器与 CDN 缓存期：`curl -sSI "https://<domain>/<path>" | grep -iE '^(cache-control|cdn-cache-control|surrogate-control):'`；判定：静态或半静态高 QPS 路径同时下发 `max-age <= 60` 且缺少 `CDN-Cache-Control` / `s-maxage` 时，补齐分层缓存头以消除每分钟同步回源。
-- [ ] **5. 检查边缘缓存准入策略与一次性对象污染占比**：在自建边缘节点检查 NGINX `proxy_cache_min_uses`（默认 `1`）或 ATS/Varnish 准入策略，并统计访问日志中 1 小时内仅出现 1 次的 URL 占比；判定：一次性 URL 占比 > `30%` 且仍使用 `proxy_cache_min_uses 1` 或纯 LRU 时，将准入阈值调至 `2` 或启用 S3-FIFO / TinyLFU 准入策略。
+- [ ] **5. 检查边缘缓存准入策略与一次性对象污染占比**：在自建边缘节点检查 NGINX `proxy_cache_min_uses`（默认 1）或 ATS/Varnish 准入策略，并统计访问日志中 1 小时内仅出现 1 次的 URL 占比；判定：一次性 URL 占比 > 30% 且仍使用 `proxy_cache_min_uses 1` 或纯 LRU 时，将准入阈值调至 2 或启用 S3-FIFO / TinyLFU 准入策略。
 - [ ] **6. 每日巡检边缘节点 NVMe SMART 擦写度与实际 DWPD**：在自建边缘节点采集闪存磨损与日写入量：`smartctl -A /dev/nvme0n1 | grep -iE 'Percentage Used|Data Units Written|Media and Data Integrity Errors'`，结合 24 小时增量换算实际 `DWPD = daily_written_tb / drive_tb`；判定：实测主机写对应 DWPD 持续 > `0.8 × 标称 DWPD` 或 `Percentage Used > 75%` 时，立即检查准入过滤与小文件写放大并排期换盘。
-- [ ] **7. 监测边缘内存热区与磁盘读 IO 分层比例**：检查单节点 `iostat -x 1 5` 磁盘利用率、队列深度与缓存代理的 RAM 命中率；ATS 可由 `proxy.process.cache.ram_cache.hits` 与 `misses` 计算查找命中率，或结合访问日志统计 RAM 字节命中率；判定：RAM 命中率跌破 `50%` 或 NVMe `await > 10 ms`、`%util > 85%` 时，扩容热对象内存配比或引入 AdaptSize 类体积上限拒绝超大冷对象挤占 RAM。
-- [ ] **8. 验证大对象 Range 请求切片对齐与 `Transfer-Encoding` 合规性**：对 > `10 MiB` 的媒体/安装包发分段 GET 请求检验：`curl -sS -D - -o /dev/null -r 0-1048575 "https://<domain>/<big_file>" | grep -iE '^(http/|content-range:|content-length:|transfer-encoding:|x-cache)'`；判定：返回 `200 OK` 整包而非 `206 Partial Content`，或源站返回 `Transfer-Encoding: chunked` 导致边缘无法切片时，立即核查源站 `Content-Length` 与边缘 `slice 1m` / `$slice_range` 键配置。
+- [ ] **7. 监测边缘内存热区与磁盘读 IO 分层比例**：检查单节点 `iostat -x 1 5` 磁盘利用率、队列深度与缓存代理的 RAM 命中率；ATS 可由 `proxy.process.cache.ram_cache.hits` 与 `misses` 计算查找命中率，或结合访问日志统计 RAM 字节命中率；判定：RAM 命中率跌破 50% 或 NVMe `await > 10 ms`、`%util > 85%` 时，扩容热对象内存配比或引入 AdaptSize 类体积上限拒绝超大冷对象挤占 RAM。
+- [ ] **8. 验证大对象 Range 请求切片对齐与 `Transfer-Encoding` 合规性**：对 > 10 MiB 的媒体/安装包发分段 GET 请求检验：`curl -sS -D - -o /dev/null -r 0-1048575 "https://<domain>/<big_file>" | grep -iE '^(http/|content-range:|content-length:|transfer-encoding:|x-cache)'`；判定：返回 `200 OK` 整包而非 `206 Partial Content`，或源站返回 `Transfer-Encoding: chunked` 导致边缘无法切片时，立即核查源站 `Content-Length` 与边缘 `slice 1m` / `$slice_range` 键配置。
 - [ ] **9. 排查意外破坏可缓存性的源站响应头泄漏**：对回源日志中 `MISS`/`BYPASS` 占比最高的 Top 20 静态 URI 检查源站原始响应头；判定：静态资源响应中混入 `Set-Cookie`、`Cache-Control: no-store/private` 或 `Vary: *` 时，在源站清除或在边缘规则显式剥离；该操作仅限公共静态资产以防私有响应误缓存（见 EDGE-06）。
 - [ ] **10. 校验 Origin Shield 与源站之间的连接复用与超时梯度**：核对三层超时配置（L1→L2 超时 > L2→Origin 超时），并检查源站对 Shield IP 段的白名单放行与连接池上限；判定：若 L1 到 L2 超时小于 L2 到源站超时（引发 L1 提前断连重试导致重复回源），或源站防火墙误限速 Shield 出口 IP，立即拉齐超时梯度并放宽 Shield 白名单。
-- [ ] **11. 评估长尾冷资产接入持久化 L3 缓存的盈亏平衡**：统计 30 天内从源站云对象存储重复回源 ≥ `2` 次且体积 > `1 MiB` 的冷尾静态资产总回源流量与月出口账单；判定：单月冷尾重复回源出口费超过 L3 持久化存储月费（如 Cache Reserve / R2）`2×` 以上时，开启持久化上层缓存封堵重复出口税。
-- [ ] **12. 定期演练 Origin Shield 降级切换与本地 L1 兜底验证**：每季度在非高峰窗模拟单座 Shield 下线，观测 L1 是否优先切往备用 Shield 而非全量 Fail-Open 直连源站，并核验本地 L1 已缓存热门对象在 Shield 异常期间保持 `200 HIT`；判定：切换期间源站回源 QPS 增幅超过安全红线 `80%` 或热点 L1 命中请求出现 5xx 时，立即修正降级路由与 `stale-if-error` 策略。
+- [ ] **11. 评估长尾冷资产接入持久化 L3 缓存的盈亏平衡**：统计 30 天内从源站云对象存储重复回源 ≥ 2 次且体积 > 1 MiB 的冷尾静态资产总回源流量与月出口账单；判定：单月冷尾重复回源出口费超过 L3 持久化存储月费（如 Cache Reserve / R2）2× 以上时，开启持久化上层缓存封堵重复出口税。
+- [ ] **12. 定期演练 Origin Shield 降级切换与本地 L1 备用保障验证**：每季度在非高峰窗模拟单座 Shield 下线，观测 L1 是否优先切往备用 Shield 而非全量 Fail-Open 直连源站，并核验本地 L1 已缓存热门对象在 Shield 异常期间保持 `200 HIT`；判定：切换期间源站回源 QPS 增幅超过安全红线 80% 或热点 L1 命中请求出现 5xx 时，立即修正降级路由与 `stale-if-error` 策略。
 
 ---
 
@@ -300,4 +300,4 @@ location /media/ {
 
 ---
 
-上一篇：[EDGE-04｜全球接入与路由｜边缘 TLS 卸载与 QUIC/HTTP/3：会话票据轮换、0-RTT 重放护栏与弱网传输退化](./04-edge-tls-quic-http3.md) · [目录](./README.md) · 下一篇：[EDGE-06｜缓存与源站防线｜缓存键设计与缓存投毒防线：查询参数爆炸、Vary 碎片化与 Web Cache Deception](./06-cache-key-vary-poisoning.md)
+上一篇：[EDGE-04｜全球接入与路由｜边缘 TLS 卸载与 QUIC/HTTP/3：会话票据轮换、0-RTT 重放保护机制与弱网传输退化](./04-edge-tls-quic-http3.md) · [目录](./README.md) · 下一篇：[EDGE-06｜缓存与源站防线｜缓存键设计与缓存投毒防线：查询参数爆炸、Vary 碎片化与 Web Cache Deception](./06-cache-key-vary-poisoning.md)

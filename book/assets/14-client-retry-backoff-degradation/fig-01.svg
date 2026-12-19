@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 452" width="1300" height="452">
 <rect x="0" y="0" width="1300" height="452" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">端侧反雪崩四道闸门：幂等边界、全抖动退避、重试预算与静态首屏兜底</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">端侧反雪崩四道闸门：幂等边界、全抖动退避、重试预算与静态首屏备用保障</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">防止百万台在线手机把一次短暂的边缘抖动放大成持续数小时的自激级联宕机</text>
 <rect x="40" y="128" width="1220" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
 <rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
@@ -27,8 +27,8 @@
 <text x="698" y="339.9" font-size="14" fill="#646A73">后端接受率跌破 50% 时端侧按</text>
 <text x="698" y="361.9" font-size="14" fill="#646A73">K=2 概率拒发</text>
 <rect x="997" y="198" width="263" height="190" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
-<text x="1017" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">首屏静态兜底与边缘</text>
-<text x="1017" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">削峰</text>
+<text x="1017" y="238.3" font-size="18" fill="#1F2329" font-weight="bold">首屏静态备用保障与边</text>
+<text x="1017" y="266.3" font-size="18" fill="#1F2329" font-weight="bold">缘削峰</text>
 <text x="1017" y="295.9" font-size="14" fill="#646A73">非核心推荐/弹窗局部熔断，绝不</text>
 <text x="1017" y="317.9" font-size="14" fill="#646A73">拖垮主交易</text>
 <text x="1017" y="339.9" font-size="14" fill="#646A73">边缘 stale-if-error + 本地预渲</text>
