@@ -6,11 +6,11 @@
 
 ## 核心结论
 
-- **边缘卸载叠加 QUIC 把跨洲冷启动 TTFB 削减一半以上**：按客户端发起建连到收到首字节（含 5 ms 边缘处理、不含 DNS）核算，在 200 ms 跨洲链路下，TLS 1.2 全量握手（4 RTT）需 805.0 ms，TLS 1.3 全量（3 RTT）需 605.0 ms，QUIC 1-RTT（2 RTT）降至 405.0 ms（省 200.0 ms）。QUIC 0-RTT 复用（1 RTT）进一步压至 205.0 ms，较 TLS 1.3 省 400.0 ms（见算例 1）[[1]](https://datatracker.ietf.org/doc/html/rfc8446) [[4]](https://datatracker.ietf.org/doc/html/rfc9001)。
-- **ECDSA P-256 兼顾 12 倍签名吞吐与 QUIC 3,600 B 防放大上限**：RFC 9000 §8.1 规定服务端在验证客户端地址前发送字节数不得超过收到字节数的 3 倍 [[3]](https://datatracker.ietf.org/doc/html/rfc9000)。按客户端最小 `1,200 B` Initial 包计算，首飞硬上限仅 `3,600 B`。ECDSA P-256 紧凑链首飞约 `2,450 B`，单核约 `28,571.4 次/s`，较 RSA-2048 约 `2,381.0 次/s` 快 12.0×。RSA-4096 或冗余长链首飞达 `4,650 B`，越过 `3,600 B` 上限而被迫多付 `+1 RTT` 地址验证惩罚（见算例 2）[[17]](https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/)。
-- **跨 POP 票据密钥失步会在零流量增长下打满边缘 CPU**：在 `120,000 CPS` 建连、32 核边缘集群示意配置下，票据密钥同步时（复用率 70%）仅消耗 19.56 核（CPU 利用率 61.1%）。半数节点轮换失步令复用率跌至 35% 时，全量握手从 `36,000 CPS` 增至 `78,000 CPS`，需 36.78 核（114.9% 过载）。若密钥全部清空（复用率 0%），全量握手冲到 `120,000 CPS`，需 54.00 核（168.8% 严重过载，见算例 3）[[14]](https://blog.cloudflare.com/tls-session-resumption-full-speed-and-secure/) [[20]](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)。
-- **OCSP 时代已在 2025 年终结，边缘吊销治理转向 CRL 与短周期证书**：Let's Encrypt 于 2025 年 1 月 30 日起停止对未曾签发过该扩展的账户签发 OCSP Must-Staple，5 月 7 日停含 OCSP URL 并拒绝全部 Must-Staple 申请，8 月 6 日正式关闭 OCSP Responder 全面转向 CRLs [[10]](https://letsencrypt.org/2024/12/05/ending-ocsp) [[11]](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life)。同期推出 6 天短周期证书压缩吊销风险窗 [[12]](https://letsencrypt.org/2025/01/16/6-day-and-ip-certs)。边缘代理若继续硬绑定 Must-Staple，会在续签或吊销验证期触发硬失败。
-- **HTTP/3 的收益在高丢包弱网显现，无竞速的 UDP 拦截会拖垮 P95**：8 条并行流（每流 12 包、RTT 80 ms）在 0.5% 低丢包下，HTTP/3（191.6 ms）与 HTTP/2（188.8 ms）近乎打平。丢包升至 2.0% 与 5.0% 时，HTTP/3 消除 TCP 队头阻塞，把页面耗时压低 11.6% 与 32.3%（303.5 ms 对比 448.0 ms，见算例 4）[[5]](https://datatracker.ietf.org/doc/html/rfc9114) [[22]](https://doi.org/10.1145/3098822.3098842)。同时只要 5% 网络静默拦截 UDP 443，无竞速的 2 秒串行超时回退就会把全网 P95 建连拖到 2,185.0 ms，引入 150 ms 并行协议竞速才能压回 335.0 ms（见算例 5）。
+- **边缘卸载叠加 QUIC 把跨洲冷启动 TTFB 削减一半以上**：按客户端发起建连到收到首字节（含 5 ms 边缘处理、不含 DNS）核算，在 200 ms 跨洲链路下，TLS 1.2 全量握手（4 RTT）需 805.0 ms，TLS 1.3 全量（3 RTT）需 605.0 ms，QUIC 1-RTT（2 RTT）降至 405.0 ms（省 200.0 ms）。QUIC 0-RTT 复用（1 RTT）进一步压至 205.0 ms，较 TLS 1.3 省 400.0 ms（见算例 1）[[1]](https://datatracker.ietf.org/doc/html/rfc8446) [[2]](https://datatracker.ietf.org/doc/html/rfc9001)。
+- **ECDSA P-256 兼顾 12 倍签名吞吐与 QUIC 3,600 B 防放大上限**：RFC 9000 §8.1 规定服务端在验证客户端地址前发送字节数不得超过收到字节数的 3 倍 [[3]](https://datatracker.ietf.org/doc/html/rfc9000)。按客户端最小 `1,200 B` Initial 包计算，首飞硬上限仅 `3,600 B`。ECDSA P-256 紧凑链首飞约 `2,450 B`，单核约 `28,571.4 次/s`，较 RSA-2048 约 `2,381.0 次/s` 快 12.0×。RSA-4096 或冗余长链首飞达 `4,650 B`，越过 `3,600 B` 上限而被迫多付 `+1 RTT` 地址验证惩罚（见算例 2）[[4]](https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/)。
+- **跨 POP 票据密钥失步会在零流量增长下打满边缘 CPU**：在 `120,000 CPS` 建连、32 核边缘集群示意配置下，票据密钥同步时（复用率 70%）仅消耗 19.56 核（CPU 利用率 61.1%）。半数节点轮换失步令复用率跌至 35% 时，全量握手从 `36,000 CPS` 增至 `78,000 CPS`，需 36.78 核（114.9% 过载）。若密钥全部清空（复用率 0%），全量握手冲到 `120,000 CPS`，需 54.00 核（168.8% 严重过载，见算例 3）[[5]](https://blog.cloudflare.com/tls-session-resumption-full-speed-and-secure/) [[6]](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)。
+- **OCSP 时代已在 2025 年终结，边缘吊销治理转向 CRL 与短周期证书**：Let's Encrypt 于 2025 年 1 月 30 日起停止对未曾签发过该扩展的账户签发 OCSP Must-Staple，5 月 7 日停含 OCSP URL 并拒绝全部 Must-Staple 申请，8 月 6 日正式关闭 OCSP Responder 全面转向 CRLs [[7]](https://letsencrypt.org/2024/12/05/ending-ocsp) [[8]](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life)。同期推出 6 天短周期证书压缩吊销风险窗 [[9]](https://letsencrypt.org/2025/01/16/6-day-and-ip-certs)。边缘代理若继续硬绑定 Must-Staple，会在续签或吊销验证期触发硬失败。
+- **HTTP/3 的收益在高丢包弱网显现，无竞速的 UDP 拦截会拖垮 P95**：8 条并行流（每流 12 包、RTT 80 ms）在 0.5% 低丢包下，HTTP/3（191.6 ms）与 HTTP/2（188.8 ms）近乎打平。丢包升至 2.0% 与 5.0% 时，HTTP/3 消除 TCP 队头阻塞，把页面耗时压低 11.6% 与 32.3%（303.5 ms 对比 448.0 ms，见算例 4）[[10]](https://datatracker.ietf.org/doc/html/rfc9114) [[11]](https://doi.org/10.1145/3098822.3098842)。同时只要 5% 网络静默拦截 UDP 443，无竞速的 2 秒串行超时回退就会把全网 P95 建连拖到 2,185.0 ms，引入 150 ms 并行协议竞速才能压回 335.0 ms（见算例 5）。
 
 本篇在全书四个核心维度上的落点清晰可测。在路由与收敛维度，本篇衔接 EDGE-01/02/03，解释 HTTPS DNS 记录（RFC 9460）如何把协议发现前移到 DNS 解析期。在命中与护源维度，本篇剖析边缘到源站长连接池与 mTLS 复用如何避免每次未命中都重付跨洲加密握手。在端网与体验维度，本篇量化 TLS 1.3、QUIC 1-RTT/0-RTT、队头阻塞消除与 UDP 防火墙竞速回退对弱网首字节与页面加载的真实影响。在经济与韧性维度，本篇核算 ECDSA 签名算力密度、票据失步 CPU 过载、0-RTT 重放防线与 OCSP 退场后的证书运维基线。
 
@@ -33,11 +33,11 @@
 
 ### 1.1 算例 1：TLS 1.2、TLS 1.3 与 QUIC 1-RTT/0-RTT 的 TTFB 拆解
 
-衡量从客户端发出第一个建连包（TCP SYN 或 QUIC Initial）到收到第一个 HTTP 响应字节的冷启动首字节时间（TTFB），忽略 DNS 查询并设边缘代理内部处理耗时 $`t_{\mathrm{edge}} = 5.0\text{ ms}`$。四种协议栈的 TTFB 受物理往返轮次硬性约束 [[1]](https://datatracker.ietf.org/doc/html/rfc8446) [[4]](https://datatracker.ietf.org/doc/html/rfc9001)：
+衡量从客户端发出第一个建连包（TCP SYN 或 QUIC Initial）到收到第一个 HTTP 响应字节的冷启动首字节时间（TTFB），忽略 DNS 查询并设边缘代理内部处理耗时 $`t_{\mathrm{edge}} = 5.0\text{ ms}`$。四种协议栈的 TTFB 受物理往返轮次硬性约束 [[1]](https://datatracker.ietf.org/doc/html/rfc8446) [[2]](https://datatracker.ietf.org/doc/html/rfc9001)：
 
 - **TCP + TLS 1.2 全量握手（4 RTT）**：1 RTT 完成 TCP 三次握手，2 RTT 完成 TLS 1.2 密钥协商与 Finished，1 RTT 完成 HTTP 请求发出与响应首字节回传，合计 $`4.0 \cdot \mathrm{RTT} + t_{\mathrm{edge}}`$。
 - **TCP + TLS 1.3 全量握手（3 RTT）**：TLS 1.3 把密钥交换扩展（`key_share`）合并进 `ClientHello`，压缩为 1 RTT 加密握手，合计 $`3.0 \cdot \mathrm{RTT} + t_{\mathrm{edge}}`$ [[1]](https://datatracker.ietf.org/doc/html/rfc8446)。
-- **QUIC + HTTP/3 1-RTT（2 RTT）**：RFC 9001 将 TLS 1.3 握手消息直接封装进 QUIC CRYPTO 帧，传输层与加密层在同一个 1 RTT 内并行建连，再加 1 RTT HTTP/3 请求响应，合计 $`2.0 \cdot \mathrm{RTT} + t_{\mathrm{edge}}`$ [[4]](https://datatracker.ietf.org/doc/html/rfc9001)。
+- **QUIC + HTTP/3 1-RTT（2 RTT）**：RFC 9001 将 TLS 1.3 握手消息直接封装进 QUIC CRYPTO 帧，传输层与加密层在同一个 1 RTT 内并行建连，再加 1 RTT HTTP/3 请求响应，合计 $`2.0 \cdot \mathrm{RTT} + t_{\mathrm{edge}}`$ [[2]](https://datatracker.ietf.org/doc/html/rfc9001)。
 - **QUIC + HTTP/3 0-RTT 复用（1 RTT）**：客户端携带先前会话的 PSK 票据，在第一个 UDP 航班中同时发送加密的 Early Data HTTP 请求，合计仅需 $`1.0 \cdot \mathrm{RTT} + t_{\mathrm{edge}}`$ [[1]](https://datatracker.ietf.org/doc/html/rfc8446) [[3]](https://datatracker.ietf.org/doc/html/rfc9000)。
 
 按 `calc/04.py` 算例 1 计算三种典型 RTT 档位下的精确 TTFB：
@@ -54,7 +54,7 @@
 
 ### 1.2 算例 2：ECDSA 签名算力与 QUIC 3× 防放大限额
 
-全量 TLS 握手最耗费边缘 CPU 的步骤是服务端用证书私钥对握手摘要做非对称签名（CertificateVerify）。Cloudflare 早在生产验证中指出，椭圆曲线算法 ECDSA 在提供同等或更高密码强度的前提下，签名速度与并发扩展性远优于传统 RSA [[17]](https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/)。
+全量 TLS 握手最耗费边缘 CPU 的步骤是服务端用证书私钥对握手摘要做非对称签名（CertificateVerify）。Cloudflare 早在生产验证中指出，椭圆曲线算法 ECDSA 在提供同等或更高密码强度的前提下，签名速度与并发扩展性远优于传统 RSA [[4]](https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/)。
 
 进入 QUIC 时代后，证书体积的权重骤然上升。由于 UDP 没有 TCP 三次握手确认源地址，攻击者可能伪造受害者源 IP 向边缘发送小包以触发大响应流量反射。为此，RFC 9000 §8.1 强制规定了 3 倍防放大上限（Anti-Amplification Limit）：在客户端源地址尚未验证前，服务端发送给该地址的数据总字节数不得超过服务端从该地址收到字节数的 3 倍 [[3]](https://datatracker.ietf.org/doc/html/rfc9000)。客户端首个 QUIC Initial 报文规定最小填充到 `1,200 B`。因此，服务端首轮握手包（含 ServerHello、Certificate 链、Verify、Finished 与 QUIC 帧头）的硬性预算上限恰好是：
 
@@ -88,7 +88,7 @@ TLS 1.3 使用无状态的会话票据（Session Ticket）实现连接恢复，R
 - 如果为了省事长期不换密钥（或把密钥硬编码进镜像与配置文件），一旦某台边缘主机内存泄露，攻击者就能解密该密钥签发的历史复用会话。在 TLS 1.2 中这涵盖全部票据复用流量，在 TLS 1.3 中涵盖 0-RTT Early Data 与非 DHE 的 `psk_ke` 复用流量，破坏对应连接的前向保密（Perfect Forward Secrecy）。
 - 反过来，如果像 NGINX 默认行为那样在每个进程启动时随机在内存生成一把本地密钥（未配置共享 `ssl_session_ticket_key`），或轮换脚本推送新密钥时没有保留前 N 个周期的解密旧密钥，跨服务器复用的客户端就会全部解密失败、回落为全量非对称握手。
 
-Cloudflare 在公开工程实践中给出了参考方案：控制面运行纯内存密钥生成器，每小时生成一把带时间戳的新票据密钥且不落盘，通过加密通道同步分发到全球所有边缘 NGINX 节点 [[14]](https://blog.cloudflare.com/tls-session-resumption-full-speed-and-secure/)。节点用最新一把加密新签发票据，同时在内存中保留最近若干小时的旧密钥用于解密历史票据，兼顾小时级前向保密窗口与跨机房高复用率。NGINX 官方文档明确了 `ssl_session_ticket_key` 密钥文件格式：80 字节随机数据对应 AES256（1.11.8 起支持），48 字节对应 AES128；多行声明时首行用于加密新票据、其余行用于解密旧票据，`ssl_session_timeout` 默认为 `5m` [[20]](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)。
+Cloudflare 在公开工程实践中给出了参考方案：控制面运行纯内存密钥生成器，每小时生成一把带时间戳的新票据密钥且不落盘，通过加密通道同步分发到全球所有边缘 NGINX 节点 [[5]](https://blog.cloudflare.com/tls-session-resumption-full-speed-and-secure/)。节点用最新一把加密新签发票据，同时在内存中保留最近若干小时的旧密钥用于解密历史票据，兼顾小时级前向保密窗口与跨机房高复用率。NGINX 官方文档明确了 `ssl_session_ticket_key` 密钥文件格式：80 字节随机数据对应 AES256（1.11.8 起支持），48 字节对应 AES128；多行声明时首行用于加密新票据、其余行用于解密旧票据，`ssl_session_timeout` 默认为 `5m` [[6]](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)。
 
 按 `calc/04.py` 算例 3 量化一次轮换失步的后果：设某边缘集群稳态建连 `120,000 CPS`、配置 32 个 TLS 处理核，全量握手平均消耗 0.45 ms 单核 CPU（示意 RSA 混合流量）、票据复用仅消耗 0.04 ms 单核 CPU：
 
@@ -102,15 +102,15 @@ Cloudflare 在公开工程实践中给出了参考方案：控制面运行纯内
 
 图 4 解释了边缘集群重启或扩缩容后流量未涨却过载的常见根因。只要新扩容的半数节点没有拉到同一组 STEK 密钥环，复用率腰斩至 35.0% 就足以把 32 核集群推上 114.9% 过载；密钥环一旦误清空，CPU 需求直接升至 54.00 核（168.8%）。
 
-对于合规要求私钥不能离开自有数据中心的金融与政企客户，边缘 CDN 还提供 Keyless SSL 模式：边缘 POP 仅在全量握手需要私钥签名那一步，通过独立加密长连接把几十字节的握手摘要回传给客户机房的密钥服务器完成签名 [[19]](https://blog.cloudflare.com/keyless-ssl-the-nitty-gritty-technical-details/)。这种架构下，STEK 会话复用率直接决定远端负载。一旦票据失步触发全量握手暴增，不仅打满边缘 CPU，更会把远端客户机房的 Keyless 签名服务器和跨洲 RTT 通道同时压垮。
+对于合规要求私钥不能离开自有数据中心的金融与政企客户，边缘 CDN 还提供 Keyless SSL 模式：边缘 POP 仅在全量握手需要私钥签名那一步，通过独立加密长连接把几十字节的握手摘要回传给客户机房的密钥服务器完成签名 [[12]](https://blog.cloudflare.com/keyless-ssl-the-nitty-gritty-technical-details/)。这种架构下，STEK 会话复用率直接决定远端负载。一旦票据失步触发全量握手暴增，不仅打满边缘 CPU，更会把远端客户机房的 Keyless 签名服务器和跨洲 RTT 通道同时压垮。
 
 ### 2.2 2025 年 OCSP 正式退场与短周期证书新基线
 
-过去十年，边缘 TLS 运维的主要可用性隐患之一是 OCSP（RFC 6960）与 OCSP Must-Staple（RFC 7633）[[8]](https://datatracker.ietf.org/doc/html/rfc6960) [[9]](https://datatracker.ietf.org/doc/html/rfc7633)。传统浏览器直连 CA 的 OCSP Responder 查吊销既泄露用户访问隐私，又在 CA 响应器抖动时阻塞建连。业界于是推广边缘代理提前替客户端抓取并装订 OCSP 响应（OCSP Stapling），甚至在证书扩展中写死 Must-Staple 强制无装订即拒绝 [[18]](https://blog.cloudflare.com/high-reliability-ocsp-stapling/)。然而一旦 CA 的 OCSP 响应器故障或边缘代理装订缓存过期未能及时刷新，开启了 Must-Staple 的站点就会对所有用户抛出不可绕过的 TLS 硬错误。
+过去十年，边缘 TLS 运维的主要可用性隐患之一是 OCSP（RFC 6960）与 OCSP Must-Staple（RFC 7633）[[13]](https://datatracker.ietf.org/doc/html/rfc6960) [[14]](https://datatracker.ietf.org/doc/html/rfc7633)。传统浏览器直连 CA 的 OCSP Responder 查吊销既泄露用户访问隐私，又在 CA 响应器抖动时阻塞建连。业界于是推广边缘代理提前替客户端抓取并装订 OCSP 响应（OCSP Stapling），甚至在证书扩展中写死 Must-Staple 强制无装订即拒绝 [[15]](https://blog.cloudflare.com/high-reliability-ocsp-stapling/)。然而一旦 CA 的 OCSP 响应器故障或边缘代理装订缓存过期未能及时刷新，开启了 Must-Staple 的站点就会对所有用户抛出不可绕过的 TLS 硬错误。
 
 2025 年，全球最大的免费自动化 CA Let's Encrypt 完成了架构转向：
-- 2024 年 12 月 5 日宣布全面终结 OCSP 支持并给出三步退场时间表：2025 年 1 月 30 日起禁止未曾签发过该扩展的账户申请 Must-Staple；2025 年 5 月 7 日起从签发证书中移除 OCSP URL 并拒绝所有 Must-Staple 请求；2025 年 8 月 6 日正式关闭 OCSP 服务，全面转向 CRLs 配合浏览器内置聚合吊销清单（如 Chrome CRLSets、Firefox CRLite）[[10]](https://letsencrypt.org/2024/12/05/ending-ocsp) [[11]](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life)。
-- 2025 年 1 月 16 日同步宣布推出 6 天短周期证书（Short-lived Certificates），对照常规 90 天证书从源头上缩短私钥泄露后的暴露窗口，降低对实时在线吊销查询的依赖 [[12]](https://letsencrypt.org/2025/01/16/6-day-and-ip-certs)。
+- 2024 年 12 月 5 日宣布全面终结 OCSP 支持并给出三步退场时间表：2025 年 1 月 30 日起禁止未曾签发过该扩展的账户申请 Must-Staple；2025 年 5 月 7 日起从签发证书中移除 OCSP URL 并拒绝所有 Must-Staple 请求；2025 年 8 月 6 日正式关闭 OCSP 服务，全面转向 CRLs 配合浏览器内置聚合吊销清单（如 Chrome CRLSets、Firefox CRLite）[[7]](https://letsencrypt.org/2024/12/05/ending-ocsp) [[8]](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life)。
+- 2025 年 1 月 16 日同步宣布推出 6 天短周期证书（Short-lived Certificates），对照常规 90 天证书从源头上缩短私钥泄露后的暴露窗口，降低对实时在线吊销查询的依赖 [[9]](https://letsencrypt.org/2025/01/16/6-day-and-ip-certs)。
 
 对边缘 SRE 而言，这意味着两条即刻生效的基线迁移。第一，全面清查并停止在 ACME 客户端（Certbot/acme.sh/cert-manager）中申请 `OCSP Must-Staple` 扩展，同时在 NGINX 或边缘代理核对 `ssl_stapling` 的降级逻辑，防止上游 CA 停服导致重载报错。第二，把证书自动化续期提前窗口与多 CA 备选方案纳入常规巡检，例如主用 Let's Encrypt、备用 ZeroSSL 或 Google Trust Services，以适配短周期证书的自动轮换。
 
@@ -130,10 +130,10 @@ RFC 8446 §8.1 与 §8.2 给出了两类服务端防重放手段：单次票据�
 
 ![0-RTT 重放风险需靠幂等白名单、Early-Data 头与 425 状态码联防](assets/04-edge-tls-quic-http3/fig-05.svg)
 
-因此，生产级边缘架构不依赖传输层单方面消除 0-RTT 重放，按 RFC 8470 建立边缘代理与应用源站的协同防线 [[2]](https://datatracker.ietf.org/doc/html/rfc8470)：
+因此，生产级边缘架构不依赖传输层单方面消除 0-RTT 重放，按 RFC 8470 建立边缘代理与应用源站的协同防线 [[16]](https://datatracker.ietf.org/doc/html/rfc8470)：
 
-- **第一道防线（边缘代理默认白名单）**：NGINX 默认将 `ssl_early_data` 设为 `off`（自 1.15.3 引入）[[20]](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)。Cloudflare 同样不再默认全局开启 0-RTT，站点启用后仅对安全幂等且不携带查询字符串的 `GET` 请求放行 0-RTT，自动排除 `POST`/`PUT`/`DELETE` 与带参动态请求，避免把状态变更写进带参 `GET` URL 时被重放触发副作用 [[15]](https://blog.cloudflare.com/introducing-0-rtt/)。
-- **第二道防线（`Early-Data: 1` 透传与 `425 Too Early` 拒收）**：RFC 8470 §5.1 定义了 `Early-Data: 1` 请求头，边缘代理在转发通过 0-RTT 收到的请求时必须向源站附带该标记。源站若判断该路径（如兑换优惠券、一次性登录票据或带写副作用的查询接口）不能承受重放风险，按 RFC 8470 §5.2 返回 `HTTP 425 Too Early` [[2]](https://datatracker.ietf.org/doc/html/rfc8470)。兼容 RFC 8470 的浏览器与客户端收到 425 后，会自动等待完整 1-RTT 握手完毕再静默重发该请求，对用户无感知且零副作用。
+- **第一道防线（边缘代理默认白名单）**：NGINX 默认将 `ssl_early_data` 设为 `off`（自 1.15.3 引入）[[6]](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)。Cloudflare 同样不再默认全局开启 0-RTT，站点启用后仅对安全幂等且不携带查询字符串的 `GET` 请求放行 0-RTT，自动排除 `POST`/`PUT`/`DELETE` 与带参动态请求，避免把状态变更写进带参 `GET` URL 时被重放触发副作用 [[17]](https://blog.cloudflare.com/introducing-0-rtt/)。
+- **第二道防线（`Early-Data: 1` 透传与 `425 Too Early` 拒收）**：RFC 8470 §5.1 定义了 `Early-Data: 1` 请求头，边缘代理在转发通过 0-RTT 收到的请求时必须向源站附带该标记。源站若判断该路径（如兑换优惠券、一次性登录票据或带写副作用的查询接口）不能承受重放风险，按 RFC 8470 §5.2 返回 `HTTP 425 Too Early` [[16]](https://datatracker.ietf.org/doc/html/rfc8470)。兼容 RFC 8470 的浏览器与客户端收到 425 后，会自动等待完整 1-RTT 握手完毕再静默重发该请求，对用户无感知且零副作用。
 - **第三道防线（单 POP 反重放窗口与业务幂等键）**：在单 POP 内存保留 10 秒级窗口过滤同站点重放作为纵深补充；核心写接口无论是否开启 0-RTT，仍坚持在业务层校验幂等键（Idempotency-Key），详见 [SRE-Data 第 9 篇](https://zyaochen.github.io/sre-data/09-2pc-saga-outbox/)。
 
 下面是一段符合 RFC 8470 与 NGINX 最佳实践的边缘配置片段。该配置在边缘层只允许无参 `GET`/`HEAD` 放行 0-RTT，对其余走 Early Data 的请求直接返回 `425 Too Early` 或显式透传 `Early-Data` 头交由上游裁决：
@@ -169,11 +169,11 @@ server {
 
 ## 第 4 章 · 弱网丢包下的 HTTP/3 优势与 UDP 拦截回退陷阱
 
-HTTP/3（RFC 9114）把 HTTP 语义从单一有序字节流（TCP）搬到了基于 UDP 的多路复用协议 QUIC（RFC 9000）之上，为各条流提供独立传输通道 [[3]](https://datatracker.ietf.org/doc/html/rfc9000) [[5]](https://datatracker.ietf.org/doc/html/rfc9114) [[16]](https://blog.cloudflare.com/http3-the-past-present-and-future/)。在真实公网里，HTTP/3 并非在所有网络条件下都优于 HTTP/2，理解它的收益拐点与回退机制是灰度决策的前提。
+HTTP/3（RFC 9114）把 HTTP 语义从单一有序字节流（TCP）搬到了基于 UDP 的多路复用协议 QUIC（RFC 9000）之上，为各条流提供独立传输通道 [[3]](https://datatracker.ietf.org/doc/html/rfc9000) [[10]](https://datatracker.ietf.org/doc/html/rfc9114) [[18]](https://blog.cloudflare.com/http3-the-past-present-and-future/)。在真实公网里，HTTP/3 并非在所有网络条件下都优于 HTTP/2，理解它的收益拐点与回退机制是灰度决策的前提。
 
 ### 4.1 算例 4：随机丢包（0%–5%）下 HTTP/2 队头阻塞 vs HTTP/3 多流恢复
 
-HTTP/2 虽然在应用层把多个资源多路复用进一条 TCP 连接，但内核 TCP 协议栈只认一个全局连续序列号空间。只要 8 条并行资源流中任意 1 条丢失了 1 个数据包，内核接收缓冲区就必须扣留后续已经到达的其他 7 条流的数据，直到该丢包完成重传，这就是传输层队头阻塞（Head-of-Line Blocking, HOL）[[16]](https://blog.cloudflare.com/http3-the-past-present-and-future/)。QUIC 为每条流维护独立序列空间，单流丢包只暂停该流自身交付，其余 7 条流照常解码渲染 [[5]](https://datatracker.ietf.org/doc/html/rfc9114)。
+HTTP/2 虽然在应用层把多个资源多路复用进一条 TCP 连接，但内核 TCP 协议栈只认一个全局连续序列号空间。只要 8 条并行资源流中任意 1 条丢失了 1 个数据包，内核接收缓冲区就必须扣留后续已经到达的其他 7 条流的数据，直到该丢包完成重传，这就是传输层队头阻塞（Head-of-Line Blocking, HOL）[[18]](https://blog.cloudflare.com/http3-the-past-present-and-future/)。QUIC 为每条流维护独立序列空间，单流丢包只暂停该流自身交付，其余 7 条流照常解码渲染 [[10]](https://datatracker.ietf.org/doc/html/rfc9114)。
 
 按 `calc/04.py` 算例 4 的解析模型对比 0.0% 到 5.0% 随机丢包下的页面完成耗时。模型设首屏并行拉取 8 条关键资源流、每流 12 个数据包共 96 包，RTT 80 ms，无丢包基准传输 160.0 ms。HTTP/2 全连接受总丢包数串行阻塞，HTTP/3 按二项分布精确求 8 条独立流中最慢那条流的期望重传轮数：
 
@@ -187,13 +187,13 @@ HTTP/2 虽然在应用层把多个资源多路复用进一条 TCP 连接，但�
 
 ![丢包升至 5% 时 HTTP/3 消除 TCP 队头阻塞把页面耗时压低 32.3%](assets/04-edge-tls-quic-http3/fig-06.svg)
 
-图 6 的拐点与 Google 在 SIGCOMM 2017 公布的互联网规模 QUIC 实测高度一致 [[22]](https://doi.org/10.1145/3098822.3098842)。在光纤宽带（丢包率 < 0.5%）下，QUIC 用户态加密与 UDP 发包税可能抵消 HTTP/3 的微弱优势。真正拉开差距的是丢包率 2%–5% 的移动蜂窝、跨境弱网和电梯地铁边缘信号区：HTTP/3 仅靠消除 HOL 就把页面完成耗时砍掉三成。在边缘服务端部署 NGINX 1.25.0+ `ngx_http_v3_module` [[21]](https://nginx.org/en/docs/http/ngx_http_v3_module.html) 或同类代理时，打开 `quic_gso`（UDP 分段卸载）与 `quic_bpf`（按 Connection ID 定向路由到对应工作进程），才能把 UDP 用户态 CPU 开销压到接近 TCP 水平。
+图 6 的拐点与 Google 在 SIGCOMM 2017 公布的互联网规模 QUIC 实测高度一致 [[11]](https://doi.org/10.1145/3098822.3098842)。在光纤宽带（丢包率 < 0.5%）下，QUIC 用户态加密与 UDP 发包税可能抵消 HTTP/3 的微弱优势。真正拉开差距的是丢包率 2%–5% 的移动蜂窝、跨境弱网和电梯地铁边缘信号区：HTTP/3 仅靠消除 HOL 就把页面完成耗时砍掉三成。在边缘服务端部署 NGINX 1.25.0+ `ngx_http_v3_module` [[19]](https://nginx.org/en/docs/http/ngx_http_v3_module.html) 或同类代理时，打开 `quic_gso`（UDP 分段卸载）与 `quic_bpf`（按 Connection ID 定向路由到对应工作进程），才能把 UDP 用户态 CPU 开销压到接近 TCP 水平。
 
 ### 4.2 算例 5：UDP 443 被静默拦截时的发现机制与 150 ms 协议竞速
 
 公网部署 HTTP/3 的主要现实障碍来自企业防火墙、校园网与部分移动运营商 NAT：它们放行 TCP 443，却对 UDP 443 静默丢包（Silent Drop）或施加极低限速。此外，协议发现机制本身也会影响首连命中率：
-- 仅依赖 `Alt-Svc` 响应头（RFC 7838，如 `Alt-Svc: h3=":443"; ma=86400`）[[6]](https://datatracker.ietf.org/doc/html/rfc7838) 时，新访客第一次访问必须先走 TCP/HTTP/2 拿到响应头，下一次请求才升级 HTTP/3，无法享受首连 QUIC 1-RTT 收益；
-- 叠加 DNS `HTTPS` 资源记录（RFC 9460，例如 `alpn="h3,h2"`）[[7]](https://datatracker.ietf.org/doc/html/rfc9460) 后，客户端在解析域名阶段就知道服务端支持 HTTP/3，首连即可直发 QUIC Initial。
+- 仅依赖 `Alt-Svc` 响应头（RFC 7838，如 `Alt-Svc: h3=":443"; ma=86400`）[[20]](https://datatracker.ietf.org/doc/html/rfc7838) 时，新访客第一次访问必须先走 TCP/HTTP/2 拿到响应头，下一次请求才升级 HTTP/3，无法享受首连 QUIC 1-RTT 收益；
+- 叠加 DNS `HTTPS` 资源记录（RFC 9460，例如 `alpn="h3,h2"`）[[21]](https://datatracker.ietf.org/doc/html/rfc9460) 后，客户端在解析域名阶段就知道服务端支持 HTTP/3，首连即可直发 QUIC Initial。
 
 但如果客户端在直发 QUIC Initial 后没有实施并行协议竞速（Protocol Racing，类似 Happy Eyeballs），而是等待 QUIC 建连超时（例如 2,000 ms）再回退 TCP + TLS 1.3，哪怕公网只有 5% 的用户位于拦截 UDP 443 的网段，全网 P95 建连延迟也会骤然失控。按 `calc/04.py` 算例 5，设 RTT 60 ms、正常 QUIC 耗时 125.0 ms、正常 TCP+TLS 1.3 耗时 185.0 ms，对比「2,000 ms 串行超时回退」与「150 ms 延迟启动 TCP 并行竞速」：
 
@@ -218,13 +218,13 @@ HTTP/2 虽然在应用层把多个资源多路复用进一条 TCP 连接，但�
 
 ### 5.1 【公开事故】Let's Encrypt 2020-02-29 CAA 复检缺陷引发约 300 万证书紧急吊销
 
-- **时间与影响**：2020 年 2 月 29 日，Let's Encrypt 披露其 Boulder CA 软件在 CAA（Certification Authority Authorization）复检逻辑中存在缺陷，需宣布批量吊销约 2.6% 的活跃证书，总数约 300 万张 [[13]](https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591)。
-- **根因与处置**：Boulder 在多域名 CAA 复检循环中重复校验同一域名 N 次，触发 CA/B 论坛基线 5 天合规吊销期限；该缺陷于 2020-02-29 03:08 UTC 确认，截止 2020-03-05 03:00 UTC。通知发出后不到 48 小时内超 170 万张证书完成替换并吊销（另有 445 张高优先级证书被吊销），但仍有超 100 万张未替换，Let's Encrypt 最终为避免大面积断站暂缓在期限前吊销未替换证书 [[13]](https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591)。受影响站点若靠人工导出上传证书而非全自动 ACME 续期，很难在不足 48 小时的通知窗口内完成替换。
+- **时间与影响**：2020 年 2 月 29 日，Let's Encrypt 披露其 Boulder CA 软件在 CAA（Certification Authority Authorization）复检逻辑中存在缺陷，需宣布批量吊销约 2.6% 的活跃证书，总数约 300 万张 [[22]](https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591)。
+- **根因与处置**：Boulder 在多域名 CAA 复检循环中重复校验同一域名 N 次，触发 CA/B 论坛基线 5 天合规吊销期限；该缺陷于 2020-02-29 03:08 UTC 确认，截止 2020-03-05 03:00 UTC。通知发出后不到 48 小时内超 170 万张证书完成替换并吊销（另有 445 张高优先级证书被吊销），但仍有超 100 万张未替换，Let's Encrypt 最终为避免大面积断站暂缓在期限前吊销未替换证书 [[22]](https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591)。受影响站点若靠人工导出上传证书而非全自动 ACME 续期，很难在不足 48 小时的通知窗口内完成替换。
 - **边缘架构启示**：证书到期只是最基础的巡检项，随时应对 CA 侧合规缺陷触发的「24 小时紧急全量重签」才是边缘 TLS 韧性的检验标准。ACME 自动化重签、多商同步推送与备选 CA 切换能力缺一不可。
 
 ### 5.2 【厂商公告】Let's Encrypt 2025-08-06 正式关闭 OCSP 服务并转向 CRL 与短周期证书
 
-- **时间节点**：2024 年 12 月 5 日公告退场计划；2025 年 1 月 30 日起阻止未曾签发过该扩展的账户申请 OCSP Must-Staple；2025 年 5 月 7 日起停止在证书中包含 OCSP URL 并拒绝全部 Must-Staple 续签请求；2025 年 8 月 6 日正式关闭全部 OCSP Responder，全面改用 CRLs 发布吊销信息 [[10]](https://letsencrypt.org/2024/12/05/ending-ocsp) [[11]](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life)。同年引入 6 天短周期证书选项 [[12]](https://letsencrypt.org/2025/01/16/6-day-and-ip-certs)。
+- **时间节点**：2024 年 12 月 5 日公告退场计划；2025 年 1 月 30 日起阻止未曾签发过该扩展的账户申请 OCSP Must-Staple；2025 年 5 月 7 日起停止在证书中包含 OCSP URL 并拒绝全部 Must-Staple 续签请求；2025 年 8 月 6 日正式关闭全部 OCSP Responder，全面改用 CRLs 发布吊销信息 [[7]](https://letsencrypt.org/2024/12/05/ending-ocsp) [[8]](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life)。同年引入 6 天短周期证书选项 [[9]](https://letsencrypt.org/2025/01/16/6-day-and-ip-certs)。
 - **边缘架构启示**：历史上不少安全加固基线要求站点强制开启 OCSP Must-Staple 与 `ssl_stapling_verify on`。CA 停服 OCSP 后，旧自动化脚本若仍向 CA 携带 Must-Staple CSR 请求，续签会直接报错失败；若继续保留旧 Must-Staple 证书直到 OCSP 响应过期，客户端会触发无法跳过的 TLS 阻断。边缘运维基线需随协议生态演进持续淘汰过时的硬耦合开关。
 
 ### 5.3 【示意】跨节点 STEK 票据密钥失步叠加 RSA 长链引发边缘 CPU 打满与 2-RTT 退化
@@ -278,47 +278,47 @@ HTTP/2 虽然在应用层把多个资源多路复用进一条 TCP 连接，但�
 
 [1] E. Rescorla. RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3, IETF (2018) [https://datatracker.ietf.org/doc/html/rfc8446](https://datatracker.ietf.org/doc/html/rfc8446)
 
-[2] M. Thomson, M. Nottingham, W. Tarreau. RFC 8470: Using Early Data in HTTP, IETF (2018) [https://datatracker.ietf.org/doc/html/rfc8470](https://datatracker.ietf.org/doc/html/rfc8470)
+[2] M. Thomson, S. Turner. RFC 9001: Using TLS to Secure QUIC, IETF (2021) [https://datatracker.ietf.org/doc/html/rfc9001](https://datatracker.ietf.org/doc/html/rfc9001)
 
 [3] J. Iyengar, M. Thomson. RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport, IETF (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
 
-[4] M. Thomson, S. Turner. RFC 9001: Using TLS to Secure QUIC, IETF (2021) [https://datatracker.ietf.org/doc/html/rfc9001](https://datatracker.ietf.org/doc/html/rfc9001)
+[4] Cloudflare. ECDSA: The digital signature algorithm of a better internet (2014) [https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/](https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/)
 
-[5] M. Bishop. RFC 9114: HTTP/3, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9114](https://datatracker.ietf.org/doc/html/rfc9114)
+[5] Cloudflare. TLS Session Resumption: Full-speed and Secure (2015) [https://blog.cloudflare.com/tls-session-resumption-full-speed-and-secure/](https://blog.cloudflare.com/tls-session-resumption-full-speed-and-secure/)
 
-[6] M. Nottingham, P. McManus, J. Reschke. RFC 7838: HTTP Alternative Services, IETF (2016) [https://datatracker.ietf.org/doc/html/rfc7838](https://datatracker.ietf.org/doc/html/rfc7838)
+[6] NGINX. Module ngx_http_ssl_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_ssl_module.html](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)
 
-[7] B. Schwartz, M. Bishop, E. Nygren. RFC 9460: Service Binding and Parameter Specification via the DNS (SVCB and HTTPS Resource Records), IETF (2023) [https://datatracker.ietf.org/doc/html/rfc9460](https://datatracker.ietf.org/doc/html/rfc9460)
+[7] Josh Aas (Let's Encrypt). Ending OCSP Support in 2025 (2024) [https://letsencrypt.org/2024/12/05/ending-ocsp](https://letsencrypt.org/2024/12/05/ending-ocsp)
 
-[8] S. Santesson, M. Myers, R. Ankney, A. Malpani, S. Galperin, C. Adams. RFC 6960: X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP, IETF (2013) [https://datatracker.ietf.org/doc/html/rfc6960](https://datatracker.ietf.org/doc/html/rfc6960)
+[8] Josh Aas (Let's Encrypt). OCSP Service Has Reached End of Life (2025) [https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life)
 
-[9] P. Hallam-Baker. RFC 7633: X.509v3 Transport Layer Security (TLS) Feature Extension, IETF (2015) [https://datatracker.ietf.org/doc/html/rfc7633](https://datatracker.ietf.org/doc/html/rfc7633)
+[9] Josh Aas (Let's Encrypt). Announcing Six Day and IP Address Certificate Options in 2025 (2025) [https://letsencrypt.org/2025/01/16/6-day-and-ip-certs](https://letsencrypt.org/2025/01/16/6-day-and-ip-certs)
 
-[10] Josh Aas (Let's Encrypt). Ending OCSP Support in 2025 (2024) [https://letsencrypt.org/2024/12/05/ending-ocsp](https://letsencrypt.org/2024/12/05/ending-ocsp)
+[10] M. Bishop. RFC 9114: HTTP/3, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9114](https://datatracker.ietf.org/doc/html/rfc9114)
 
-[11] Josh Aas (Let's Encrypt). OCSP Service Has Reached End of Life (2025) [https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life)
+[11] Adam Langley, Alistair Riddoch, Alyssa Wilk, Antonio Vicente, Charles Krasic, Dan Zhang, Fan Yang, Fedor Kouranov, Ian Swett, Janardhan Iyengar, Jeff Bailey, Jeremy Dorfman, Jim Roskind, Joanna Kulik, Patrik Westin, Raman Tenneti, Robbie Shade, Ryan Hamilton, Victor Vasiliev, Wan-Teh Chang, Zhongyi Shi. The QUIC Transport Protocol: Design and Internet-Scale Deployment, ACM SIGCOMM (2017) [https://doi.org/10.1145/3098822.3098842](https://doi.org/10.1145/3098822.3098842)
 
-[12] Josh Aas (Let's Encrypt). Announcing Six Day and IP Address Certificate Options in 2025 (2025) [https://letsencrypt.org/2025/01/16/6-day-and-ip-certs](https://letsencrypt.org/2025/01/16/6-day-and-ip-certs)
+[12] Cloudflare. Keyless SSL: The Nitty Gritty Technical Details (2014) [https://blog.cloudflare.com/keyless-ssl-the-nitty-gritty-technical-details/](https://blog.cloudflare.com/keyless-ssl-the-nitty-gritty-technical-details/)
 
-[13] Let's Encrypt. 2020.02.29 CAA Rechecking Bug — Incident Report (2020) [https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591](https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591)
+[13] S. Santesson, M. Myers, R. Ankney, A. Malpani, S. Galperin, C. Adams. RFC 6960: X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP, IETF (2013) [https://datatracker.ietf.org/doc/html/rfc6960](https://datatracker.ietf.org/doc/html/rfc6960)
 
-[14] Cloudflare. TLS Session Resumption: Full-speed and Secure (2015) [https://blog.cloudflare.com/tls-session-resumption-full-speed-and-secure/](https://blog.cloudflare.com/tls-session-resumption-full-speed-and-secure/)
+[14] P. Hallam-Baker. RFC 7633: X.509v3 Transport Layer Security (TLS) Feature Extension, IETF (2015) [https://datatracker.ietf.org/doc/html/rfc7633](https://datatracker.ietf.org/doc/html/rfc7633)
 
-[15] Cloudflare. Introducing Zero Round Trip Time Resumption (0-RTT) (2017) [https://blog.cloudflare.com/introducing-0-rtt/](https://blog.cloudflare.com/introducing-0-rtt/)
+[15] Cloudflare. High-reliability OCSP stapling and why it matters (2017) [https://blog.cloudflare.com/high-reliability-ocsp-stapling/](https://blog.cloudflare.com/high-reliability-ocsp-stapling/)
 
-[16] Cloudflare. HTTP/3: the past, the present, and the future (2019) [https://blog.cloudflare.com/http3-the-past-present-and-future/](https://blog.cloudflare.com/http3-the-past-present-and-future/)
+[16] M. Thomson, M. Nottingham, W. Tarreau. RFC 8470: Using Early Data in HTTP, IETF (2018) [https://datatracker.ietf.org/doc/html/rfc8470](https://datatracker.ietf.org/doc/html/rfc8470)
 
-[17] Cloudflare. ECDSA: The digital signature algorithm of a better internet (2014) [https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/](https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/)
+[17] Cloudflare. Introducing Zero Round Trip Time Resumption (0-RTT) (2017) [https://blog.cloudflare.com/introducing-0-rtt/](https://blog.cloudflare.com/introducing-0-rtt/)
 
-[18] Cloudflare. High-reliability OCSP stapling and why it matters (2017) [https://blog.cloudflare.com/high-reliability-ocsp-stapling/](https://blog.cloudflare.com/high-reliability-ocsp-stapling/)
+[18] Cloudflare. HTTP/3: the past, the present, and the future (2019) [https://blog.cloudflare.com/http3-the-past-present-and-future/](https://blog.cloudflare.com/http3-the-past-present-and-future/)
 
-[19] Cloudflare. Keyless SSL: The Nitty Gritty Technical Details (2014) [https://blog.cloudflare.com/keyless-ssl-the-nitty-gritty-technical-details/](https://blog.cloudflare.com/keyless-ssl-the-nitty-gritty-technical-details/)
+[19] NGINX. Module ngx_http_v3_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_v3_module.html](https://nginx.org/en/docs/http/ngx_http_v3_module.html)
 
-[20] NGINX. Module ngx_http_ssl_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_ssl_module.html](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)
+[20] M. Nottingham, P. McManus, J. Reschke. RFC 7838: HTTP Alternative Services, IETF (2016) [https://datatracker.ietf.org/doc/html/rfc7838](https://datatracker.ietf.org/doc/html/rfc7838)
 
-[21] NGINX. Module ngx_http_v3_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_v3_module.html](https://nginx.org/en/docs/http/ngx_http_v3_module.html)
+[21] B. Schwartz, M. Bishop, E. Nygren. RFC 9460: Service Binding and Parameter Specification via the DNS (SVCB and HTTPS Resource Records), IETF (2023) [https://datatracker.ietf.org/doc/html/rfc9460](https://datatracker.ietf.org/doc/html/rfc9460)
 
-[22] Adam Langley, Alistair Riddoch, Alyssa Wilk, Antonio Vicente, Charles Krasic, Dan Zhang, Fan Yang, Fedor Kouranov, Ian Swett, Janardhan Iyengar, Jeff Bailey, Jeremy Dorfman, Jim Roskind, Joanna Kulik, Patrik Westin, Raman Tenneti, Robbie Shade, Ryan Hamilton, Victor Vasiliev, Wan-Teh Chang, Zhongyi Shi. The QUIC Transport Protocol: Design and Internet-Scale Deployment, ACM SIGCOMM (2017) [https://doi.org/10.1145/3098822.3098842](https://doi.org/10.1145/3098822.3098842)
+[22] Let's Encrypt. 2020.02.29 CAA Rechecking Bug — Incident Report (2020) [https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591](https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591)
 
 ---
 

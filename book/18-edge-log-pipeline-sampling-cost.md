@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **指标在边缘就地低基数聚合，原始日志不跨洲全量直传**：Google SRE Book 第 6 章指出，高频实时告警应依托低成本白盒聚合指标，原始请求日志仅用于排障下钻与合规审计 [[22]](https://sre.google/sre-book/monitoring-distributed-systems/)。算例 1 测算显示，千万 QPS 集群全量 JSON 跨洲直传单月带宽费达 `$1,658,880`。叠加 RFC 8878 Zstd L3（6.5×）[[12]](https://datatracker.ietf.org/doc/html/rfc8878) [[13]](https://facebook.github.io/zstd/)、分层动态采样与区域对象存储就地冷存后，月度跨洲传输费可压降 `326.6×–650.0×`，降至 `$2,552–$5,079`。
-- **严守 TSDB 与日志流标签低基数上限，路径模板化、长尾 ASN 收口**：Prometheus 与 Grafana Loki 均将无界高基数标签列为生产头号风险 [[9]](https://prometheus.io/docs/practices/naming/) [[10]](https://prometheus.io/docs/concepts/data_model/) [[16]](https://grafana.com/docs/loki/latest/get-started/labels/cardinality/)。算例 2 表明，把原始 URL 路径、客户端 IP 或 `request_id` 写入指标标签，会使活跃时间序列从 2,000 条涨至 `1 亿–20 亿` 条，对应内存升至 `763 GiB–14.9 TiB` 并引发集群 OOM。高维明细应留在非索引日志正文或 Parquet 归档中，多 POP 聚合指标须配合 Recording Rules 预计算 [[11]](https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/)。
-- **日志推送管道必须物理旁路隔离，配齐 NVMe 盘缓冲、三档降级与排空限速**：无论使用 OpenTelemetry Collector [[6]](https://opentelemetry.io/docs/collector/resiliency/) [[21]](https://opentelemetry.io/docs/specs/otlp/)、Vector [[7]](https://vector.dev/docs/reference/configuration/global-options/) 还是 Fluent Bit [[8]](https://docs.fluentbit.io/manual/administration/backpressure)，都不能允许下游 Kafka/ClickHouse 拥堵反压主业务代理 Worker [[14]](https://kafka.apache.org/documentation/)。算例 3 显示，单 POP 全量归档流靠 256 MiB 纯内存队列仅撑 21.8 s。配置 50 GiB 本地 NVMe 盘缓冲并在 50% 水位触发 2% 异常降级模式后，可撑过 30.9 小时 断连；中心恢复时须施加单节点排空限速，防止回灌过载。
-- **以分层动态采样替代均匀头部采样，以 7+23+335 天 Parquet 分层压降 97.1% 存储 TCO**：参考 OpenTelemetry 采样原理 [[5]](https://opentelemetry.io/docs/concepts/sampling/) 与 Datadog 采集索引解耦思路 [[15]](https://docs.datadoghq.com/logs/log_configuration/indexes/)，算例 4 表明分层动态采样仅留存 0.87% 总日志量，却保留 100.0% 的 5xx 排障召回，优于丢掉 99% 5xx 样本的均匀 1% 采样。算例 5 表明结合 Amazon S3 Lifecycle 分层 [[19]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html) 与 Apache Parquet 列式 Zstd 压缩 [[20]](https://parquet.apache.org/docs/file-format/data-pages/compression/)，365 天合规留存年化存储费可从 `$3,650,000` 降至 `$107,380`。
+- **指标在边缘就地低基数聚合，原始日志不跨洲全量直传**：Google SRE Book 第 6 章指出，高频实时告警应依托低成本白盒聚合指标，原始请求日志仅用于排障下钻与合规审计 [[1]](https://sre.google/sre-book/monitoring-distributed-systems/)。算例 1 测算显示，千万 QPS 集群全量 JSON 跨洲直传单月带宽费达 `$1,658,880`。叠加 RFC 8878 Zstd L3（6.5×）[[2]](https://datatracker.ietf.org/doc/html/rfc8878) [[3]](https://facebook.github.io/zstd/)、分层动态采样与区域对象存储就地冷存后，月度跨洲传输费可压降 `326.6×–650.0×`，降至 `$2,552–$5,079`。
+- **严守 TSDB 与日志流标签低基数上限，路径模板化、长尾 ASN 收口**：Prometheus 与 Grafana Loki 均将无界高基数标签列为生产头号风险 [[4]](https://prometheus.io/docs/practices/naming/) [[5]](https://prometheus.io/docs/concepts/data_model/) [[6]](https://grafana.com/docs/loki/latest/get-started/labels/cardinality/)。算例 2 表明，把原始 URL 路径、客户端 IP 或 `request_id` 写入指标标签，会使活跃时间序列从 2,000 条涨至 `1 亿–20 亿` 条，对应内存升至 `763 GiB–14.9 TiB` 并引发集群 OOM。高维明细应留在非索引日志正文或 Parquet 归档中，多 POP 聚合指标须配合 Recording Rules 预计算 [[7]](https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/)。
+- **日志推送管道必须物理旁路隔离，配齐 NVMe 盘缓冲、三档降级与排空限速**：无论使用 OpenTelemetry Collector [[8]](https://opentelemetry.io/docs/collector/resiliency/) [[9]](https://opentelemetry.io/docs/specs/otlp/)、Vector [[10]](https://vector.dev/docs/reference/configuration/global-options/) 还是 Fluent Bit [[11]](https://docs.fluentbit.io/manual/administration/backpressure)，都不能允许下游 Kafka/ClickHouse 拥堵反压主业务代理 Worker [[12]](https://kafka.apache.org/documentation/)。算例 3 显示，单 POP 全量归档流靠 256 MiB 纯内存队列仅撑 21.8 s。配置 50 GiB 本地 NVMe 盘缓冲并在 50% 水位触发 2% 异常降级模式后，可撑过 30.9 小时 断连；中心恢复时须施加单节点排空限速，防止回灌过载。
+- **以分层动态采样替代均匀头部采样，以 7+23+335 天 Parquet 分层压降 97.1% 存储 TCO**：参考 OpenTelemetry 采样原理 [[13]](https://opentelemetry.io/docs/concepts/sampling/) 与 Datadog 采集索引解耦思路 [[14]](https://docs.datadoghq.com/logs/log_configuration/indexes/)，算例 4 表明分层动态采样仅留存 0.87% 总日志量，却保留 100.0% 的 5xx 排障召回，优于丢掉 99% 5xx 样本的均匀 1% 采样。算例 5 表明结合 Amazon S3 Lifecycle 分层 [[15]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html) 与 Apache Parquet 列式 Zstd 压缩 [[16]](https://parquet.apache.org/docs/file-format/data-pages/compression/)，365 天合规留存年化存储费可从 `$3,650,000` 降至 `$107,380`。
 
 本篇在全书四个核心维度上的落点如下。在路由与收敛维度，通过边缘就地汇聚低基数指标与区域对象存储落地，消除全球 POP 跨洲回传单中心的带宽瓶颈。在命中与护源维度，将 RFC 9211 缓存命中状态以低基数枚举直接沉淀为秒级指标，避免为了统计命中率去扫描 PB 级原始日志。在端网与体验维度，通过非阻塞旁路与三档水位降级确保可观测管道抖动不增加用户延迟。在经济与韧性维度，通过五个定量模型将边缘遥测总支出压至边缘基础设施总成本的 `3%–5%` 以内，为 [EDGE-19](./19-cdn-95th-billing-egress-finops.md) 的全球 CDN 95 计费与出口税 FinOps 提供输入。
 
@@ -39,7 +39,7 @@ $$
 V_{\mathrm{raw,day}} = 10{,}000{,}000 \times 800 \times 86{,}400 = 6.912 \times 10^{14}\text{ B} = 691.20\text{ TB/day}
 $$
 
-按 30 天折算，单月原始日志量达 20,736 TB（超过 20 PB）。参照 AWS EC2 与 Google Cloud 公开的跨区/跨洲网络传输定价基准 [[17]](https://aws.amazon.com/ec2/pricing/on-demand/) [[18]](https://cloud.google.com/vpc/network-pricing)，跨大洲公网或骨干回传标杆单价通常为 `$0.08/GB`，同洲跨可用区或同洲跨区标杆约 `$0.02/GB`。下文用 `calc/18.py` 的 `model1_edge_log_volume_compression_cost` 对比四种架构的日/月传输体积与月度费用。测算设定异常与慢请求占总流量 1.0% 并做 100% 留存，其余 99.0% 正常请求按 1.0% 采样，合计留存 1.99%；结构化访问日志经 RFC 8878 Zstd L3 [[12]](https://datatracker.ietf.org/doc/html/rfc8878) [[13]](https://facebook.github.io/zstd/) 压缩后实测压缩比为 6.5×：
+按 30 天折算，单月原始日志量达 20,736 TB（超过 20 PB）。参照 AWS EC2 与 Google Cloud 公开的跨区/跨洲网络传输定价基准 [[17]](https://aws.amazon.com/ec2/pricing/on-demand/) [[18]](https://cloud.google.com/vpc/network-pricing)，跨大洲公网或骨干回传标杆单价通常为 `$0.08/GB`，同洲跨可用区或同洲跨区标杆约 `$0.02/GB`。下文用 `calc/18.py` 的 `model1_edge_log_volume_compression_cost` 对比四种架构的日/月传输体积与月度费用。测算设定异常与慢请求占总流量 1.0% 并做 100% 留存，其余 99.0% 正常请求按 1.0% 采样，合计留存 1.99%；结构化访问日志经 RFC 8878 Zstd L3 [[2]](https://datatracker.ietf.org/doc/html/rfc8878) [[3]](https://facebook.github.io/zstd/) 压缩后实测压缩比为 6.5×：
 
 | 日志回传与压缩架构 | 日回传体积 | 月回传体积（30 天） | 跨洲传输费（`$0.08/GB`） | 同洲传输费（`$0.02/GB`） | 较全量直传压降倍率 |
 |---|---:|---:|---:|---:|---:|
@@ -51,7 +51,7 @@ $$
 ![千万 QPS 边缘日志跨洲直传月耗 166 万美元，分层加 Zstd 压至 5,079 美元](assets/18-edge-log-pipeline-sampling-cost/fig-02.svg)
 
 图 2 量化了这四个阶段的跨洲传输成本变化：
-- 仅在边缘日志代理开启 RFC 8878 Zstd L3 批量流式压缩，即可在无信息损失的前提下削减 84.6% 出口带宽，将单月跨洲传输费从 `$1,658,880` 降至 `$255,212`。与 `gzip` 相比，Zstd 压缩率更高、吞吐快数倍，且支持预训练访问日志字段字典 [[13]](https://facebook.github.io/zstd/)。
+- 仅在边缘日志代理开启 RFC 8878 Zstd L3 批量流式压缩，即可在无信息损失的前提下削减 84.6% 出口带宽，将单月跨洲传输费从 `$1,658,880` 降至 `$255,212`。与 `gzip` 相比，Zstd 压缩率更高、吞吐快数倍，且支持预训练访问日志字段字典 [[3]](https://facebook.github.io/zstd/)。
 - 进一步在边缘本地完成指标预聚合，只将 1% 正常样本与 100% 异常/慢请求经 Zstd 压缩回传中心，月度跨洲传输支出可压降 326.6×，降至 `$5,079/月`。
 - 若合规审计要求保留全量原始访问明细，不应将欧洲、东南亚、南美 POP 的日志跨洲拉回北美单中心，而应就地写入各大洲本地云区域对象存储。这一做法同时规避跨洲传输税并满足 GDPR 等数据本地化驻留要求；中心集群仅跨洲拉取低基数聚合指标与 100% 异常明细流，月传输费降至 `$2,552`，较全量直传压降 650.0×。
 
@@ -59,7 +59,7 @@ $$
 
 为了避免跨洲搬运海量日志，工程团队通常先想到在边缘把日志聚合成 Prometheus 指标上报。这一方向正确，但在落地时常因沿用日志排查思维，把动态字段写入指标标签（Label），引发高基数故障。
 
-按 Prometheus 数据模型 [[10]](https://prometheus.io/docs/concepts/data_model/)，一个指标名与所有标签键值对的每种唯一组合，都会在内存中独立分配一条活跃时间序列（Active Time Series）。在典型生产节点上，单条序列的倒排索引、采样块缓冲与元数据合计约占 8 KiB 内存，不同压缩率与标签长度下常见区间为 4–12 KiB。Grafana Loki 采用类似机制，每个唯一标签组合对应一条独立日志流（Stream），流数暴增同样会耗尽 Ingester 内存与块索引 [[16]](https://grafana.com/docs/loki/latest/get-started/labels/cardinality/)。
+按 Prometheus 数据模型 [[5]](https://prometheus.io/docs/concepts/data_model/)，一个指标名与所有标签键值对的每种唯一组合，都会在内存中独立分配一条活跃时间序列（Active Time Series）。在典型生产节点上，单条序列的倒排索引、采样块缓冲与元数据合计约占 8 KiB 内存，不同压缩率与标签长度下常见区间为 4–12 KiB。Grafana Loki 采用类似机制，每个唯一标签组合对应一条独立日志流（Stream），流数暴增同样会耗尽 Ingester 内存与块索引 [[6]](https://grafana.com/docs/loki/latest/get-started/labels/cardinality/)。
 
 设全球边缘网络包含 100 个 POP、5 类状态码枚举（`2xx`/`3xx`/`4xx`/`5xx`/499）与 4 种接入协议（`h1`/`h2`/`h3`/`ws`），合规基线仅产生 `100 × 5 × 4 = 2,000` 条活跃序列。用 `calc/18.py` 的 `model2_high_cardinality_tsdb_explosion` 计算叠加不同维度后的笛卡尔积膨胀：
 
@@ -74,10 +74,10 @@ $$
 
 图 3 给出了边缘指标 CI 校验必须守住的基数红线。边缘网关直接面对公网扫描器与爬虫，攻击者一分钟即可构造数百万条随机 URL 路径（如 `/wp-login-938412`）与随机 `User-Agent`。若监控直接将原始 `request_uri` 写入指标标签，即便只有 500 QPS 的小规模扫描，也能在十分钟内通过高基数膨胀耗尽核心监控集群内存。
 
-生产级低基数治理遵循四条硬规范 [[9]](https://prometheus.io/docs/practices/naming/) [[11]](https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/)：
+生产级低基数治理遵循四条硬规范 [[4]](https://prometheus.io/docs/practices/naming/) [[7]](https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/)：
 - 采用有界路由模板（Route Template）归一化路径：在边缘代理或路由表中，将 `/api/v1/users/982341/orders/4421` 规整为枚举路由名 `/api/v1/users/:id/orders/:oid`。未命中已知路由白名单的 404 扫描路径一律折叠为统一标签 `route="unmatched"`。
 - 对高维地理与运营商标签实施 Top-N 截断收口：只保留贡献 95% 流量的 Top-200 运营商 ASN，其余数万个长尾 ASN 统一映射为 `asn="OTHER"`。
-- 在 Prometheus / VictoriaMetrics 侧配置 Recording Rules [[11]](https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/)：将跨 100 个 POP 的细粒度计数器定时预聚合成洲级与业务域级指标，降低大屏实时查询开销。
+- 在 Prometheus / VictoriaMetrics 侧配置 Recording Rules [[7]](https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/)：将跨 100 个 POP 的细粒度计数器定时预聚合成洲级与业务域级指标，降低大屏实时查询开销。
 - 禁止无界字段进入索引标签：凡涉及 `client_ip`、`request_id`、`trace_id`、`user_id`、`raw_url` 等无界高基数字段，均不得进入 TSDB 指标或 Loki 流标签。这些明细只能存放在结构化日志正文与冷归档 Parquet 列中，借助 ClickHouse 或 Athena 按需扫描下钻。
 
 ---
@@ -88,7 +88,7 @@ $$
 
 ### 2.1 算例 3：单 POP 断连续航测算：256 MiB 内存队列仅能支撑 21.8 秒
 
-考察一座区域大型边缘 POP，以向区域对象存储或中心集群直推全量归档日志流作为最坏压力基准。该节点承载 100,000 req/s（10 万 QPS），单条原始日志 `800 B`。经 Zstd L3（6.5×）压缩后，每秒净产率为 12.31 MB/s，按 `1 MiB = 1,048,576 B` 折合 11.74 MiB/s。一旦下游消费端（如 Kafka Broker [[14]](https://kafka.apache.org/documentation/)、ClickHouse 或 OTel Collector [[6]](https://opentelemetry.io/docs/collector/resiliency/)）不可达或严重限流，边缘本地日志代理能支撑多久不丢报错、不耗尽内存？若管道在常态下已开启第 3 章的 ~1% 分层采样，续航时间会按采样倒数同比放大数十倍。
+考察一座区域大型边缘 POP，以向区域对象存储或中心集群直推全量归档日志流作为最坏压力基准。该节点承载 100,000 req/s（10 万 QPS），单条原始日志 `800 B`。经 Zstd L3（6.5×）压缩后，每秒净产率为 12.31 MB/s，按 `1 MiB = 1,048,576 B` 折合 11.74 MiB/s。一旦下游消费端（如 Kafka Broker [[12]](https://kafka.apache.org/documentation/)、ClickHouse 或 OTel Collector [[8]](https://opentelemetry.io/docs/collector/resiliency/)）不可达或严重限流，边缘本地日志代理能支撑多久不丢报错、不耗尽内存？若管道在常态下已开启第 3 章的 ~1% 分层采样，续航时间会按采样倒数同比放大数十倍。
 
 用 `calc/18.py` 的 `model3_push_backpressure_buffer_runway` 测算四种缓冲架构的断连续航时长。第 4 档按两阶段累加：前 50% 即 25 GiB 按全速 11.74 MiB/s 填满，耗时 36.4 min。触及 50% 水位后自动将 `2xx` 采样归零，仅保留 2% 异常日志；剩余 25 GiB 按 0.25 MB/s 持续写入 30.3 h，合计 `1,853.9 min = 30.9 h`：
 
@@ -101,25 +101,25 @@ $$
 
 ![单 POP 断连续航：256 MiB 内存撑 21.8 秒，50 GiB 盘缓冲降级扛 30.9 小时](assets/18-edge-log-pipeline-sampling-cost/fig-04.svg)
 
-图 4 表明，单纯调大内存 `sending_queue` 无法抵御中心集群故障。在十万 QPS 单 POP 全量吞吐下，即便给 Fluent Bit 的 `Mem_Buf_Limit` [[8]](https://docs.fluentbit.io/manual/administration/backpressure) 或 OpenTelemetry Collector 批处理队列分配 2 GiB 内存，也只能撑 2.9 分钟。而一次真实的中心集群故障转移、跨洲路由收敛或磁盘扩容通常需要 15–45 分钟。
+图 4 表明，单纯调大内存 `sending_queue` 无法抵御中心集群故障。在十万 QPS 单 POP 全量吞吐下，即便给 Fluent Bit 的 `Mem_Buf_Limit` [[11]](https://docs.fluentbit.io/manual/administration/backpressure) 或 OpenTelemetry Collector 批处理队列分配 2 GiB 内存，也只能撑 2.9 分钟。而一次真实的中心集群故障转移、跨洲路由收敛或磁盘扩容通常需要 15–45 分钟。
 
 ### 2.2 非阻塞旁路、三档水位降级与恢复期防踩踏限速
 
 ![边缘实时日志推送背压隔离链路：独立旁路、持久化盘缓冲与三档熔断降级](assets/18-edge-log-pipeline-sampling-cost/fig-05.svg)
 
 要避免可观测管道拖累主业务，需按图 5 建立四道隔离与降级防线：
-- 第一道防线（主业务零阻塞旁路隔离）：边缘代理（NGINX/Envoy/自研代理）严禁同步写跨网 TCP 日志插座，也不得在共享同步锁内直写无缓冲磁盘。访问日志应投递至进程内无锁环形缓冲或独立 Unix Domain Socket（配 `O_NONBLOCK` 丢弃策略），由独立的本地边车代理异步消费，例如 Vector [[7]](https://vector.dev/docs/reference/configuration/global-options/)、Fluent Bit [[8]](https://docs.fluentbit.io/manual/administration/backpressure) 或 OTel Collector [[6]](https://opentelemetry.io/docs/collector/resiliency/)。边车进程僵死或队列触顶时，主业务线程原子自增 `edge_log_dropped_total` 指标并丢弃低优 2xx 日志，不阻塞线上请求。
+- 第一道防线（主业务零阻塞旁路隔离）：边缘代理（NGINX/Envoy/自研代理）严禁同步写跨网 TCP 日志插座，也不得在共享同步锁内直写无缓冲磁盘。访问日志应投递至进程内无锁环形缓冲或独立 Unix Domain Socket（配 `O_NONBLOCK` 丢弃策略），由独立的本地边车代理异步消费，例如 Vector [[10]](https://vector.dev/docs/reference/configuration/global-options/)、Fluent Bit [[11]](https://docs.fluentbit.io/manual/administration/backpressure) 或 OTel Collector [[8]](https://opentelemetry.io/docs/collector/resiliency/)。边车进程僵死或队列触顶时，主业务线程原子自增 `edge_log_dropped_total` 指标并丢弃低优 2xx 日志，不阻塞线上请求。
 - 第二道防线（50 GiB 独立分区 NVMe 持久化盘缓冲）：为边缘日志代理挂载独立目录或独立配额的本地 NVMe 磁盘作为持久化 FIFO 缓冲。具体实现可用 Vector 的 `buffer.type = "disk"`（DiskV2）或 OTel 的 `file_storage` persistent queue。严禁与根分区 `/` 或边缘 HTTP 缓存目录共用同一无配额挂载点，防止日志写满磁盘后连带破坏节点缓存写入或 SSH 登录。
 - 第三道防线（三档水位自动熔断降级）：持续监测本地磁盘缓冲占用水位。水位低于 50% 时保持常态流与 Zstd 批传。水位进入 `50%–85%` 区间后，上游采样控制器自动触发应急降级，将正常 2xx 采样率归零，仅保留 ~2% 的 `5xx`、慢请求与限速 429 核心日志，使单 POP 全量归档断连续航从 72.7 分钟 延长 25.5× 至 30.9 小时。水位超过 85% 时切入保命模式：Vector 盘缓冲通过 FIFO `drop_newest` 阻断上游反压，上游采样器仅放行限速 5xx；自研环形缓冲可按优先级淘汰旧普通块，同时低带宽聚合指标继续走独立通道保活。
 - 第四道防线（恢复期防二次踩踏排空限速）：中心 Kafka 或 ClickHouse 恢复连通时，全球 100 座 POP 本地盘里已积压数十 GiB 日志。若不限速，100 个代理同时全速回灌，会制造常态 `10×–20×` 的写入峰值，再次打垮刚恢复的中心集群，这一机理与 [EDGE-16](./16-offline-first-sync-conflict.md) 的离线队列回放风暴一致。工程解法是在边缘代理 Sink 侧强制配置令牌桶排空限速（单节点上限不超过常态发送速率的 2× 并加随机抖动），同时将实时 `5xx` 异常流与历史积压归档流拆分为两个独立 Sink，防止实时告警被积压队列头阻塞。
 
 ### 2.3 四大边缘可观测传输通道选型对照
 
-在混合使用商业 CDN（见 [EDGE-03](./03-multi-cdn-orchestration.md)）与自建 POP 的架构中，不同厂商的日志通道在延迟、采样灵活性、压缩与计费模型上差异明显。图 6 对比了 Cloudflare Logpush [[1]](https://developers.cloudflare.com/logs/logpush/)、Fastly Streaming Logs [[2]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)、AWS CloudFront Real-Time Logs [[3]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html) [[4]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html) 与自建 OTel/Vector 管道的定位：
+在混合使用商业 CDN（见 [EDGE-03](./03-multi-cdn-orchestration.md)）与自建 POP 的架构中，不同厂商的日志通道在延迟、采样灵活性、压缩与计费模型上差异明显。图 6 对比了 Cloudflare Logpush [[19]](https://developers.cloudflare.com/logs/logpush/)、Fastly Streaming Logs [[20]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)、AWS CloudFront Real-Time Logs [[21]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html) [[22]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html) 与自建 OTel/Vector 管道的定位：
 
 ![四大边缘可观测传输通道（Logpush / Fastly / CloudFront RT / OTel）选型对照](assets/18-edge-log-pipeline-sampling-cost/fig-06.svg)
 
-图 6 的核心选型原则是不要用单一日志管道同时承接秒级告警与 365 天全量合规审计。以 AWS CloudFront 为例，Real-Time Logs 可在数秒内将采样日志推入 Kinesis Data Streams，但按每百万条日志行计费；在千万 QPS 站点上开启 100% 采样会迅速推高月度费用。更合理的架构是拆为快慢双轨。快轨使用边缘低基数指标加分层采样实时流，如 CloudFront RT 低采样过滤或 Fastly/Vector 实时异常流，支撑秒级监控与排障。慢轨使用批量标准日志，如 Cloudflare Logpush 或 CloudFront Standard Logs v2 [[4]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html)，直写同洲区域对象存储承接温冷归档。
+图 6 的核心选型原则是不要用单一日志管道同时承接秒级告警与 365 天全量合规审计。以 AWS CloudFront 为例，Real-Time Logs 可在数秒内将采样日志推入 Kinesis Data Streams，但按每百万条日志行计费；在千万 QPS 站点上开启 100% 采样会迅速推高月度费用。更合理的架构是拆为快慢双轨。快轨使用边缘低基数指标加分层采样实时流，如 CloudFront RT 低采样过滤或 Fastly/Vector 实时异常流，支撑秒级监控与排障。慢轨使用批量标准日志，如 Cloudflare Logpush 或 CloudFront Standard Logs v2 [[22]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html)，直写同洲区域对象存储承接温冷归档。
 
 ---
 
@@ -140,7 +140,7 @@ $$
 
 ![均匀 1% 采样丢掉 99% 致命 5xx，分层动态采样仅留 0.87% 却保 100% 召回](assets/18-edge-log-pipeline-sampling-cost/fig-07.svg)
 
-图 7 说明了均匀头部采样的核心缺陷：系统把 99% 的采样额度耗费在重复的 `200 OK` 静态资源命中日志上，却将排障最依赖的 99% 的 502/504 现场随机丢弃。边缘代理处理完单个请求吐出访问日志时，状态码与总耗时均已确定，天然具备零缓冲内存开销的准尾部结果判定能力，这与 OpenTelemetry 尾部基于结果判定 [[5]](https://opentelemetry.io/docs/concepts/sampling/) 及 Datadog 索引排除过滤器 [[15]](https://docs.datadoghq.com/logs/log_configuration/indexes/) 的思路一致。具体落地包含三项机制：
+图 7 说明了均匀头部采样的核心缺陷：系统把 99% 的采样额度耗费在重复的 `200 OK` 静态资源命中日志上，却将排障最依赖的 99% 的 502/504 现场随机丢弃。边缘代理处理完单个请求吐出访问日志时，状态码与总耗时均已确定，天然具备零缓冲内存开销的准尾部结果判定能力，这与 OpenTelemetry 尾部基于结果判定 [[13]](https://opentelemetry.io/docs/concepts/sampling/) 及 Datadog 索引排除过滤器 [[14]](https://docs.datadoghq.com/logs/log_configuration/indexes/) 的思路一致。具体落地包含三项机制：
 - 按结果分层：常态下 `5xx`（含上游超时与 TLS 异常）强制 100% 留存，慢请求（> 1 s）留存 50%，`4xx`（含 429 限流与 WAF 拦截）留存 5%，普通 `2xx/3xx` 快请求留存 0.5%。综合留存占比压至 0.87%，低于均匀 1% 采样，成本压降 114.9×。
 - 基于 `trace_id` 的确定性一致性哈希采样：在多跳边缘链路（Edge POP → Origin Shield → 源站）中，若每一跳独立用 `random.random()` 抽 0.5%，正常请求三跳全中的联合概率仅剩 $`0.005^3 = 1.25 \times 10^{-7}`$。正确做法是对 W3C `traceparent` 中的 `trace_id` 做确定性哈希（如 `blake2b` 取前 8 字节映射到 `[0, 1)`）并与采样阈值比较，保证多跳同采或同弃。对于缺失或空字符串 `trace_id`，必须退回随机 UUID，避免所有无追踪头请求落入同一哈希桶。
 - 单 POP 故障自适应提档与速率封顶：当滑动窗口检测到某个 POP 的 5xx 比例突破 2% 时，仅对该故障 POP 将 `2xx` 采样率从 0.5% 临时提档至 5%，持续 10 分钟后自动回落，以便排障人员对照同期正常请求的缓存键与上游路由，且各 POP 状态严格隔离。同时须为每类分层设置绝对速率上限（例如单 POP 5xx 日志上限 `5,000 条/秒`），防止全站 503 故障时 100% 异常留存冲垮日志管道；触发封顶后总量统计应以独立低基数指标为准，避免截断样本扭曲日志加权核算。
@@ -149,7 +149,7 @@ $$
 
 经过分层采样与 Zstd 压缩后，大规模业务每月仍会沉淀可观的日志存量，包括 100% 异常流、安全审计流与采样基线流。设平台每 30 天新增 100 TB（日均 `3.333 TB/day`）流式 Zstd 压缩边缘日志，合规审计要求保留 365 天，稳态满载总存量为 1,216.67 TB。
 
-线上查询分布高度偏斜：95% 以上的实时排障与指标下钻仅访问最近 7 天 数据；4% 的周/月度复盘与安全溯源访问 8–30 天 数据；其余 335 天 历史日志一年仅在监管审计或偶发安全调查时按需扫描少数几次。按云存储公开标杆定价 [[19]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)，热索引集群 SSD 含双副本与索引元数据约 `$0.25/GB·月`（`$250/TB·月`），对象存储标准温层约 `$0.023/GB·月`（`$23/TB·月`），冷归档层约 `$0.004/GB·月`（`$4/TB·月`）。将超过 7 天的行式 JSON-Zstd 批转为列式 Apache Parquet + Zstd [[20]](https://parquet.apache.org/docs/file-format/data-pages/compression/) 后，借助 POP、状态码、域名、路由模板等低基数重复列的字典与 RLE 编码，可在 Zstd 基础上再获 2.0× 压缩，并使按列查询扫描字节数降低 10× 以上。用 `calc/18.py` 的 `model5_hot_warm_cold_log_storage_tco` 测算 365 天稳态成本：
+线上查询分布高度偏斜：95% 以上的实时排障与指标下钻仅访问最近 7 天 数据；4% 的周/月度复盘与安全溯源访问 8–30 天 数据；其余 335 天 历史日志一年仅在监管审计或偶发安全调查时按需扫描少数几次。按云存储公开标杆定价 [[15]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)，热索引集群 SSD 含双副本与索引元数据约 `$0.25/GB·月`（`$250/TB·月`），对象存储标准温层约 `$0.023/GB·月`（`$23/TB·月`），冷归档层约 `$0.004/GB·月`（`$4/TB·月`）。将超过 7 天的行式 JSON-Zstd 批转为列式 Apache Parquet + Zstd [[16]](https://parquet.apache.org/docs/file-format/data-pages/compression/) 后，借助 POP、状态码、域名、路由模板等低基数重复列的字典与 RLE 编码，可在 Zstd 基础上再获 2.0× 压缩，并使按列查询扫描字节数降低 10× 以上。用 `calc/18.py` 的 `model5_hot_warm_cold_log_storage_tco` 测算 365 天稳态成本：
 
 | 365 天边缘日志冷热分层架构（100 TB/30 天基准） | 满载稳态月成本 | 年化存储 TCO | 较全热节省比例 | 较全热压降倍率 |
 |---|---:|---:|---:|---:|
@@ -167,7 +167,7 @@ $$
 
 ### 4.1 实现 1：Vector 边缘日志聚合、低基数规整、NVMe 磁盘缓冲与 Zstd 限速回传配置（TOML）
 
-以下生产级 Vector（Datadog 开源 Rust 观测管道）[[7]](https://vector.dev/docs/reference/configuration/global-options/) 配置模板用于自建边缘 POP 节点，已按 Vector v0.4x Schema 与 VRL 静态类型规则校验。配置包含三项关键约束。第一，通过独立目录挂载 50 GiB NVMe 持久化盘缓冲（`buffer.type = "disk"` 对应 DiskV2），并设置 `when_full = "drop_newest"` 阻断下游反压。第二，将业务指标拆分为路由模板与 Top-N 运营商 ASN 两条独立低基数计数器，避免 6 标签全笛卡尔积膨胀，同时接入 `internal_metrics` 监控缓冲水位与丢弃计数。第三，VRL 拦截空字符串 `trace_id`（回退 `uuid_v4()`）并用 `to_int!(crc(tid))` 解析；HTTP Sink 使用 `encoding.codec = "json"`、`framing.method = "newline_delimited"` 与 `compression = "zstd"`，并按采样后常态流量配齐 2× 恢复期排空限速。
+以下生产级 Vector（Datadog 开源 Rust 观测管道）[[10]](https://vector.dev/docs/reference/configuration/global-options/) 配置模板用于自建边缘 POP 节点，已按 Vector v0.4x Schema 与 VRL 静态类型规则校验。配置包含三项关键约束。第一，通过独立目录挂载 50 GiB NVMe 持久化盘缓冲（`buffer.type = "disk"` 对应 DiskV2），并设置 `when_full = "drop_newest"` 阻断下游反压。第二，将业务指标拆分为路由模板与 Top-N 运营商 ASN 两条独立低基数计数器，避免 6 标签全笛卡尔积膨胀，同时接入 `internal_metrics` 监控缓冲水位与丢弃计数。第三，VRL 拦截空字符串 `trace_id`（回退 `uuid_v4()`）并用 `to_int!(crc(tid))` 解析；HTTP Sink 使用 `encoding.codec = "json"`、`framing.method = "newline_delimited"` 与 `compression = "zstd"`，并按采样后常态流量配齐 2× 恢复期排空限速。
 
 ```toml
 # /etc/vector/edge-pop-pipeline.toml — 边缘 POP 旁路采集、低基数双指标、NVMe 缓冲与 Zstd 限速回传
@@ -483,49 +483,49 @@ class EdgeLogGovernor:
 
 ## 参考文献
 
-[1] Cloudflare. Cloudflare Logpush Documentation (2026) [https://developers.cloudflare.com/logs/logpush/](https://developers.cloudflare.com/logs/logpush/)
+[1] Google SRE Book (Chapter 6). Monitoring Distributed Systems (2016) [https://sre.google/sre-book/monitoring-distributed-systems/](https://sre.google/sre-book/monitoring-distributed-systems/)
 
-[2] Fastly. Real-Time Streaming Logs Documentation (2026) [https://www.fastly.com/documentation/guides/integrations/streaming-logs/](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)
+[2] Y. Collet & M. Kucherawy (IETF). RFC 8878: Zstandard Compression and the 'application/zstd' Media Type (2021) [https://datatracker.ietf.org/doc/html/rfc8878](https://datatracker.ietf.org/doc/html/rfc8878)
 
-[3] Amazon Web Services. Amazon CloudFront Real-Time Logs Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html)
+[3] Meta (Facebook). Zstandard (zstd) Real-Time Compression Algorithm & Benchmarks (2026) [https://facebook.github.io/zstd/](https://facebook.github.io/zstd/)
 
-[4] Amazon Web Services. Amazon CloudFront Standard Logs (Access Logs) Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html)
+[4] Prometheus. Metric and Label Naming Best Practices (2026) [https://prometheus.io/docs/practices/naming/](https://prometheus.io/docs/practices/naming/)
 
-[5] OpenTelemetry. Sampling Concepts — Head vs Tail Sampling (2026) [https://opentelemetry.io/docs/concepts/sampling/](https://opentelemetry.io/docs/concepts/sampling/)
+[5] Prometheus. Data Model — Time Series and Cardinality (2026) [https://prometheus.io/docs/concepts/data_model/](https://prometheus.io/docs/concepts/data_model/)
 
-[6] OpenTelemetry. OpenTelemetry Collector Resiliency & Backpressure Guide (2026) [https://opentelemetry.io/docs/collector/resiliency/](https://opentelemetry.io/docs/collector/resiliency/)
+[6] Grafana Labs. Grafana Loki — Labels and Cardinality Best Practices (2026) [https://grafana.com/docs/loki/latest/get-started/labels/cardinality/](https://grafana.com/docs/loki/latest/get-started/labels/cardinality/)
 
-[7] Datadog Vector. Vector Observability Pipeline Configuration Reference (2026) [https://vector.dev/docs/reference/configuration/global-options/](https://vector.dev/docs/reference/configuration/global-options/)
+[7] Prometheus. Recording Rules Configuration Guide (2026) [https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/](https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/)
 
-[8] Fluent Bit. Backpressure & Storage Buffering Manual (2026) [https://docs.fluentbit.io/manual/administration/backpressure](https://docs.fluentbit.io/manual/administration/backpressure)
+[8] OpenTelemetry. OpenTelemetry Collector Resiliency & Backpressure Guide (2026) [https://opentelemetry.io/docs/collector/resiliency/](https://opentelemetry.io/docs/collector/resiliency/)
 
-[9] Prometheus. Metric and Label Naming Best Practices (2026) [https://prometheus.io/docs/practices/naming/](https://prometheus.io/docs/practices/naming/)
+[9] OpenTelemetry. OpenTelemetry Protocol (OTLP) Specification (2026) [https://opentelemetry.io/docs/specs/otlp/](https://opentelemetry.io/docs/specs/otlp/)
 
-[10] Prometheus. Data Model — Time Series and Cardinality (2026) [https://prometheus.io/docs/concepts/data_model/](https://prometheus.io/docs/concepts/data_model/)
+[10] Datadog Vector. Vector Observability Pipeline Configuration Reference (2026) [https://vector.dev/docs/reference/configuration/global-options/](https://vector.dev/docs/reference/configuration/global-options/)
 
-[11] Prometheus. Recording Rules Configuration Guide (2026) [https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/](https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/)
+[11] Fluent Bit. Backpressure & Storage Buffering Manual (2026) [https://docs.fluentbit.io/manual/administration/backpressure](https://docs.fluentbit.io/manual/administration/backpressure)
 
-[12] Y. Collet & M. Kucherawy (IETF). RFC 8878: Zstandard Compression and the 'application/zstd' Media Type (2021) [https://datatracker.ietf.org/doc/html/rfc8878](https://datatracker.ietf.org/doc/html/rfc8878)
+[12] Apache Software Foundation. Apache Kafka Documentation — Producer Batching, Compression & Buffering (2026) [https://kafka.apache.org/documentation/](https://kafka.apache.org/documentation/)
 
-[13] Meta (Facebook). Zstandard (zstd) Real-Time Compression Algorithm & Benchmarks (2026) [https://facebook.github.io/zstd/](https://facebook.github.io/zstd/)
+[13] OpenTelemetry. Sampling Concepts — Head vs Tail Sampling (2026) [https://opentelemetry.io/docs/concepts/sampling/](https://opentelemetry.io/docs/concepts/sampling/)
 
-[14] Apache Software Foundation. Apache Kafka Documentation — Producer Batching, Compression & Buffering (2026) [https://kafka.apache.org/documentation/](https://kafka.apache.org/documentation/)
+[14] Datadog. Log Indexes, Exclusion Filters & Retention Documentation (2026) [https://docs.datadoghq.com/logs/log_configuration/indexes/](https://docs.datadoghq.com/logs/log_configuration/indexes/)
 
-[15] Datadog. Log Indexes, Exclusion Filters & Retention Documentation (2026) [https://docs.datadoghq.com/logs/log_configuration/indexes/](https://docs.datadoghq.com/logs/log_configuration/indexes/)
+[15] Amazon Web Services. Amazon S3 Lifecycle Transition Considerations & Storage Classes (2026) [https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)
 
-[16] Grafana Labs. Grafana Loki — Labels and Cardinality Best Practices (2026) [https://grafana.com/docs/loki/latest/get-started/labels/cardinality/](https://grafana.com/docs/loki/latest/get-started/labels/cardinality/)
+[16] Apache Software Foundation. Apache Parquet File Format — Data Page Compression (2026) [https://parquet.apache.org/docs/file-format/data-pages/compression/](https://parquet.apache.org/docs/file-format/data-pages/compression/)
 
 [17] Amazon Web Services. AWS EC2 & Data Transfer Pricing (2026) [https://aws.amazon.com/ec2/pricing/on-demand/](https://aws.amazon.com/ec2/pricing/on-demand/)
 
 [18] Google Cloud. VPC Network Pricing — Inter-Region & Cross-Continent Transfer (2026) [https://cloud.google.com/vpc/network-pricing](https://cloud.google.com/vpc/network-pricing)
 
-[19] Amazon Web Services. Amazon S3 Lifecycle Transition Considerations & Storage Classes (2026) [https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)
+[19] Cloudflare. Cloudflare Logpush Documentation (2026) [https://developers.cloudflare.com/logs/logpush/](https://developers.cloudflare.com/logs/logpush/)
 
-[20] Apache Software Foundation. Apache Parquet File Format — Data Page Compression (2026) [https://parquet.apache.org/docs/file-format/data-pages/compression/](https://parquet.apache.org/docs/file-format/data-pages/compression/)
+[20] Fastly. Real-Time Streaming Logs Documentation (2026) [https://www.fastly.com/documentation/guides/integrations/streaming-logs/](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)
 
-[21] OpenTelemetry. OpenTelemetry Protocol (OTLP) Specification (2026) [https://opentelemetry.io/docs/specs/otlp/](https://opentelemetry.io/docs/specs/otlp/)
+[21] Amazon Web Services. Amazon CloudFront Real-Time Logs Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html)
 
-[22] Google SRE Book (Chapter 6). Monitoring Distributed Systems (2016) [https://sre.google/sre-book/monitoring-distributed-systems/](https://sre.google/sre-book/monitoring-distributed-systems/)
+[22] Amazon Web Services. Amazon CloudFront Standard Logs (Access Logs) Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html)
 
 ---
 

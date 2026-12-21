@@ -8,8 +8,8 @@
 
 - **全书 22 篇（加总览 23 篇）共收束 264 项 Runbook 与 200 张矢量配图**：20 篇正文（`EDGE-01..20`）合计 180 张配图、240 项正文 Runbook（五阶段各 48 项）与 434 条实测 HTTP 200 参考文献。加上总览 `EDGE-00`（2 图）与两篇索引卷 `EDGE-21`、`EDGE-22`（各 9 图、各 12 项 Runbook），全书共 264 项检查与 200 张 SVG。
 - **严格执行四类案例信息源标签，零虚构组织与数据**：全书正文共收录 26 篇次公开一手案例（20 篇次【公开事故】、5 篇次【公开事件·审计报告】、1 篇次【厂商公告】）与 21 组配套 `calc/NN.py` 的无具名【示意】推演。所有公开案例的一手官方 URL 均收录于对应原篇的参考文献章节，原文未披露数字不作补写。
-- **大范围边缘中断多源于跨层非线性级联放大**：Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2020-07-17 / 2022-06-21 [[2]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/) [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) 与 Meta 2021-10-04 [[5]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 表明，单商 BGP 或配置失误若叠加高 TTL、QUIC 降级失配 [[13]](https://datatracker.ietf.org/doc/html/rfc9000) 与冷缓存 50 倍回源冲击，会将局部故障放大为全局不可用。同理，缓存键膨胀 [[11]](https://datatracker.ietf.org/doc/html/rfc9111) 叠加无抖动端侧重试与全局均值监控漏报，也会让局部波动演变为跨层事故。
-- **检查清单须落地为 CI 自动校验与季度演练**：遵循 Google SRE 可靠性测试与过载治理原则 [[6]](https://sre.google/sre-book/testing-reliability/) [[7]](https://sre.google/sre-book/addressing-cascading-failures/) [[8]](https://sre.google/sre-book/handling-overload/)、Principles of Chaos Engineering [[9]](https://principlesofchaos.org/)、RFC 5861 陈旧缓存备用保障 [[12]](https://datatracker.ietf.org/doc/html/rfc5861) 与 FinOps Framework [[20]](https://www.finops.org/framework/)，借助 `tools/check_book.py`、`tools/arith.py` 与季度 2% 金丝雀 Game Day 让 264 项检查持续执行。
+- **大范围边缘中断多源于跨层非线性级联放大**：Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2020-07-17 / 2022-06-21 [[2]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/) [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) 与 Meta 2021-10-04 [[4]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 表明，单商 BGP 或配置失误若叠加高 TTL、QUIC 降级失配 [[5]](https://datatracker.ietf.org/doc/html/rfc9000) 与冷缓存 50 倍回源冲击，会将局部故障放大为全局不可用。同理，缓存键膨胀 [[6]](https://datatracker.ietf.org/doc/html/rfc9111) 叠加无抖动端侧重试与全局均值监控漏报，也会让局部波动演变为跨层事故。
+- **检查清单须落地为 CI 自动校验与季度演练**：遵循 Google SRE 可靠性测试与过载治理原则 [[7]](https://sre.google/sre-book/testing-reliability/) [[8]](https://sre.google/sre-book/addressing-cascading-failures/) [[9]](https://sre.google/sre-book/handling-overload/)、Principles of Chaos Engineering [[10]](https://principlesofchaos.org/)、RFC 5861 陈旧缓存备用保障 [[11]](https://datatracker.ietf.org/doc/html/rfc5861) 与 FinOps Framework [[12]](https://www.finops.org/framework/)，借助 `tools/check_book.py`、`tools/arith.py` 与季度 2% 金丝雀 Game Day 让 264 项检查持续执行。
 
 ![全书五大阶段各收 48 项正文 Runbook，加两篇索引卷共 264 项检查](assets/21-edge-runbook-index/fig-01.svg)
 
@@ -431,19 +431,19 @@ EOF
 
 ![故障链 1：BGP/DNS 误配触发高 TTL 滞留与 50 倍冷回源雪崩](assets/21-edge-runbook-index/fig-04.svg)
 
-Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2022-06-21 [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) 与 Meta 2021-10-04 [[5]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 指向同一条全局级联链。当主 CDN 或骨干 BGP 异常时，若权威 DNS 耦合在受损控制面上（如 Cloudflare 2023-11-02 [[4]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)），或记录 TTL 设为 3,600 s，切流 10 分钟后仍有 83.3% 流量滞留黑洞。流量涌入平时 0% 命中的冷备商后，又会立即触发 50 倍 回源冲击。截断闸门由五项组成：物理独立权威 DNS（`TTL <= 60 s` [[16]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)）、备商常年 `5%–10%` 保温、Top-10k 热键预热、请求折叠配 Origin Shield，以及 `10% → 30% → 60% → 100%` 阶梯切流。
+Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2022-06-21 [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) 与 Meta 2021-10-04 [[4]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 指向同一条全局级联链。当主 CDN 或骨干 BGP 异常时，若权威 DNS 耦合在受损控制面上（如 Cloudflare 2023-11-02 [[13]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)），或记录 TTL 设为 3,600 s，切流 10 分钟后仍有 83.3% 流量滞留黑洞。流量涌入平时 0% 命中的冷备商后，又会立即触发 50 倍 回源冲击。截断闸门由五项组成：物理独立权威 DNS（`TTL <= 60 s` [[14]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)）、备商常年 `5%–10%` 保温、Top-10k 热键预热、请求折叠配 Origin Shield，以及 `10% → 30% → 60% → 100%` 阶梯切流。
 
 ### 5.2 故障链 2：Cache Key 膨胀 → 无抖动端侧重试风暴 → 跨云回源与 95 计费超支
 
 ![跨篇故障链 2：缓存键膨胀叠加无限制端侧重试，如何将小抖动放大成源站与账单双杀](assets/21-edge-runbook-index/fig-05.svg)
 
-URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-cache-key-vary-poisoning.md)）会使命中率从 98% 跌至 60%。源站变慢后，移动端、边缘与内部服务三层各自重试 3 次，最坏放大 64 倍（[EDGE-14](./14-client-retry-backoff-degradation.md)）。月底结算时，公有云公网回源出口税（`$0.085/GB` [[19]](https://aws.amazon.com/s3/pricing/)）叠加突破 36 小时 削顶线的 95 计费跳变（[EDGE-19](./19-cdn-95th-billing-egress-finops.md)），同步造成源站过载与费用失控。截断闸门由五项组成：白名单 Cache Key、边缘 2-Hit 防冷污准入、端侧带抖动退避与 `<= 10%` 重试预算、Origin Shield 配零出口存储（R2 [[18]](https://developers.cloudflare.com/r2/pricing/)），以及 30 小时 95 削顶自动卸荷。
+URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-cache-key-vary-poisoning.md)）会使命中率从 98% 跌至 60%。源站变慢后，移动端、边缘与内部服务三层各自重试 3 次，最坏放大 64 倍（[EDGE-14](./14-client-retry-backoff-degradation.md)）。月底结算时，公有云公网回源出口税（`$0.085/GB` [[15]](https://aws.amazon.com/s3/pricing/)）叠加突破 36 小时 削顶线的 95 计费跳变（[EDGE-19](./19-cdn-95th-billing-egress-finops.md)），同步造成源站过载与费用失控。截断闸门由五项组成：白名单 Cache Key、边缘 2-Hit 防冷污准入、端侧带抖动退避与 `<= 10%` 重试预算、Origin Shield 配零出口存储（R2 [[16]](https://developers.cloudflare.com/r2/pricing/)），以及 30 小时 95 削顶自动卸荷。
 
 ### 5.3 故障链 3：客户端长尾破坏性发版 → JS RUM 幸存者偏差 → 全局均值监控漏报
 
 ![跨篇故障链 3：端侧发版缺长尾兼容叠加监控假绿，如何让单国瘫痪隐身数小时](assets/21-edge-runbook-index/fig-06.svg)
 
-新版本未校验 18 个月老客户端长尾兼容，或下发了引发逻辑闪退的远程配置（[EDGE-15](./15-client-release-hotfix-longtail.md)），导致某占全球 3% 流量的国家出现 15% 用户白屏。由于 80% 失败发生在 JS 执行前，页面内 JS RUM 低估真实故障 `4.2×–4.8×`（[EDGE-17](./17-global-rum-synthetic-observability.md)）；再经全球均值稀释，总大盘可用性仍显示 99.531% 绿灯。截断闸门包括：Protobuf 破坏性变更 CI 拦截、启动 Safe Mode 与 30 s 响应头位图 Kill Switch、独立域名 W3C NEL [[15]](https://w3c.github.io/network-error-logging/)、住宅拨测、国家×ASN×POP 切片告警，以及分层日志 100% 保留 `5xx`（[EDGE-18](./18-edge-log-pipeline-sampling-cost.md)）。
+新版本未校验 18 个月老客户端长尾兼容，或下发了引发逻辑闪退的远程配置（[EDGE-15](./15-client-release-hotfix-longtail.md)），导致某占全球 3% 流量的国家出现 15% 用户白屏。由于 80% 失败发生在 JS 执行前，页面内 JS RUM 低估真实故障 `4.2×–4.8×`（[EDGE-17](./17-global-rum-synthetic-observability.md)）；再经全球均值稀释，总大盘可用性仍显示 99.531% 绿灯。截断闸门包括：Protobuf 破坏性变更 CI 拦截、启动 Safe Mode 与 30 s 响应头位图 Kill Switch、独立域名 W3C NEL [[17]](https://w3c.github.io/network-error-logging/)、住宅拨测、国家×ASN×POP 切片告警，以及分层日志 100% 保留 `5xx`（[EDGE-18](./18-edge-log-pipeline-sampling-cost.md)）。
 
 ![全书 20 篇正文核心公开事故与审计报告精选速查（按六大根因分类）](assets/21-edge-runbook-index/fig-07.svg)
 
@@ -459,11 +459,11 @@ URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-
 - [ ] **#2 为全书 26 条核心算术红线配置线上监控基线联动**：把 `tools/arith.py` 对应的 `TTL <= 60 s`、单 POP 高峰 `<= 60%`、95 削顶 30 h 预警、Byte Hit Ratio 突降与切片可用性红线编码为告警规则。
 - [ ] **#3 实行多 CDN 备商每日配置一致性与证书自动巡检**：每日自动化比对主备商 TLS 证书到期时间、WAF 规则集、Cache-Control 策略、回源鉴权头与 Origin Shield 开关，确认 `5%–10%` 真实保温底流错误率偏差 < 0.05%。
 - [ ] **#4 周期性审计隔离逃逸通道与独立权威 DNS 控制面隔离性**：每季度在切断主 CDN 控制台与主云管控平面的跳板机上，实测独立 DNS 逃逸令牌、离线 Top-10k 热键清单与只读降级快照可达性，消除隐性循环依赖。
-- [ ] **#5 每周复核四维可观测盲区覆盖率（RUM / NEL / 住宅拨测 / 边缘日志）**：抽检 NEL 独立接收域名、跨域 `Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status` [[14]](https://datatracker.ietf.org/doc/html/rfc9211) 完整率，确保 `国家 × Top ASN × POP` 切片覆盖总流量 `>= 95%`。
+- [ ] **#5 每周复核四维可观测盲区覆盖率（RUM / NEL / 住宅拨测 / 边缘日志）**：抽检 NEL 独立接收域名、跨域 `Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status` [[18]](https://datatracker.ietf.org/doc/html/rfc9211) 完整率，确保 `国家 × Top ASN × POP` 切片覆盖总流量 `>= 95%`。
 - [ ] **#6 每周审计边缘日志背压、TSDB 基数与分层动态采样权重**：核对单 POP 磁盘缓冲余量、100% 留存 `5xx` 异常与 1% 正常请求加权还原精度，拦截未经审批的高基数标签进入时序指标。
 - [ ] **#7 每周核算高单价大洲（拉美/中东/新兴区）每 TB 总交付成本**：按大洲拆解带宽单价、AVIF/AV1 渗透率与 Byte Hit Ratio，使媒体压缩与边缘缓存投入优先流向 ROI 高出欧美 `5.6×–8.1×` 的高单价区。
 - [ ] **#8 每月 20 日跑多 CDN 保底进度与 95 削顶水位盘点**：对照合同保底量、超额单价与 5 分钟超峰点数，以单周期 `<= 10%` 步长提前平滑修正路由权重，避免月底沉没保底与 36 小时超额罚金。
-- [ ] **#9 每季度执行一次小半径单 POP 优雅摘除（RFC 8326）生产 Game Day**：在 `<= 2%` 低谷 POP 上先过静态稳定容量校验，再以 `(65535,0)` 社区 [[10]](https://datatracker.ietf.org/doc/html/rfc8326) 与 MANRS 出口过滤 [[17]](https://manrs.org/) 验证连接平滑排空，识别不兼容 RFC 8326 的运营商 Peer。
+- [ ] **#9 每季度执行一次小半径单 POP 优雅摘除（RFC 8326）生产 Game Day**：在 `<= 2%` 低谷 POP 上先过静态稳定容量校验，再以 `(65535,0)` 社区 [[19]](https://datatracker.ietf.org/doc/html/rfc8326) 与 MANRS 出口过滤 [[20]](https://manrs.org/) 验证连接平滑排空，识别不兼容 RFC 8326 的运营商 Peer。
 - [ ] **#10 每季度演练一次多商阶梯切流与源站断连 `stale-if-error` 生存实验**：强制绑定连续 2 窗口（30 秒）自动熔断止损与 `<= 5%` 月错误预算上限，实测备商预热闸门、双源降级快照与恢复期慢坡回切流程。
 - [ ] **#11 每次端侧大版本发布落实最小灰度样本量与 30 秒位图 Kill Switch 演练**：按基线崩溃率核定灰度停留人数与 24 小时周期，并在预发验证坏配置启动连续闪退后自动触发 Safe Mode 回落内置默认配置。
 - [ ] **#12 演练与真实事故后 48 小时内完成缺陷整改并同步更新对应 Runbook**：将每次演练暴露的隐性耦合录入缺陷库，在下一次季度 Game Day 回归确认后方算关闭。
@@ -496,39 +496,39 @@ URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-
 
 [3] Cloudflare. Cloudflare Outage on June 21, 2022 (2022) [https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/)
 
-[4] Cloudflare. Post-mortem on Cloudflare Control Plane and Analytics Outage (2023) [https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)
+[4] Meta Engineering. More Details About the October 4 Outage (2021) [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
 
-[5] Meta Engineering. More Details About the October 4 Outage (2021) [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
+[5] J. Iyengar, M. Thomson (IETF). RFC 9000: QUIC Transport Protocol (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
 
-[6] Google SRE Book. Chapter 17: Testing for Reliability & DiRT (2016) [https://sre.google/sre-book/testing-reliability/](https://sre.google/sre-book/testing-reliability/)
+[6] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9111: HTTP Caching (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
 
-[7] Google SRE Book. Chapter 22: Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
+[7] Google SRE Book. Chapter 17: Testing for Reliability & DiRT (2016) [https://sre.google/sre-book/testing-reliability/](https://sre.google/sre-book/testing-reliability/)
 
-[8] Google SRE Book. Chapter 21: Handling Overload (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
+[8] Google SRE Book. Chapter 22: Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
 
-[9] Principles of Chaos Engineering Community. Principles of Chaos Engineering (2026) [https://principlesofchaos.org/](https://principlesofchaos.org/)
+[9] Google SRE Book. Chapter 21: Handling Overload (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
 
-[10] P. Francois, B. Decraene, C. Pelsser, K. Patel, C. Filsfils (IETF). RFC 8326: Graceful BGP Session Shutdown (2018) [https://datatracker.ietf.org/doc/html/rfc8326](https://datatracker.ietf.org/doc/html/rfc8326)
+[10] Principles of Chaos Engineering Community. Principles of Chaos Engineering (2026) [https://principlesofchaos.org/](https://principlesofchaos.org/)
 
-[11] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9111: HTTP Caching (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
+[11] M. Nottingham (IETF). RFC 5861: HTTP Cache-Control Extensions for Stale Content (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
 
-[12] M. Nottingham (IETF). RFC 5861: HTTP Cache-Control Extensions for Stale Content (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
+[12] FinOps Foundation. FinOps Framework — Inform, Optimize & Operate Lifecycle (2026) [https://www.finops.org/framework/](https://www.finops.org/framework/)
 
-[13] J. Iyengar, M. Thomson (IETF). RFC 9000: QUIC Transport Protocol (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
+[13] Cloudflare. Post-mortem on Cloudflare Control Plane and Analytics Outage (2023) [https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)
 
-[14] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
+[14] Amazon Web Services. Configuring DNS Failover in Amazon Route 53 (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)
 
-[15] W3C. Network Error Logging (NEL) Specification (2026) [https://w3c.github.io/network-error-logging/](https://w3c.github.io/network-error-logging/)
+[15] Amazon Web Services. Amazon S3 Pricing — Data Transfer & Storage Tiers (2026) [https://aws.amazon.com/s3/pricing/](https://aws.amazon.com/s3/pricing/)
 
-[16] Amazon Web Services. Configuring DNS Failover in Amazon Route 53 (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)
+[16] Cloudflare. Cloudflare R2 Object Storage Pricing — Zero Egress Fees (2026) [https://developers.cloudflare.com/r2/pricing/](https://developers.cloudflare.com/r2/pricing/)
 
-[17] Internet Society. MANRS — Mutually Agreed Norms for Routing Security (2026) [https://manrs.org/](https://manrs.org/)
+[17] W3C. Network Error Logging (NEL) Specification (2026) [https://w3c.github.io/network-error-logging/](https://w3c.github.io/network-error-logging/)
 
-[18] Cloudflare. Cloudflare R2 Object Storage Pricing — Zero Egress Fees (2026) [https://developers.cloudflare.com/r2/pricing/](https://developers.cloudflare.com/r2/pricing/)
+[18] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
 
-[19] Amazon Web Services. Amazon S3 Pricing — Data Transfer & Storage Tiers (2026) [https://aws.amazon.com/s3/pricing/](https://aws.amazon.com/s3/pricing/)
+[19] P. Francois, B. Decraene, C. Pelsser, K. Patel, C. Filsfils (IETF). RFC 8326: Graceful BGP Session Shutdown (2018) [https://datatracker.ietf.org/doc/html/rfc8326](https://datatracker.ietf.org/doc/html/rfc8326)
 
-[20] FinOps Foundation. FinOps Framework — Inform, Optimize & Operate Lifecycle (2026) [https://www.finops.org/framework/](https://www.finops.org/framework/)
+[20] Internet Society. MANRS — Mutually Agreed Norms for Routing Security (2026) [https://manrs.org/](https://manrs.org/)
 
 ---
 

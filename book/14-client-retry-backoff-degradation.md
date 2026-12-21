@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **多层独立重试呈指数放大，单层重试配合比例预算才能封顶流量倍率**：AWS Builders' Library 与 Google SRE Book 均指出，若调用链的每一层（移动端、边缘网关、BFF、微服务）各自独立配置 `r = 3` 次重试，底层最坏请求倍率为 $`(1 + r)^L`$ [[2]](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) [[4]](https://sre.google/sre-book/addressing-cascading-failures/)。按 `calc/14.py` 算例 1 核算，`L = 2` 时放大 16×，`L = 3` 时放大 64×，`L = 4` 时达到 256×。Google SRE 建议把单客户端重试总量限制在正常请求量的 10% 以内 [[5]](https://sre.google/sre-book/handling-overload/)。Envoy 同样通过 `retry_budget`（默认按活跃并发 20%、文档示例 25%，叠加默认 `min_retry_concurrency = 3` 的低量保护）限制集群放大 [[7]](https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_circuit_breakers)。仅在靠近入口的单层执行 10% 预算重试，可将总放大倍率封顶在 1.10×，较 4 层无预算重试降低 232.7×。
-- **无抖动退避会制造周期性同步脉冲，Full Jitter 叠加 `Retry-After` 是护源首选**：Marc Brooker（AWS, 2015）的仿真表明，纯指数退避只拉长相邻两轮撞击的间隔，并不削减并发峰值。对比 Full Jitter、Equal Jitter 与 Decorrelated Jitter，Full Jitter 在 `[0, min(cap, base × 2^k)]` 区间均匀随机取值，相对无抖动与 Equal Jitter 全面占优；相对 Decorrelated Jitter，其服务端竞争工作量更低、完成耗时略长，综合护源表现最佳 [[1]](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)。按算例 2 对 100,000 台同时断连的手机逐轮核算，无抖动 100 ms 同步脉冲每轮均打满 `1,000 k req/s`，Full Jitter 第 1 轮压降至 `200 k req/s`，第 4 轮压降至 `25 k req/s`（单轮削峰 40.0×）。服务端下发 `Retry-After` 响应头（503 依 RFC 9110、429 依 RFC 6585）时，客户端应优先遵守该等待下界并叠加正向随机抖动 [[9]](https://datatracker.ietf.org/doc/html/rfc9110) [[13]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)。
-- **客户端自适应节流与令牌桶预算可在端侧阻断过载自激，非幂等写请求禁止无键重试**：按算例 3 核算 Google SRE Book 第 21 章客户端自适应节流公式（`K = 2`）[[5]](https://sre.google/sre-book/handling-overload/)，后端接受率 `>= 50%` 时本地零拒绝，跌至 25% 时本地拒发 50%，后端全断（0%）时拒发 99.99%。按算例 4 核算 gRPC `retryThrottling` 令牌桶（`maxTokens = 10`、`tokenRatio = 0.1`，令牌 `<= 5.0` 停发重试）[[8]](https://grpc.io/docs/guides/retry/)，临界错误率为 9.09%；错误率升至 30% 时，仅需 22 次请求即可停止重试。涉及扣款、下单等非幂等 `POST` 写操作，只有在客户端持久化唯一 `Idempotency-Key` 且服务端完成原子去重与参数指纹校验后，才允许自动重试 [[11]](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header) [[12]](https://docs.stripe.com/api/idempotent_requests)。
-- **静态稳定性与四级首屏备用保障开关，在源站宕机时保住月度 SLO**：遵循 AWS Static Stability 原则，系统应依赖预先生成的静态产物，而非在故障期间动态拼装降级页 [[3]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)。工程上可将边缘 RFC 5861 `stale-if-error` [[10]](https://datatracker.ietf.org/doc/html/rfc5861) [[21]](https://www.fastly.com/documentation/guides/concepts/edge-state/cache/stale/)、边缘虚拟排队（Cloudflare Waiting Room [[19]](https://developers.cloudflare.com/waiting-room/)）与浏览器 Service Worker 离线备用保障 [[14]](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) [[15]](https://web.dev/articles/offline-fallback-page) 串联部署。算例 5 显示，面对 15 分钟 核心动态源站故障，无降级架构会消耗 99.95% 月度错误预算的 69.44%，回源冲击达 `400 k req/s`；启用首屏静态备用保障与客户端节流后，只读浏览可用性守在 92.0%，月度错误预算消耗压至 5.56%，回源流量压至 1,600 req/s。
+- **多层独立重试呈指数放大，单层重试配合比例预算才能封顶流量倍率**：AWS Builders' Library 与 Google SRE Book 均指出，若调用链的每一层（移动端、边缘网关、BFF、微服务）各自独立配置 `r = 3` 次重试，底层最坏请求倍率为 $`(1 + r)^L`$ [[1]](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) [[2]](https://sre.google/sre-book/addressing-cascading-failures/)。按 `calc/14.py` 算例 1 核算，`L = 2` 时放大 16×，`L = 3` 时放大 64×，`L = 4` 时达到 256×。Google SRE 建议把单客户端重试总量限制在正常请求量的 10% 以内 [[3]](https://sre.google/sre-book/handling-overload/)。Envoy 同样通过 `retry_budget`（默认按活跃并发 20%、文档示例 25%，叠加默认 `min_retry_concurrency = 3` 的低量保护）限制集群放大 [[4]](https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_circuit_breakers)。仅在靠近入口的单层执行 10% 预算重试，可将总放大倍率封顶在 1.10×，较 4 层无预算重试降低 232.7×。
+- **无抖动退避会制造周期性同步脉冲，Full Jitter 叠加 `Retry-After` 是护源首选**：Marc Brooker（AWS, 2015）的仿真表明，纯指数退避只拉长相邻两轮撞击的间隔，并不削减并发峰值。对比 Full Jitter、Equal Jitter 与 Decorrelated Jitter，Full Jitter 在 `[0, min(cap, base × 2^k)]` 区间均匀随机取值，相对无抖动与 Equal Jitter 全面占优；相对 Decorrelated Jitter，其服务端竞争工作量更低、完成耗时略长，综合护源表现最佳 [[5]](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)。按算例 2 对 100,000 台同时断连的手机逐轮核算，无抖动 100 ms 同步脉冲每轮均打满 `1,000 k req/s`，Full Jitter 第 1 轮压降至 `200 k req/s`，第 4 轮压降至 `25 k req/s`（单轮削峰 40.0×）。服务端下发 `Retry-After` 响应头（503 依 RFC 9110、429 依 RFC 6585）时，客户端应优先遵守该等待下界并叠加正向随机抖动 [[6]](https://datatracker.ietf.org/doc/html/rfc9110) [[7]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)。
+- **客户端自适应节流与令牌桶预算可在端侧阻断过载自激，非幂等写请求禁止无键重试**：按算例 3 核算 Google SRE Book 第 21 章客户端自适应节流公式（`K = 2`）[[3]](https://sre.google/sre-book/handling-overload/)，后端接受率 `>= 50%` 时本地零拒绝，跌至 25% 时本地拒发 50%，后端全断（0%）时拒发 99.99%。按算例 4 核算 gRPC `retryThrottling` 令牌桶（`maxTokens = 10`、`tokenRatio = 0.1`，令牌 `<= 5.0` 停发重试）[[8]](https://grpc.io/docs/guides/retry/)，临界错误率为 9.09%；错误率升至 30% 时，仅需 22 次请求即可停止重试。涉及扣款、下单等非幂等 `POST` 写操作，只有在客户端持久化唯一 `Idempotency-Key` 且服务端完成原子去重与参数指纹校验后，才允许自动重试 [[9]](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header) [[10]](https://docs.stripe.com/api/idempotent_requests)。
+- **静态稳定性与四级首屏备用保障开关，在源站宕机时保住月度 SLO**：遵循 AWS Static Stability 原则，系统应依赖预先生成的静态产物，而非在故障期间动态拼装降级页 [[11]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)。工程上可将边缘 RFC 5861 `stale-if-error` [[12]](https://datatracker.ietf.org/doc/html/rfc5861) [[13]](https://www.fastly.com/documentation/guides/concepts/edge-state/cache/stale/)、边缘虚拟排队（Cloudflare Waiting Room [[14]](https://developers.cloudflare.com/waiting-room/)）与浏览器 Service Worker 离线备用保障 [[15]](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) [[16]](https://web.dev/articles/offline-fallback-page) 串联部署。算例 5 显示，面对 15 分钟 核心动态源站故障，无降级架构会消耗 99.95% 月度错误预算的 69.44%，回源冲击达 `400 k req/s`；启用首屏静态备用保障与客户端节流后，只读浏览可用性守在 92.0%，月度错误预算消耗压至 5.56%，回源流量压至 1,600 req/s。
 
 本篇在全书四个核心维度上的落点如下：路由与收敛侧联动边缘 `429/503 + Retry-After` 信号、边缘虚拟排队（Waiting Room）与端侧自适应节流，建立负反馈控制路径；命中与护源侧用单层重试、10% 重试预算、gRPC 令牌桶与 RFC 5861 `stale-if-error` 阻止短时抖动演变为持续过载；端网与体验侧用非核心模块熔断、边缘静态快照与 Service Worker 本地骨架避免故障期白屏；经济与韧性侧通过 5 个定量模型与 12 条演练 Runbook 建立“安全重试、自动削峰、静态托底”的端侧基线。
 
@@ -30,7 +30,7 @@
 
 在单机弱网视角下（参见 [EDGE-13](./13-mobile-weak-network-resilience.md)），“请求失败就自动重试两次”看起来收益明确：无线空口偶发 1% 丢包时，重试 2 次就能把单次成功率从 99% 拉升到 99.9999%。
 
-但当视角从 1 台手机放大到 100 万台并发在线终端，且失败原因从随机空口丢包变成边缘或源站过载返回 503 或超时时，同一段重试逻辑会变成强烈的正反馈放大器，引发客户端重试风暴（Retry Storm）[[4]](https://sre.google/sre-book/addressing-cascading-failures/)。此时服务端已因 CPU 饱和或数据库连接池耗尽而无力承接。客户端每补发一条重试请求，都无法抬高成功率，反而继续挤占接入线程、排队内存与 TLS 握手算力，促使服务端返回更多超时、激发更多重试，直到系统陷入“重启即再次被打满”的亚稳态失效（Metastable Failure）。
+但当视角从 1 台手机放大到 100 万台并发在线终端，且失败原因从随机空口丢包变成边缘或源站过载返回 503 或超时时，同一段重试逻辑会变成强烈的正反馈放大器，引发客户端重试风暴（Retry Storm）[[2]](https://sre.google/sre-book/addressing-cascading-failures/)。此时服务端已因 CPU 饱和或数据库连接池耗尽而无力承接。客户端每补发一条重试请求，都无法抬高成功率，反而继续挤占接入线程、排队内存与 TLS 握手算力，促使服务端返回更多超时、激发更多重试，直到系统陷入“重启即再次被打满”的亚稳态失效（Metastable Failure）。
 
 ### 1.1 算例 1：4 层调用链各配 3 次重试为何放大 256 倍
 
@@ -40,7 +40,7 @@ $$
 A_{\mathrm{unbounded}}(L, r) = (1 + r)^L
 $$
 
-用 `calc/14.py` 的 `model1_nested_retry_amplification` 对比每层 `r = 3` 次无预算嵌套重试、每层加装 10% 重试预算（Google SRE Book 建议上限 [[5]](https://sre.google/sre-book/handling-overload/)），以及“仅在单一入口层实施 10% 预算重试”三种方案在深度 `L = 1..4` 下的底层流量倍率：
+用 `calc/14.py` 的 `model1_nested_retry_amplification` 对比每层 `r = 3` 次无预算嵌套重试、每层加装 10% 重试预算（Google SRE Book 建议上限 [[3]](https://sre.google/sre-book/handling-overload/)），以及“仅在单一入口层实施 10% 预算重试”三种方案在深度 `L = 1..4` 下的底层流量倍率：
 
 | 调用链深度 $`L`$ | 每层 3 次无预算重试 $`(1+3)^L`$ | 每层 10% 重试预算 $`(1.1)^L`$ | 单层 10% 重试预算（推荐） | 推荐方案相对无预算降载 |
 |---:|---:|---:|---:|---:|
@@ -52,8 +52,8 @@ $$
 ![4 层调用链各配 3 次无预算重试放大 256 倍，单层 10% 预算锁在 1.1 倍](assets/14-client-retry-backoff-degradation/fig-02.svg)
 
 图 2 给出了两条工程约束：
-1. **禁止每一层独立配置重试**：按照 AWS Builders' Library 的实践建议 [[2]](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)，整条调用链只应在单一明确层级（如靠近用户端的移动端 SDK 或边缘网关，两者二选一）执行受控重试，并通过 `X-Retry-Attempt` 请求头或链路截止时间 Deadline 向下透传。其余中间层默认关闭自动重试，收到错误后快速向上透传明确状态码。
-2. **用比例预算替代固定每请求次数上限**：哪怕只有一层开启重试，如果所有请求同时失败且每条重试 3 次，总流量仍会翻到 4×。应将重试总量与近期成功吞吐或活跃并发绑定为重试预算（Retry Budget）：Google SRE 推荐上限为 10% [[5]](https://sre.google/sre-book/handling-overload/)，Envoy 的 `retry_budget` 默认按当前活跃并发的 20% 计算，并配合默认 `min_retry_concurrency = 3` 保护低并发窗口 [[7]](https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_circuit_breakers)。这样偶发 1% 抖动时受影响请求有充足重试机会，而全局故障期重试总量最多增加 `10%–20%`，不会演变为级联过载。
+1. **禁止每一层独立配置重试**：按照 AWS Builders' Library 的实践建议 [[1]](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)，整条调用链只应在单一明确层级（如靠近用户端的移动端 SDK 或边缘网关，两者二选一）执行受控重试，并通过 `X-Retry-Attempt` 请求头或链路截止时间 Deadline 向下透传。其余中间层默认关闭自动重试，收到错误后快速向上透传明确状态码。
+2. **用比例预算替代固定每请求次数上限**：哪怕只有一层开启重试，如果所有请求同时失败且每条重试 3 次，总流量仍会翻到 4×。应将重试总量与近期成功吞吐或活跃并发绑定为重试预算（Retry Budget）：Google SRE 推荐上限为 10% [[3]](https://sre.google/sre-book/handling-overload/)，Envoy 的 `retry_budget` 默认按当前活跃并发的 20% 计算，并配合默认 `min_retry_concurrency = 3` 保护低并发窗口 [[4]](https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_circuit_breakers)。这样偶发 1% 抖动时受影响请求有充足重试机会，而全局故障期重试总量最多增加 `10%–20%`，不会演变为级联过载。
 
 ### 1.2 可重试错误白名单与非幂等写请求的 `Idempotency-Key` 约定
 
@@ -62,8 +62,8 @@ $$
 1. **状态码与错误类型白名单**：
    - **允许自动重试**：TCP/QUIC 建连失败（报文尚未抵达应用层）、连接重置、读写超时（仅限幂等请求或带幂等键的写请求）、HTTP `408 Request Timeout`、`429 Too Many Requests`、`502 Bad Gateway`、`503 Service Unavailable`、`504 Gateway Timeout`。
    - **禁止自动重试**：所有非瞬态 `4xx` 客户端错误（如 400、401、403、404、422）重复发送只会消耗边缘 WAF 算力；TLS 证书校验失败（多为劫持或 Captive Portal，见 [EDGE-13](./13-mobile-weak-network-resilience.md)）与业务逻辑已明确拒绝的 500 内部断言异常同样不得重试。
-2. **RFC 9110 幂等语义与 `Idempotency-Key` 校验流程**：依据 RFC 9110 §9.2.1–§9.2.2，语义幂等方法包含 `PUT`、`DELETE` 及 4 个安全方法 `GET`、`HEAD`、`OPTIONS`、`TRACE`（业务客户端通常不启用 `TRACE`，且服务端实现必须遵守幂等语义），而创建资源的 `POST` 天生非幂等 [[9]](https://datatracker.ietf.org/doc/html/rfc9110)。移动弱网下经常出现这样的场景：手机发出 `POST /v1/orders` 扣款请求，服务端落库扣款成功，但回程响应在电梯口丢失，手机随即触发读超时。
-   参考 Stripe 的生产实践 [[12]](https://docs.stripe.com/api/idempotent_requests) 与 IETF HTTPAPI `Idempotency-Key` 草案 [[11]](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header)，关键写接口在开启自动重试前须落实四步约定：
+2. **RFC 9110 幂等语义与 `Idempotency-Key` 校验流程**：依据 RFC 9110 §9.2.1–§9.2.2，语义幂等方法包含 `PUT`、`DELETE` 及 4 个安全方法 `GET`、`HEAD`、`OPTIONS`、`TRACE`（业务客户端通常不启用 `TRACE`，且服务端实现必须遵守幂等语义），而创建资源的 `POST` 天生非幂等 [[6]](https://datatracker.ietf.org/doc/html/rfc9110)。移动弱网下经常出现这样的场景：手机发出 `POST /v1/orders` 扣款请求，服务端落库扣款成功，但回程响应在电梯口丢失，手机随即触发读超时。
+   参考 Stripe 的生产实践 [[10]](https://docs.stripe.com/api/idempotent_requests) 与 IETF HTTPAPI `Idempotency-Key` 草案 [[9]](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header)，关键写接口在开启自动重试前须落实四步约定：
    - 客户端在用户点击“提交”创建业务意图时，生成随机 UUIDv4 作为 `Idempotency-Key` 并随本地表单持久化。后续重试复用同一 Key，仅在用户主动修改金额或商品发起新意图时才重新生成。
    - 服务端写网关或核心服务在事务内对 `(tenant_id, user_id, idempotency_key)` 原子加锁，并保存请求核心参数的规范化哈希指纹（Request Payload Fingerprint）。
    - 服务端若发现同一 `Idempotency-Key` 已成功落库，先比对参数指纹：一致则原样重放当初缓存的 200/201 响应体以避免重复扣款；指纹不一致（客户端误用旧 Key 提交不同金额）则立即返回 `422 Unprocessable Content` 阻断错单。
@@ -84,7 +84,7 @@ $$
 - `t = 1.5 s`（再等 1.0 s）：100,000 台手机再次同步发起第 2 轮重试。
 - `t = 3.5 s`（再等 2.0 s）：100,000 台手机第三次同步抵达边缘。
 
-缺少随机抖动的指数退避只拉长了相邻两波冲击的间隔，每一波的并发峰值高度没有下降。Marc Brooker 在 AWS 文章《Exponential Backoff and Jitter》中对比了三种抖动算法 [[1]](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)：
+缺少随机抖动的指数退避只拉长了相邻两波冲击的间隔，每一波的并发峰值高度没有下降。Marc Brooker 在 AWS 文章《Exponential Backoff and Jitter》中对比了三种抖动算法 [[5]](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)：
 
 1. **Full Jitter（全抖动，综合护源推荐）**：
    $$t_k = \mathrm{random}\Big(0,\ \min(\mathrm{cap},\ \mathrm{base} \cdot 2^k)\Big)$$
@@ -111,7 +111,7 @@ $$
 
 ### 2.2 端网协同：优先尊重 `Retry-After` 响应头并加正向随机抖动
 
-当边缘 WAF 限速器返回 `429 Too Many Requests`（RFC 6585 §4）或过载源站主动卸载返回 `503 Service Unavailable` 时，服务端比单台手机更清楚全局恢复窗口的长度。RFC 9110 §10.2.3（503/`3xx`）与 RFC 6585 §4（429）定义了标准的 `Retry-After` 响应头 [[9]](https://datatracker.ietf.org/doc/html/rfc9110) [[13]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)，支持两种合法格式：
+当边缘 WAF 限速器返回 `429 Too Many Requests`（RFC 6585 §4）或过载源站主动卸载返回 `503 Service Unavailable` 时，服务端比单台手机更清楚全局恢复窗口的长度。RFC 9110 §10.2.3（503/`3xx`）与 RFC 6585 §4（429）定义了标准的 `Retry-After` 响应头 [[6]](https://datatracker.ietf.org/doc/html/rfc9110) [[7]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)，支持两种合法格式：
 - **非负整数秒数（`delay-seconds`）**：如 `Retry-After: 30`。
 - **IMF-fixdate 绝对 GMT 时间戳（`HTTP-date`）**：如 `Retry-After: Wed, 16 Dec 2026 12:05:00 GMT`。
 
@@ -128,7 +128,7 @@ $$
 
 ### 3.1 算例 3：Google SRE 客户端自适应节流（Client-Side Throttling）
 
-Google SRE Book 第 21 章（Handling Overload）给出了一套无需服务端显式发信号、在客户端本地就能自动抑制过载的自适应节流算法 [[5]](https://sre.google/sre-book/handling-overload/) [[6]](https://sre.google/workbook/managing-load/)。每个客户端或边缘接入实例在最近滑动时间窗（如 2 分钟）内只维护两个计数器：`requests`（应用层提交的总请求尝试数，必须包含被本地节流直接拒绝的请求）和 `accepts`（后端成功接受的请求数，不含超时、`5xx` 与 429）。
+Google SRE Book 第 21 章（Handling Overload）给出了一套无需服务端显式发信号、在客户端本地就能自动抑制过载的自适应节流算法 [[3]](https://sre.google/sre-book/handling-overload/) [[17]](https://sre.google/workbook/managing-load/)。每个客户端或边缘接入实例在最近滑动时间窗（如 2 分钟）内只维护两个计数器：`requests`（应用层提交的总请求尝试数，必须包含被本地节流直接拒绝的请求）和 `accepts`（后端成功接受的请求数，不含超时、`5xx` 与 429）。
 
 这里有一条关键约束：本地已拒绝的请求必须继续计入 `requests`（不增加 `accepts`）。如果不计入，节流生效后真实发往后端的流量减少、`requests` 缩水，分子会归零并把全量请求重新放回后端，引发剧烈振荡；后端全断时，2 分钟滑窗清空也会周期性放出全量洪峰。每次发起新请求前，客户端按以下概率在本地拒发：
 
@@ -179,8 +179,8 @@ $$
 ![三类主流客户端重试预算与熔断机制的触发信号、粒度与防雪崩边界对照](assets/14-client-retry-backoff-degradation/fig-06.svg)
 
 结合图 6 的对比，还有两类常被误用的端侧机制需要明确边界：
-1. **三态熔断器（Circuit Breaker: Closed → Open → Half-Open）**：由 Martin Fowler 总结 [[18]](https://martinfowler.com/bliki/CircuitBreaker.html)，经 Netflix Hystrix [[16]](https://github.com/Netflix/Hystrix/wiki/How-it-Works) 与 Resilience4j [[17]](https://resilience4j.readme.io/docs/circuitbreaker) 推广。熔断器适合部署在边缘网关、BFF 或客户端对非核心辅助模块（如猜你喜欢、评论计数、红点通知）的调用上：当滑窗内失败率或慢调用占比超标（如 `>= 50%` 且最小样本数 `>= 20`），状态切入 `Open` 并在 0 ms 内返回本地默认值，冷却后放行少量 `Half-Open` 探针。在单台低频手机 App 上对核心接口套用硬熔断器则要谨慎：单用户在 1 分钟内可能只发起 3 次点击，样本极小。如果手机刚出电梯连续 2 次超时就将全 App 锁定 60 秒，用户 2 秒后进入 5G 满格区仍会被端侧阻断。因此手机端熔断器应与 OS 切网回调联动：收到 `NWPathMonitor` 或 `NetworkCallback` 通知网络恢复后，立即将 `Open` 态重置为 `Half-Open` 探测。
-2. **Hedged Requests（尾延迟对冲请求）的预算红线**：Jeff Dean 与 Luiz André Barroso 在《The Tail at Scale》中指出，针对只读幂等请求，若首包等待超过接口 P95 耗时仍未返回，可向另一副本并发发出一条对冲请求（Hedged Request），取先返回者并取消另一条。该策略仅增加约 5% 的额外负载，即可将 P99.9 尾延迟砍掉一半以上 [[22]](https://research.google/pubs/the-tail-at-scale/)。但在移动端与边缘落地时容易失控：不设 P95 触发门槛直接全量双发会让正常期流量翻倍；若未将 Hedging 与重试纳入同一套 `<= 5%–10%` 令牌桶预算（gRPC 已将 Hedging 计入 `retryThrottling` 桶 [[8]](https://grpc.io/docs/guides/retry/)），轻度拥塞抬高 P95 后所有请求都会双发，把局部拥塞迅速推向级联过载。
+1. **三态熔断器（Circuit Breaker: Closed → Open → Half-Open）**：由 Martin Fowler 总结 [[18]](https://martinfowler.com/bliki/CircuitBreaker.html)，经 Netflix Hystrix [[19]](https://github.com/Netflix/Hystrix/wiki/How-it-Works) 与 Resilience4j [[20]](https://resilience4j.readme.io/docs/circuitbreaker) 推广。熔断器适合部署在边缘网关、BFF 或客户端对非核心辅助模块（如猜你喜欢、评论计数、红点通知）的调用上：当滑窗内失败率或慢调用占比超标（如 `>= 50%` 且最小样本数 `>= 20`），状态切入 `Open` 并在 0 ms 内返回本地默认值，冷却后放行少量 `Half-Open` 探针。在单台低频手机 App 上对核心接口套用硬熔断器则要谨慎：单用户在 1 分钟内可能只发起 3 次点击，样本极小。如果手机刚出电梯连续 2 次超时就将全 App 锁定 60 秒，用户 2 秒后进入 5G 满格区仍会被端侧阻断。因此手机端熔断器应与 OS 切网回调联动：收到 `NWPathMonitor` 或 `NetworkCallback` 通知网络恢复后，立即将 `Open` 态重置为 `Half-Open` 探测。
+2. **Hedged Requests（尾延迟对冲请求）的预算红线**：Jeff Dean 与 Luiz André Barroso 在《The Tail at Scale》中指出，针对只读幂等请求，若首包等待超过接口 P95 耗时仍未返回，可向另一副本并发发出一条对冲请求（Hedged Request），取先返回者并取消另一条。该策略仅增加约 5% 的额外负载，即可将 P99.9 尾延迟砍掉一半以上 [[21]](https://research.google/pubs/the-tail-at-scale/)。但在移动端与边缘落地时容易失控：不设 P95 触发门槛直接全量双发会让正常期流量翻倍；若未将 Hedging 与重试纳入同一套 `<= 5%–10%` 令牌桶预算（gRPC 已将 Hedging 计入 `retryThrottling` 桶 [[8]](https://grpc.io/docs/guides/retry/)），轻度拥塞抬高 P95 后所有请求都会双发，把局部拥塞迅速推向级联过载。
 
 ---
 
@@ -190,9 +190,9 @@ $$
 
 ### 4.1 静态稳定性原则与算例 5：保住 92% 首屏可读性，省下 63.9% 月度错误预算
 
-AWS Builders' Library 文章《Static stability using Availability Zones》提出了静态稳定性（Static Stability）原则 [[3]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)：依赖发生故障时，系统能够继续运行，无需调用控制面执行动态变更、临时扩容或实时拼装降级响应。
+AWS Builders' Library 文章《Static stability using Availability Zones》提出了静态稳定性（Static Stability）原则 [[11]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)：依赖发生故障时，系统能够继续运行，无需调用控制面执行动态变更、临时扩容或实时拼装降级响应。
 
-落到全球边缘与端侧首屏场景，意味着不要等源站数据库故障后才动态渲染降级页，也不要把降级开关的读取绑定在已故障的动态 API 集群上。系统健康期，后台定时任务（如每 5 分钟）应把全站热门首页、类目榜单和 Top 10,000 热门商品详情预渲染为静态 JSON 与 HTML 快照，写入独立对象存储。边缘侧再经 `stale-if-error` 或边缘路由将快照缓存在全球 POP 中，典型方案包括 Fastly Stale [[21]](https://www.fastly.com/documentation/guides/concepts/edge-state/cache/stale/) 与 RFC 5861 `Cache-Control: public, max-age=60, stale-while-revalidate=300, stale-if-error=86400` [[10]](https://datatracker.ietf.org/doc/html/rfc5861)。对于公开宣传页或纯内容资讯站点，还可辅以 Cloudflare Always Online 作公开页面备用保障；它集成 Internet Archive Wayback Machine 公开归档，不适用于私有或高频交易 JSON API [[20]](https://developers.cloudflare.com/cache/about/always-online/)。
+落到全球边缘与端侧首屏场景，意味着不要等源站数据库故障后才动态渲染降级页，也不要把降级开关的读取绑定在已故障的动态 API 集群上。系统健康期，后台定时任务（如每 5 分钟）应把全站热门首页、类目榜单和 Top 10,000 热门商品详情预渲染为静态 JSON 与 HTML 快照，写入独立对象存储。边缘侧再经 `stale-if-error` 或边缘路由将快照缓存在全球 POP 中，典型方案包括 Fastly Stale [[13]](https://www.fastly.com/documentation/guides/concepts/edge-state/cache/stale/) 与 RFC 5861 `Cache-Control: public, max-age=60, stale-while-revalidate=300, stale-if-error=86400` [[12]](https://datatracker.ietf.org/doc/html/rfc5861)。对于公开宣传页或纯内容资讯站点，还可辅以 Cloudflare Always Online 作公开页面备用保障；它集成 Internet Archive Wayback Machine 公开归档，不适用于私有或高频交易 JSON API [[22]](https://developers.cloudflare.com/cache/about/always-online/)。
 
 下面用 `calc/14.py` 的 `model5_static_fallback_budget_protection` 量化一个 100,000 QPS、月度 SLO 99.95%（30 天允许错误预算 21.6 分钟）的核心站点，在持续 15 分钟 的源站动态数据库故障中的表现。算例设只读浏览与详情占 92%，强实时下单/扣款写流量占 8%。对于这 8% 写流量，按算例 3 中后端存有 10% 部分接受态或节流收敛期 20% 放行上限计算，回源峰值为 `100,000 × 8% × 20% = 1,600 req/s`；若后端处于 0% 全断稳态，Google SRE `K = 2` 节流会将回源进一步压至 ~0.01% 探活：
 
@@ -214,8 +214,8 @@ AWS Builders' Library 文章《Static stability using Availability Zones》提�
 面向大规模终端的产品通常将首屏与核心入口拆分为四级可演练的渐进降级开关（Level 0 至 Level 3 逐级卸载后端依赖）：
 - **Level 0（全功能动态态）**：主数据、个性化推荐、实时评论和营销弹窗全部正常拉取。每类非核心卡片均配置独立短超时（200–400 ms）与舱壁隔离，防止非关键的营销红点接口以 5 秒超时阻塞整个首页渲染。
 - **Level 1（非核心模块局部熔断）**：推荐引擎、优惠券弹窗或实时评论延迟抬升时，由边缘降级配置或端侧熔断器一键隐藏非关键模块或退回静态热门榜单，将源站算力集中留给核心商品详情与支付结算。
-- **Level 2（边缘陈旧快照 + 虚拟排队削峰）**：源站动态服务大面积返回 `5xx` 或大促流量超出源站承载上限时，只读入口自动触发边缘 RFC 5861 `stale-if-error`（或切换至对象存储预渲染首屏 JSON）。写入口切换至边缘虚拟队列（如 Cloudflare Waiting Room [[19]](https://developers.cloudflare.com/waiting-room/)），让超出容量的抢购用户在边缘排队页看到明确的“预计等待 2 分钟”提示而非满屏 502，同时维持源站恒定吞吐。
-- **Level 3（端侧本地静态备用保障骨架）**：公网链路中断、边缘域名不可达或设备进入无信号的飞机与地铁隧道时，客户端需在 1–2 s 网络超时后接管首屏渲染。Web 端通过 Service Worker 离线模式（MDN Service Worker API [[14]](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) 与 web.dev 方案 [[15]](https://web.dev/articles/offline-fallback-page)）、原生 App 通过本地 SQLite 缓存加内置骨架数据包，展示上次成功缓存的内容与离线提示条，避免白屏或浏览器离线报错页（离线写同步与冲突收敛见 [EDGE-16](./16-offline-first-sync-conflict.md)）。
+- **Level 2（边缘陈旧快照 + 虚拟排队削峰）**：源站动态服务大面积返回 `5xx` 或大促流量超出源站承载上限时，只读入口自动触发边缘 RFC 5861 `stale-if-error`（或切换至对象存储预渲染首屏 JSON）。写入口切换至边缘虚拟队列（如 Cloudflare Waiting Room [[14]](https://developers.cloudflare.com/waiting-room/)），让超出容量的抢购用户在边缘排队页看到明确的“预计等待 2 分钟”提示而非满屏 502，同时维持源站恒定吞吐。
+- **Level 3（端侧本地静态备用保障骨架）**：公网链路中断、边缘域名不可达或设备进入无信号的飞机与地铁隧道时，客户端需在 1–2 s 网络超时后接管首屏渲染。Web 端通过 Service Worker 离线模式（MDN Service Worker API [[15]](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) 与 web.dev 方案 [[16]](https://web.dev/articles/offline-fallback-page)）、原生 App 通过本地 SQLite 缓存加内置骨架数据包，展示上次成功缓存的内容与离线提示条，避免白屏或浏览器离线报错页（离线写同步与冲突收敛见 [EDGE-16](./16-offline-first-sync-conflict.md)）。
 
 ---
 
@@ -589,49 +589,49 @@ self.addEventListener('fetch', (event) => {
 
 ## 参考文献
 
-[1] Marc Brooker (AWS Architecture Blog). Exponential Backoff and Jitter (2015) [https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)
+[1] Marc Brooker (Amazon Builders' Library). Timeouts, retries, and backoff with jitter (2019) [https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
-[2] Marc Brooker (Amazon Builders' Library). Timeouts, retries, and backoff with jitter (2019) [https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+[2] Google SRE Book (Chapter 22). Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
 
-[3] Becky Weiss, Mike Furr (Amazon Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
+[3] Google SRE Book (Chapter 21). Handling Overload — Client-Side Throttling & Per-Client Retry Budgets (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
 
-[4] Google SRE Book (Chapter 22). Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
+[4] Envoy Proxy. Circuit breaking — Retry Budget Documentation (2026) [https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_circuit_breakers](https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_circuit_breakers)
 
-[5] Google SRE Book (Chapter 21). Handling Overload — Client-Side Throttling & Per-Client Retry Budgets (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
+[5] Marc Brooker (AWS Architecture Blog). Exponential Backoff and Jitter (2015) [https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)
 
-[6] Google SRE Workbook. Managing Load (2018) [https://sre.google/workbook/managing-load/](https://sre.google/workbook/managing-load/)
+[6] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9110: HTTP Semantics — Idempotent Methods & Retry-After (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
 
-[7] Envoy Proxy. Circuit breaking — Retry Budget Documentation (2026) [https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_circuit_breakers](https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_circuit_breakers)
+[7] MDN Web Docs. Retry-After HTTP response header (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)
 
 [8] gRPC Project. gRPC Retry & Retry Throttling Guide (2026) [https://grpc.io/docs/guides/retry/](https://grpc.io/docs/guides/retry/)
 
-[9] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9110: HTTP Semantics — Idempotent Methods & Retry-After (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
+[9] Jayadeba Jena, Sanjay Dalal, Dmitrii Tishkin (IETF HTTPAPI Draft). The Idempotency-Key HTTP Header Field (2026) [https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header)
 
-[10] M. Nottingham (IETF). RFC 5861: HTTP Cache-Control Extensions for Stale Content (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
+[10] Stripe. Idempotent requests — Stripe API Reference (2026) [https://docs.stripe.com/api/idempotent_requests](https://docs.stripe.com/api/idempotent_requests)
 
-[11] Jayadeba Jena, Sanjay Dalal, Dmitrii Tishkin (IETF HTTPAPI Draft). The Idempotency-Key HTTP Header Field (2026) [https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header)
+[11] Becky Weiss, Mike Furr (Amazon Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
 
-[12] Stripe. Idempotent requests — Stripe API Reference (2026) [https://docs.stripe.com/api/idempotent_requests](https://docs.stripe.com/api/idempotent_requests)
+[12] M. Nottingham (IETF). RFC 5861: HTTP Cache-Control Extensions for Stale Content (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
 
-[13] MDN Web Docs. Retry-After HTTP response header (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)
+[13] Fastly. Serving stale content — Lifetime and revalidation (2026) [https://www.fastly.com/documentation/guides/concepts/edge-state/cache/stale/](https://www.fastly.com/documentation/guides/concepts/edge-state/cache/stale/)
 
-[14] MDN Web Docs. Service Worker API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
+[14] Cloudflare. Cloudflare Waiting Room Documentation (2026) [https://developers.cloudflare.com/waiting-room/](https://developers.cloudflare.com/waiting-room/)
 
-[15] Google Chrome Developers (web.dev). Create an offline fallback page (2026) [https://web.dev/articles/offline-fallback-page](https://web.dev/articles/offline-fallback-page)
+[15] MDN Web Docs. Service Worker API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
 
-[16] Netflix. Hystrix Wiki — How it Works (Circuit Breaker & Fallback) (2018) [https://github.com/Netflix/Hystrix/wiki/How-it-Works](https://github.com/Netflix/Hystrix/wiki/How-it-Works)
+[16] Google Chrome Developers (web.dev). Create an offline fallback page (2026) [https://web.dev/articles/offline-fallback-page](https://web.dev/articles/offline-fallback-page)
 
-[17] Resilience4j. CircuitBreaker Documentation (2026) [https://resilience4j.readme.io/docs/circuitbreaker](https://resilience4j.readme.io/docs/circuitbreaker)
+[17] Google SRE Workbook. Managing Load (2018) [https://sre.google/workbook/managing-load/](https://sre.google/workbook/managing-load/)
 
 [18] Martin Fowler. CircuitBreaker (2014) [https://martinfowler.com/bliki/CircuitBreaker.html](https://martinfowler.com/bliki/CircuitBreaker.html)
 
-[19] Cloudflare. Cloudflare Waiting Room Documentation (2026) [https://developers.cloudflare.com/waiting-room/](https://developers.cloudflare.com/waiting-room/)
+[19] Netflix. Hystrix Wiki — How it Works (Circuit Breaker & Fallback) (2018) [https://github.com/Netflix/Hystrix/wiki/How-it-Works](https://github.com/Netflix/Hystrix/wiki/How-it-Works)
 
-[20] Cloudflare. Always Online — Cloudflare Cache Documentation (2026) [https://developers.cloudflare.com/cache/about/always-online/](https://developers.cloudflare.com/cache/about/always-online/)
+[20] Resilience4j. CircuitBreaker Documentation (2026) [https://resilience4j.readme.io/docs/circuitbreaker](https://resilience4j.readme.io/docs/circuitbreaker)
 
-[21] Fastly. Serving stale content — Lifetime and revalidation (2026) [https://www.fastly.com/documentation/guides/concepts/edge-state/cache/stale/](https://www.fastly.com/documentation/guides/concepts/edge-state/cache/stale/)
+[21] Jeffrey Dean, Luiz André Barroso. The Tail at Scale, Communications of the ACM, Vol. 56, No. 2 (2013) [https://research.google/pubs/the-tail-at-scale/](https://research.google/pubs/the-tail-at-scale/)
 
-[22] Jeffrey Dean, Luiz André Barroso. The Tail at Scale, Communications of the ACM, Vol. 56, No. 2 (2013) [https://research.google/pubs/the-tail-at-scale/](https://research.google/pubs/the-tail-at-scale/)
+[22] Cloudflare. Always Online — Cloudflare Cache Documentation (2026) [https://developers.cloudflare.com/cache/about/always-online/](https://developers.cloudflare.com/cache/about/always-online/)
 
 ---
 

@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **边缘计算选用 V8 Isolate 与 WebAssembly 源于冷启动与密度双重物理约束**：在单台 64 GiB 边缘宿主机基线下，传统容器（冷启动 450 ms、单实例常驻 64 MiB）仅能常驻 1,024 个实例。AWS Firecracker microVM 在 USENIX NSDI 2020 论文中的公开基线为最小启动 ≤ 125 ms、虚拟化开销 ≤ 5 MiB、单机创建速率 150 microVM/s [[13]](https://www.usenix.org/conference/nsdi20/presentation/agache) [[14]](https://firecracker-microvm.github.io/)；叠加轻运行时按 32 MiB 计，单机可常驻 2,048 个实例。进程内轻沙箱 V8 Isolate（~5 ms 启动、按 4 MiB 常驻计）与 Wasmtime AOT 实例（~0.5 ms、按 2 MiB 计）则将单机密度推高至 16,384（16.0×）与 32,768（32.0×，见算例 1）[[1]](https://developers.cloudflare.com/workers/reference/how-workers-works/) [[8]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/)。Cloudflare 还通过在 TLS 握手阶段按 SNI 预热 V8 Isolate，使终端感知冷启动趋近于零 [[5]](https://blog.cloudflare.com/eliminating-cold-starts-with-cloudflare-workers/)。
-- **高超售边缘池抗不住同步大包缓冲，6.68% 租户并发达到上限即触发主机 OOM**：Cloudflare Workers 对单个 Isolate 设定 128 MB 内存上限 [[2]](https://developers.cloudflare.com/workers/platform/limits/)。在 48 GiB 计算池承载 4,000 活跃租户（稳态 4 MiB、上限 128 MiB，名义超售比 10.42×）的模型中，稳态占用率仅 32.55%。一旦 6.68%（267.4 个）租户同时把大响应体读入内存达到 128 MiB，宿主机计算池即触达 100%；并发比例升至 8% 时占用率冲到 113.28%，触发批量强驱逐（见算例 2）。因此边缘函数处理响应体应坚持流式管道（`ReadableStream` / `TransformStream`），避免整包 `await resp.text()`。
-- **CPU Time 与 Wall-Clock Time 严格分离，且受单请求 6 并发出站连接约束**：按 Cloudflare Workers 限额，等待下游 `fetch()`、KV 或数据库 I/O 的墙钟时间不计入 CPU Time；Free 计划单请求 CPU 上限 10 ms，Paid 默认 30 s、最高 5 min [[2]](https://developers.cloudflare.com/workers/platform/limits/)。但本地同步解析大 JSON、压缩或复杂正则会直接消耗 CPU 配额：按 80 MiB/s 线性解析吞吐计，1,024 KiB（1 MiB）JSON 需 12.50 ms CPU，即超过 10 ms 限额（见算例 4）。同时每条请求最多保持 6 条并发出站连接（Free 最多 50 子请求、Paid 10,000 子请求）：`K = 6` 路下游并发可将均值从串行 214.0 ms 压低 81.78% 至 39.0 ms；`K = 12` 超出 6 并发槽位后会被拆为 2 批，P99 从 84.0 ms 翻倍至 164.0 ms（见算例 3）[[2]](https://developers.cloudflare.com/workers/platform/limits/) [[3]](https://developers.cloudflare.com/workers/configuration/placement/)。
-- **防递归自环与同进程侧信道（Spectre）隔离是边缘多租户的安全底线**：一条缺少跳数限制的二路递归回环（每跳 20 ms、扇出 2）在 320 ms（16 跳）内即可将单条请求放大至 131,071 次；设最大跳数 `max_hops = 3` 可将最坏放大封顶在 15 次，削减 99.99%（见算例 5）。在隔离层，进程内沙箱与邻租户共享虚拟地址空间或 CPU 微架构缓存，平台依靠 V8 Sandbox [[15]](https://v8.dev/blog/sandbox)、Wasmtime 内存保护页与 Spectre 边界缓解 [[11]](https://docs.wasmtime.dev/security.html)、执行期时钟冻结、禁原生代码及异常行为迁移隔离构建多层次防线 [[4]](https://developers.cloudflare.com/workers/reference/security-model/) [[16]](https://v8.dev/blog/spectre) [[20]](https://spectreattack.com/spectre.pdf)。
+- **边缘计算选用 V8 Isolate 与 WebAssembly 源于冷启动与密度双重物理约束**：在单台 64 GiB 边缘宿主机基线下，传统容器（冷启动 450 ms、单实例常驻 64 MiB）仅能常驻 1,024 个实例。AWS Firecracker microVM 在 USENIX NSDI 2020 论文中的公开基线为最小启动 ≤ 125 ms、虚拟化开销 ≤ 5 MiB、单机创建速率 150 microVM/s [[1]](https://www.usenix.org/conference/nsdi20/presentation/agache) [[2]](https://firecracker-microvm.github.io/)；叠加轻运行时按 32 MiB 计，单机可常驻 2,048 个实例。进程内轻沙箱 V8 Isolate（~5 ms 启动、按 4 MiB 常驻计）与 Wasmtime AOT 实例（~0.5 ms、按 2 MiB 计）则将单机密度推高至 16,384（16.0×）与 32,768（32.0×，见算例 1）[[3]](https://developers.cloudflare.com/workers/reference/how-workers-works/) [[4]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/)。Cloudflare 还通过在 TLS 握手阶段按 SNI 预热 V8 Isolate，使终端感知冷启动趋近于零 [[5]](https://blog.cloudflare.com/eliminating-cold-starts-with-cloudflare-workers/)。
+- **高超售边缘池抗不住同步大包缓冲，6.68% 租户并发达到上限即触发主机 OOM**：Cloudflare Workers 对单个 Isolate 设定 128 MB 内存上限 [[6]](https://developers.cloudflare.com/workers/platform/limits/)。在 48 GiB 计算池承载 4,000 活跃租户（稳态 4 MiB、上限 128 MiB，名义超售比 10.42×）的模型中，稳态占用率仅 32.55%。一旦 6.68%（267.4 个）租户同时把大响应体读入内存达到 128 MiB，宿主机计算池即触达 100%；并发比例升至 8% 时占用率冲到 113.28%，触发批量强驱逐（见算例 2）。因此边缘函数处理响应体应坚持流式管道（`ReadableStream` / `TransformStream`），避免整包 `await resp.text()`。
+- **CPU Time 与 Wall-Clock Time 严格分离，且受单请求 6 并发出站连接约束**：按 Cloudflare Workers 限额，等待下游 `fetch()`、KV 或数据库 I/O 的墙钟时间不计入 CPU Time；Free 计划单请求 CPU 上限 10 ms，Paid 默认 30 s、最高 5 min [[6]](https://developers.cloudflare.com/workers/platform/limits/)。但本地同步解析大 JSON、压缩或复杂正则会直接消耗 CPU 配额：按 80 MiB/s 线性解析吞吐计，1,024 KiB（1 MiB）JSON 需 12.50 ms CPU，即超过 10 ms 限额（见算例 4）。同时每条请求最多保持 6 条并发出站连接（Free 最多 50 子请求、Paid 10,000 子请求）：`K = 6` 路下游并发可将均值从串行 214.0 ms 压低 81.78% 至 39.0 ms；`K = 12` 超出 6 并发槽位后会被拆为 2 批，P99 从 84.0 ms 翻倍至 164.0 ms（见算例 3）[[6]](https://developers.cloudflare.com/workers/platform/limits/) [[7]](https://developers.cloudflare.com/workers/configuration/placement/)。
+- **防递归自环与同进程侧信道（Spectre）隔离是边缘多租户的安全底线**：一条缺少跳数限制的二路递归回环（每跳 20 ms、扇出 2）在 320 ms（16 跳）内即可将单条请求放大至 131,071 次；设最大跳数 `max_hops = 3` 可将最坏放大封顶在 15 次，削减 99.99%（见算例 5）。在隔离层，进程内沙箱与邻租户共享虚拟地址空间或 CPU 微架构缓存，平台依靠 V8 Sandbox [[8]](https://v8.dev/blog/sandbox)、Wasmtime 内存保护页与 Spectre 边界缓解 [[9]](https://docs.wasmtime.dev/security.html)、执行期时钟冻结、禁原生代码及异常行为迁移隔离构建多层次防线 [[10]](https://developers.cloudflare.com/workers/reference/security-model/) [[11]](https://v8.dev/blog/spectre) [[12]](https://spectreattack.com/spectre.pdf)。
 
 从全书四个工程维度看，本篇在路由与收敛层说明边缘节点就近执行与 Smart Placement（多跳 I/O 场景向数据源侧迁移）的延迟权衡。在命中与护源层剖析子请求扇出、未关闭响应体滞留以及递归回环对源站和配额的冲击。在端网与体验层量化冷启动预热、子请求分批与 CPU 超限中断对 TTFB 和可用率的影响。在经济与韧性层以超售临界模型、流式内存管控和多租户安全边界建立兼顾密度与隔离的发布校验。
 
@@ -34,9 +34,9 @@
 
 四种隔离技术构成了从硬件虚拟化到进程内轻沙箱的连续谱：
 - **传统容器（Container）**：共享宿主机内核，但每个实例需要独立进程树、语言运行时（如 Node.js 或 Python 解释器）与文件系统命名空间，冷启动常见在数百毫秒级，单实例常驻基线约 64 MiB。
-- **Firecracker microVM**：AWS 在 USENIX NSDI 2020 论文中公开的轻量级 KVM 虚拟化方案，裁去传统 QEMU 冗余设备模型，将最小启动压至 ≤ 125 ms、虚拟化内存开销压至 ≤ 5 MiB、单机创建速率达 150 microVM/s [[13]](https://www.usenix.org/conference/nsdi20/presentation/agache) [[14]](https://firecracker-microvm.github.io/)。叠加客户机内核与精简运行时后，单实例常驻按 32 MiB 示意。
-- **V8 Isolate（Cloudflare Workers / `workerd` [[1]](https://developers.cloudflare.com/workers/reference/how-workers-works/) [[7]](https://github.com/cloudflare/workerd)）**：在同一宿主进程内共享一份 V8 引擎二进制，仅为每个租户分配独立 JS 堆与执行上下文（Isolate），启动耗时缩至 ~5 ms、轻常驻内存约 4 MiB。Cloudflare 在 TLS 握手收到客户端 `SNI` 扩展时即异步预热目标 Isolate，使 HTTP 请求抵达时沙箱已就绪，终端感知冷启动趋近 0 ms [[5]](https://blog.cloudflare.com/eliminating-cold-starts-with-cloudflare-workers/)。
-- **WebAssembly 沙箱（Fastly Compute / Wasmtime [[8]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/) [[12]](https://docs.wasmtime.dev/stability-tiers.html) [[21]](https://webassembly.github.io/spec/core/)）**：将 Rust、Go 或编译型 JS 提前（AOT）编译为原生机器码，在每次请求到来时实例化独立线性内存（Linear Memory），实例化耗时压至亚毫秒级（~0.5 ms）、单实例轻量基线约 2 MiB。默认配置下每请求独立沙箱、用完即销毁，消除了跨请求全局变量污染；若为摊薄重初始化显式开启 opt-in 可复用沙箱，则同样须禁止在全局变量中存放用户态数据 [[8]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/) [[9]](https://www.fastly.com/documentation/guides/compute/developer-guides/)。
+- **Firecracker microVM**：AWS 在 USENIX NSDI 2020 论文中公开的轻量级 KVM 虚拟化方案，裁去传统 QEMU 冗余设备模型，将最小启动压至 ≤ 125 ms、虚拟化内存开销压至 ≤ 5 MiB、单机创建速率达 150 microVM/s [[1]](https://www.usenix.org/conference/nsdi20/presentation/agache) [[2]](https://firecracker-microvm.github.io/)。叠加客户机内核与精简运行时后，单实例常驻按 32 MiB 示意。
+- **V8 Isolate（Cloudflare Workers / `workerd` [[3]](https://developers.cloudflare.com/workers/reference/how-workers-works/) [[13]](https://github.com/cloudflare/workerd)）**：在同一宿主进程内共享一份 V8 引擎二进制，仅为每个租户分配独立 JS 堆与执行上下文（Isolate），启动耗时缩至 ~5 ms、轻常驻内存约 4 MiB。Cloudflare 在 TLS 握手收到客户端 `SNI` 扩展时即异步预热目标 Isolate，使 HTTP 请求抵达时沙箱已就绪，终端感知冷启动趋近 0 ms [[5]](https://blog.cloudflare.com/eliminating-cold-starts-with-cloudflare-workers/)。
+- **WebAssembly 沙箱（Fastly Compute / Wasmtime [[4]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/) [[14]](https://docs.wasmtime.dev/stability-tiers.html) [[15]](https://webassembly.github.io/spec/core/)）**：将 Rust、Go 或编译型 JS 提前（AOT）编译为原生机器码，在每次请求到来时实例化独立线性内存（Linear Memory），实例化耗时压至亚毫秒级（~0.5 ms）、单实例轻量基线约 2 MiB。默认配置下每请求独立沙箱、用完即销毁，消除了跨请求全局变量污染；若为摊薄重初始化显式开启 opt-in 可复用沙箱，则同样须禁止在全局变量中存放用户态数据 [[4]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/) [[16]](https://www.fastly.com/documentation/guides/compute/developer-guides/)。
 
 按 `calc/09.py` 算例 1 对比单台 64 GiB（65,536 MiB）内存预算下四类运行时的理论常驻密度：
 
@@ -51,9 +51,9 @@
 
 ### 1.2 商业边缘计算分档：轻量头改写 vs 全功能沙箱
 
-并非所有边缘逻辑都需要同等规格的沙箱。AWS CloudFront 将边缘计算划分为两档 [[17]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html) [[19]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html)：
-- **CloudFront Functions（极轻级）**：面向 URL 重写、请求头规范化、JWT 轻校验与缓存键构造。单函数代码体积上限 10 KB、最大内存 2 MB、亚毫秒级执行，单次调用最多发起 1 次网络调用（超时 1 s）[[18]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)。
-- **Lambda@Edge / Cloudflare Workers / Fastly Compute（全功能级）**：支持流式改写响应体、并发聚合多路后端接口与访问边缘 KV 存储。Cloudflare Workers 提供 128 MB 内存、Paid 计划最高 10,000 子请求与默认 30 s（上限 5 min）CPU Time [[2]](https://developers.cloudflare.com/workers/platform/limits/)。
+并非所有边缘逻辑都需要同等规格的沙箱。AWS CloudFront 将边缘计算划分为两档 [[17]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html) [[18]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html)：
+- **CloudFront Functions（极轻级）**：面向 URL 重写、请求头规范化、JWT 轻校验与缓存键构造。单函数代码体积上限 10 KB、最大内存 2 MB、亚毫秒级执行，单次调用最多发起 1 次网络调用（超时 1 s）[[19]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)。
+- **Lambda@Edge / Cloudflare Workers / Fastly Compute（全功能级）**：支持流式改写响应体、并发聚合多路后端接口与访问边缘 KV 存储。Cloudflare Workers 提供 128 MB 内存、Paid 计划最高 10,000 子请求与默认 30 s（上限 5 min）CPU Time [[6]](https://developers.cloudflare.com/workers/platform/limits/)。
 
 ![主流商业边缘计算平台的沙箱内核、配额上限与适用边界对照](assets/09-edge-compute-isolate-wasm/fig-07.svg)
 
@@ -65,7 +65,7 @@
 
 ### 2.1 算例 2：10.4 倍超售边缘池在 6.68% 租户并发满载时触发 OOM
 
-边缘计算的成本优势依赖高比例的内存统计复用。单台 64 GiB 宿主机为内核、反向代理与本地缓存预留 16 GiB 后，剩余 48 GiB（49,152 MiB）计算池常驻 4,000 个活跃租户。若每租户名义内存上限为 128 MiB（对标 Cloudflare Workers 128 MB [[2]](https://developers.cloudflare.com/workers/platform/limits/)），名义总配额高达 512,000 MiB，超售比达 10.42×。稳态下每租户仅占用 4 MiB，总占用 16,000 MiB（32.55%）。
+边缘计算的成本优势依赖高比例的内存统计复用。单台 64 GiB 宿主机为内核、反向代理与本地缓存预留 16 GiB 后，剩余 48 GiB（49,152 MiB）计算池常驻 4,000 个活跃租户。若每租户名义内存上限为 128 MiB（对标 Cloudflare Workers 128 MB [[6]](https://developers.cloudflare.com/workers/platform/limits/)），名义总配额高达 512,000 MiB，超售比达 10.42×。稳态下每租户仅占用 4 MiB，总占用 16,000 MiB（32.55%）。
 
 大促高峰或通用 SDK 升级若导致大量租户同时缓存大响应体达到 128 MiB 上限（每突发租户净增 124 MiB），按 `calc/09.py` 算例 2 可得出宿主机内存池的临界曲线：
 
@@ -80,11 +80,11 @@
 
 ![10.4 倍超售节点只需 6.7% 租户并发冲顶即击穿 48 GiB 内存池](assets/09-edge-compute-isolate-wasm/fig-03.svg)
 
-除宿主机超售外，单个 Isolate 自身受 128 MB 内存配额约束。该限额按 Isolate 而非单次请求计算，一个 Isolate 通常并发复用服务同一租户的多条请求。按 Cloudflare Workers 机制，Isolate 超过 128 MB 时运行时默认允许在途请求完成并为后续请求创建新 Isolate；但在极端高负载或单次缓冲直接超出限额（如 `Memory limit would be exceeded before EOF`）时，运行时会中止请求并返回 Error 1102（`exceededMemory`）[[2]](https://developers.cloudflare.com/workers/platform/limits/)。控制内存水位应坚持全程流式化：转发大文件直接 `return fetch(req)` 透传 `ReadableStream`，改写 HTML 使用流式解析器（如 `HTMLRewriter`），避免把几十 MiB 载荷整包 `arrayBuffer()` 拉进 V8 堆内存。
+除宿主机超售外，单个 Isolate 自身受 128 MB 内存配额约束。该限额按 Isolate 而非单次请求计算，一个 Isolate 通常并发复用服务同一租户的多条请求。按 Cloudflare Workers 机制，Isolate 超过 128 MB 时运行时默认允许在途请求完成并为后续请求创建新 Isolate；但在极端高负载或单次缓冲直接超出限额（如 `Memory limit would be exceeded before EOF`）时，运行时会中止请求并返回 Error 1102（`exceededMemory`）[[6]](https://developers.cloudflare.com/workers/platform/limits/)。控制内存水位应坚持全程流式化：转发大文件直接 `return fetch(req)` 透传 `ReadableStream`，改写 HTML 使用流式解析器（如 `HTMLRewriter`），避免把几十 MiB 载荷整包 `arrayBuffer()` 拉进 V8 堆内存。
 
 ### 2.2 算例 4：CPU Time 与 Wall-Clock Time 分计及 1 MiB JSON 解析超限
 
-边缘运行时将单次请求耗时拆为两条独立计量维度（见 Cloudflare Workers Limits [[2]](https://developers.cloudflare.com/workers/platform/limits/)）：
+边缘运行时将单次请求耗时拆为两条独立计量维度（见 Cloudflare Workers Limits [[6]](https://developers.cloudflare.com/workers/platform/limits/)）：
 - **CPU Time**：CPU 实际执行租户 JS 或 Wasm 指令消耗的活跃计算时间。等待下游 `fetch()`、KV 读取或数据库网络 I/O 期间挂起的时钟不计入 CPU Time。
 - **Wall-Clock Time（墙钟时间）**：从请求进入边缘到响应末字节发送完毕的物理流逝时间。
 
@@ -110,7 +110,7 @@
 
 ### 3.1 算例 3：单请求 6 并发出站连接上限与 Smart Placement 选址
 
-以 Cloudflare Workers 为例，每条入站请求任意时刻最多同时保持 6 条等待响应头的并发出站连接，超出的第 7 个请求进入滑动队列，等待任一已有连接返回响应头后补位 [[2]](https://developers.cloudflare.com/workers/platform/limits/)。按 `calc/09.py` 算例 3，设边缘自身 CPU 4 ms、单个下游均值 35 ms / P99 80 ms，采用同质固定耗时整批锁步近似（不计多路并发的 $`E[\max]`$ 尾延迟放大与滑动窗口提前补位效应），对比串行 `await` 循环与 `Promise.all` 并行调用在不同子请求数 $`K`$ 下的端到端延迟：
+以 Cloudflare Workers 为例，每条入站请求任意时刻最多同时保持 6 条等待响应头的并发出站连接，超出的第 7 个请求进入滑动队列，等待任一已有连接返回响应头后补位 [[6]](https://developers.cloudflare.com/workers/platform/limits/)。按 `calc/09.py` 算例 3，设边缘自身 CPU 4 ms、单个下游均值 35 ms / P99 80 ms，采用同质固定耗时整批锁步近似（不计多路并发的 $`E[\max]`$ 尾延迟放大与滑动窗口提前补位效应），对比串行 `await` 循环与 `Promise.all` 并行调用在不同子请求数 $`K`$ 下的端到端延迟：
 
 | 下游子请求数 ($`K`$) | 并行分批数（6 连接上限） | 串行 `await` 均值耗时 | 并行 `Promise.all` 均值 | 并行分批 P99 耗时 | 并行较串行均值削减 |
 |---:|---:|---:|---:|---:|---:|
@@ -123,8 +123,8 @@
 ![并行子请求可将 6 路扇出均值压低 82%，超 6 路触发分批翻倍](assets/09-edge-compute-isolate-wasm/fig-04.svg)
 
 围绕这 6 条并发槽位，线上反复出现两类隐蔽故障：
-1. **未消费 `fetch()` 响应体导致流内存滞留与旧运行时连接槽耗尽**：常见写法是在 `const r = await fetch(url)` 探测状态码后，只读 `r.status` 便丢弃 `r` 而不处理 `r.body`。按 2026 年 Cloudflare Workers 现行机制，6 并发出站上限仅统计仍在等待响应头的连接，响应头到达后即释放槽位 [[2]](https://developers.cloudflare.com/workers/platform/limits/)。但未关闭的响应体仍会滞留底层流缓冲并推高 128 MB Isolate 内存水位，在旧版 Workers 运行时或部分其他平台还会占满并发连接槽导致后续 `fetch()` 阻塞。对不读取正文的响应，显式调用 `await r.body?.cancel()` 释放流缓冲仍是必要习惯。
-2. **多跳串行跨洲数据库访问反比直连更慢（Smart Placement 边界）**：若终端在东京、中心数据库在美东（跨太平洋 RTT 150 ms），边缘函数在东京 POP 对美东数据库做 4 次串行往返查询，仅跨洋等待就高达 600 ms。此时应启用类似 Cloudflare Smart Placement [[3]](https://developers.cloudflare.com/workers/configuration/placement/) 的调度策略，把多跳后端往返函数迁移至靠近数据源的节点执行，让客户端只走 1 次跨洋 RTT，函数与数据库在局域内完成 4 次毫秒级往返。
+1. **未消费 `fetch()` 响应体导致流内存滞留与旧运行时连接槽耗尽**：常见写法是在 `const r = await fetch(url)` 探测状态码后，只读 `r.status` 便丢弃 `r` 而不处理 `r.body`。按 2026 年 Cloudflare Workers 现行机制，6 并发出站上限仅统计仍在等待响应头的连接，响应头到达后即释放槽位 [[6]](https://developers.cloudflare.com/workers/platform/limits/)。但未关闭的响应体仍会滞留底层流缓冲并推高 128 MB Isolate 内存水位，在旧版 Workers 运行时或部分其他平台还会占满并发连接槽导致后续 `fetch()` 阻塞。对不读取正文的响应，显式调用 `await r.body?.cancel()` 释放流缓冲仍是必要习惯。
+2. **多跳串行跨洲数据库访问反比直连更慢（Smart Placement 边界）**：若终端在东京、中心数据库在美东（跨太平洋 RTT 150 ms），边缘函数在东京 POP 对美东数据库做 4 次串行往返查询，仅跨洋等待就高达 600 ms。此时应启用类似 Cloudflare Smart Placement [[7]](https://developers.cloudflare.com/workers/configuration/placement/) 的调度策略，把多跳后端往返函数迁移至靠近数据源的节点执行，让客户端只走 1 次跨洋 RTT，函数与数据库在局域内完成 4 次毫秒级往返。
 
 ### 3.2 算例 5：无跳数限制的递归回环在 320 ms 内放大至 13.1 万请求
 
@@ -141,7 +141,7 @@
 
 ![无跳数保护的二路边缘递归回环 320 ms 即放大至 13.1 万请求](assets/09-edge-compute-isolate-wasm/fig-06.svg)
 
-下面是一份满足跳数熔断、流式透传、显式关闭未消费响应体与禁用全局用户态四项约束的边缘 Worker 示范代码，兼容标准 WinterCG / `workerd` [[7]](https://github.com/cloudflare/workerd) 接口：
+下面是一份满足跳数熔断、流式透传、显式关闭未消费响应体与禁用全局用户态四项约束的边缘 Worker 示范代码，兼容标准 WinterCG / `workerd` [[13]](https://github.com/cloudflare/workerd) 接口：
 
 ```javascript
 const MAX_EDGE_HOPS = 3;
@@ -205,17 +205,17 @@ V8 Isolate 和 WebAssembly 运行时把成百上千个互不信任的租户放�
 
 ### 4.1 Spectre 推测执行侧信道与多层次运行隔离
 
-2018 年公开、2019 年发表于 IEEE S&P 的 Spectre 攻击（Kocher et al.）揭示了乱序执行 CPU 的根本风险：攻击者即便遵循语言类型安全与内存边界检查，也能诱导 CPU 沿错误分支推测执行，把同进程内其他租户的敏感字节编码进 CPU L1 Cache 命中时间差并窃取 [[20]](https://spectreattack.com/spectre.pdf)。V8 团队在 *A year with Spectre: a V8 perspective* 中明确指出，仅靠软件编译器插入屏障无法以可接受的性能代价消除进程内 Spectre 读取 [[16]](https://v8.dev/blog/spectre)。
+2018 年公开、2019 年发表于 IEEE S&P 的 Spectre 攻击（Kocher et al.）揭示了乱序执行 CPU 的根本风险：攻击者即便遵循语言类型安全与内存边界检查，也能诱导 CPU 沿错误分支推测执行，把同进程内其他租户的敏感字节编码进 CPU L1 Cache 命中时间差并窃取 [[12]](https://spectreattack.com/spectre.pdf)。V8 团队在 *A year with Spectre: a V8 perspective* 中明确指出，仅靠软件编译器插入屏障无法以可接受的性能代价消除进程内 Spectre 读取 [[11]](https://v8.dev/blog/spectre)。
 
-为此，以 Cloudflare Workers Security Model [[4]](https://developers.cloudflare.com/workers/reference/security-model/) [[6]](https://blog.cloudflare.com/mitigating-spectre-and-other-security-threats-the-cloudflare-workers-security-model/) 与 Wasmtime Security [[11]](https://docs.wasmtime.dev/security.html) 为代表的边缘平台构建了四层隔离机制：
-- **禁止任意原生机器码与本地高精度计时**：沙箱不加载不可信原生二进制，并冻结 JS 时钟。`Date.now()` 仅在发生 I/O 时推进、执行期间不递增，同时禁止多线程与共享内存以防自制计时线程，从而阻断沙箱本地测量纳秒级 Cache 命中时间差；远端网络计时风险则交由动态进程隔离与内存重排共同缓释 [[4]](https://developers.cloudflare.com/workers/reference/security-model/) [[6]](https://blog.cloudflare.com/mitigating-spectre-and-other-security-threats-the-cloudflare-workers-security-model/)。
-- **V8 Sandbox（进程内内存破坏隔离）**：2024 年 4 月随 Chrome 123 纳入 VRP 的 V8 Sandbox 将 V8 堆与易受损坏的指针限制在受控沙箱地址区间内，防止 V8 引擎自身的内存破坏漏洞横向越界读写宿主进程内存 [[15]](https://v8.dev/blog/sandbox)。
-- **Wasmtime 虚拟内存保护页与 Spectre 边界缓解**：Wasmtime 在 64 位平台上利用大块虚拟地址保留区与硬件保护页（Guard Pages）把 WebAssembly 线性内存越界访问转为硬件异常终止，释放后清零线性内存，并对间接函数表调用（`call_indirect`）、跳转表（`br_table`）及动态线性内存边界检查实施 Spectre 缓解 [[11]](https://docs.wasmtime.dev/security.html)。配合 WASI（WebAssembly System Interface）能力模型，沙箱默认零文件系统、零网络权限，仅显式授予所需句柄 [[22]](https://wasi.dev/)。
-- **行为检测与进程级回退隔离**：运行时一旦检测到疑似侧信道探测的高频异常循环或可疑内存访问模式，即对可疑租户降速、冻结或将其迁移到独立操作系统进程与容器池执行 [[4]](https://developers.cloudflare.com/workers/reference/security-model/)。
+为此，以 Cloudflare Workers Security Model [[10]](https://developers.cloudflare.com/workers/reference/security-model/) [[20]](https://blog.cloudflare.com/mitigating-spectre-and-other-security-threats-the-cloudflare-workers-security-model/) 与 Wasmtime Security [[9]](https://docs.wasmtime.dev/security.html) 为代表的边缘平台构建了四层隔离机制：
+- **禁止任意原生机器码与本地高精度计时**：沙箱不加载不可信原生二进制，并冻结 JS 时钟。`Date.now()` 仅在发生 I/O 时推进、执行期间不递增，同时禁止多线程与共享内存以防自制计时线程，从而阻断沙箱本地测量纳秒级 Cache 命中时间差；远端网络计时风险则交由动态进程隔离与内存重排共同缓释 [[10]](https://developers.cloudflare.com/workers/reference/security-model/) [[20]](https://blog.cloudflare.com/mitigating-spectre-and-other-security-threats-the-cloudflare-workers-security-model/)。
+- **V8 Sandbox（进程内内存破坏隔离）**：2024 年 4 月随 Chrome 123 纳入 VRP 的 V8 Sandbox 将 V8 堆与易受损坏的指针限制在受控沙箱地址区间内，防止 V8 引擎自身的内存破坏漏洞横向越界读写宿主进程内存 [[8]](https://v8.dev/blog/sandbox)。
+- **Wasmtime 虚拟内存保护页与 Spectre 边界缓解**：Wasmtime 在 64 位平台上利用大块虚拟地址保留区与硬件保护页（Guard Pages）把 WebAssembly 线性内存越界访问转为硬件异常终止，释放后清零线性内存，并对间接函数表调用（`call_indirect`）、跳转表（`br_table`）及动态线性内存边界检查实施 Spectre 缓解 [[9]](https://docs.wasmtime.dev/security.html)。配合 WASI（WebAssembly System Interface）能力模型，沙箱默认零文件系统、零网络权限，仅显式授予所需句柄 [[21]](https://wasi.dev/)。
+- **行为检测与进程级回退隔离**：运行时一旦检测到疑似侧信道探测的高频异常循环或可疑内存访问模式，即对可疑租户降速、冻结或将其迁移到独立操作系统进程与容器池执行 [[10]](https://developers.cloudflare.com/workers/reference/security-model/)。
 
 ### 4.2 应用层防串号约束：热复用 Isolate 禁用全局可变用户态
 
-即便平台在运行时层完成了多租户隔离，同一租户自己的热复用 Isolate 若代码写法不当也会发生跨用户串号。V8 Isolate 为降低冷启动开销，会在同一租户的连续请求之间热复用全局模块作用域变量（如 `let currentUser = null`）。如果把当前登录用户的 Token、会话或查询结果存进模块顶层变量，高并发下 A 用户的请求写完 `currentUser` 挂起等待 `await fetch()` 时，B 用户的请求切入读走的便是 A 用户的隐私。Fastly Compute 在默认每请求独立 Wasm 沙箱模式下从运行时消除了跨请求全局内存残留，但开启 opt-in 可复用沙箱时同样须防范全局可变状态 [[8]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/)。在 V8 Isolate 上，全局作用域只应存放只读常量与预编译静态正则，所有请求态数据应收敛在函数局部作用域内。
+即便平台在运行时层完成了多租户隔离，同一租户自己的热复用 Isolate 若代码写法不当也会发生跨用户串号。V8 Isolate 为降低冷启动开销，会在同一租户的连续请求之间热复用全局模块作用域变量（如 `let currentUser = null`）。如果把当前登录用户的 Token、会话或查询结果存进模块顶层变量，高并发下 A 用户的请求写完 `currentUser` 挂起等待 `await fetch()` 时，B 用户的请求切入读走的便是 A 用户的隐私。Fastly Compute 在默认每请求独立 Wasm 沙箱模式下从运行时消除了跨请求全局内存残留，但开启 opt-in 可复用沙箱时同样须防范全局可变状态 [[4]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/)。在 V8 Isolate 上，全局作用域只应存放只读常量与预编译静态正则，所有请求态数据应收敛在函数局部作用域内。
 
 ![边缘计算函数上线前六项资源与安全校验](assets/09-edge-compute-isolate-wasm/fig-09.svg)
 
@@ -225,8 +225,8 @@ V8 Isolate 和 WebAssembly 运行时把成百上千个互不信任的租户放�
 
 ### 5.1 【公开事件·审计报告】AWS Firecracker（NSDI 2020）与边缘多租户隔离架构分水岭
 
-- **背景与实测数据**：Alexandru Agache、Marc Brooker 等 AWS 工程师在 USENIX NSDI 2020 发表 *Firecracker: Lightweight Virtualization for Serverless Applications*，披露了 AWS Lambda 与 Fargate 在多租户隔离与冷启动密度之间取得的硬件虚拟化基线。通过用 Rust 编写极简 VMM 并裁剪传统虚拟设备，Firecracker 将单 microVM 最小启动时间压至 ≤ 125 ms，虚拟化内存开销压至 `≤ 5 MiB`，单主机每秒可创建 150 个 microVM [[13]](https://www.usenix.org/conference/nsdi20/presentation/agache) [[14]](https://firecracker-microvm.github.io/)。
-- **架构启示**：Firecracker 划清了中心 Serverless 与全球边缘计算的工程边界。对需要运行任意原生二进制、依赖强硬件级隔离的中心函数，Firecracker microVM 是主流基线；但对分布在全球数百个 POP、需要在用户请求路径上叠加 < 5 ms 逻辑的边缘网关层，125 ms 启动与 32 MiB 级常驻依然偏重。这正是 Cloudflare Workers（V8 Isolate 加 TLS 预热 [[5]](https://blog.cloudflare.com/eliminating-cold-starts-with-cloudflare-workers/)）与 Fastly Compute（WebAssembly 沙箱 [[8]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/)）转向进程内轻沙箱，并以 V8 Sandbox [[15]](https://v8.dev/blog/sandbox) 和 Wasmtime 保护页 [[11]](https://docs.wasmtime.dev/security.html) 补齐隔离边界的原因。
+- **背景与实测数据**：Alexandru Agache、Marc Brooker 等 AWS 工程师在 USENIX NSDI 2020 发表 *Firecracker: Lightweight Virtualization for Serverless Applications*，披露了 AWS Lambda 与 Fargate 在多租户隔离与冷启动密度之间取得的硬件虚拟化基线。通过用 Rust 编写极简 VMM 并裁剪传统虚拟设备，Firecracker 将单 microVM 最小启动时间压至 ≤ 125 ms，虚拟化内存开销压至 `≤ 5 MiB`，单主机每秒可创建 150 个 microVM [[1]](https://www.usenix.org/conference/nsdi20/presentation/agache) [[2]](https://firecracker-microvm.github.io/)。
+- **架构启示**：Firecracker 划清了中心 Serverless 与全球边缘计算的工程边界。对需要运行任意原生二进制、依赖强硬件级隔离的中心函数，Firecracker microVM 是主流基线；但对分布在全球数百个 POP、需要在用户请求路径上叠加 < 5 ms 逻辑的边缘网关层，125 ms 启动与 32 MiB 级常驻依然偏重。这正是 Cloudflare Workers（V8 Isolate 加 TLS 预热 [[5]](https://blog.cloudflare.com/eliminating-cold-starts-with-cloudflare-workers/)）与 Fastly Compute（WebAssembly 沙箱 [[4]](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/)）转向进程内轻沙箱，并以 V8 Sandbox [[8]](https://v8.dev/blog/sandbox) 和 Wasmtime 保护页 [[9]](https://docs.wasmtime.dev/security.html) 补齐隔离边界的原因。
 
 ### 5.2 【示意】边缘聚合函数同时触发响应体滞留、CPU 超限与递归回环
 
@@ -242,13 +242,13 @@ V8 Isolate 和 WebAssembly 运行时把成百上千个互不信任的租户放�
 ## 第 6 章 · Runbook：边缘沙箱冷启动、CPU/OOM 超限、连接泄露与防环排障清单
 
 - [ ] **1. 区分「CPU Time 超限」与「Wall-Clock 超时」两类报错**：在边缘日志平台按错误码分组统计过去 15 分钟异常（如 Cloudflare Workers 的 `exceededCpu` / 1102 vs 下游 524/504 超时），分别导出 `cpuTimeMs` 与 `wallTimeMs` 的 P50/P99。判定：`wallTimeMs` 偏小（如 < 300 ms）而 `cpuTimeMs` 逼近或超出配额（10 ms / 30 s）说明瓶颈在本地 JSON 解析、加解密或正则回溯；若 `cpuTimeMs < 2 ms` 而 `wallTimeMs` 达数秒，瓶颈在下游慢 I/O、跨洲串行 RTT 或 6 并发连接槽排队。
-- [ ] **2. 本地复现并量化边缘函数内存峰值与流式改造验证**：用本地 `workerd` / `wrangler dev` 或 Fastly Compute 本地测试环境（`fastly compute serve` [[10]](https://www.fastly.com/documentation/guides/compute/developer-guides/testing/)）向目标路由灌入 2 MiB 与 10 MiB 测试响应体，记录并发 50 路时的进程 RSS 峰值。判定：处理 10 MiB 响应时单请求内存增量接近整包大小（说明存在 `await resp.text()` / `arrayBuffer()` 全量缓冲），改为 `ReadableStream` 透传或 `HTMLRewriter` 流式改写。
+- [ ] **2. 本地复现并量化边缘函数内存峰值与流式改造验证**：用本地 `workerd` / `wrangler dev` 或 Fastly Compute 本地测试环境（`fastly compute serve` [[22]](https://www.fastly.com/documentation/guides/compute/developer-guides/testing/)）向目标路由灌入 2 MiB 与 10 MiB 测试响应体，记录并发 50 路时的进程 RSS 峰值。判定：处理 10 MiB 响应时单请求内存增量接近整包大小（说明存在 `await resp.text()` / `arrayBuffer()` 全量缓冲），改为 `ReadableStream` 透传或 `HTMLRewriter` 流式改写。
 - [ ] **3. 静态代码扫描排查「未关闭 `fetch()` 响应体」内存与流泄露**：在边缘函数代码库运行正则审计：`grep -rnE -A 6 'await[[:space:]]+fetch\(' src/`。判定：凡发起 `fetch()` 后仅读取 `status`/`headers` 而未调用 `.text()`/`.json()`/`.arrayBuffer()`/`.body.cancel()` 的分支，均在 `try/finally` 中补齐 `await resp.body?.cancel();`，释放响应体流内存，并在旧版运行时或其他平台避免占满出站并发槽。
 - [ ] **4. 审计边缘函数串行 `await` 与出站并发分批瓶颈**：检查 `src/` 中是否存在 `for (...) { await fetch(...); }` 串行网络循环，并统计单请求最大 `Promise.all` 子请求数 `K`。判定：存在串行循环改为受控并发池（并发度 ≤ 6）；若业务依赖多次串行往返中心数据库（如 `K ≥ 3` 次跨洲 RTT），启用 Smart Placement 将计算调度至靠近数据源的节点。
 - [ ] **5. 验证递归回环熔断（`X-Edge-Hops`）是否生效**：向预发边缘端点手工注入超限跳数头探测：`curl -sS -D - -o /dev/null -H "X-Edge-Hops: 3" "https://<staging_domain>/api/edge-proxy" | tr -d '\r' | grep -iE '^(http/|x-edge-hops:)'`。判定：未返回 `508 Loop Detected`（或平台等价拒绝码）而继续转发回源时，说明递归防环未生效，发布前补齐跳数校验与出站 Host 白名单。
 - [ ] **6. 扫描 V8 Isolate 模块顶层作用域排查跨请求串号风险**：检查所有边缘脚本顶层 `let`、`var` 及可变 `Map`/`Set`/`Array` 对象：`grep -rnE '^(export[[:space:]]+)?(let|var)[[:space:]]+|new[[:space:]]+(Map|Set)\(' src/`。判定：若顶层可变变量在请求处理函数中写入了用户凭证、Cookie、租户上下文或请求头，重构为请求局部作用域，或迁移至每请求独立实例的 Wasm 运行时。
 - [ ] **7. 核查边缘函数冷启动占比与跨区 P99 尾延迟毛刺**：对冷门地区 POP 连续发 5 次探测请求，对比首包与热包扣除握手后的 TTFB：`for i in 1 2 3 4 5; do curl -sS -o /dev/null -w "#$i code=%{http_code} appconnect=%{time_appconnect} ttfb=%{time_starttransfer}\n" "https://<domain>/edge-ping"; done`。判定：首条请求扣除 `appconnect` 后 TTFB 高出后续 4 次 > 50 ms 时，核查代码包体积是否过大（引入重型 npm 依赖或同步顶层初始化耗时过长），精简顶层导入并做树摇（Tree-shaking）。
-- [ ] **8. 检查代码包体积与运行时硬配额余量**：构建后统计未压缩打包体积（如 Cloudflare Workers 运行 `wrangler deploy --outdir bundled/ --dry-run` 查看 `Total Upload`，官方仅考核未压缩包体 64 MiB 上限，不限 gzip）及环境变量数量，对照平台限额（AWS CloudFront Functions 10 KB 代码 / 2 MB 内存；Cloudflare Workers 64 MiB 未压缩包 / 128 MB Isolate 内存 / 64（Free）–128（Paid）环境变量 [[2]](https://developers.cloudflare.com/workers/platform/limits/) [[18]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)）。判定：代码包或环境变量逼近平台限额 70% 时拆分重模块，避免发布期或扩容期超限。
+- [ ] **8. 检查代码包体积与运行时硬配额余量**：构建后统计未压缩打包体积（如 Cloudflare Workers 运行 `wrangler deploy --outdir bundled/ --dry-run` 查看 `Total Upload`，官方仅考核未压缩包体 64 MiB 上限，不限 gzip）及环境变量数量，对照平台限额（AWS CloudFront Functions 10 KB 代码 / 2 MB 内存；Cloudflare Workers 64 MiB 未压缩包 / 128 MB Isolate 内存 / 64（Free）–128（Paid）环境变量 [[6]](https://developers.cloudflare.com/workers/platform/limits/) [[19]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)）。判定：代码包或环境变量逼近平台限额 70% 时拆分重模块，避免发布期或扩容期超限。
 - [ ] **9. 排查边缘正则与 JSON 解析的 CPU 热点输入**：用含 500 KiB 嵌套 JSON 与长重复字符（如 `aaaaaaaaaaaaaaaaaaaaaaaa!`）的边界测试集压测本地边缘沙箱并采集 `cpuTimeMs`。判定：单次请求 `cpuTimeMs` 超过预算 50% 时，将嵌套正则替换为线性自动机或字符串原生扫描（见 EDGE-11），大载荷解析移回源站或分块流式处理。
 - [ ] **10. 审计边缘出站目标域名白名单（防 SSRF 与意外回源循环）**：检查边缘代码中所有动态拼接 `fetch(url)` 的入口参数来源（Query、Header、Cookie）。判定：允许用户输入直接决定出站 `hostname` 或协议（如 `http://169.254.169.254`）且无显式白名单校验时，判定为高危 SSRF 阻断上线，改为固定上游 Host 映射表。
 - [ ] **11. 核查边缘计算平台多租户安全与计时边界假设**：若边缘函数运行加密签名、敏感令牌比对或自定义防重放逻辑，核查是否使用恒定时间比对与标准 Web Crypto API（如 `crypto.subtle.verify()`），而非手写 JS 字节循环或依赖 `Date.now()` 生成唯一 ID（JS `Date.now()` 仅为毫秒级，且在 Cloudflare Workers 等沙箱执行期间冻结于上次 I/O 时间戳，单次调用内反复读取会碰撞）。判定：存在手写非恒定时间密钥比对或依赖 `Date.now()` 造 ID 的代码时，改为 `crypto.subtle.verify()`（Cloudflare Workers 可用其扩展 `crypto.subtle.timingSafeEqual`，Node 兼容层用 `node:crypto` 的 `timingSafeEqual`，Wasm/Rust 用 `subtle` crate）与 `crypto.randomUUID()`。
@@ -268,49 +268,49 @@ V8 Isolate 和 WebAssembly 运行时把成百上千个互不信任的租户放�
 
 ## 参考文献
 
-[1] Cloudflare. How Workers works — Cloudflare Workers Documentation (2026) [https://developers.cloudflare.com/workers/reference/how-workers-works/](https://developers.cloudflare.com/workers/reference/how-workers-works/)
+[1] Alexandru Agache, Marc Brooker, Andreea Florescu, Alexandra Iordache, Anthony Liguori, Rolf Neugebauer, Phil Piwonka, Diana-Maria Popa (Amazon Web Services). Firecracker: Lightweight Virtualization for Serverless Applications, USENIX NSDI (2020) [https://www.usenix.org/conference/nsdi20/presentation/agache](https://www.usenix.org/conference/nsdi20/presentation/agache)
 
-[2] Cloudflare. Limits — Cloudflare Workers Documentation (2026) [https://developers.cloudflare.com/workers/platform/limits/](https://developers.cloudflare.com/workers/platform/limits/)
+[2] AWS Open Source. Firecracker MicroVM Project Documentation (2026) [https://firecracker-microvm.github.io/](https://firecracker-microvm.github.io/)
 
-[3] Cloudflare. Placement (Smart Placement) — Cloudflare Workers Documentation (2026) [https://developers.cloudflare.com/workers/configuration/placement/](https://developers.cloudflare.com/workers/configuration/placement/)
+[3] Cloudflare. How Workers works — Cloudflare Workers Documentation (2026) [https://developers.cloudflare.com/workers/reference/how-workers-works/](https://developers.cloudflare.com/workers/reference/how-workers-works/)
 
-[4] Cloudflare. Security model — Cloudflare Workers Documentation (2026) [https://developers.cloudflare.com/workers/reference/security-model/](https://developers.cloudflare.com/workers/reference/security-model/)
+[4] Fastly. Sandbox execution lifecycle — Fastly Compute Documentation (2026) [https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/)
 
 [5] Cloudflare Blog. Eliminating cold starts with Cloudflare Workers (2020) [https://blog.cloudflare.com/eliminating-cold-starts-with-cloudflare-workers/](https://blog.cloudflare.com/eliminating-cold-starts-with-cloudflare-workers/)
 
-[6] Cloudflare Blog. Mitigating Spectre and Other Security Threats: The Cloudflare Workers Security Model (2018) [https://blog.cloudflare.com/mitigating-spectre-and-other-security-threats-the-cloudflare-workers-security-model/](https://blog.cloudflare.com/mitigating-spectre-and-other-security-threats-the-cloudflare-workers-security-model/)
+[6] Cloudflare. Limits — Cloudflare Workers Documentation (2026) [https://developers.cloudflare.com/workers/platform/limits/](https://developers.cloudflare.com/workers/platform/limits/)
 
-[7] Cloudflare. workerd: The JavaScript / Wasm runtime that powers Cloudflare Workers, GitHub (2026) [https://github.com/cloudflare/workerd](https://github.com/cloudflare/workerd)
+[7] Cloudflare. Placement (Smart Placement) — Cloudflare Workers Documentation (2026) [https://developers.cloudflare.com/workers/configuration/placement/](https://developers.cloudflare.com/workers/configuration/placement/)
 
-[8] Fastly. Sandbox execution lifecycle — Fastly Compute Documentation (2026) [https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/](https://www.fastly.com/documentation/guides/compute/developer-guides/sandbox-lifecycle/)
+[8] V8 Team. The V8 Sandbox — V8 Blog (2024) [https://v8.dev/blog/sandbox](https://v8.dev/blog/sandbox)
 
-[9] Fastly. Compute Developer Guides — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/compute/developer-guides/](https://www.fastly.com/documentation/guides/compute/developer-guides/)
+[9] Bytecode Alliance (Wasmtime). Security — Wasmtime Documentation (2026) [https://docs.wasmtime.dev/security.html](https://docs.wasmtime.dev/security.html)
 
-[10] Fastly. Testing and debugging on the Compute platform — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/compute/developer-guides/testing/](https://www.fastly.com/documentation/guides/compute/developer-guides/testing/)
+[10] Cloudflare. Security model — Cloudflare Workers Documentation (2026) [https://developers.cloudflare.com/workers/reference/security-model/](https://developers.cloudflare.com/workers/reference/security-model/)
 
-[11] Bytecode Alliance (Wasmtime). Security — Wasmtime Documentation (2026) [https://docs.wasmtime.dev/security.html](https://docs.wasmtime.dev/security.html)
+[11] V8 Team. A year with Spectre: a V8 perspective — V8 Blog (2019) [https://v8.dev/blog/spectre](https://v8.dev/blog/spectre)
 
-[12] Bytecode Alliance (Wasmtime). Tiers of support — Wasmtime Documentation (2026) [https://docs.wasmtime.dev/stability-tiers.html](https://docs.wasmtime.dev/stability-tiers.html)
+[12] Paul Kocher, Jann Horn, Anders Fogh, Daniel Genkin, Daniel Gruss, Werner Haas, Mike Hamburg, Moritz Lipp, Stefan Mangard, Thomas Prescher, Michael Schwarz, Yuval Yarom. Spectre Attacks: Exploiting Speculative Execution, IEEE Symposium on Security and Privacy (2019) [https://spectreattack.com/spectre.pdf](https://spectreattack.com/spectre.pdf)
 
-[13] Alexandru Agache, Marc Brooker, Andreea Florescu, Alexandra Iordache, Anthony Liguori, Rolf Neugebauer, Phil Piwonka, Diana-Maria Popa (Amazon Web Services). Firecracker: Lightweight Virtualization for Serverless Applications, USENIX NSDI (2020) [https://www.usenix.org/conference/nsdi20/presentation/agache](https://www.usenix.org/conference/nsdi20/presentation/agache)
+[13] Cloudflare. workerd: The JavaScript / Wasm runtime that powers Cloudflare Workers, GitHub (2026) [https://github.com/cloudflare/workerd](https://github.com/cloudflare/workerd)
 
-[14] AWS Open Source. Firecracker MicroVM Project Documentation (2026) [https://firecracker-microvm.github.io/](https://firecracker-microvm.github.io/)
+[14] Bytecode Alliance (Wasmtime). Tiers of support — Wasmtime Documentation (2026) [https://docs.wasmtime.dev/stability-tiers.html](https://docs.wasmtime.dev/stability-tiers.html)
 
-[15] V8 Team. The V8 Sandbox — V8 Blog (2024) [https://v8.dev/blog/sandbox](https://v8.dev/blog/sandbox)
+[15] W3C WebAssembly Community Group. WebAssembly Core Specification (2026) [https://webassembly.github.io/spec/core/](https://webassembly.github.io/spec/core/)
 
-[16] V8 Team. A year with Spectre: a V8 perspective — V8 Blog (2019) [https://v8.dev/blog/spectre](https://v8.dev/blog/spectre)
+[16] Fastly. Compute Developer Guides — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/compute/developer-guides/](https://www.fastly.com/documentation/guides/compute/developer-guides/)
 
 [17] Amazon Web Services. Customize at the edge with CloudFront Functions — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html)
 
-[18] Amazon Web Services. Quotas — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)
+[18] Amazon Web Services. Customize at the edge with Lambda@Edge — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html)
 
-[19] Amazon Web Services. Customize at the edge with Lambda@Edge — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html)
+[19] Amazon Web Services. Quotas — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)
 
-[20] Paul Kocher, Jann Horn, Anders Fogh, Daniel Genkin, Daniel Gruss, Werner Haas, Mike Hamburg, Moritz Lipp, Stefan Mangard, Thomas Prescher, Michael Schwarz, Yuval Yarom. Spectre Attacks: Exploiting Speculative Execution, IEEE Symposium on Security and Privacy (2019) [https://spectreattack.com/spectre.pdf](https://spectreattack.com/spectre.pdf)
+[20] Cloudflare Blog. Mitigating Spectre and Other Security Threats: The Cloudflare Workers Security Model (2018) [https://blog.cloudflare.com/mitigating-spectre-and-other-security-threats-the-cloudflare-workers-security-model/](https://blog.cloudflare.com/mitigating-spectre-and-other-security-threats-the-cloudflare-workers-security-model/)
 
-[21] W3C WebAssembly Community Group. WebAssembly Core Specification (2026) [https://webassembly.github.io/spec/core/](https://webassembly.github.io/spec/core/)
+[21] Bytecode Alliance. WASI (WebAssembly System Interface) Overview (2026) [https://wasi.dev/](https://wasi.dev/)
 
-[22] Bytecode Alliance. WASI (WebAssembly System Interface) Overview (2026) [https://wasi.dev/](https://wasi.dev/)
+[22] Fastly. Testing and debugging on the Compute platform — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/compute/developer-guides/testing/](https://www.fastly.com/documentation/guides/compute/developer-guides/testing/)
 
 ---
 

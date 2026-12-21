@@ -6,11 +6,11 @@
 
 ## 核心结论
 
-- **Anycast 的「就近」是 BGP 策略就近，而非物理延迟最短**：对微软 Bing 与 CDN 的实测显示，Anycast 将约 20% 终端导向次优前端[[17]](https://doi.org/10.1145/2815675.2815717)。经对等优化的商业 CDN 仍有 35% 用户出现延迟膨胀，根 DNS 则超过 95%[[19]](https://doi.org/10.1145/3452296.3472891)；D-root 存在大量超过 5,000 km 的绕行[[18]](https://doi.org/10.1145/3230543.3230547)。当商业绕路把 RTT 从 15 ms 推至 165 ms，0.1% 丢包下 Mathis 单流 TCP 吞吐上限从 30.04 Mbps 跌至 2.73 Mbps（十一分之一），256 KiB 默认接收窗在零丢包下也会锁死在 12.71 Mbps[[21]](https://doi.org/10.1145/263932.264023)。
-- **硬断会话会制造百秒路由中断，优雅撤路由与排空窗口相互独立**：RFC 4271 建议默认 Hold Time（90 s）与 eBGP MRAI（30 s）叠加出 120 s 路由中断窗口[[3]](https://datatracker.ietf.org/doc/html/rfc4271)，在 666.67 conn/s 建连速率下会丢弃 80,000 个 SYN。RFC 8326 社区 `65535:0` 通知对端将 `LOCAL_PREF` 降为 0，可把路由中断窗口压至 0 s[[4]](https://datatracker.ietf.org/doc/html/rfc8326)。对平均剩余寿命 180 s 的 120,000 条存量连接，仍需配 60 s–180 s 排空窗口，才能把中断率从 100.0% 降至 71.65% 与 36.79%。
-- **相关抖动下，单点探针的独立概率估算会低估五个数量级**：在 40 座 POP、单次误报 0.05% 的车队中，`2 s × 3` 连续失败在 i.i.d. 假设下月均仅 0.0065 次误撤；引入 25% 相关续错概率后跃升至 1,620.0 次/月。改用 2-of-3 独立视角多数决可压回 0.1519 次/月，同时保持 6.0 s 检测耗时与活跃 POP 底线，防止全网自撤[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
-- **取模 ECMP 无法承载高频变更，Maglev 加双槽代转才是稳态方案**：RFC 2991 指出 Modulo-N 哈希在增删 1 台节点时会令 $`(N-1)/N`$ 的流改道[[8]](https://datatracker.ietf.org/doc/html/rfc2991)，64 机下线 1 台即导致 98.44% 连接重置。实测 Google Maglev（$`M = 65{,}537`$）可将总扰动压至 2.06%（1.56% 必然失效 + 0.50% 附带偏移）[[10]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)。叠加 Cloudflare Unimog 双槽代转、Meta Katran 或 QUIC Connection ID 后，计划排空重置率可降至 0.00%[[11]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)[[12]](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)[[9]](https://datatracker.ietf.org/doc/html/rfc9000)。
-- **Anycast 溢出天然非对称，真实安全水位低于均匀直觉**：4 座 100 Gbps POP 区域环中，均匀假设允许基线 75.0%；一旦最近邻 POP-B 承接 60% 溢出，临界水位即跌至 62.5%。在 70% 水位撤离 POP-A 会令 POP-B 冲上 112.0%、残余 2 座 POP 达 140.0%，进而触发区域级联过载。过载疏导应依托 BGP Action Community 与 Anycast + DNS 混合溢出，而不是反复叠加 AS-Path Prepending[[20]](https://doi.org/10.1145/3419394.3423642)。
+- **Anycast 的「就近」是 BGP 策略就近，而非物理延迟最短**：对微软 Bing 与 CDN 的实测显示，Anycast 将约 20% 终端导向次优前端[[1]](https://doi.org/10.1145/2815675.2815717)。经对等优化的商业 CDN 仍有 35% 用户出现延迟膨胀，根 DNS 则超过 95%[[2]](https://doi.org/10.1145/3452296.3472891)；D-root 存在大量超过 5,000 km 的绕行[[3]](https://doi.org/10.1145/3230543.3230547)。当商业绕路把 RTT 从 15 ms 推至 165 ms，0.1% 丢包下 Mathis 单流 TCP 吞吐上限从 30.04 Mbps 跌至 2.73 Mbps（十一分之一），256 KiB 默认接收窗在零丢包下也会锁死在 12.71 Mbps[[4]](https://doi.org/10.1145/263932.264023)。
+- **硬断会话会制造百秒路由中断，优雅撤路由与排空窗口相互独立**：RFC 4271 建议默认 Hold Time（90 s）与 eBGP MRAI（30 s）叠加出 120 s 路由中断窗口[[5]](https://datatracker.ietf.org/doc/html/rfc4271)，在 666.67 conn/s 建连速率下会丢弃 80,000 个 SYN。RFC 8326 社区 `65535:0` 通知对端将 `LOCAL_PREF` 降为 0，可把路由中断窗口压至 0 s[[6]](https://datatracker.ietf.org/doc/html/rfc8326)。对平均剩余寿命 180 s 的 120,000 条存量连接，仍需配 60 s–180 s 排空窗口，才能把中断率从 100.0% 降至 71.65% 与 36.79%。
+- **相关抖动下，单点探针的独立概率估算会低估五个数量级**：在 40 座 POP、单次误报 0.05% 的车队中，`2 s × 3` 连续失败在 i.i.d. 假设下月均仅 0.0065 次误撤；引入 25% 相关续错概率后跃升至 1,620.0 次/月。改用 2-of-3 独立视角多数决可压回 0.1519 次/月，同时保持 6.0 s 检测耗时与活跃 POP 底线，防止全网自撤[[7]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
+- **取模 ECMP 无法承载高频变更，Maglev 加双槽代转才是稳态方案**：RFC 2991 指出 Modulo-N 哈希在增删 1 台节点时会令 $`(N-1)/N`$ 的流改道[[8]](https://datatracker.ietf.org/doc/html/rfc2991)，64 机下线 1 台即导致 98.44% 连接重置。实测 Google Maglev（$`M = 65{,}537`$）可将总扰动压至 2.06%（1.56% 必然失效 + 0.50% 附带偏移）[[9]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)。叠加 Cloudflare Unimog 双槽代转、Meta Katran 或 QUIC Connection ID 后，计划排空重置率可降至 0.00%[[10]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)[[11]](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)[[12]](https://datatracker.ietf.org/doc/html/rfc9000)。
+- **Anycast 溢出天然非对称，真实安全水位低于均匀直觉**：4 座 100 Gbps POP 区域环中，均匀假设允许基线 75.0%；一旦最近邻 POP-B 承接 60% 溢出，临界水位即跌至 62.5%。在 70% 水位撤离 POP-A 会令 POP-B 冲上 112.0%、残余 2 座 POP 达 140.0%，进而触发区域级联过载。过载疏导应依托 BGP Action Community 与 Anycast + DNS 混合溢出，而不是反复叠加 AS-Path Prepending[[13]](https://doi.org/10.1145/3419394.3423642)。
 
 本篇处于全书「路由与收敛」维度最前端，公网 AS 商业结算与 BGP 六步选路见 [SRE-Network NET-11](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/)。本篇聚焦多 POP 边缘入口的吸流区校准、健康撤路由、机房内长连接保活与区域过载防线。这些能力直接衔接 [EDGE-02](./02-dns-global-traffic-routing.md) 的 DNS 调度与 [EDGE-03](./03-multi-cdn-orchestration.md) 的多 CDN 切换。
 
@@ -29,7 +29,7 @@
 
 ## 第 1 章 · Anycast 吸流区动力学：为什么「BGP 最近」常常不是延迟最低
 
-把同一个 `/24` IPv4 或 `/48` IPv6 前缀同时从全球数十座边缘 POP 通过 eBGP 向公网宣告，沿途路由器按本地 BGP 路由表将数据包送往各自选出的最优路径终点，这就是 IP Anycast 的工程机制[[1]](https://datatracker.ietf.org/doc/html/rfc4786)[[2]](https://datatracker.ietf.org/doc/html/rfc7094)。与依赖 DNS 返回不同 Unicast IP 的地理调度相比，Anycast 不受递归缓存 TTL 拖尾约束。单座 POP 断电或撤回前缀时，公网 BGP 收敛可在数十秒内将受影响用户切至下一座可用 POP；在 Tbps 级 DDoS 攻击下，流量也会就近分散吸收。
+把同一个 `/24` IPv4 或 `/48` IPv6 前缀同时从全球数十座边缘 POP 通过 eBGP 向公网宣告，沿途路由器按本地 BGP 路由表将数据包送往各自选出的最优路径终点，这就是 IP Anycast 的工程机制[[14]](https://datatracker.ietf.org/doc/html/rfc4786)[[15]](https://datatracker.ietf.org/doc/html/rfc7094)。与依赖 DNS 返回不同 Unicast IP 的地理调度相比，Anycast 不受递归缓存 TTL 拖尾约束。单座 POP 断电或撤回前缀时，公网 BGP 收敛可在数十秒内将受影响用户切至下一座可用 POP；在 Tbps 级 DDoS 攻击下，流量也会就近分散吸收。
 
 把路由裁决权交给公共互联网 BGP 的代价同样明确：BGP 是商业互联协议，不会测量物理延迟。边缘 SRE 接手全球 Anycast 后最常遇到的现场，是机房内部监控全绿、硬件零丢包，某国或某家宽带运营商的真实体验却比物理距离慢十倍。
 
@@ -43,9 +43,9 @@
 
 三篇经典顶会实测已定量刻画了这一现象：
 
-- **商业 Anycast CDN 次优比例**：Calder 等人在 ACM IMC 2015 分析数百万条微软 Bing 实测数据，发现约 20% 的客户端被导向次优前端[[17]](https://doi.org/10.1145/2815675.2815717)。
-- **根 DNS 长距绕行**：Li 等人在 ACM SIGCOMM 2018 基于 D-root 逾一年、日均 4 亿次以上查询的被动数据指出，百余座站点负载高度不均，大量查询绕行超过 5,000 km[[18]](https://doi.org/10.1145/3230543.3230547)。
-- **应用上下文边界**：Koch 等人在 ACM SIGCOMM 2021 对比根 DNS 与微软 Anycast CDN，发现根 DNS 逾 95% 用户存在路径延迟膨胀（受长 TTL 缓存掩盖），深度优化对等互联的商业 CDN 仍有 35% 用户承受延迟膨胀[[19]](https://doi.org/10.1145/3452296.3472891)。
+- **商业 Anycast CDN 次优比例**：Calder 等人在 ACM IMC 2015 分析数百万条微软 Bing 实测数据，发现约 20% 的客户端被导向次优前端[[1]](https://doi.org/10.1145/2815675.2815717)。
+- **根 DNS 长距绕行**：Li 等人在 ACM SIGCOMM 2018 基于 D-root 逾一年、日均 4 亿次以上查询的被动数据指出，百余座站点负载高度不均，大量查询绕行超过 5,000 km[[3]](https://doi.org/10.1145/3230543.3230547)。
+- **应用上下文边界**：Koch 等人在 ACM SIGCOMM 2021 对比根 DNS 与微软 Anycast CDN，发现根 DNS 逾 95% 用户存在路径延迟膨胀（受长 TTL 缓存掩盖），深度优化对等互联的商业 CDN 仍有 35% 用户承受延迟膨胀[[2]](https://doi.org/10.1145/3452296.3472891)。
 
 这组实测给出明确判断：单纯增加 POP 数量不会自动消除绕路。若新 POP 未落地当地核心 IXP 对等或头部眼球 ISP 的 PNI，本地用户仍会继续走跨洲长号路线（Trombone Routing）。
 
@@ -61,7 +61,7 @@ $$\text{RTT}_{\text{prop}} = \frac{2d}{200\text{ km/ms}} = \frac{d}{100}\text{ m
 
 $$\text{BDP} = B \times \text{RTT}$$
 
-另一项硬约束在于存在轻微随机丢包 $`p`$ 时的稳态吞吐上限。Mathis 等人在 ACM SIGCOMM CCR 1997 推导的经典 TCP 拥塞避免宏观模型表明，在无超时重传且发送端持续有数据的稳态下，单条 TCP 流吞吐上限与 RTT 成严格反比，与丢包率平方根也成反比[[21]](https://doi.org/10.1145/263932.264023)：
+另一项硬约束在于存在轻微随机丢包 $`p`$ 时的稳态吞吐上限。Mathis 等人在 ACM SIGCOMM CCR 1997 推导的经典 TCP 拥塞避免宏观模型表明，在无超时重传且发送端持续有数据的稳态下，单条 TCP 流吞吐上限与 RTT 成严格反比，与丢包率平方根也成反比[[4]](https://doi.org/10.1145/263932.264023)：
 
 $$\text{BW}_{\max} \le \frac{\text{MSS} \times 8}{\text{RTT}} \cdot \frac{C}{\sqrt{p}}$$
 
@@ -95,11 +95,11 @@ $$\text{BW}_{\max} \le \frac{\text{MSS} \times 8}{\text{RTT}} \cdot \frac{C}{\sq
 
 ## 第 2 章 · BGP 健康撤路由与优雅排空：平衡故障收敛速度与全局稳定性
 
-Anycast 的容灾能力来自故障 POP 主动撤回 BGP 前缀，让全球路由表自动把流量导向存活 POP[[1]](https://datatracker.ietf.org/doc/html/rfc4786)[[2]](https://datatracker.ietf.org/doc/html/rfc7094)。但撤路由存在双向权衡：撤得太慢，故障机房持续丢弃数十万请求；撤得太粗暴，存量 TCP/TLS 长连接会批量收到 `RST`；撤得太敏感，局部抖动会引发全局路由震荡，甚至在控制面共模故障时把全球所有 POP 一并撤空。
+Anycast 的容灾能力来自故障 POP 主动撤回 BGP 前缀，让全球路由表自动把流量导向存活 POP[[14]](https://datatracker.ietf.org/doc/html/rfc4786)[[15]](https://datatracker.ietf.org/doc/html/rfc7094)。但撤路由存在双向权衡：撤得太慢，故障机房持续丢弃数十万请求；撤得太粗暴，存量 TCP/TLS 长连接会批量收到 `RST`；撤得太敏感，局部抖动会引发全局路由震荡，甚至在控制面共模故障时把全球所有 POP 一并撤空。
 
 ### 2.1 RPKI 起源校验（RFC 6811 / RFC 8210）：确立前缀宣告合法性校验
 
-在任何 POP 自动化宣告或撤销 BGP 前缀之前，入口路由控制面需要先建立密码学合法性校验。RFC 6811 定义的 BGP 前缀起源校验状态机将每条路由与经验证的 VRP（Validated ROA Payload）比对，输出三种状态[[6]](https://datatracker.ietf.org/doc/html/rfc6811)。`Valid` 表示至少一条 VRP 匹配前缀范围、长度与起源 ASN。`Invalid` 表示至少一条 VRP 覆盖该前缀，但无一匹配起源 ASN 或 `maxLength`。`NotFound` 表示无 VRP 覆盖。边界路由器不直接解析公网证书树，通过 RFC 8210 的 RTR 协议从本地双活验证缓存（如 Routinator、StayRTR）拉取增量 VRP 表[[5]](https://datatracker.ietf.org/doc/html/rfc8210)。BIRD 2.x 原生内置 `rpki` 协议模块对接 RTR[[23]](https://bird.network.cz/?get_doc&v=20&f=bird-6.html)。
+在任何 POP 自动化宣告或撤销 BGP 前缀之前，入口路由控制面需要先建立密码学合法性校验。RFC 6811 定义的 BGP 前缀起源校验状态机将每条路由与经验证的 VRP（Validated ROA Payload）比对，输出三种状态[[16]](https://datatracker.ietf.org/doc/html/rfc6811)。`Valid` 表示至少一条 VRP 匹配前缀范围、长度与起源 ASN。`Invalid` 表示至少一条 VRP 覆盖该前缀，但无一匹配起源 ASN 或 `maxLength`。`NotFound` 表示无 VRP 覆盖。边界路由器不直接解析公网证书树，通过 RFC 8210 的 RTR 协议从本地双活验证缓存（如 Routinator、StayRTR）拉取增量 VRP 表[[17]](https://datatracker.ietf.org/doc/html/rfc8210)。BIRD 2.x 原生内置 `rpki` 协议模块对接 RTR[[18]](https://bird.network.cz/?get_doc&v=20&f=bird-6.html)。
 
 对边缘接入 SRE 而言，RPKI 带来一条容易在应急切流时踩空的反向约束。所有准备用于拆细吸流（例如从 `/22` 拆出 `/24`）或备用 ASN 宣告的 Anycast 前缀，都需提前签发精确匹配的 ROA。若线上 ROA 的 `maxLength` 锁在 22，抢修时临时拆出的 `/24` 会被部署了 Drop-Invalid 的 Tier-1 与 IXP 直接丢弃。
 
@@ -107,9 +107,9 @@ Anycast 的容灾能力来自故障 POP 主动撤回 BGP 前缀，让全球路�
 
 考虑一座承接 120,000 条活跃 TCP 连接的 POP，存量连接平均剩余寿命 $`D = 180\text{ s}`$，稳态新建连接到达率 $`\lambda = C / D = 666.67\text{ conn/s}`$。将该 POP 摘除出网有三条路径：
 
-1. **硬断会话（最长路由中断）**：路由器断电或未启用 BFD 与显式撤路由时，上游等待 BGP Hold Timer 超时才清除路径。RFC 4271 建议默认 Hold Time 为 90 s、eBGP `MinRouteAdvertisementIntervalTimer`（MRAI）为 30 s[[3]](https://datatracker.ietf.org/doc/html/rfc4271)。两者叠加形成 120 s 路由中断窗口，期间 80,000 个新 TCP SYN 被丢弃，120,000 条存量连接全部中断。
-2. **显式 `WITHDRAW`（故障止血）**：本地守护进程（BIRD、FRR 或 ExaBGP healthcheck）在 $`T_{\text{detect}} = 6\text{ s}`$ 内确认失效并主动发出 `WITHDRAW`[[24]](https://github.com/Exa-Networks/exabgp)。这省去了 Hold Timer 等待，但全球 AS 路径逐跳扩散约需 15 s；21 s 窗口内仍会丢弃 14,000 个 SYN，且邻近 POP 没有本机 TCP 状态表，存量连接 100.0% 收到 `RST`。
-3. **RFC 8326 优雅撤路由 + 排空窗口（计划维护基线）**：RFC 8326 将 `GRACEFUL_SHUTDOWN`（`65535:0` / `0xFFFF0000`）定为标准社区[[4]](https://datatracker.ietf.org/doc/html/rfc8326)。计划下线前路由器保持数据面转发，先为前缀附带 `65535:0`，支持该标准的 eBGP 上游随即把本路径 `LOCAL_PREF` 降为建议值 0。FRR 的 `bgp graceful-shutdown` 可同步向 eBGP 附带 `65535:0`，并向 iBGP 下发 `LOCAL_PREF = 0`[[22]](https://docs.frrouting.org/en/latest/bgp.html)。约 15 s 收敛期间旧路径仍通畅，新建连接平滑切至备用 POP，路由中断窗口为 0 s（SYN 丢弃 0 个）。
+1. **硬断会话（最长路由中断）**：路由器断电或未启用 BFD 与显式撤路由时，上游等待 BGP Hold Timer 超时才清除路径。RFC 4271 建议默认 Hold Time 为 90 s、eBGP `MinRouteAdvertisementIntervalTimer`（MRAI）为 30 s[[5]](https://datatracker.ietf.org/doc/html/rfc4271)。两者叠加形成 120 s 路由中断窗口，期间 80,000 个新 TCP SYN 被丢弃，120,000 条存量连接全部中断。
+2. **显式 `WITHDRAW`（故障止血）**：本地守护进程（BIRD、FRR 或 ExaBGP healthcheck）在 $`T_{\text{detect}} = 6\text{ s}`$ 内确认失效并主动发出 `WITHDRAW`[[19]](https://github.com/Exa-Networks/exabgp)。这省去了 Hold Timer 等待，但全球 AS 路径逐跳扩散约需 15 s；21 s 窗口内仍会丢弃 14,000 个 SYN，且邻近 POP 没有本机 TCP 状态表，存量连接 100.0% 收到 `RST`。
+3. **RFC 8326 优雅撤路由 + 排空窗口（计划维护基线）**：RFC 8326 将 `GRACEFUL_SHUTDOWN`（`65535:0` / `0xFFFF0000`）定为标准社区[[6]](https://datatracker.ietf.org/doc/html/rfc8326)。计划下线前路由器保持数据面转发，先为前缀附带 `65535:0`，支持该标准的 eBGP 上游随即把本路径 `LOCAL_PREF` 降为建议值 0。FRR 的 `bgp graceful-shutdown` 可同步向 eBGP 附带 `65535:0`，并向 iBGP 下发 `LOCAL_PREF = 0`[[20]](https://docs.frrouting.org/en/latest/bgp.html)。约 15 s 收敛期间旧路径仍通畅，新建连接平滑切至备用 POP，路由中断窗口为 0 s（SYN 丢弃 0 个）。
 
 RFC 8326 消除的是路由中断窗口，无法阻止存量连接在公网切流后断开。运维方仍需下发应用层关闭提示，例如 HTTP/2 `GOAWAY` 与 HTTP/1.1 `Connection: close`，并在排空窗口 $`T_{\text{drain}}`$ 内继续应答尚未切走的请求。按指数分布建模存量连接剩余寿命，排空 $`T_{\text{drain}}`$ 后仍被强制重置的比例为：
 
@@ -152,7 +152,7 @@ BIRD 2.x 则可通过导出过滤函数动态附加 `(65535, 0)` 并执行 `bird
 
 ### 2.3 健康探测联动撤路由的风险：相关微突发对独立概率估算的五个数量级偏差
 
-把本地 HTTP/TCP 健康探针直接绑在 ExaBGP 或 BIRD 上实现进程挂掉自动撤路由，是边缘架构中最常见的自动化设计[[24]](https://github.com/Exa-Networks/exabgp)。但 RFC 4786 已明确警示：快速反复的宣告与撤销震荡（Route Flapping）不仅中断用户会话，还会触发上游运营商路由阻尼（Route Flap Damping），把刚恢复正常的 POP 继续屏蔽数十分钟[[1]](https://datatracker.ietf.org/doc/html/rfc4786)。
+把本地 HTTP/TCP 健康探针直接绑在 ExaBGP 或 BIRD 上实现进程挂掉自动撤路由，是边缘架构中最常见的自动化设计[[19]](https://github.com/Exa-Networks/exabgp)。但 RFC 4786 已明确警示：快速反复的宣告与撤销震荡（Route Flapping）不仅中断用户会话，还会触发上游运营商路由阻尼（Route Flap Damping），把刚恢复正常的 POP 继续屏蔽数十分钟[[14]](https://datatracker.ietf.org/doc/html/rfc4786)。
 
 多数团队设定探针参数时只按独立同分布（i.i.d.）算概率。假设单次探测因瞬时抖动出现误报的概率为 $`p_{\text{fp}} = 0.0005`$（0.05%，每 2,000 次探针超时 1 次），那么连续失败 $`k = 3`$ 次触发误撤的概率就是 $`p_{\text{iid}} = p_{\text{fp}}^3 = 1.25 \times 10^{-10}`$。在 40 座 POP、每 2 s 探测一次、每月 2,592,000 s 的车队规模下，全车队月探测总量为 $`5.184 \times 10^7`$ 次，理论月误撤期望仅 0.0065 次。
 
@@ -181,7 +181,7 @@ $$p_{\text{quorum}} = 3 p_{\text{corr}}^2 - 2 p_{\text{corr}}^3$$
 
 - **独立假设会引入数量级误判**：在 `2.0 s × 3` 配置下，真实相关抖动（1,620.00 次/月）比 i.i.d. 估算（0.0065 次/月）高出近 25 万倍。单机单探针直接联动 BGP 撤路由，线上必然频繁抖动。
 - **2-of-3 多数决兼顾收敛速度与稳定性**：保持 `2.0 s × 3`（6.0 s 检测，单次真故障漏撤 300,000 请求）并引入 3 路独立探针做 2-of-3 投票，车队月均误撤可压低至 0.1519 次（约半年不到 1 次）。这同时避免了把检测拉长到 25.0 s，从而少损失 950,000 个单次故障请求。
-- **四道防震荡与防自撤机制缺一不可**：除 2-of-3 多数决外，自动撤路由控制器还需固化四项规则。第一，滞回恢复：连续成功 $`k_{\text{up}} \ge 5`$ 次且维持 30 s 才重新宣告。第二，最小冷却时间：撤回后至少等待 180 s 才允许重宣告，防止触发上游 Route Flap Damping[[1]](https://datatracker.ietf.org/doc/html/rfc4786)。第三，健康检查与中心依赖解耦：只检查本 POP 边缘数据面是否能收发响应，不因回源骨干暂时不可达就把边缘 DNS 或静态降级入口一并撤空。第四，全局最少活跃 POP 熔断底线（Fail-Static）：例如当大区存活 POP 比例跌破 75% 时冻结后续自动撤流并转人工介入，详见第 5 章 Meta 2021-10-04 事故复盘[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
+- **四道防震荡与防自撤机制缺一不可**：除 2-of-3 多数决外，自动撤路由控制器还需固化四项规则。第一，滞回恢复：连续成功 $`k_{\text{up}} \ge 5`$ 次且维持 30 s 才重新宣告。第二，最小冷却时间：撤回后至少等待 180 s 才允许重宣告，防止触发上游 Route Flap Damping[[14]](https://datatracker.ietf.org/doc/html/rfc4786)。第三，健康检查与中心依赖解耦：只检查本 POP 边缘数据面是否能收发响应，不因回源骨干暂时不可达就把边缘 DNS 或静态降级入口一并撤空。第四，全局最少活跃 POP 熔断底线（Fail-Static）：例如当大区存活 POP 比例跌破 75% 时冻结后续自动撤流并转人工介入，详见第 5 章 Meta 2021-10-04 事故复盘[[7]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
 ---
 
@@ -191,7 +191,7 @@ $$p_{\text{quorum}} = 3 p_{\text{corr}}^2 - 2 p_{\text{corr}}^3$$
 
 ### 3.1 无状态取模 ECMP 的重映射缺陷：为什么 64 台下线 1 台导致 98.44% 的流改道
 
-早期边缘机房为了省掉昂贵且易成单点的硬件四层负载均衡器（Hardware L4LB），普遍直接让每台边缘服务器通过 BIRD 向 ToR 路由器宣告同一个 Anycast VIP，利用交换机芯片原生支持的 ECMP（Equal-Cost Multi-Path）做五元组哈希分流[[11]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)。
+早期边缘机房为了省掉昂贵且易成单点的硬件四层负载均衡器（Hardware L4LB），普遍直接让每台边缘服务器通过 BIRD 向 ToR 路由器宣告同一个 Anycast VIP，利用交换机芯片原生支持的 ECMP（Equal-Cost Multi-Path）做五元组哈希分流[[10]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)。
 
 在平稳无变更状态下，路由器的静态五元组哈希（源 IP、目的 IP、协议、源端口、目的端口）能把同一条 TCP 连接的所有包送到同一台服务器。但只要后端集群发生任何成员变动，哪怕只是计划内下线 1 台服务器打安全补丁或扩容加入 1 台新机，标准取模算法（`index = hash(5-tuple) mod N`）就会暴露严重重映射缺陷。RFC 2991 §4 给出了精确的理论比例：当下一跳集合从 $`N`$ 变为 $`N-1`$（或 $`N+1`$）时，所有活跃流中发生路径改道的比例高达[[8]](https://datatracker.ietf.org/doc/html/rfc2991)：
 
@@ -203,13 +203,13 @@ $$f_{\text{mod}}(N) = \frac{N - 1}{N}$$
 
 ### 3.2 Maglev 一致性哈希查表：用 65,537 质数表把扰动压到 2.06%
 
-为解决软件 L4 负载均衡在高速转发与低扰动之间的矛盾，Google 在 USENIX NSDI 2016 公开了自 2008 年起承载全球搜索与云流量的 Maglev 架构[[10]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)。Maglev 不采用传统软件哈希环的二分查找（那会带来缓存未命中与负载不均），而是构建一张固定大小的质数长度一维查找表（Lookup Table，长度 $`M`$）：
+为解决软件 L4 负载均衡在高速转发与低扰动之间的矛盾，Google 在 USENIX NSDI 2016 公开了自 2008 年起承载全球搜索与云流量的 Maglev 架构[[9]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)。Maglev 不采用传统软件哈希环的二分查找（那会带来缓存未命中与负载不均），而是构建一张固定大小的质数长度一维查找表（Lookup Table，长度 $`M`$）：
 
 1. 为每个后端节点 $`b_i`$ 通过两个独立哈希函数生成初始偏移量 $`\text{offset}_i = h_1(b_i) \bmod M`$ 与步长 $`\text{skip}_i = h_2(b_i) \bmod (M - 1) + 1`$。由于 $`M`$ 是质数，步长与 $`M`$ 互质，序列 $`(\text{offset}_i + j \cdot \text{skip}_i) \bmod M`$ 必然构成 $`0 \dots M-1`$ 的完整排列，即该节点的偏好列表。
 2. 所有健康后端轮流按各自偏好列表抢占尚未被占用的表槽，直到全部 $`M`$ 个槽位填满。
 3. 数据面转发时只需一次 $`O(1)`$ 数组索引 `entry[hash(5-tuple) % M]`，完全适配 CPU L1/L2 缓存，单台通用 Linux 服务器即可跑满线速。
 
-Maglev 论文建议查表尺寸满足 $`M > 100 N`$，以将各后端哈希空间分配的最大差异压在 1% 以内，并重点评测了 $`M = 65{,}537`$（构表约 1.8 ms）与 $`M = 655{,}373`$（构表约 22.9 ms）两档规模[[10]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)。在 `calc/01.py` 算例 3 中，我们用纯标准库实现了完整的 Maglev 构表算法（$`M = 65{,}537`$），并与 Modulo-N ECMP 理论值、65,537 键实测及 Unimog 计划排空做了逐档对比：
+Maglev 论文建议查表尺寸满足 $`M > 100 N`$，以将各后端哈希空间分配的最大差异压在 1% 以内，并重点评测了 $`M = 65{,}537`$（构表约 1.8 ms）与 $`M = 655{,}373`$（构表约 22.9 ms）两档规模[[9]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)。在 `calc/01.py` 算例 3 中，我们用纯标准库实现了完整的 Maglev 构表算法（$`M = 65{,}537`$），并与 Modulo-N ECMP 理论值、65,537 键实测及 Unimog 计划排空做了逐档对比：
 
 | POP 后端规模 $`N`$ | 取模 ECMP 理论扰动 $`(N-1)/N`$ | 取模 ECMP 实测扰动 | Maglev 总扰动（$`M=65{,}537`$） | 其中必然失效（被摘节点 $`1/N`$） | 其中附带偏移（存活节点间） | Unimog 计划排空存量重置率 |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -224,11 +224,11 @@ Maglev 论文建议查表尺寸满足 $`M > 100 N`$，以将各后端哈希空�
 这张实测表说明了两层架构价值：
 
 - **规模越大，Maglev 相对取模 ECMP 的收益越悬殊**：在 64 台规模下，取模 ECMP 重置 98.44% 的流，Maglev 则把总扰动压到 2.06%（下降 47.8 倍）。到 128 台时，取模 ECMP 达 99.22%，Maglev 仅 1.35%（下降 73.5 倍）。
-- **Maglev 仍有少量附带偏移**：观察「附带偏移」一列可以看到，64 台下有 0.50%、128 台下有 0.57% 的槽位原本属于存活节点，却在摘除故障节点后因轮转抢槽顺位微调而被改分给另一台存活节点。这也是 Maglev 论文与 Meta Katran、Cloudflare Unimog 在一致性哈希之外都叠加了本地连接跟踪或双槽代转机制的根本原因[[10]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)[[11]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)[[12]](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)。
+- **Maglev 仍有少量附带偏移**：观察「附带偏移」一列可以看到，64 台下有 0.50%、128 台下有 0.57% 的槽位原本属于存活节点，却在摘除故障节点后因轮转抢槽顺位微调而被改分给另一台存活节点。这也是 Maglev 论文与 Meta Katran、Cloudflare Unimog 在一致性哈希之外都叠加了本地连接跟踪或双槽代转机制的根本原因[[9]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)[[10]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)[[11]](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)。
 
 ### 3.3 Cloudflare Unimog 与 Meta Katran：主机侧 XDP、Beamer 双槽代转与 DSR
 
-独立部署专职 L4LB 机群既消耗机架预算又引入额外故障域；且路由器 ECMP 漂移入口 L4LB 时，若本地连接表未同步，那 0.50% 的附带偏移仍会制造 `RST`。Cloudflare Unimog（2020）与 Meta Katran（2018）代表现代边缘 POP 的共驻解法[[11]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)[[12]](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)。两者都把 L4LB 直接嵌入每台边缘业务机的内核 XDP（eXpress Data Path）eBPF 钩子中，无需 DPDK 独占核心。这一设计与 DDoS 清洗共享数据面，也省去了独立硬件层：
+独立部署专职 L4LB 机群既消耗机架预算又引入额外故障域；且路由器 ECMP 漂移入口 L4LB 时，若本地连接表未同步，那 0.50% 的附带偏移仍会制造 `RST`。Cloudflare Unimog（2020）与 Meta Katran（2018）代表现代边缘 POP 的共驻解法[[10]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)[[11]](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)。两者都把 L4LB 直接嵌入每台边缘业务机的内核 XDP（eXpress Data Path）eBPF 钩子中，无需 DPDK 独占核心。这一设计与 DDoS 清洗共享数据面，也省去了独立硬件层：
 
 - **Katran 的扩展 Maglev 与无锁每核表**：在 XDP/eBPF 中实现支持不等权重的扩展 Maglev 哈希（便于异构 CPU 混跑），配每核无锁 LRU 连接表。遭遇 SYN Flood 内存高压时可切入只计算模式绕过状态分配，守住线速转发。
 - **Unimog 的负载感知与 Beamer 双槽代转**：采集每台主机实时 CPU 负载动态微调权重。针对 TCP 与长寿命 UDP 流，Unimog 采用 Beamer 式链式双槽（Dual-Slot Bucket），转发表每桶同时记录「当前主目标 B」与「历史目标 A」。
@@ -239,7 +239,7 @@ Maglev 论文建议查表尺寸满足 $`M > 100 N`$，以将各后端哈希空�
 
 ### 3.4 跨 POP 漂移的协议层解法：QUIC Connection ID 与四元组脱钩
 
-Maglev、Katran 与 Unimog 解决的是单 POP 或同城多机房簇（如 Cloudflare MCP 的 `Multimog`）内的均衡与漂移；一旦公网 BGP 重收敛把存量 TCP 切往另一座城市 POP，传统绑定四元组的连接仍会断开。RFC 9000 定义的 QUIC 为每条连接分配独立于 IP 与 UDP 端口的 Connection ID（CID），其核心职责正是让底层地址与路由变动不致把包投错端点[[9]](https://datatracker.ietf.org/doc/html/rfc9000)。边缘 L4LB 将主机或 POP 编号编码进服务端签发的 CID 前缀后，XDP 即可无状态精准路由，即便终端从 Wi-Fi 切到 5G 改变公网 IP 仍可无感保活，详见 [EDGE-04](./04-edge-tls-quic-http3.md) 与 [EDGE-13](./13-mobile-weak-network-resilience.md)。
+Maglev、Katran 与 Unimog 解决的是单 POP 或同城多机房簇（如 Cloudflare MCP 的 `Multimog`）内的均衡与漂移；一旦公网 BGP 重收敛把存量 TCP 切往另一座城市 POP，传统绑定四元组的连接仍会断开。RFC 9000 定义的 QUIC 为每条连接分配独立于 IP 与 UDP 端口的 Connection ID（CID），其核心职责正是让底层地址与路由变动不致把包投错端点[[12]](https://datatracker.ietf.org/doc/html/rfc9000)。边缘 L4LB 将主机或 POP 编号编码进服务端签发的 CID 前缀后，XDP 即可无状态精准路由，即便终端从 Wi-Fi 切到 5G 改变公网 IP 仍可无感保活，详见 [EDGE-04](./04-edge-tls-quic-http3.md) 与 [EDGE-13](./13-mobile-weak-network-resilience.md)。
 
 ---
 
@@ -282,7 +282,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 
 当某座 POP 尚未硬件故障，而是因热点事件、突发直播流量或局部攻击导致链路利用率逼近 85% 时，运维人员需要「部分泄洪」而不是整站撤路由，因为整站撤路由反而可能压垮邻近节点。边缘侧可用的入向流量调控手段分为三类，效果与确定性差异明显：
 
-1. **AS-Path Prepending（重复压入自身 ASN）**：最直观也最容易被高估。在某座 POP 对上游宣告时重复压入自身 ASN（如 `prepend 64512 64512`），意在拉长路径让部分远端 AS 改选其他 POP。但 Marcos 等人在 ACM IMC 2020 的大规模测量揭示了它的实测局限：全球超过 25% 的 IPv4 前缀使用了 AS-Path Prepending，其中超过 18% 包含冗余无效的填充，约 6,000 个自治系统的 Prepending 没有达成任何入向流量工程目标，反而因人为拉长合法路径扩大了被路由劫持的攻击面[[20]](https://doi.org/10.1145/3419394.3423642)。根本原因在于 RFC 4271 选路顺序中 `LOCAL_PREF` 排在 `AS_PATH` 之前：只要上游或眼球 ISP 把某条对等口设为更高 `LOCAL_PREF`，本端压入 10 次 ASN 也挪不走一个字节。反之，若恰好越过某条跳数临界线，又可能直接把 60% 流量一次性甩给邻居，缺乏渐进可控性。
+1. **AS-Path Prepending（重复压入自身 ASN）**：最直观也最容易被高估。在某座 POP 对上游宣告时重复压入自身 ASN（如 `prepend 64512 64512`），意在拉长路径让部分远端 AS 改选其他 POP。但 Marcos 等人在 ACM IMC 2020 的大规模测量揭示了它的实测局限：全球超过 25% 的 IPv4 前缀使用了 AS-Path Prepending，其中超过 18% 包含冗余无效的填充，约 6,000 个自治系统的 Prepending 没有达成任何入向流量工程目标，反而因人为拉长合法路径扩大了被路由劫持的攻击面[[13]](https://doi.org/10.1145/3419394.3423642)。根本原因在于 RFC 4271 选路顺序中 `LOCAL_PREF` 排在 `AS_PATH` 之前：只要上游或眼球 ISP 把某条对等口设为更高 `LOCAL_PREF`，本端压入 10 次 ASN 也挪不走一个字节。反之，若恰好越过某条跳数临界线，又可能直接把 60% 流量一次性甩给邻居，缺乏渐进可控性。
 2. **上游 Action Community 与定向邻居撤流**：主流 Tier-1 与 IXP Route Server 提供标准化的 BGP 动作社区，例如请求上游在其网内将本路由 `LOCAL_PREF` 降为备份档，或仅对特定地区邻居抑制重宣告 `NO-ANNOUNCE`。这种手段直接作用于对端的第 1 步选路权重，秒级生效且可控性强；但各家上游社区号互不统一，需要事先通过自动化模板与白名单核验并做好路由策略隔离。
 3. **Anycast + DNS 混合溢出（Multi-Prefix Anycast）**：大型边缘平台（如 Cloudflare、Fastly、大型云 CDN）的主流稳态架构，是同时持有多个 `/24` Anycast 前缀块：一套全球全节点宣告的「主前缀」，加上若干套刻意剔除热点或高压 POP 的「溢出前缀」。平时 DNS 返回主前缀；当某座 POP 接近 75% 容量红线时，全局调度器按地区、运营商或业务域名粒度，以 1%–5% 的步进将部分域名的 DNS 响应切向不含该高压 POP 的溢出前缀。这一架构既能实现百分比级精准削峰，又不触发任何 BGP 震荡；万一节点真故障，Anycast 自身仍保留秒级 BGP 备用保障收敛能力，DNS 侧 TTL 残留算术见 [EDGE-02](./02-dns-global-traffic-routing.md)。
 
@@ -293,7 +293,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 如果突发流量规模（例如大规模应用层或传输层洪泛）超出了区域内所有邻近 POP 的总余量，继续把过载 POP 撤出路由只会把全区拖进第 4.1 节的级联过载。此时正确的防线是「原地保底、局部弃载」，详见 [SRE-Control CTL-06](https://zyaochen.github.io/sre-control/06-load-shedding/)：
 
 - **主机侧 XDP 优先级丢弃**：在内核协议栈之前直接丢弃异常报文与低优先级探针，保护已建立的高优先级核心连接与健康检查端口不被耗尽。健康检查端点不应与业务流量共享无隔离的拥塞队列，否则过载会伪装成宕机触发误撤路由。
-- **慎用 RFC 7999 `BLACKHOLE` 社区（`65535:666`）**：RFC 7999 将 `65535:666`（`0xFFFF029A`）标准化为通知上游在边界丢弃发往某前缀流量的黑洞社区。它仅用于极端 DDoS 攻击下针对单一被攻击 IP（通常为 `/32` 或特定隔离 VIP）保护骨干链路不被占满[[7]](https://datatracker.ietf.org/doc/html/rfc7999)。面向多租户共享的 Anycast `/24` 生产前缀误挂 `65535:666`，等同于主动把该段承载的全部合法业务在全球入口处静默丢弃；自动化脚本应对共享 Anycast 前缀硬编码禁止挂载 `65535:666`。
+- **慎用 RFC 7999 `BLACKHOLE` 社区（`65535:666`）**：RFC 7999 将 `65535:666`（`0xFFFF029A`）标准化为通知上游在边界丢弃发往某前缀流量的黑洞社区。它仅用于极端 DDoS 攻击下针对单一被攻击 IP（通常为 `/32` 或特定隔离 VIP）保护骨干链路不被占满[[21]](https://datatracker.ietf.org/doc/html/rfc7999)。面向多租户共享的 Anycast `/24` 生产前缀误挂 `65535:666`，等同于主动把该段承载的全部合法业务在全球入口处静默丢弃；自动化脚本应对共享 Anycast 前缀硬编码禁止挂载 `65535:666`。
 
 ---
 
@@ -305,7 +305,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 
 ### 5.1 【公开事故】2022-06-21 Cloudflare 19 座核心机房 BGP 策略重排事故
 
-2022 年 6 月 21 日 `06:27 UTC` 至 `07:42 UTC`，Cloudflare 遭遇波及 19 座最繁忙数据中心的严重中断，首座机房于 `06:58 UTC` 恢复，全量恢复历时 75 分钟[[13]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/)。官方复盘披露，这 19 座机房仅占全网站点数的 4%，却承载了全球 50% 的总 HTTP 请求量。
+2022 年 6 月 21 日 `06:27 UTC` 至 `07:42 UTC`，Cloudflare 遭遇波及 19 座最繁忙数据中心的严重中断，首座机房于 `06:58 UTC` 恢复，全量恢复历时 75 分钟[[22]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/)。官方复盘披露，这 19 座机房仅占全网站点数的 4%，却承载了全球 50% 的总 HTTP 请求量。
 
 - **触发与根因机制**：此前 18 个月，Cloudflare 正将最繁忙站点升级为多机房集群架构（Multi-Colo PoP, MCP）。事故当天为统一站点本地前缀的 BGP 信息社区标签，团队向脊路由器推送策略变更，却在生成配置时意外将备用保障拒绝项 `REJECT-THE-REST` 排在了放行宣告项 `4-ADV-SITE-LOCALS` 与 `6-ADV-SITE-LOCALS` 之前。
 - **双重失效放大**：策略提交后，19 座 MCP 站点立即停止宣告站点本地前缀（外层 Anycast 客户前缀项仍位于拒绝项之前）。这一变化既切断了边缘服务器回源与团队直连机房的路径，又让依赖站点本地前缀做跨机转发的 `Multimog`（Unimog 变体）失灵，小计算簇被迫承受与大计算簇同等的流量冲击。路由撤回同时切断常规远程访问，团队改走带外通道修复，并行回滚一度互相覆盖拉长了恢复时间。
@@ -313,7 +313,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 
 ### 5.2 【公开事故】2021-10-04 Meta / Facebook 骨干断连引发全球 DNS BGP 自动撤路由事故
 
-2021 年 10 月 4 日，Facebook（现 Meta）旗下全系服务从公网消失逾 5 小时。Cloudflare 的外部 BGP 与 1.1.1.1 观测记录显示，其于 `15:51 UTC` 因 Facebook 域名返回 `SERVFAIL` 立案，直到 `21:00 UTC` 才监测到 BGP 活动恢复，并于 `21:17 UTC` 达重宣告峰值[[16]](https://blog.cloudflare.com/october-2021-facebook-outage/)。次日 Meta 基础设施副总裁 Santosh Janardhan 发布的官方复盘还原了完整自锁过程[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)：
+2021 年 10 月 4 日，Facebook（现 Meta）旗下全系服务从公网消失逾 5 小时。Cloudflare 的外部 BGP 与 1.1.1.1 观测记录显示，其于 `15:51 UTC` 因 Facebook 域名返回 `SERVFAIL` 立案，直到 `21:00 UTC` 才监测到 BGP 活动恢复，并于 `21:17 UTC` 达重宣告峰值[[23]](https://blog.cloudflare.com/october-2021-facebook-outage/)。次日 Meta 基础设施副总裁 Santosh Janardhan 发布的官方复盘还原了完整自锁过程[[7]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)：
 
 - **维护命令与审计缺陷**：例行骨干维护中，一条旨在评估全球骨干容量的命令意外切断了所有数据中心的骨干光纤连接；本应拦截高危指令的内部审计工具因软件缺陷未能阻止执行。
 - **健康撤路由引发全网不可达**：边缘设施上的权威 DNS 服务器按常规逻辑检测与主数据中心的连通性，一旦失联便自动撤回自身 BGP 路由。全球骨干同时断开后，所有权威 DNS 服务器一致宣告自身不健康并撤回 BGP 宣告。尽管服务器硬件完好，互联网已完全失去访问它们的路由。
@@ -321,7 +321,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 
 ### 5.3 【公开事故】2020-07-17 Cloudflare 亚特兰大骨干路由策略误吸全网流量事故
 
-2020 年 7 月 17 日 `21:12 UTC` 至 `21:39 UTC`（持续 27 分钟），Cloudflare 全球流量下降约 50%，波及北美、欧洲与南美连接私有骨干网的 19 座 POP，未接入骨干的其他站点正常运转[[14]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/)。
+2020 年 7 月 17 日 `21:12 UTC` 至 `21:39 UTC`（持续 27 分钟），Cloudflare 全球流量下降约 50%，波及北美、欧洲与南美连接私有骨干网的 19 座 POP，未接入骨干的其他站点正常运转[[24]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/)。
 
 - **根因与止血**：`20:25 UTC` 纽瓦克（EWR）至芝加哥（ORD）骨干链路故障引发亚特兰大（ATL）至华盛顿特区（IAD）拥塞。`21:12 UTC` 工程师在亚特兰大路由器疏导拥塞时停用了前缀列表却保留了整条策略规则，无过滤条件的新规则将全部路由重宣告至私有骨干网，导致全网骨干流量涌向亚特兰大并使该节点过载。`21:39 UTC` 禁用亚特兰大路由器后业务恢复。
 - **机制补齐**：Cloudflare 立即全局锁定本地服务器路由的 BGP `LOCAL_PREF`，并在所有骨干 BGP 会话部署 `maximum-prefix` 熔断上限，避免单个失控路由器拖垮全网。常规对等仍优先用前缀列表过滤，`maximum-prefix` 作为会话备用保障熔断。
@@ -374,53 +374,53 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 
 ## 参考文献
 
-[1] J. Abley, K. Lindqvist. Operation of Anycast Services (RFC 4786, BCP 126) (2006) [https://datatracker.ietf.org/doc/html/rfc4786](https://datatracker.ietf.org/doc/html/rfc4786)
+[1] M. Calder, A. Flavel, E. Katz-Bassett, R. Mahajan, J. Padhye. Analyzing the Performance of an Anycast CDN (ACM IMC 2015) [https://doi.org/10.1145/2815675.2815717](https://doi.org/10.1145/2815675.2815717)
 
-[2] D. McPherson, D. Oran, D. Thaler, E. Osterweil. Architectural Considerations of IP Anycast (RFC 7094) (2014) [https://datatracker.ietf.org/doc/html/rfc7094](https://datatracker.ietf.org/doc/html/rfc7094)
+[2] T. Koch, E. Katz-Bassett, J. Heidemann, M. Calder, C. Ardi, K. Li. Anycast in Context: A Tale of Two Systems (ACM SIGCOMM 2021) [https://doi.org/10.1145/3452296.3472891](https://doi.org/10.1145/3452296.3472891)
 
-[3] Y. Rekhter, T. Li, S. Hares. A Border Gateway Protocol 4 (BGP-4) (RFC 4271) (2006) [https://datatracker.ietf.org/doc/html/rfc4271](https://datatracker.ietf.org/doc/html/rfc4271)
+[3] Z. Li, D. Levin, N. Spring, B. Bhattacharjee. Internet Anycast: Performance, Problems, & Potential (ACM SIGCOMM 2018) [https://doi.org/10.1145/3230543.3230547](https://doi.org/10.1145/3230543.3230547)
 
-[4] P. Francois, B. Decraene, C. Pelsser, K. Patel, C. Filsfils. Graceful BGP Session Shutdown (RFC 8326) (2018) [https://datatracker.ietf.org/doc/html/rfc8326](https://datatracker.ietf.org/doc/html/rfc8326)
+[4] M. Mathis, J. Semke, J. Mahdavi, T. Ott. The Macroscopic Behavior of the TCP Congestion Avoidance Algorithm (ACM SIGCOMM CCR 1997) [https://doi.org/10.1145/263932.264023](https://doi.org/10.1145/263932.264023)
 
-[5] R. Bush, R. Austein. The Resource Public Key Infrastructure (RPKI) to Router Protocol, Version 1 (RFC 8210) (2017) [https://datatracker.ietf.org/doc/html/rfc8210](https://datatracker.ietf.org/doc/html/rfc8210)
+[5] Y. Rekhter, T. Li, S. Hares. A Border Gateway Protocol 4 (BGP-4) (RFC 4271) (2006) [https://datatracker.ietf.org/doc/html/rfc4271](https://datatracker.ietf.org/doc/html/rfc4271)
 
-[6] P. Mohapatra, J. Scudder, D. Ward, R. Bush, R. Austein. BGP Prefix Origin Validation (RFC 6811) (2013) [https://datatracker.ietf.org/doc/html/rfc6811](https://datatracker.ietf.org/doc/html/rfc6811)
+[6] P. Francois, B. Decraene, C. Pelsser, K. Patel, C. Filsfils. Graceful BGP Session Shutdown (RFC 8326) (2018) [https://datatracker.ietf.org/doc/html/rfc8326](https://datatracker.ietf.org/doc/html/rfc8326)
 
-[7] T. King, C. Dietzel, J. Snijders, G. Doering, G. Hankins. BLACKHOLE Community (RFC 7999) (2016) [https://datatracker.ietf.org/doc/html/rfc7999](https://datatracker.ietf.org/doc/html/rfc7999)
+[7] S. Janardhan (Engineering at Meta). More details about the October 4 outage (2021) [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
 
 [8] D. Thaler, C. Hopps. Multipath Issues in Unicast and Multicast Next-Hop Selection (RFC 2991) (2000) [https://datatracker.ietf.org/doc/html/rfc2991](https://datatracker.ietf.org/doc/html/rfc2991)
 
-[9] J. Iyengar, M. Thomson. QUIC: A UDP-Based Multiplexed and Secure Transport (RFC 9000) (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
+[9] D. E. Eisenbud, C. Yi, C. Contavalli, C. Smith, R. Kononov, E. Mann-Hielscher, A. Cilingiroglu, B. Cheyney, W. Shang, J. D. Hosein. Maglev: A Fast and Reliable Software Network Load Balancer (USENIX NSDI 2016) [https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)
 
-[10] D. E. Eisenbud, C. Yi, C. Contavalli, C. Smith, R. Kononov, E. Mann-Hielscher, A. Cilingiroglu, B. Cheyney, W. Shang, J. D. Hosein. Maglev: A Fast and Reliable Software Network Load Balancer (USENIX NSDI 2016) [https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)
+[10] D. Wragg (Cloudflare). Unimog - Cloudflare's edge load balancer (2020) [https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)
 
-[11] D. Wragg (Cloudflare). Unimog - Cloudflare's edge load balancer (2020) [https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)
+[11] N. Shirokov, R. Dasineni (Engineering at Meta). Open-sourcing Katran, a scalable network load balancer (2018) [https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)
 
-[12] N. Shirokov, R. Dasineni (Engineering at Meta). Open-sourcing Katran, a scalable network load balancer (2018) [https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)
+[12] J. Iyengar, M. Thomson. QUIC: A UDP-Based Multiplexed and Secure Transport (RFC 9000) (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
 
-[13] Cloudflare. Cloudflare outage on June 21, 2022 (2022) [https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/)
+[13] P. Marcos, L. Prehn, L. Leal, A. Dainotti, A. Feldmann, M. Barcellos. AS-Path Prepending: there is no rose without a thorn (ACM IMC 2020) [https://doi.org/10.1145/3419394.3423642](https://doi.org/10.1145/3419394.3423642)
 
-[14] Cloudflare. Cloudflare outage on July 17, 2020 (2020) [https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/)
+[14] J. Abley, K. Lindqvist. Operation of Anycast Services (RFC 4786, BCP 126) (2006) [https://datatracker.ietf.org/doc/html/rfc4786](https://datatracker.ietf.org/doc/html/rfc4786)
 
-[15] S. Janardhan (Engineering at Meta). More details about the October 4 outage (2021) [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
+[15] D. McPherson, D. Oran, D. Thaler, E. Osterweil. Architectural Considerations of IP Anycast (RFC 7094) (2014) [https://datatracker.ietf.org/doc/html/rfc7094](https://datatracker.ietf.org/doc/html/rfc7094)
 
-[16] Cloudflare. Understanding How Facebook Disappeared from the Internet (2021) [https://blog.cloudflare.com/october-2021-facebook-outage/](https://blog.cloudflare.com/october-2021-facebook-outage/)
+[16] P. Mohapatra, J. Scudder, D. Ward, R. Bush, R. Austein. BGP Prefix Origin Validation (RFC 6811) (2013) [https://datatracker.ietf.org/doc/html/rfc6811](https://datatracker.ietf.org/doc/html/rfc6811)
 
-[17] M. Calder, A. Flavel, E. Katz-Bassett, R. Mahajan, J. Padhye. Analyzing the Performance of an Anycast CDN (ACM IMC 2015) [https://doi.org/10.1145/2815675.2815717](https://doi.org/10.1145/2815675.2815717)
+[17] R. Bush, R. Austein. The Resource Public Key Infrastructure (RPKI) to Router Protocol, Version 1 (RFC 8210) (2017) [https://datatracker.ietf.org/doc/html/rfc8210](https://datatracker.ietf.org/doc/html/rfc8210)
 
-[18] Z. Li, D. Levin, N. Spring, B. Bhattacharjee. Internet Anycast: Performance, Problems, & Potential (ACM SIGCOMM 2018) [https://doi.org/10.1145/3230543.3230547](https://doi.org/10.1145/3230543.3230547)
+[18] CZ.NIC. BIRD Internet Routing Daemon 2.x User's Guide — Protocols (BGP / BFD / RPKI) (2026) [https://bird.network.cz/?get_doc&v=20&f=bird-6.html](https://bird.network.cz/?get_doc&v=20&f=bird-6.html)
 
-[19] T. Koch, E. Katz-Bassett, J. Heidemann, M. Calder, C. Ardi, K. Li. Anycast in Context: A Tale of Two Systems (ACM SIGCOMM 2021) [https://doi.org/10.1145/3452296.3472891](https://doi.org/10.1145/3452296.3472891)
+[19] Exa-Networks. ExaBGP: The BGP swiss army knife of networking (2026) [https://github.com/Exa-Networks/exabgp](https://github.com/Exa-Networks/exabgp)
 
-[20] P. Marcos, L. Prehn, L. Leal, A. Dainotti, A. Feldmann, M. Barcellos. AS-Path Prepending: there is no rose without a thorn (ACM IMC 2020) [https://doi.org/10.1145/3419394.3423642](https://doi.org/10.1145/3419394.3423642)
+[20] FRRouting. FRR BGP User Guide (2026) [https://docs.frrouting.org/en/latest/bgp.html](https://docs.frrouting.org/en/latest/bgp.html)
 
-[21] M. Mathis, J. Semke, J. Mahdavi, T. Ott. The Macroscopic Behavior of the TCP Congestion Avoidance Algorithm (ACM SIGCOMM CCR 1997) [https://doi.org/10.1145/263932.264023](https://doi.org/10.1145/263932.264023)
+[21] T. King, C. Dietzel, J. Snijders, G. Doering, G. Hankins. BLACKHOLE Community (RFC 7999) (2016) [https://datatracker.ietf.org/doc/html/rfc7999](https://datatracker.ietf.org/doc/html/rfc7999)
 
-[22] FRRouting. FRR BGP User Guide (2026) [https://docs.frrouting.org/en/latest/bgp.html](https://docs.frrouting.org/en/latest/bgp.html)
+[22] Cloudflare. Cloudflare outage on June 21, 2022 (2022) [https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/)
 
-[23] CZ.NIC. BIRD Internet Routing Daemon 2.x User's Guide — Protocols (BGP / BFD / RPKI) (2026) [https://bird.network.cz/?get_doc&v=20&f=bird-6.html](https://bird.network.cz/?get_doc&v=20&f=bird-6.html)
+[23] Cloudflare. Understanding How Facebook Disappeared from the Internet (2021) [https://blog.cloudflare.com/october-2021-facebook-outage/](https://blog.cloudflare.com/october-2021-facebook-outage/)
 
-[24] Exa-Networks. ExaBGP: The BGP swiss army knife of networking (2026) [https://github.com/Exa-Networks/exabgp](https://github.com/Exa-Networks/exabgp)
+[24] Cloudflare. Cloudflare outage on July 17, 2020 (2020) [https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/)
 
 ---
 

@@ -6,9 +6,9 @@
 
 ## 核心结论
 
-- **本地存储有明确物理边界：先控安全工作集，再防 Safari 7 天驱逐与 SQLite WAL 游标泄漏**：Ink & Switch 提出的 Local-First 架构把本地数据库置于核心位置 [[13]](https://www.inkandswitch.com/local-first/)，但各端运行时都有严格的配额与清理规则。依据 MDN 存储配额文档 [[1]](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) 与 WebKit 2023 存储策略 [[6]](https://webkit.org/blog/14403/updates-to-storage-policy/)，算例 1 给出了 64 GiB 手机上的跨端差异：Chromium 与 Safari 17 浏览器单 Origin 名义配额为 38.40 GiB（60%）；嵌入 WebView 的原生 App 降至 9.60 GiB（15%）；Firefox 默认 Best-Effort 仅 6.40 GiB（`min(10%, 10 GiB)`）。磁盘吃紧时浏览器会按 LRU 整源清库，Safari 还会清除连续 `7 个使用日` 未交互的非主屏站点脚本存储。生产 Web 应用应在写入前检查 `navigator.storage.estimate()` [[3]](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate) 并在初始化期申请 `navigator.storage.persist()` [[2]](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist) [[22]](https://web.dev/articles/storage-for-the-web)。原生端使用 SQLite WAL 模式 [[8]](https://www.sqlite.org/wal.html) [[9]](https://www.sqlite.org/pragma.html) [[10]](https://www.sqlite.org/atomiccommit.html) 时须严防长读事务游标泄漏：算例 4 显示阻塞 checkpoint 60 分钟 会把 `-wal` 从 3.93 MiB 撑大 90.0× 至 353.62 MiB。
-- **断网恢复后的 Outbox 回放须按削峰治理：实体折叠、批量打包、Full Jitter 与死信隔离缺一不可**：离线期积压在 IndexedDB [[4]](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 或 SQLite Outbox 中的操作，在区域恢复信号时可能同步涌向源站。算例 2 表明，500,000 台各积压 20 条离线写的设备若在 5 秒内逐条直发，峰值将达 2,000,000 req/s。端侧先按实体折叠 50% 冗余中间改写并合并为单批幂等请求，再配合 Full Jitter `[0, 60 s]` 或 `[0, 300 s]` 铺展，可将写入口峰值压低 240× 至 1,200×（仅 8,333 或 1,667 req/s）。后台调度应交由平台原生框架托管：Web 用 Background Sync API / Workbox [[5]](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API) [[7]](https://developer.chrome.com/docs/workbox/modules/workbox-background-sync/)，Android 用 WorkManager [[11]](https://developer.android.com/topic/libraries/architecture/workmanager)，iOS 用 BackgroundTasks [[12]](https://developer.apple.com/documentation/backgroundtasks)。永久性 `4xx` 业务报错须立即剥离进死信表，消除 Outbox 队头阻塞（Head-of-Line Blocking）。
-- **禁止用手机壁钟 `Date.now()` 做冲突裁决，应按业务语义选用 `If-Match`、HLC/MVCC 或 CRDT**：算例 3 显示，当弱同步手机时钟存在 $`\sigma = 60\ \mathrm{s}`$ 偏差时，双端相隔 30 秒 顺次编辑同一记录采用壁钟 LWW，仍有 36.18% 概率发生后写被旧写静默覆盖；即便在 $`\sigma = 5\ \mathrm{s}`$ 的常规 NTP 环境下，5 秒 间隔的静默丢失率也达 23.98%。分层选型如下：第一，强一致订单、工单与个人资料采用 RFC 9110 §13 `If-Match` ETag 乐观锁，并发冲突由服务端返回 `412 Precondition Failed` 显式暴露 [[17]](https://datatracker.ietf.org/doc/html/rfc9110) [[18]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match) [[19]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412)。第二，多端笔记与结构化卡片采用混合逻辑时钟（HLC [[21]](https://cse.buffalo.edu/tech-reports/2014-04.pdf)）配合 MVCC 修订树（如 PouchDB [[20]](https://pouchdb.com/guides/conflicts.html)）或带本地缓存回收边界的离线引擎（如 Firestore [[23]](https://firebase.google.com/docs/firestore/manage-data/enable-offline)）。第三，离线富文本与白板协作采用满足强最终一致性的 CRDT（Yjs [[15]](https://docs.yjs.dev/) / Automerge [[16]](https://automerge.org/docs/hello/) [[14]](https://crdt.tech/)），并配套定期快照压缩控制墓碑体积（算例 5：200,000 次操作未压缩膨胀 313.5× 至 6,270 KiB，压缩回 26 KiB 节省 99.59%）。
+- **本地存储有明确物理边界：先控安全工作集，再防 Safari 7 天驱逐与 SQLite WAL 游标泄漏**：Ink & Switch 提出的 Local-First 架构把本地数据库置于核心位置 [[1]](https://www.inkandswitch.com/local-first/)，但各端运行时都有严格的配额与清理规则。依据 MDN 存储配额文档 [[2]](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) 与 WebKit 2023 存储策略 [[3]](https://webkit.org/blog/14403/updates-to-storage-policy/)，算例 1 给出了 64 GiB 手机上的跨端差异：Chromium 与 Safari 17 浏览器单 Origin 名义配额为 38.40 GiB（60%）；嵌入 WebView 的原生 App 降至 9.60 GiB（15%）；Firefox 默认 Best-Effort 仅 6.40 GiB（`min(10%, 10 GiB)`）。磁盘吃紧时浏览器会按 LRU 整源清库，Safari 还会清除连续 `7 个使用日` 未交互的非主屏站点脚本存储。生产 Web 应用应在写入前检查 `navigator.storage.estimate()` [[4]](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate) 并在初始化期申请 `navigator.storage.persist()` [[5]](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist) [[6]](https://web.dev/articles/storage-for-the-web)。原生端使用 SQLite WAL 模式 [[7]](https://www.sqlite.org/wal.html) [[8]](https://www.sqlite.org/pragma.html) [[9]](https://www.sqlite.org/atomiccommit.html) 时须严防长读事务游标泄漏：算例 4 显示阻塞 checkpoint 60 分钟 会把 `-wal` 从 3.93 MiB 撑大 90.0× 至 353.62 MiB。
+- **断网恢复后的 Outbox 回放须按削峰治理：实体折叠、批量打包、Full Jitter 与死信隔离缺一不可**：离线期积压在 IndexedDB [[10]](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 或 SQLite Outbox 中的操作，在区域恢复信号时可能同步涌向源站。算例 2 表明，500,000 台各积压 20 条离线写的设备若在 5 秒内逐条直发，峰值将达 2,000,000 req/s。端侧先按实体折叠 50% 冗余中间改写并合并为单批幂等请求，再配合 Full Jitter `[0, 60 s]` 或 `[0, 300 s]` 铺展，可将写入口峰值压低 240× 至 1,200×（仅 8,333 或 1,667 req/s）。后台调度应交由平台原生框架托管：Web 用 Background Sync API / Workbox [[11]](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API) [[12]](https://developer.chrome.com/docs/workbox/modules/workbox-background-sync/)，Android 用 WorkManager [[13]](https://developer.android.com/topic/libraries/architecture/workmanager)，iOS 用 BackgroundTasks [[14]](https://developer.apple.com/documentation/backgroundtasks)。永久性 `4xx` 业务报错须立即剥离进死信表，消除 Outbox 队头阻塞（Head-of-Line Blocking）。
+- **禁止用手机壁钟 `Date.now()` 做冲突裁决，应按业务语义选用 `If-Match`、HLC/MVCC 或 CRDT**：算例 3 显示，当弱同步手机时钟存在 $`\sigma = 60\ \mathrm{s}`$ 偏差时，双端相隔 30 秒 顺次编辑同一记录采用壁钟 LWW，仍有 36.18% 概率发生后写被旧写静默覆盖；即便在 $`\sigma = 5\ \mathrm{s}`$ 的常规 NTP 环境下，5 秒 间隔的静默丢失率也达 23.98%。分层选型如下：第一，强一致订单、工单与个人资料采用 RFC 9110 §13 `If-Match` ETag 乐观锁，并发冲突由服务端返回 `412 Precondition Failed` 显式暴露 [[15]](https://datatracker.ietf.org/doc/html/rfc9110) [[16]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match) [[17]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412)。第二，多端笔记与结构化卡片采用混合逻辑时钟（HLC [[18]](https://cse.buffalo.edu/tech-reports/2014-04.pdf)）配合 MVCC 修订树（如 PouchDB [[19]](https://pouchdb.com/guides/conflicts.html)）或带本地缓存回收边界的离线引擎（如 Firestore [[20]](https://firebase.google.com/docs/firestore/manage-data/enable-offline)）。第三，离线富文本与白板协作采用满足强最终一致性的 CRDT（Yjs [[21]](https://docs.yjs.dev/) / Automerge [[22]](https://automerge.org/docs/hello/) [[23]](https://crdt.tech/)），并配套定期快照压缩控制墓碑体积（算例 5：200,000 次操作未压缩膨胀 313.5× 至 6,270 KiB，压缩回 26 KiB 节省 99.59%）。
 
 本篇在全书四个核心维度上的落点如下：路由与收敛侧依托边缘批量同步网关、按优先级分轨的回放抖动窗及 `429 Retry-After` 背压，抑制重连脉冲；命中与护源侧通过 Outbox 同实体折叠和不可变操作幂等键压低无效回源写放大；端网与体验侧保障断网期正常浏览、填表与编辑草稿，联网后后台同步且不静默丢数据；经济与韧性侧以 5 个定量模型透明化跨端配额、WAL 膨胀、回放峰值、LWW 丢写与 CRDT 压缩收益。
 
@@ -32,7 +32,7 @@
 
 ### 1.1 算例 1：跨浏览器与 WebView 的配额断崖及 Safari 7 天脚本存储驱逐
 
-依据 MDN《Storage quotas and eviction criteria》[[1]](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) 与 WebKit 2023 存储政策（自 Safari 17.0 / iOS 17 / macOS 14 起生效）[[6]](https://webkit.org/blog/14403/updates-to-storage-policy/)，不同运行时对单 Origin 存储（IndexedDB、Cache API、OPFS 等合计）的上限差异明显。用 `calc/16.py` 的 `model1_browser_storage_quota` 以常见的 64 GiB（仅余 4 GiB 可用空间）手机为基准核算：
+依据 MDN《Storage quotas and eviction criteria》[[2]](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) 与 WebKit 2023 存储政策（自 Safari 17.0 / iOS 17 / macOS 14 起生效）[[3]](https://webkit.org/blog/14403/updates-to-storage-policy/)，不同运行时对单 Origin 存储（IndexedDB、Cache API、OPFS 等合计）的上限差异明显。用 `calc/16.py` 的 `model1_browser_storage_quota` 以常见的 64 GiB（仅余 4 GiB 可用空间）手机为基准核算：
 
 | 端侧运行环境 | 单 Origin 名义配额规则 | 64 GiB 盘名义上限 | 安全离线工作集上限（20% 剩余盘） | 关键驱逐与隐藏陷阱 |
 |---|---|---:|---:|---|
@@ -45,13 +45,13 @@
 ![64 GiB 手机（余 4 GiB）下：浏览器名义配额达 38 GiB，安全工作集仅 0.8 GiB](assets/16-offline-first-sync-conflict/fig-02.svg)
 
 图 2 对应三条线上高频约束：
-1. **名义配额远大于可用剩余磁盘，Web 端须用保守静态硬顶加异常捕获双重备用保障**：Chrome 的 `navigator.storage.estimate()` 为防设备指纹故意返回总盘比例（38.4 GiB）而非真实剩余盘。手机只剩 4 GiB 闪存时，往 IndexedDB 写入 1–2 GiB 缓存即可触及低存储红线，引发浏览器按 LRU 整源驱逐，把整个 Origin 的 IndexedDB、Cache API 与 Service Worker 一并清空。原生 App 可读真实剩余磁盘，将工作集锁在 `min(free_space * 20%, app_hard_cap)`（即 0.80 GiB 以内）。Web 端读不到真实剩余盘，应设保守静态业务硬顶（如 100–256 MiB），并在实际写盘时捕获 `QuotaExceededError` 立即淘汰可重建只读缓存。Firestore 离线缓存软回收阈值也是同一思路：Web 默认 40 MB，iOS/Android 默认 100 MB，超限时异步 LRU 回收 [[23]](https://firebase.google.com/docs/firestore/manage-data/enable-offline)。
-2. **Web 端在初始化或安装期申请 `StorageManager.persist()`，并将只读缓存与待同步写队列隔离** [[2]](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist) [[3]](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate)：已安装 PWA 或高频工具站应在启动阶段调用一次 `navigator.storage.persist()`，避免在写入热路径重复触发 Firefox 授权弹窗。同时牢记 Safari WebKit ITP 的清理条件：未添加到主屏（Home Screen Web App）的站点，只要连续 `7 个 Safari 使用日` 内无用户点击或交互，Safari 会清除该源全部脚本存储（IndexedDB、Cache API、`localStorage`、Service Worker 与 OPFS）。前端须用提示条提醒用户离网前及时同步，不可对纯网页版承诺长期离网存储不丢。
-3. **结构化离线队列使用 IndexedDB，停用 `localStorage`**：`localStorage` 容量通常仅 5 MiB，只支持字符串、无事务且同步阻塞浏览器主线程。离线写入队列（Outbox）必须存入支持 ACID 事务的 IndexedDB [[4]](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 或原生 SQLite。
+1. **名义配额远大于可用剩余磁盘，Web 端须用保守静态硬顶加异常捕获双重备用保障**：Chrome 的 `navigator.storage.estimate()` 为防设备指纹故意返回总盘比例（38.4 GiB）而非真实剩余盘。手机只剩 4 GiB 闪存时，往 IndexedDB 写入 1–2 GiB 缓存即可触及低存储红线，引发浏览器按 LRU 整源驱逐，把整个 Origin 的 IndexedDB、Cache API 与 Service Worker 一并清空。原生 App 可读真实剩余磁盘，将工作集锁在 `min(free_space * 20%, app_hard_cap)`（即 0.80 GiB 以内）。Web 端读不到真实剩余盘，应设保守静态业务硬顶（如 100–256 MiB），并在实际写盘时捕获 `QuotaExceededError` 立即淘汰可重建只读缓存。Firestore 离线缓存软回收阈值也是同一思路：Web 默认 40 MB，iOS/Android 默认 100 MB，超限时异步 LRU 回收 [[20]](https://firebase.google.com/docs/firestore/manage-data/enable-offline)。
+2. **Web 端在初始化或安装期申请 `StorageManager.persist()`，并将只读缓存与待同步写队列隔离** [[5]](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist) [[4]](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate)：已安装 PWA 或高频工具站应在启动阶段调用一次 `navigator.storage.persist()`，避免在写入热路径重复触发 Firefox 授权弹窗。同时牢记 Safari WebKit ITP 的清理条件：未添加到主屏（Home Screen Web App）的站点，只要连续 `7 个 Safari 使用日` 内无用户点击或交互，Safari 会清除该源全部脚本存储（IndexedDB、Cache API、`localStorage`、Service Worker 与 OPFS）。前端须用提示条提醒用户离网前及时同步，不可对纯网页版承诺长期离网存储不丢。
+3. **结构化离线队列使用 IndexedDB，停用 `localStorage`**：`localStorage` 容量通常仅 5 MiB，只支持字符串、无事务且同步阻塞浏览器主线程。离线写入队列（Outbox）必须存入支持 ACID 事务的 IndexedDB [[10]](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 或原生 SQLite。
 
 ### 1.2 算例 4：SQLite WAL 耐久性边界与长读事务阻塞 Checkpoint 90 倍膨胀
 
-在 iOS、Android 及桌面客户端中，SQLite 是离线存储的主力引擎。启用 Write-Ahead Logging（`PRAGMA journal_mode = WAL;` 配合 `PRAGMA busy_timeout = 5000;`）[[8]](https://www.sqlite.org/wal.html) [[9]](https://www.sqlite.org/pragma.html) 后，读写互不阻塞，同时提供崩溃安全与原子提交 [[10]](https://www.sqlite.org/atomiccommit.html)。配置 `synchronous` 时需注意 SQLite 官方对耐久性的界定：`WAL + PRAGMA synchronous = NORMAL;` 在应用进程崩溃或被系统强杀时不会损坏数据库、也不会丢已提交事务，且写入性能高；仅在极端整机断电或操作系统内核崩溃时，可能回滚尚未 checkpoint 的最近已提交事务。若本地 Outbox 承载财务凭证、要求整机掉电也不丢，应显式设置 `PRAGMA synchronous = FULL;`。
+在 iOS、Android 及桌面客户端中，SQLite 是离线存储的主力引擎。启用 Write-Ahead Logging（`PRAGMA journal_mode = WAL;` 配合 `PRAGMA busy_timeout = 5000;`）[[7]](https://www.sqlite.org/wal.html) [[8]](https://www.sqlite.org/pragma.html) 后，读写互不阻塞，同时提供崩溃安全与原子提交 [[9]](https://www.sqlite.org/atomiccommit.html)。配置 `synchronous` 时需注意 SQLite 官方对耐久性的界定：`WAL + PRAGMA synchronous = NORMAL;` 在应用进程崩溃或被系统强杀时不会损坏数据库、也不会丢已提交事务，且写入性能高；仅在极端整机断电或操作系统内核崩溃时，可能回滚尚未 checkpoint 的最近已提交事务。若本地 Outbox 承载财务凭证、要求整机掉电也不丢，应显式设置 `PRAGMA synchronous = FULL;`。
 
 SQLite WAL 的另一类高频隐患，是长读事务阻塞 Checkpoint 导致 `-wal` 文件持续增长。常态下，SQLite 默认每写入 1,000 页（4 KiB 页加 `24 B` 帧头，合计约 3.93 MiB）自动触发被动 Checkpoint，将脏页刷回主库并回绕复用 `-wal` 开头。但只要应用内任意数据库连接打开了读事务（如列表分页游标或导出任务遗漏 `cursor.close()` 或 `commit()`）且一直未关闭，SQLite 为维护该读事务的快照隔离视图，便无法将新 WAL 帧覆盖到该读事务之后的位置，`-wal` 只能单调追加且不截断。
 
@@ -100,7 +100,7 @@ SQLite WAL 的另一类高频隐患，是长读事务阻塞 Checkpoint 导致 `-
 2. **发包前做端侧实体折叠（Coalescing / Compaction）**：用户在地铁里对同一草稿连续保存 8 次，对同一动态点赞、取消再点赞，或上报 15 次播放进度点。Outbox 同步前按 `(entity_type, entity_id, op_kind)` 折叠，仅保留最新有效状态，通常可削减 50% 以上的冗余网络与主库写流量。
 3. **双优先级分轨 + Full Jitter + 批量幂等上送**：高优交互（P0：聊天消息、表单提交、支付确认）走 `[0, 30 s]` 抖动窗；低优后台同步（P1：草稿同步、埋点、阅读进度、点赞）走 `[0, 300 s]` 抖动窗。单批控制在 `<= 50` 条或 `<= 256 KiB`，每条子操作携带本地生成的不可变 `op_id`（UUIDv4），服务端逐条幂等入库并返回逐条状态数组（如 `[{"op_id": "...", "status": 200}, {"op_id": "...", "status": 412}]`）。
 4. **隔离永久性 `4xx` 进死信表，消除队头阻塞（Head-of-Line Blocking）**：如果队头第 1 条操作因用户离线期间被移出群组而永久返回 `403 Forbidden`，或因业务规则变更返回 `422 Unprocessable Content`，严格串行的引擎会死锁住后续 100 条正常离线操作。正确策略是：遇网络错或 429/503 时按 `Retry-After` 延后重排（见 [EDGE-14](./14-client-retry-backoff-degradation.md)）；遇永久不可重试的 400/403/404/422 时立即移出活跃 Outbox 转入 `dead_letter_outbox` 表（供 UI 提示用户处理），队列指针随即继续推进无关实体。
-5. **将后台同步交由操作系统规范框架调度**：避免客户端在后台自建死循环定时器耗电并被 OS 强杀。Web 端结合 Service Worker 使用 Background Sync API（Chromium 经 `workbox-background-sync` 自动托管，Safari/Firefox 补前台重连备用保障）[[5]](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API) [[7]](https://developer.chrome.com/docs/workbox/modules/workbox-background-sync/)；Android 使用 WorkManager 声明 `NetworkType.CONNECTED` 与指数退避 [[11]](https://developer.android.com/topic/libraries/architecture/workmanager)；iOS 使用 BackgroundTasks（`BGAppRefreshTask` 处理轻量增量同步，`BGProcessingTask` 处理大批量压缩上传）[[12]](https://developer.apple.com/documentation/backgroundtasks)。
+5. **将后台同步交由操作系统规范框架调度**：避免客户端在后台自建死循环定时器耗电并被 OS 强杀。Web 端结合 Service Worker 使用 Background Sync API（Chromium 经 `workbox-background-sync` 自动托管，Safari/Firefox 补前台重连备用保障）[[11]](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API) [[12]](https://developer.chrome.com/docs/workbox/modules/workbox-background-sync/)；Android 使用 WorkManager 声明 `NetworkType.CONNECTED` 与指数退避 [[13]](https://developer.android.com/topic/libraries/architecture/workmanager)；iOS 使用 BackgroundTasks（`BGAppRefreshTask` 处理轻量增量同步，`BGProcessingTask` 处理大批量压缩上传）[[14]](https://developer.apple.com/documentation/backgroundtasks)。
 
 ---
 
@@ -139,11 +139,11 @@ $$
 对照图 7，端网状态合并没有单一通用解法，需按业务一致性要求在三类成熟机制中选择：
 
 1. **机制一：HTTP `If-Match` + ETag 乐观并发控制（适合工单、订单、资料、审批等强一致实体）**：
-   依据 RFC 9110 §13.1.1 [[17]](https://datatracker.ietf.org/doc/html/rfc9110) [[18]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match)，端侧拉取实体时同步缓存强版本标签 `ETag: "v42"`，离线编辑后重连提交 `PUT`/`PATCH` 时必须携带 `If-Match: "v42"`。离线期间无人改动时，服务端原子更新并颁发 `"v43"`；若他人已更新至 `"v43"`，服务端拒绝覆盖并返回 `412 Precondition Failed` [[19]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412) 连同最新快照。客户端收到 412 后，对无重叠字段自动执行三路合并（Three-Way Merge）重提，对同字段冲突弹窗交由用户抉择，避免静默覆盖。工程落地须注意一项细节：RFC 9110 §13.1.1 规定 `If-Match` 执行强比较（Weak ETag `W/"v42"` 恒不匹配并必返 412），而 NGINX 或 CDN 开启按需 gzip/brotli 压缩时会把强 ETag 自动降级为弱 ETag `W/"..."`。因此需要乐观锁的 API 写回路径应在边缘网关保留强 ETag，或对结构化版本改用显式版本号字段校验。
+   依据 RFC 9110 §13.1.1 [[15]](https://datatracker.ietf.org/doc/html/rfc9110) [[16]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match)，端侧拉取实体时同步缓存强版本标签 `ETag: "v42"`，离线编辑后重连提交 `PUT`/`PATCH` 时必须携带 `If-Match: "v42"`。离线期间无人改动时，服务端原子更新并颁发 `"v43"`；若他人已更新至 `"v43"`，服务端拒绝覆盖并返回 `412 Precondition Failed` [[17]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412) 连同最新快照。客户端收到 412 后，对无重叠字段自动执行三路合并（Three-Way Merge）重提，对同字段冲突弹窗交由用户抉择，避免静默覆盖。工程落地须注意一项细节：RFC 9110 §13.1.1 规定 `If-Match` 执行强比较（Weak ETag `W/"v42"` 恒不匹配并必返 412），而 NGINX 或 CDN 开启按需 gzip/brotli 压缩时会把强 ETag 自动降级为弱 ETag `W/"..."`。因此需要乐观锁的 API 写回路径应在边缘网关保留强 ETag，或对结构化版本改用显式版本号字段校验。
 2. **机制二：Hybrid Logical Clock（HLC）+ MVCC 修订树（适合笔记、任务卡片、CRM 等多端结构化记录）**：
-   Kulkarni、Demirbas 等人在 2014 年提出的混合逻辑时钟（HLC）[[21]](https://cse.buffalo.edu/tech-reports/2014-04.pdf) 用 `(physical_ms, logical_counter, node_id)` 三元组结合物理时间与 Lamport 逻辑时钟。每次收到远端消息时取 `l' = max(l_local, l_remote, wall_clock)`，在物理时间持平或倒退时递增 `logical_counter`。同时对远端偏快超上限（如 > 60 s）的异常时钟做漂移拒绝，并在端侧持久化最大 `(physical_ms, logical_counter)` 以防重启时钟回拨。这套时钟既贴近真实物理时间，又能严格捕捉因果偏序（Happens-Before）。配合 PouchDB / CouchDB 风格的 MVCC 修订树 [[20]](https://pouchdb.com/guides/conflicts.html)，并发冲突分支都会被完整保留，交由业务按字段合并或展示冲突副本，避免丢失数据。
+   Kulkarni、Demirbas 等人在 2014 年提出的混合逻辑时钟（HLC）[[18]](https://cse.buffalo.edu/tech-reports/2014-04.pdf) 用 `(physical_ms, logical_counter, node_id)` 三元组结合物理时间与 Lamport 逻辑时钟。每次收到远端消息时取 `l' = max(l_local, l_remote, wall_clock)`，在物理时间持平或倒退时递增 `logical_counter`。同时对远端偏快超上限（如 > 60 s）的异常时钟做漂移拒绝，并在端侧持久化最大 `(physical_ms, logical_counter)` 以防重启时钟回拨。这套时钟既贴近真实物理时间，又能严格捕捉因果偏序（Happens-Before）。配合 PouchDB / CouchDB 风格的 MVCC 修订树 [[19]](https://pouchdb.com/guides/conflicts.html)，并发冲突分支都会被完整保留，交由业务按字段合并或展示冲突副本，避免丢失数据。
 3. **机制三：无冲突复制数据类型 CRDT（适合富文本、白板、共享清单等多人离线协作）**：
-   CRDT（Conflict-free Replicated Data Types）[[14]](https://crdt.tech/) 在代数结构上满足交换律、结合律与幂等律（如 G-Counter、OR-Set、LWW-Element-Set、RGA / YATA 序列），无论多端离线增量以何种乱序、重复方式到达，所有副本最终必然收敛到一致状态。工业库 Yjs [[15]](https://docs.yjs.dev/) 与 Automerge [[16]](https://automerge.org/docs/hello/) 已广泛应用于端侧离线协作。
+   CRDT（Conflict-free Replicated Data Types）[[23]](https://crdt.tech/) 在代数结构上满足交换律、结合律与幂等律（如 G-Counter、OR-Set、LWW-Element-Set、RGA / YATA 序列），无论多端离线增量以何种乱序、重复方式到达，所有副本最终必然收敛到一致状态。工业库 Yjs [[21]](https://docs.yjs.dev/) 与 Automerge [[22]](https://automerge.org/docs/hello/) 已广泛应用于端侧离线协作。
    但 CRDT 存在持续增长的存储开销：为保证删除操作在任意乱序合并下不会重新浮现，CRDT 必须保留被删字符的墓碑（Tombstone）与因果元数据。Yjs 默认的 `doc.gc = true` 会清空被删文本内容，但仍保留 `GC` 区间结构与 `DeleteSet`；Automerge 默认的 `save()` 同样保留完整变更历史。单靠客户端局部回收无法抹除长期累积的元数据，真正把体积截断回 ~1.3× 有效正文需要服务端协调的纪元硬切快照迁移（Epoch Snapshot Compaction）：在安全版本纪元生成一份不含历史墓碑的新 CRDT 根文档，并引导长期离线的旧端把未同步增量按迁移协议重放至新快照。用 `calc/16.py` 的 `model5_crdt_metadata_vs_snapshot_compaction` 核算一份有效正文 20 KiB（约 1 万汉字）的文档，在累计 1,000 至 200,000 次字符增删改下（示意单操作元数据均值 `32 B`），未压缩体积与纪元快照截断（~1.3× 正文即 26.0 KiB）的差距：
 
 | 累计字符增删改操作数 | 未压缩 CRDT 历史与墓碑体积 | 定期快照 GC 压缩后体积 | 相对 20 KiB 有效正文膨胀 | 快照压缩节省体积占比 |
@@ -638,51 +638,51 @@ export async function safeWriteWithQuotaGuard(requiredBytes, writeFn, evictReadC
 
 ## 参考文献
 
-[1] MDN Web Docs. Storage quotas and eviction criteria (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
+[1] Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, Mark McGranaghan (Ink & Switch). Local-First Software: You Own Your Data, in spite of the Cloud (2019) [https://www.inkandswitch.com/local-first/](https://www.inkandswitch.com/local-first/)
 
-[2] MDN Web Docs. StorageManager: persist() method (2026) [https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist)
+[2] MDN Web Docs. Storage quotas and eviction criteria (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
-[3] MDN Web Docs. StorageManager: estimate() method (2026) [https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate)
+[3] WebKit Blog. Updates to Storage Policy (Safari 17 / iOS 17 Quotas & 7-Day Eviction) (2023) [https://webkit.org/blog/14403/updates-to-storage-policy/](https://webkit.org/blog/14403/updates-to-storage-policy/)
 
-[4] MDN Web Docs. IndexedDB API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
+[4] MDN Web Docs. StorageManager: estimate() method (2026) [https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate)
 
-[5] MDN Web Docs. Background Synchronization API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API)
+[5] MDN Web Docs. StorageManager: persist() method (2026) [https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist)
 
-[6] WebKit Blog. Updates to Storage Policy (Safari 17 / iOS 17 Quotas & 7-Day Eviction) (2023) [https://webkit.org/blog/14403/updates-to-storage-policy/](https://webkit.org/blog/14403/updates-to-storage-policy/)
+[6] web.dev. Storage for the web (2026) [https://web.dev/articles/storage-for-the-web](https://web.dev/articles/storage-for-the-web)
 
-[7] Chrome Developers (Workbox). workbox-background-sync Module Documentation (2026) [https://developer.chrome.com/docs/workbox/modules/workbox-background-sync/](https://developer.chrome.com/docs/workbox/modules/workbox-background-sync/)
+[7] SQLite Documentation. Write-Ahead Logging (WAL) (2026) [https://www.sqlite.org/wal.html](https://www.sqlite.org/wal.html)
 
-[8] SQLite Documentation. Write-Ahead Logging (WAL) (2026) [https://www.sqlite.org/wal.html](https://www.sqlite.org/wal.html)
+[8] SQLite Documentation. PRAGMA Statements (2026) [https://www.sqlite.org/pragma.html](https://www.sqlite.org/pragma.html)
 
-[9] SQLite Documentation. PRAGMA Statements (2026) [https://www.sqlite.org/pragma.html](https://www.sqlite.org/pragma.html)
+[9] SQLite Documentation. Atomic Commit In SQLite (2026) [https://www.sqlite.org/atomiccommit.html](https://www.sqlite.org/atomiccommit.html)
 
-[10] SQLite Documentation. Atomic Commit In SQLite (2026) [https://www.sqlite.org/atomiccommit.html](https://www.sqlite.org/atomiccommit.html)
+[10] MDN Web Docs. IndexedDB API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
 
-[11] Android Developers. Task scheduling — WorkManager Guide (2026) [https://developer.android.com/topic/libraries/architecture/workmanager](https://developer.android.com/topic/libraries/architecture/workmanager)
+[11] MDN Web Docs. Background Synchronization API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API)
 
-[12] Apple Developer. BackgroundTasks Framework Documentation (2026) [https://developer.apple.com/documentation/backgroundtasks](https://developer.apple.com/documentation/backgroundtasks)
+[12] Chrome Developers (Workbox). workbox-background-sync Module Documentation (2026) [https://developer.chrome.com/docs/workbox/modules/workbox-background-sync/](https://developer.chrome.com/docs/workbox/modules/workbox-background-sync/)
 
-[13] Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, Mark McGranaghan (Ink & Switch). Local-First Software: You Own Your Data, in spite of the Cloud (2019) [https://www.inkandswitch.com/local-first/](https://www.inkandswitch.com/local-first/)
+[13] Android Developers. Task scheduling — WorkManager Guide (2026) [https://developer.android.com/topic/libraries/architecture/workmanager](https://developer.android.com/topic/libraries/architecture/workmanager)
 
-[14] CRDT.tech (Martin Kleppmann et al.). Conflict-free Replicated Data Types Resources (2026) [https://crdt.tech/](https://crdt.tech/)
+[14] Apple Developer. BackgroundTasks Framework Documentation (2026) [https://developer.apple.com/documentation/backgroundtasks](https://developer.apple.com/documentation/backgroundtasks)
 
-[15] Yjs Documentation. Shared Data Types & Document Compaction (2026) [https://docs.yjs.dev/](https://docs.yjs.dev/)
+[15] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9110: HTTP Semantics (§13 Conditional Requests, ETag & If-Match) (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
 
-[16] Automerge Documentation. Local-First CRDT JSON Synchronization (2026) [https://automerge.org/docs/hello/](https://automerge.org/docs/hello/)
+[16] MDN Web Docs. If-Match HTTP Request Header (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match)
 
-[17] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9110: HTTP Semantics (§13 Conditional Requests, ETag & If-Match) (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
+[17] MDN Web Docs. HTTP 412 Precondition Failed (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412)
 
-[18] MDN Web Docs. If-Match HTTP Request Header (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match)
+[18] Sandeep Kulkarni, Murat Demirbas, Deepak Madeppa, Bharadwaj Avva, Marcelo Leone (University at Buffalo CSE Tech Report 2014-04). Logical Physical Clocks and Consistent Snapshots in Globally Distributed Databases (2014) [https://cse.buffalo.edu/tech-reports/2014-04.pdf](https://cse.buffalo.edu/tech-reports/2014-04.pdf)
 
-[19] MDN Web Docs. HTTP 412 Precondition Failed (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412)
+[19] PouchDB. Conflicts Guide — MVCC Revision Trees (2026) [https://pouchdb.com/guides/conflicts.html](https://pouchdb.com/guides/conflicts.html)
 
-[20] PouchDB. Conflicts Guide — MVCC Revision Trees (2026) [https://pouchdb.com/guides/conflicts.html](https://pouchdb.com/guides/conflicts.html)
+[20] Firebase. Access data offline — Cloud Firestore Documentation (2026) [https://firebase.google.com/docs/firestore/manage-data/enable-offline](https://firebase.google.com/docs/firestore/manage-data/enable-offline)
 
-[21] Sandeep Kulkarni, Murat Demirbas, Deepak Madeppa, Bharadwaj Avva, Marcelo Leone (University at Buffalo CSE Tech Report 2014-04). Logical Physical Clocks and Consistent Snapshots in Globally Distributed Databases (2014) [https://cse.buffalo.edu/tech-reports/2014-04.pdf](https://cse.buffalo.edu/tech-reports/2014-04.pdf)
+[21] Yjs Documentation. Shared Data Types & Document Compaction (2026) [https://docs.yjs.dev/](https://docs.yjs.dev/)
 
-[22] web.dev. Storage for the web (2026) [https://web.dev/articles/storage-for-the-web](https://web.dev/articles/storage-for-the-web)
+[22] Automerge Documentation. Local-First CRDT JSON Synchronization (2026) [https://automerge.org/docs/hello/](https://automerge.org/docs/hello/)
 
-[23] Firebase. Access data offline — Cloud Firestore Documentation (2026) [https://firebase.google.com/docs/firestore/manage-data/enable-offline](https://firebase.google.com/docs/firestore/manage-data/enable-offline)
+[23] CRDT.tech (Martin Kleppmann et al.). Conflict-free Replicated Data Types Resources (2026) [https://crdt.tech/](https://crdt.tech/)
 
 ---
 
