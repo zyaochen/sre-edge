@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **协议层流取消攻击绕过了并发流上限，需在连接状态机层按 Reset 速率断连**：RFC 9113 定义的 `SETTINGS_MAX_CONCURRENT_STREAMS` 仅限制同时打开的并发流数，未约束客户端发出 `HEADERS` 后立即发 `RST_STREAM` 的速率 [[7]](https://datatracker.ietf.org/doc/html/rfc9113)。2023 年 10 月 CISA、Cloudflare、Google Cloud 与 AWS 同步披露 CVE-2023-44487 实战峰值分别达到 201M、398M 与 155M RPS [[2]](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/) [[3]](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack) [[4]](https://aws.amazon.com/blogs/security/how-aws-protects-customers-from-ddos-events/) [[5]](https://www.cisa.gov/news-events/alerts/2023/10/10/http2-rapid-reset-vulnerability-cve-2023-44487)。按 `calc/11.py` 算例 1 核算，单条 10 Mbps 连接发送 `80 B` 帧对即可打出 15,625 RPS（为正常 `100 流 / 50 ms` 连接上限 2,000 RPS 的 7.812×），伴随 30.0× 服务端 CPU 放大；20,000 条受控连接即可打出 `312.5 M RPS` 并消耗 46,875 个服务端核。根治方法是限制单连接 `RST_STREAM` 速率与单周期新建流预算，超限即发 `GOAWAY` 并断开 TCP。
-- **回溯型正则引擎在热路径上存在指数自锁风险，引擎线性化与跨 POP 灰度缺一不可**：Russ Cox 的经典评测指出，病理模式在回溯引擎（PCRE/Perl）下呈 $`O(2^n)`$ 指数耗时，而在 Thompson NFA（Google RE2 / Rust `regex`）下保持线性 $`O(n)`$，29 字符输入仅约 `20 microseconds` [[8]](https://swtch.com/~rsc/regexp/regexp1.html) [[9]](https://github.com/google/re2) [[10]](https://docs.rs/regex/latest/regex/)。算例 2 显示，输入长度从 `n = 15` 增至 `n = 30` 时，回溯耗时从 0.33 ms 跃升至 10,737.42 ms（线性引擎的 715,827.9×）。2019 年 7 月 2 日 Cloudflare 在 `13:42 UTC` 下发一条处于 `simulate` 影子模式、含 `.*(?:.*=.*)` 的 XSS 规则后，3 分钟内全球 POP CPU 升至 100%，造成持续 `27 minutes` 的全网 HTTP 502 中断（`14:07 UTC` 触发全局熔断、`14:09 UTC` 恢复）[[1]](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)。该事故证明影子模式能防规则误杀，但防不住同步路径 ReDoS 自锁。
-- **WAF 误杀与流量域错配会快速耗尽月度错误预算**：按算例 3 对 1,000,000 QPS 站点核算，1.0% 误杀率每分钟误伤 60 万 正常请求，仅 36.0 小时 即耗尽 99.95% 月度错误预算（99.99% 仅 7.2 小时）；5.0% 误杀率更是 7.2 小时 或 1.44 小时 即违约。因此托管规则升级（如 OWASP CRS 偏执度上调）与自定义拦截规则应先跑满 7 天 Log-Only（Cloudflare）或 Count Mode（AWS WAF），将误杀压至 < 0.01%，并将浏览器页面挑战（无感 Turnstile）与 `/api/*`、`/webhooks/*` 密钥或 mTLS 路径拆轨 [[11]](https://coreruleset.org/docs/) [[13]](https://developers.cloudflare.com/waf/) [[15]](https://developers.cloudflare.com/turnstile/) [[19]](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html)。
-- **Anycast 总量不等于局部安全，异步本地限速防不住分布式代理池，暴露源站 IP 会使整套清洗失效**：算例 4 表明，面对 12 Tbps 洪峰，2 座 4 Tbps 中心清洗中心直接以 150% 过载溢出 4.0 Tbps。200 个 Anycast POP（总计 30 Tbps）均衡吸收时负载仅 40%，但若 40% 攻击（4.8 Tbps）集中落入单区 20 POP（容量 3.0 Tbps），局部仍以 160% 过载溢出 1.8 Tbps。算例 5 表明，全球限速目标 100 req/s 下，攻击者跨 20 个 POP 利用异步固定窗口发包时漏放峰值达 4,000 req/s（40.0×）；改用预分片配额加滑动窗口可将漏放稳在 1.25×（125 req/s）。源站还须通过边缘回源 CIDR 白名单与 mTLS 双向证书封死直连绕过通道 [[14]](https://developers.cloudflare.com/waf/rate-limiting-rules/) [[16]](https://developers.cloudflare.com/ddos-protection/) [[20]](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html)。
+- **协议层流取消攻击绕过了并发流上限，需在连接状态机层按 Reset 速率断连**：RFC 9113 定义的 `SETTINGS_MAX_CONCURRENT_STREAMS` 仅限制同时打开的并发流数，未约束客户端发出 `HEADERS` 后立即发 `RST_STREAM` 的速率 [[1]](https://datatracker.ietf.org/doc/html/rfc9113)。2023 年 10 月 CISA、Cloudflare、Google Cloud 与 AWS 同步披露 CVE-2023-44487 实战峰值分别达到 201M、398M 与 155M RPS [[2]](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/) [[3]](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack) [[4]](https://aws.amazon.com/blogs/security/how-aws-protects-customers-from-ddos-events/) [[5]](https://www.cisa.gov/news-events/alerts/2023/10/10/http2-rapid-reset-vulnerability-cve-2023-44487)。按 `calc/11.py` 算例 1 核算，单条 10 Mbps 连接发送 `80 B` 帧对即可打出 15,625 RPS（为正常 `100 流 / 50 ms` 连接上限 2,000 RPS 的 7.812×），伴随 30.0× 服务端 CPU 放大；20,000 条受控连接即可打出 `312.5 M RPS` 并消耗 46,875 个服务端核。根治方法是限制单连接 `RST_STREAM` 速率与单周期新建流预算，超限即发 `GOAWAY` 并断开 TCP。
+- **回溯型正则引擎在热路径上存在指数自锁风险，引擎线性化与跨 POP 灰度缺一不可**：Russ Cox 的经典评测指出，病理模式在回溯引擎（PCRE/Perl）下呈 $`O(2^n)`$ 指数耗时，而在 Thompson NFA（Google RE2 / Rust `regex`）下保持线性 $`O(n)`$，29 字符输入仅约 `20 microseconds` [[6]](https://swtch.com/~rsc/regexp/regexp1.html) [[7]](https://github.com/google/re2) [[8]](https://docs.rs/regex/latest/regex/)。算例 2 显示，输入长度从 `n = 15` 增至 `n = 30` 时，回溯耗时从 0.33 ms 跃升至 10,737.42 ms（线性引擎的 715,827.9×）。2019 年 7 月 2 日 Cloudflare 在 `13:42 UTC` 下发一条处于 `simulate` 影子模式、含 `.*(?:.*=.*)` 的 XSS 规则后，3 分钟内全球 POP CPU 升至 100%，造成持续 `27 minutes` 的全网 HTTP 502 中断（`14:07 UTC` 触发全局熔断、`14:09 UTC` 恢复）[[9]](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)。该事故证明影子模式能防规则误杀，但防不住同步路径 ReDoS 自锁。
+- **WAF 误杀与流量域错配会快速耗尽月度错误预算**：按算例 3 对 1,000,000 QPS 站点核算，1.0% 误杀率每分钟误伤 60 万 正常请求，仅 36.0 小时 即耗尽 99.95% 月度错误预算（99.99% 仅 7.2 小时）；5.0% 误杀率更是 7.2 小时 或 1.44 小时 即违约。因此托管规则升级（如 OWASP CRS 偏执度上调）与自定义拦截规则应先跑满 7 天 Log-Only（Cloudflare）或 Count Mode（AWS WAF），将误杀压至 < 0.01%，并将浏览器页面挑战（无感 Turnstile）与 `/api/*`、`/webhooks/*` 密钥或 mTLS 路径拆轨 [[10]](https://coreruleset.org/docs/) [[11]](https://developers.cloudflare.com/waf/) [[12]](https://developers.cloudflare.com/turnstile/) [[13]](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html)。
+- **Anycast 总量不等于局部安全，异步本地限速防不住分布式代理池，暴露源站 IP 会使整套清洗失效**：算例 4 表明，面对 12 Tbps 洪峰，2 座 4 Tbps 中心清洗中心直接以 150% 过载溢出 4.0 Tbps。200 个 Anycast POP（总计 30 Tbps）均衡吸收时负载仅 40%，但若 40% 攻击（4.8 Tbps）集中落入单区 20 POP（容量 3.0 Tbps），局部仍以 160% 过载溢出 1.8 Tbps。算例 5 表明，全球限速目标 100 req/s 下，攻击者跨 20 个 POP 利用异步固定窗口发包时漏放峰值达 4,000 req/s（40.0×）；改用预分片配额加滑动窗口可将漏放稳在 1.25×（125 req/s）。源站还须通过边缘回源 CIDR 白名单与 mTLS 双向证书封死直连绕过通道 [[14]](https://developers.cloudflare.com/waf/rate-limiting-rules/) [[15]](https://developers.cloudflare.com/ddos-protection/) [[16]](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html)。
 
 从全书四个工程维度看，本篇在路由与收敛层对比中心 BGP 清洗与全球 Anycast 边缘在区域热点下的溢出与 BGP 泄洪边界。在命中与护源层确立 XDP 丢包、HTTP/2 流控、线性 WAF 与源站 mTLS 回源四道防线。在端网与体验层拆解全站 JS 挑战与高偏执度 CRS 对原生 App、第三方 Webhook 与合法爬虫的误伤机理。在经济与韧性层结合 2019-07-02 与 2023-10 两次行业事故及 5 个模型、12 项 Runbook 约束防护变更的故障半径。
 
@@ -39,7 +39,7 @@
 
 ### 1.1 RFC 9113 流状态机缺陷：并发流配额为何被连续取消绕过
 
-RFC 9113 定义的 HTTP/2 在单条 TCP 连接上引入多路复用流（Stream），以解决 HTTP/1.1 应用层队头阻塞 [[7]](https://datatracker.ietf.org/doc/html/rfc9113)。为防止单个恶意客户端耗尽服务端内存与工作队列，服务端在建连初期通过 `SETTINGS` 帧通告 `SETTINGS_MAX_CONCURRENT_STREAMS`（主流边缘网关与 Web 服务器常见默认值为 100）。
+RFC 9113 定义的 HTTP/2 在单条 TCP 连接上引入多路复用流（Stream），以解决 HTTP/1.1 应用层队头阻塞 [[1]](https://datatracker.ietf.org/doc/html/rfc9113)。为防止单个恶意客户端耗尽服务端内存与工作队列，服务端在建连初期通过 `SETTINGS` 帧通告 `SETTINGS_MAX_CONCURRENT_STREAMS`（主流边缘网关与 Web 服务器常见默认值为 100）。
 
 在正常浏览器或 App 模型下，并发槽位配合利特尔法则构成单连接请求速率上限：设服务端处理并响应一次请求的平均耗时为 $`R`$，单连接最大并发流数为 $`C`$，则客户端持续吞吐上限为：
 
@@ -49,7 +49,7 @@ $$
 
 取典型参数 $`C = 100`$、$`R = 50\text{ ms} = 0.05\text{ s}`$，单条正常 HTTP/2 连接的吞吐上限仅为 2,000 RPS。早期部分网关配置因此误以为设好单 IP 连接上限和 `MAX_CONCURRENT_STREAMS = 100`，单台受控主机就无法制造大流量。
 
-漏洞出在 RFC 9113 同时允许客户端随时发送 `RST_STREAM` 帧取消处于 `open` 或 `half-closed` 状态的流 [[7]](https://datatracker.ietf.org/doc/html/rfc9113)。该机制原用于浏览器切换标签页或取消大图加载时停发冗余数据，但规范既未要求等待服务端确认响应后才能发送 `RST_STREAM`，也未限制单连接每秒最多取消多少次流。
+漏洞出在 RFC 9113 同时允许客户端随时发送 `RST_STREAM` 帧取消处于 `open` 或 `half-closed` 状态的流 [[1]](https://datatracker.ietf.org/doc/html/rfc9113)。该机制原用于浏览器切换标签页或取消大图加载时停发冗余数据，但规范既未要求等待服务端确认响应后才能发送 `RST_STREAM`，也未限制单连接每秒最多取消多少次流。
 
 攻击者组合这两条合法规则，构造出 Rapid Reset 循环 [[2]](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/) [[3]](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack)：
 1. 建立正常 TLS 1.3 + HTTP/2 连接，通过全部 L3/L4 SYN Cookie 与 TLS 握手检查；
@@ -61,9 +61,9 @@ $$
 
 ### 1.2 【公开事故】2023 年 10 月 CVE-2023-44487 全球联合披露实测峰值
 
-2023 年 10 月 10 日，美国网络安全与基础设施安全局（CISA）与 Cloudflare、Google Cloud、Amazon Web Services 同步发布通告与技术复盘，披露编号为 CVE-2023-44487 的 HTTP/2 Rapid Reset 零日利用潮 [[2]](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/) [[3]](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack) [[4]](https://aws.amazon.com/blogs/security/how-aws-protects-customers-from-ddos-events/) [[5]](https://www.cisa.gov/news-events/alerts/2023/10/10/http2-rapid-reset-vulnerability-cve-2023-44487) [[6]](https://www.cve.org/CVERecord?id=CVE-2023-44487)。三家头部边缘厂商公开的实测峰值刷新了应用层 DDoS 纪录：
+2023 年 10 月 10 日，美国网络安全与基础设施安全局（CISA）与 Cloudflare、Google Cloud、Amazon Web Services 同步发布通告与技术复盘，披露编号为 CVE-2023-44487 的 HTTP/2 Rapid Reset 零日利用潮 [[2]](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/) [[3]](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack) [[4]](https://aws.amazon.com/blogs/security/how-aws-protects-customers-from-ddos-events/) [[5]](https://www.cisa.gov/news-events/alerts/2023/10/10/http2-rapid-reset-vulnerability-cve-2023-44487) [[17]](https://www.cve.org/CVERecord?id=CVE-2023-44487)。三家头部边缘厂商公开的实测峰值刷新了应用层 DDoS 纪录：
 
-- **Google Cloud**：在 2023 年 10 月同期公告与技术拆解中披露，2023 年 8 月观测到多波 Rapid Reset 攻击，其中一次持续两分钟的峰值超过 `398 million` RPS，为前一年 `46 million` RPS 公开记录的 7.5 倍以上。Google 依靠全球负载均衡（GLB）与紧急协议流控缓解将流量挡在边缘，未演化为面向客户的全局中断 [[3]](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack) [[22]](https://cloud.google.com/blog/products/identity-security/google-cloud-mitigated-largest-ddos-attack-peaking-above-398-million-rps)。
+- **Google Cloud**：在 2023 年 10 月同期公告与技术拆解中披露，2023 年 8 月观测到多波 Rapid Reset 攻击，其中一次持续两分钟的峰值超过 `398 million` RPS，为前一年 `46 million` RPS 公开记录的 7.5 倍以上。Google 依靠全球负载均衡（GLB）与紧急协议流控缓解将流量挡在边缘，未演化为面向客户的全局中断 [[3]](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack) [[18]](https://cloud.google.com/blog/products/identity-security/google-cloud-mitigated-largest-ddos-attack-peaking-above-398-million-rps)。
 - **Cloudflare**：技术报告披露成功抵御了超过 `201 million` RPS 的峰值，接近其 2023 年 2 月 `71 million` RPS 记录的三倍。Cloudflare 指出，发起该攻击的并非数百万台设备的物联网僵尸网络，而是规模仅约 20,000 台受控主机的僵尸网络（`merely 20,000 machines`），完全靠 Rapid Reset 的单连接放大倍数打出超高请求密度 [[2]](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/)。
 - **AWS**：安全博客确认 2023 年 8 月底通过 Amazon CloudFront 与 AWS Shield 自动缓解了最高 `155 million` RPS 的 HTTP/2 Rapid Reset 攻击 [[4]](https://aws.amazon.com/blogs/security/how-aws-protects-customers-from-ddos-events/)。
 
@@ -91,7 +91,7 @@ $$
 
 ### 1.4 协议状态机约束：从并发流计数转向取消率与新建流预算
 
-CVE-2023-44487 披露后，主流边缘代理与协议栈——包括 NGINX、Envoy、HAProxy、Go `golang.org/x/net/http2`、Cloudflare Pingora [[18]](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/) 及各大云边缘负载均衡——收敛出四项状态机治理基线：
+CVE-2023-44487 披露后，主流边缘代理与协议栈——包括 NGINX、Envoy、HAProxy、Go `golang.org/x/net/http2`、Cloudflare Pingora [[19]](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/) 及各大云边缘负载均衡——收敛出四项状态机治理基线：
 1. **单连接 `RST_STREAM` 速率与占比熔断**：为每条 HTTP/2 连接维护滑动窗口流取消计数。正常用户的单连接 `RST_STREAM` 比例极低；当短窗口内连续取消超过阈值（如数秒内数十至上百次，或零响应即取消比例异常），代理不再逐一处理，直接回复 `GOAWAY`（错误码 `ENHANCE_YOUR_CALM`，`0x0b`）并强制关闭底层 TCP，必要时协同 L4 防火墙短时封禁来源 IP。
 2. **单周期累计新建流上限**：除检查瞬时活跃流数外，同时限制单条连接在单个事件循环或秒级窗口内新创建的累计流总数。例如已打补丁的 NGINX 将单事件循环内新流创建数封顶为 `2 × http2_max_concurrent_streams`（NGINX 默认并发流值为 128），并配合 `keepalive_requests` 约束整条长连接生命周期内的总请求数。
 3. **推迟上游派发与响应前取消抑制**：对出现高频取消迹象的灰名单连接，确认请求头完整且流未被同包内后续帧立即取消后再向源站派发，避免把边缘协议噪声放大为源站应用线程池与数据库连接泄漏。
@@ -105,10 +105,10 @@ CVE-2023-44487 披露后，主流边缘代理与协议栈——包括 NGINX、En
 
 ### 2.1 回溯算法 O(2^n) 与 Thompson NFA O(n) 的数学分野
 
-Russ Cox 在 2007 年的《Regular Expression Matching Can Be Simple And Fast》中拆解了两类引擎的本质差异 [[8]](https://swtch.com/~rsc/regexp/regexp1.html)：
+Russ Cox 在 2007 年的《Regular Expression Matching Can Be Simple And Fast》中拆解了两类引擎的本质差异 [[6]](https://swtch.com/~rsc/regexp/regexp1.html)：
 
-- **回溯型引擎**：常见于 PCRE、Perl、Python 标准 `re`、JavaScript V8 `RegExp` 与早期 NGINX/ModSecurity 默认配置。它将正则表达式编译为深度优先搜索树，遇到分支或贪婪量词（`*`、`+`、`?`）时先吞下尽可能多的字符，匹配失败则沿调用栈逐步回退尝试其他切分。这种实现便于支持反向引用（`\1`）和任意环视（`(?=...)`），但代价高昂：模式一旦含嵌套量词（如 `(a+)+$`）或相邻重叠通配（如 `.*(?:.*=.*)`），遇到不匹配长输入就会穷举高次多项式乃至指数级 $`O(2^n)`$ 条失败路径 [[8]](https://swtch.com/~rsc/regexp/regexp1.html) [[12]](https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS)。在 Russ Cox 用 `a?^n a^n` 匹配 `a^n` 的基准测试中，`n = 29` 时 Perl 回溯引擎耗时已超 60 秒，外推至 `n = 100` 超过 $`10^{15}`$ 年。
-- **有限自动机引擎**：代表实现为 Google RE2 与 Rust `regex` crate，采用 Thompson NFA 或懒构造 DFA。它放弃反向引用与通用环视，遵循 Ken Thompson 1968 年的并行状态集推进算法：每读取一个输入字节就同步更新当前可能处于的所有状态集合，不回头重扫已读字符 [[8]](https://swtch.com/~rsc/regexp/regexp1.html) [[9]](https://github.com/google/re2) [[10]](https://docs.rs/regex/latest/regex/)。因此无论输入如何构造，单次搜索最坏时间复杂度始终锁定在线性 $`O(m \times n)`$（$`m`$ 为表达式状态数，$`n`$ 为输入字节数）。同样在 `n = 29` 的病理测试中，Thompson NFA 仅需约 `20 microseconds` [[8]](https://swtch.com/~rsc/regexp/regexp1.html)。
+- **回溯型引擎**：常见于 PCRE、Perl、Python 标准 `re`、JavaScript V8 `RegExp` 与早期 NGINX/ModSecurity 默认配置。它将正则表达式编译为深度优先搜索树，遇到分支或贪婪量词（`*`、`+`、`?`）时先吞下尽可能多的字符，匹配失败则沿调用栈逐步回退尝试其他切分。这种实现便于支持反向引用（`\1`）和任意环视（`(?=...)`），但代价高昂：模式一旦含嵌套量词（如 `(a+)+$`）或相邻重叠通配（如 `.*(?:.*=.*)`），遇到不匹配长输入就会穷举高次多项式乃至指数级 $`O(2^n)`$ 条失败路径 [[6]](https://swtch.com/~rsc/regexp/regexp1.html) [[20]](https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS)。在 Russ Cox 用 `a?^n a^n` 匹配 `a^n` 的基准测试中，`n = 29` 时 Perl 回溯引擎耗时已超 60 秒，外推至 `n = 100` 超过 $`10^{15}`$ 年。
+- **有限自动机引擎**：代表实现为 Google RE2 与 Rust `regex` crate，采用 Thompson NFA 或懒构造 DFA。它放弃反向引用与通用环视，遵循 Ken Thompson 1968 年的并行状态集推进算法：每读取一个输入字节就同步更新当前可能处于的所有状态集合，不回头重扫已读字符 [[6]](https://swtch.com/~rsc/regexp/regexp1.html) [[7]](https://github.com/google/re2) [[8]](https://docs.rs/regex/latest/regex/)。因此无论输入如何构造，单次搜索最坏时间复杂度始终锁定在线性 $`O(m \times n)`$（$`m`$ 为表达式状态数，$`n`$ 为输入字节数）。同样在 `n = 29` 的病理测试中，Thompson NFA 仅需约 `20 microseconds` [[6]](https://swtch.com/~rsc/regexp/regexp1.html)。
 
 ### 2.2 算例 2：回溯正则在 15 至 35 字符输入下的指数耗时增长
 
@@ -133,19 +133,19 @@ Russ Cox 在 2007 年的《Regular Expression Matching Can Be Simple And Fast》
 
 ### 2.3 【公开事故】2019-07-02 Cloudflare 全球 WAF ReDoS 27 分钟全网 502 复盘
 
-边缘安全领域最典型的自锁事故发生在 2019 年 7 月 2 日。Cloudflare CTO John Graham-Cumming 在事后公开了逐分钟复盘 [[1]](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)：
+边缘安全领域最典型的自锁事故发生在 2019 年 7 月 2 日。Cloudflare CTO John Graham-Cumming 在事后公开了逐分钟复盘 [[9]](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)：
 
 - **13:42 UTC（触发源）**：工程师向全球边缘 WAF 托管规则集推送常规微调以提升 XSS 检出率。新规则包含相邻重叠贪婪通配 `.*(?:.*=.*)`，等价于 `.*.*=.*`；在 `=` 左侧叠加两段可任意切分的 `.*`，遇到不含 `=` 的普通长 HTTP 载荷会触发高次多项式级回溯。
 - **13:45 UTC（3 分钟全局过载）**：当时边缘 WAF 仍运行在基于 PCRE/Lua 的回溯引擎上，规则流水线也未对微调实施跨区域慢速金丝雀，规则同步推送至全球所有边缘 POP。无需外部攻击者介入，公网正常 HTTP 请求立即触发回溯，全球边缘服务器 CPU 在 3 分钟内升至 100%。
-- **13:42–14:09 UTC（持续 27 分钟全球 HTTP 502，且规则本就处于 simulate 影子模式）**：该规则上线时设为仅记录不拦截的 `simulate`（Log-Only）模式。但影子模式同样在同步热路径上执行正则匹配，无法防止 CPU 耗尽。全网边缘工作线程被占满，全球流量损失约 80% 并大面积返回 `502 Bad Gateway`。工程团队在 `14:00 UTC` 定位根因、`14:07 UTC` 触发全局紧急绕过开关、`14:09 UTC` 恢复流量与 CPU，并于 `14:52 UTC` 带着修正规则重新启用 WAF，核心中断持续 `27 minutes` [[1]](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)。
-- **架构级改造**：Cloudflare 随后落地了四项改造：将 WAF 核心正则引擎迁至无回溯线性时间自动机（RE2 / Rust `regex` 体系），在规则 CI 中加入自动性能剖析与回溯复杂度校验机制，强制规则变更走分阶段跨 POP 灰度，并为控制面 Dashboard 与 API 建立绕开自身同步代理的独立逃生链路 [[1]](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)。此外，Cloudflare 于 2022 年推出多线程 Rust 代理 Pingora 替代传统多进程 NGINX，进一步降低了单进程绑核阻塞与内存开销（虽非 2019-07-02 的直接整改项，但同属提升同步热路径韧性的长期演进）[[18]](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/)。
+- **13:42–14:09 UTC（持续 27 分钟全球 HTTP 502，且规则本就处于 simulate 影子模式）**：该规则上线时设为仅记录不拦截的 `simulate`（Log-Only）模式。但影子模式同样在同步热路径上执行正则匹配，无法防止 CPU 耗尽。全网边缘工作线程被占满，全球流量损失约 80% 并大面积返回 `502 Bad Gateway`。工程团队在 `14:00 UTC` 定位根因、`14:07 UTC` 触发全局紧急绕过开关、`14:09 UTC` 恢复流量与 CPU，并于 `14:52 UTC` 带着修正规则重新启用 WAF，核心中断持续 `27 minutes` [[9]](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)。
+- **架构级改造**：Cloudflare 随后落地了四项改造：将 WAF 核心正则引擎迁至无回溯线性时间自动机（RE2 / Rust `regex` 体系），在规则 CI 中加入自动性能剖析与回溯复杂度校验机制，强制规则变更走分阶段跨 POP 灰度，并为控制面 Dashboard 与 API 建立绕开自身同步代理的独立逃生链路 [[9]](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)。此外，Cloudflare 于 2022 年推出多线程 Rust 代理 Pingora 替代传统多进程 NGINX，进一步降低了单进程绑核阻塞与内存开销（虽非 2019-07-02 的直接整改项，但同属提升同步热路径韧性的长期演进）[[19]](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/)。
 
 ![2019-07-02 全球 WAF ReDoS 事故因果链：一条未灰度正则 3 分钟打满全网 POP CPU](assets/11-edge-waf-bot-ddos-mitigation/fig-04.svg)
 
 ### 2.4 防止 WAF 正则自锁的四项工程约束
 
 将 2019-07-02 复盘转化为日常工程规范，边缘同步路径上的 WAF 引擎应满足四项约束：
-1. **底层引擎锁定为线性自动机**：统一采用 Google RE2 [[9]](https://github.com/google/re2) 或 Rust `regex` [[10]](https://docs.rs/regex/latest/regex/) 等保证 $`O(m \times n)`$ 复杂度的引擎。若历史系统暂离不开 PCRE 或 ModSecurity，则在引擎层开启回溯步数上限（如 `match_limit`、`match_limit_recursion`），并在 CI 中用静态分析器拦截含嵌套量词与双 `.*` 的规则。
+1. **底层引擎锁定为线性自动机**：统一采用 Google RE2 [[7]](https://github.com/google/re2) 或 Rust `regex` [[8]](https://docs.rs/regex/latest/regex/) 等保证 $`O(m \times n)`$ 复杂度的引擎。若历史系统暂离不开 PCRE 或 ModSecurity，则在引擎层开启回溯步数上限（如 `match_limit`、`match_limit_recursion`），并在 CI 中用静态分析器拦截含嵌套量词与双 `.*` 的规则。
 2. **输入扫描长度封顶**：即使在线性 $`O(n)`$ 引擎下，对 50 MB 视频或图片上传请求的整个正文跑 300 条正则依然会拖垮内存与 CPU。边缘 WAF 应将同步正文检查上限设在 8 KiB 至 16 KiB；大文件上传、二进制流和媒体分片（见 [EDGE-12](./12-streaming-media-edge-delivery.md)）应走签名直传并跳过正文正则扫描。
 3. **规则热更新与核心二进制同级灰度**：规则配置禁止一步推全网。应先在单金丝雀 POP 启用 Log-Only 观测 CPU P99 增幅与匹配耗时分布，确认单核增量 < 0.2 ms 后再按 1% → 10% → 50% → 100% 跨洲推进。
 4. **独立于业务域名的紧急熔断开关**：WAF 控制面与紧急降级（Bypass / Log-Only）指令通道不得挂在受同一套 WAF 规则保护的公网域名之下，避免规则自锁引发全网 502 时连回滚控制台也无法访问。
@@ -187,17 +187,17 @@ $$
 
 ### 3.2 OWASP CRS 偏执等级、异常积分与三类防护机制选型
 
-在开源与托管 WAF 中，OWASP Core Rule Set（CRS）是最常见的规则基线 [[11]](https://coreruleset.org/docs/)。为平衡检出覆盖与误杀风险，OWASP CRS 提供两项核心机制：
-- **偏执等级（Paranoia Level, PL1–PL4）**：PL1 为默认生产基线，覆盖高置信度 SQLi、XSS 与路径穿越，误杀少；PL2 覆盖更多编码绕过，需少量针对性排除；PL3 与 PL4 非常激进，容易将正常标点、Base64 字符串、富文本 HTML、Markdown 与复杂 GraphQL 查询判为高风险 [[11]](https://coreruleset.org/docs/)。
+在开源与托管 WAF 中，OWASP Core Rule Set（CRS）是最常见的规则基线 [[10]](https://coreruleset.org/docs/)。为平衡检出覆盖与误杀风险，OWASP CRS 提供两项核心机制：
+- **偏执等级（Paranoia Level, PL1–PL4）**：PL1 为默认生产基线，覆盖高置信度 SQLi、XSS 与路径穿越，误杀少；PL2 覆盖更多编码绕过，需少量针对性排除；PL3 与 PL4 非常激进，容易将正常标点、Base64 字符串、富文本 HTML、Markdown 与复杂 GraphQL 查询判为高风险 [[10]](https://coreruleset.org/docs/)。
 - **异常积分模式（Anomaly Scoring）**：单条规则命中后不立刻阻断，而是按严重度（Critical = 5, Error = 4, Warning = 3, Notice = 2）累加本次请求的异常分，总分超过阈值（默认入向阈值 5）才拦截。配合 Fastly Next-Gen WAF 等信号评分体系 [[21]](https://www.fastly.com/documentation/guides/next-gen-waf/)，运维人员可针对具体参数做最小化例外（例如只豁免 `/cms/article` 中 `body` 字段的某条 XSS 子规则），而无需整站关闭 SQLi 防护。
 
 当攻击主角从载荷注入转为自动化爬虫、抢购脚本与凭据填充时，正则特征几乎无效，因为高级 Bot 发出的请求在语法上完全合法。边缘平台因此演化出三类防护机制，其误杀边界与适用流量域必须分开：
 
 ![三类边缘 WAF 与 Bot 防护机制的误杀特征、算力成本与 API 兼容性对照](assets/11-edge-waf-bot-ddos-mitigation/fig-06.svg)
 
-1. **托管正则 WAF 与 OWASP CRS（Cloudflare WAF [[13]](https://developers.cloudflare.com/waf/) / AWS WAF [[19]](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html) / Fastly Next-Gen WAF [[21]](https://www.fastly.com/documentation/guides/next-gen-waf/)）**：擅长拦截协议畸形、已知 CVE 利用载荷与经典注入。发布规范是先在 Log-Only（Cloudflare）或 Count Mode（AWS WAF）跑满 7 天，覆盖完整业务周期（含大促、定时报表与移动端发版），清理误报后再渐进切 Block。
-2. **浏览器环境挑战与无感 Turnstile**：传统图形 CAPTCHA 会拖累真实用户登录注册转化，且在移动弱网下容易加载失败。现代边缘防护优先采用无感浏览器信号挑战（如 Cloudflare Turnstile [[15]](https://developers.cloudflare.com/turnstile/)），在后台借轻量工作量证明与浏览器运行时检测签发一次性令牌，大多数真实用户无感知通过。其硬边界在于：仅可部署在面向浏览器的 HTML 表单与页面入口，不可覆盖原生移动 App API、CLI 客户端、定时任务接口或第三方支付/物流回调 Webhook。非浏览器客户端无法执行 JS 挑战脚本，全站开启挑战会在数秒内造成 API 100% 断流。
-3. **行为指纹、Verified Bots 白名单与确定性 API 鉴权**：面对 API 流量与高仿真无头浏览器，Bot Management 综合评估 TLS 握手指纹（JA3/JA4）、HTTP/2 `SETTINGS` 帧序、IP/ASN 声誉及请求节律生成 Bot Score [[17]](https://developers.cloudflare.com/bots/)。上线概率模型有两项前置约束：第一，启用并定期核验 Verified Bots 白名单，确保 Googlebot、Bingbot、社交预览抓取器与己方拨测探针不被低分拦截，防止 SEO 收录下跌或监控失明；第二，外部集成商与移动端 API 路径应以确定性凭证（HMAC 签名、短期 OAuth Token、mTLS 证书或 App Attest / Play Integrity）为主防线，当评分模型漂移时可平滑回退至确定性限流。
+1. **托管正则 WAF 与 OWASP CRS（Cloudflare WAF [[11]](https://developers.cloudflare.com/waf/) / AWS WAF [[13]](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html) / Fastly Next-Gen WAF [[21]](https://www.fastly.com/documentation/guides/next-gen-waf/)）**：擅长拦截协议畸形、已知 CVE 利用载荷与经典注入。发布规范是先在 Log-Only（Cloudflare）或 Count Mode（AWS WAF）跑满 7 天，覆盖完整业务周期（含大促、定时报表与移动端发版），清理误报后再渐进切 Block。
+2. **浏览器环境挑战与无感 Turnstile**：传统图形 CAPTCHA 会拖累真实用户登录注册转化，且在移动弱网下容易加载失败。现代边缘防护优先采用无感浏览器信号挑战（如 Cloudflare Turnstile [[12]](https://developers.cloudflare.com/turnstile/)），在后台借轻量工作量证明与浏览器运行时检测签发一次性令牌，大多数真实用户无感知通过。其硬边界在于：仅可部署在面向浏览器的 HTML 表单与页面入口，不可覆盖原生移动 App API、CLI 客户端、定时任务接口或第三方支付/物流回调 Webhook。非浏览器客户端无法执行 JS 挑战脚本，全站开启挑战会在数秒内造成 API 100% 断流。
+3. **行为指纹、Verified Bots 白名单与确定性 API 鉴权**：面对 API 流量与高仿真无头浏览器，Bot Management 综合评估 TLS 握手指纹（JA3/JA4）、HTTP/2 `SETTINGS` 帧序、IP/ASN 声誉及请求节律生成 Bot Score [[22]](https://developers.cloudflare.com/bots/)。上线概率模型有两项前置约束：第一，启用并定期核验 Verified Bots 白名单，确保 Googlebot、Bingbot、社交预览抓取器与己方拨测探针不被低分拦截，防止 SEO 收录下跌或监控失明；第二，外部集成商与移动端 API 路径应以确定性凭证（HMAC 签名、短期 OAuth Token、mTLS 证书或 App Attest / Play Integrity）为主防线，当评分模型漂移时可平滑回退至确定性限流。
 
 ---
 
@@ -209,7 +209,7 @@ $$
 
 在边缘云普及之前，抵御大流量 DDoS 的常见做法是按需 BGP 引流至中心清洗中心（Scrubbing Center）：平时业务直连源站机房，链路拥塞时通过 BGP 宣告将目标 `/24` 网段引流至少数几座清洗中心，洗净后再经 GRE 隧道或专线回注源站。这种架构有分钟级切换窗口与回绕 RTT 恶化问题，且容易触及中心清洗池总带宽上限。
 
-Always-On Anycast 边缘（如 Cloudflare DDoS Protection [[16]](https://developers.cloudflare.com/ddos-protection/) 与 AWS Shield + CloudFront [[20]](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html)）在全球数百个 POP 同时广播相同 Anycast 前缀，利用 BGP 最短路径把攻击包就近吸入最近的边缘节点，在网卡和 XDP 层完成无状态清洗。但 Anycast 并不免疫局部过载。
+Always-On Anycast 边缘（如 Cloudflare DDoS Protection [[15]](https://developers.cloudflare.com/ddos-protection/) 与 AWS Shield + CloudFront [[16]](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html)）在全球数百个 POP 同时广播相同 Anycast 前缀，利用 BGP 最短路径把攻击包就近吸入最近的边缘节点，在网卡和 XDP 层完成无状态清洗。但 Anycast 并不免疫局部过载。
 
 运行 `calc/11.py` 的 `model4_anycast_vs_central_scrubbing`，模拟 12.0 Tbps 混合洪峰在三种拓扑下的负载余量：
 - **场景 A（中心清洗中心）**：2 座中心，每座 4.0 Tbps，总可用容量 8.0 Tbps。面对 12.0 Tbps 洪峰时利用率达 150.0%，溢出丢弃 4.0 Tbps，全站链路拥塞。
@@ -232,7 +232,7 @@ Always-On Anycast 边缘（如 Cloudflare DDoS Protection [[16]](https://develop
 
 不同于数 Tbps 暴力洪水，针对 `/api/v1/login`、短信验证码 `/api/v1/sms/send`、抢券与搜索接口的 L7 精准打击总带宽不大，但靠消耗 bcrypt/Argon2 密码哈希或数据库行锁就能拖垮源站。
 
-边缘限流（如 Cloudflare Rate Limiting Rules [[14]](https://developers.cloudflare.com/waf/rate-limiting-rules/) 与 AWS WAF Rate-Based Rules [[19]](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html)）的难点在跨洲状态同步（见 [EDGE-10](./10-edge-state-kv-consistency.md)）。受限于 80–230 ms 跨洲 RTT，边缘节点无法对每条请求同步加锁中心计数器。因此常见默认或自建实现采用各 POP 内存本地计数加异步周期同步，甚至使用每自然秒清零的固定窗口（Fixed Window）。
+边缘限流（如 Cloudflare Rate Limiting Rules [[14]](https://developers.cloudflare.com/waf/rate-limiting-rules/) 与 AWS WAF Rate-Based Rules [[13]](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html)）的难点在跨洲状态同步（见 [EDGE-10](./10-edge-state-kv-consistency.md)）。受限于 80–230 ms 跨洲 RTT，边缘节点无法对每条请求同步加锁中心计数器。因此常见默认或自建实现采用各 POP 内存本地计数加异步周期同步，甚至使用每自然秒清零的固定窗口（Fixed Window）。
 
 运行 `calc/11.py` 的 `model5_distributed_ratelimit_leakage` 核算这一设计在分布式住宅代理下的漏洞。设业务要求对同一登录账号或 API Key 设全局上限 100 req/s，攻击者通过分布于 `M ∈ {1, 5, 10, 20, 50}` 个不同城市 POP 的代理节点同时发包：
 - **本地独立未同步漏放**：跨 POP 汇总同步完成前的首个周期内，每个活跃 POP 均按 100 req/s 放行，单窗口全局放行量膨胀为 `M × 100 req/s`。
@@ -495,7 +495,7 @@ if __name__ == "__main__":
 
 ## 参考文献
 
-[1] John Graham-Cumming (Cloudflare Blog). Details of the Cloudflare outage on July 2, 2019 (2019) [https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)
+[1] M. Thomson, C. Benfield (IETF). RFC 9113: HTTP/2 (2022) [https://datatracker.ietf.org/doc/html/rfc9113](https://datatracker.ietf.org/doc/html/rfc9113)
 
 [2] Cloudflare Security Team (Cloudflare Blog). HTTP/2 Rapid Reset: deconstructing the record-breaking attack (2023) [https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/](https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/)
 
@@ -505,39 +505,39 @@ if __name__ == "__main__":
 
 [5] CISA. HTTP/2 Rapid Reset Vulnerability, CVE-2023-44487 (2023) [https://www.cisa.gov/news-events/alerts/2023/10/10/http2-rapid-reset-vulnerability-cve-2023-44487](https://www.cisa.gov/news-events/alerts/2023/10/10/http2-rapid-reset-vulnerability-cve-2023-44487)
 
-[6] CVE Program. CVE-2023-44487 Official Record (2023) [https://www.cve.org/CVERecord?id=CVE-2023-44487](https://www.cve.org/CVERecord?id=CVE-2023-44487)
+[6] Russ Cox. Regular Expression Matching Can Be Simple And Fast (but is slow in Java, Perl, PHP, Python, Ruby, ...) (2007) [https://swtch.com/~rsc/regexp/regexp1.html](https://swtch.com/~rsc/regexp/regexp1.html)
 
-[7] M. Thomson, C. Benfield (IETF). RFC 9113: HTTP/2 (2022) [https://datatracker.ietf.org/doc/html/rfc9113](https://datatracker.ietf.org/doc/html/rfc9113)
+[7] Google. RE2: Fast, safe, thread-friendly regular expression library (2026) [https://github.com/google/re2](https://github.com/google/re2)
 
-[8] Russ Cox. Regular Expression Matching Can Be Simple And Fast (but is slow in Java, Perl, PHP, Python, Ruby, ...) (2007) [https://swtch.com/~rsc/regexp/regexp1.html](https://swtch.com/~rsc/regexp/regexp1.html)
+[8] Rust Project. regex crate documentation — Linear-time finite automata search (2026) [https://docs.rs/regex/latest/regex/](https://docs.rs/regex/latest/regex/)
 
-[9] Google. RE2: Fast, safe, thread-friendly regular expression library (2026) [https://github.com/google/re2](https://github.com/google/re2)
+[9] John Graham-Cumming (Cloudflare Blog). Details of the Cloudflare outage on July 2, 2019 (2019) [https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)
 
-[10] Rust Project. regex crate documentation — Linear-time finite automata search (2026) [https://docs.rs/regex/latest/regex/](https://docs.rs/regex/latest/regex/)
+[10] OWASP Foundation. OWASP Core Rule Set (CRS) Documentation (2026) [https://coreruleset.org/docs/](https://coreruleset.org/docs/)
 
-[11] OWASP Foundation. OWASP Core Rule Set (CRS) Documentation (2026) [https://coreruleset.org/docs/](https://coreruleset.org/docs/)
+[11] Cloudflare. Cloudflare WAF Documentation (2026) [https://developers.cloudflare.com/waf/](https://developers.cloudflare.com/waf/)
 
-[12] OWASP Foundation. Regular expression Denial of Service — ReDoS (2026) [https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS](https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS)
+[12] Cloudflare. Turnstile Documentation (2026) [https://developers.cloudflare.com/turnstile/](https://developers.cloudflare.com/turnstile/)
 
-[13] Cloudflare. Cloudflare WAF Documentation (2026) [https://developers.cloudflare.com/waf/](https://developers.cloudflare.com/waf/)
+[13] Amazon Web Services. AWS WAF Developer Guide (2026) [https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html)
 
 [14] Cloudflare. Rate Limiting Rules Documentation (2026) [https://developers.cloudflare.com/waf/rate-limiting-rules/](https://developers.cloudflare.com/waf/rate-limiting-rules/)
 
-[15] Cloudflare. Turnstile Documentation (2026) [https://developers.cloudflare.com/turnstile/](https://developers.cloudflare.com/turnstile/)
+[15] Cloudflare. DDoS Protection Documentation (2026) [https://developers.cloudflare.com/ddos-protection/](https://developers.cloudflare.com/ddos-protection/)
 
-[16] Cloudflare. DDoS Protection Documentation (2026) [https://developers.cloudflare.com/ddos-protection/](https://developers.cloudflare.com/ddos-protection/)
+[16] Amazon Web Services. AWS Shield Developer Guide (2026) [https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html)
 
-[17] Cloudflare. Bot Management Documentation (2026) [https://developers.cloudflare.com/bots/](https://developers.cloudflare.com/bots/)
+[17] CVE Program. CVE-2023-44487 Official Record (2023) [https://www.cve.org/CVERecord?id=CVE-2023-44487](https://www.cve.org/CVERecord?id=CVE-2023-44487)
 
-[18] Yuchen Wu, Andrew Hauck (Cloudflare Blog). How we built Pingora, the proxy that connects Cloudflare to the Internet (2022) [https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/)
+[18] Google Cloud Security Team (Google Cloud Blog). Google Cloud mitigated largest DDoS attack, peaking above 398 million rps (2023) [https://cloud.google.com/blog/products/identity-security/google-cloud-mitigated-largest-ddos-attack-peaking-above-398-million-rps](https://cloud.google.com/blog/products/identity-security/google-cloud-mitigated-largest-ddos-attack-peaking-above-398-million-rps)
 
-[19] Amazon Web Services. AWS WAF Developer Guide (2026) [https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html)
+[19] Yuchen Wu, Andrew Hauck (Cloudflare Blog). How we built Pingora, the proxy that connects Cloudflare to the Internet (2022) [https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/)
 
-[20] Amazon Web Services. AWS Shield Developer Guide (2026) [https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html)
+[20] OWASP Foundation. Regular expression Denial of Service — ReDoS (2026) [https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS](https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS)
 
 [21] Fastly. Next-Gen WAF Documentation (2026) [https://www.fastly.com/documentation/guides/next-gen-waf/](https://www.fastly.com/documentation/guides/next-gen-waf/)
 
-[22] Google Cloud Security Team (Google Cloud Blog). Google Cloud mitigated largest DDoS attack, peaking above 398 million rps (2023) [https://cloud.google.com/blog/products/identity-security/google-cloud-mitigated-largest-ddos-attack-peaking-above-398-million-rps](https://cloud.google.com/blog/products/identity-security/google-cloud-mitigated-largest-ddos-attack-peaking-above-398-million-rps)
+[22] Cloudflare. Bot Management Documentation (2026) [https://developers.cloudflare.com/bots/](https://developers.cloudflare.com/bots/)
 
 ---
 

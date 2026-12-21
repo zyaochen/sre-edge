@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **光纤折射率锁死了全球强一致写的延迟下界**：光在单模石英光纤中的传播速率约为真空光速除以折射率 1.47（约 `203,940.45 km/s`）。叠加海陆光缆 1.35× 典型绕行与 6 ms 路由转发开销后，纽约↔伦敦典型 RTT 为 79.74 ms（直线下界 54.62 ms），东京↔美东弗吉尼亚为 149.64 ms（下界 106.40 ms），伦敦↔悉尼达 231.07 ms（下界 166.72 ms）。跨洲 2-RTT 共识提交耗时由此落在 152.60–462.13 ms 区间（见算例 1）[[17]](https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett)。
-- **边缘最终一致 KV 适合 99:1 低频读多写少配置，用于高频写会产生高概率脏读并触及写限额**：Cloudflare Workers KV 靠中心存储加边缘缓存提供热键毫秒级读取，但变更传播至其他全球节点最长需 `60 seconds` 以上，负查询（键不存在）同样会被缓存，且同键写入硬上限为 `1 write/s`、最低 `cacheTtl` 为 30 s [[1]](https://developers.cloudflare.com/kv/concepts/how-kv-works/) [[2]](https://developers.cloudflare.com/kv/platform/limits/)。在 60 s 收敛窗模型下，单键每 100 s 改 1 次（`0.01 write/s`）时异地读旧概率已达 45.12%，每 10 s 改 1 次（`0.1 write/s`）升至 99.75%；触及 `1 write/s` 时，100 ms 盲写竞争窗内的写覆盖风险达 9.52%（见算例 2）。
-- **单线程强一致 Actor（Durable Objects）以 Input/Output Gates 阻断常见竞态，但须按实体分片避开排队拐点**：Cloudflare Durable Objects 为每个对象 ID 提供全球唯一、单线程执行且内置 SQLite/KV 事务存储的强一致实体，借助 Input Gates 与 Output Gates 在存储操作期间串行化外部事件与网络确认 [[4]](https://developers.cloudflare.com/durable-objects/) [[7]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/) [[8]](https://blog.cloudflare.com/durable-objects-easy-fast-correct-choose-three/)。按单次提交 1.0 ms（对应官方软上限 1,000 req/s）的 M/D/1 模型核算，负载 50% 时总耗时 1.50 ms，80% 时为 3.00 ms，逼近 95%（950 req/s）与 98%（980 req/s）时升至 10.50 ms 与 25.50 ms（放大 25.5×，见算例 3）。按用户、房间或租户分片是避免全局单点的前提 [[5]](https://developers.cloudflare.com/durable-objects/platform/limits/) [[7]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)。
-- **读写比决定架构选型，且边缘 KV 存在隐性的中心存储共模风险**：在 `99:1` 读多写少场景下，边缘 KV 加权平均延迟（6.15 ms）比中心主库（140.00 ms）快 22.76×。当写比例升至 `20%–50%` 或要求 Read-Your-Writes 会话一致性时，应转向区域只读副本加写后读保护：包括采用会话位点令牌的 Cloudflare D1 Sessions API、Fly LiteFS 代理，以及采用本地副本写回同步的 Turso Embedded Replicas；在 `80:20` 区域副本模型下均值 42.40 ms 且消除写后读回跳（见算例 4）[[10]](https://developers.cloudflare.com/d1/best-practices/read-replication/) [[15]](https://docs.fly.io/litefs) [[16]](https://docs.turso.tech/features/embedded-replicas/introduction)。2025 年 6 月 12 日 Cloudflare 因 Workers KV 底层第三方云存储故障引发 `2 小时 28 分钟` 跨产品中断表明，核心认证与开关若硬依赖边缘 KV 而无本地静态降级，会在底层中心故障时全线失效 [[11]](https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/)。
+- **光纤折射率锁死了全球强一致写的延迟下界**：光在单模石英光纤中的传播速率约为真空光速除以折射率 1.47（约 `203,940.45 km/s`）。叠加海陆光缆 1.35× 典型绕行与 6 ms 路由转发开销后，纽约↔伦敦典型 RTT 为 79.74 ms（直线下界 54.62 ms），东京↔美东弗吉尼亚为 149.64 ms（下界 106.40 ms），伦敦↔悉尼达 231.07 ms（下界 166.72 ms）。跨洲 2-RTT 共识提交耗时由此落在 152.60–462.13 ms 区间（见算例 1）[[1]](https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett)。
+- **边缘最终一致 KV 适合 99:1 低频读多写少配置，用于高频写会产生高概率脏读并触及写限额**：Cloudflare Workers KV 靠中心存储加边缘缓存提供热键毫秒级读取，但变更传播至其他全球节点最长需 `60 seconds` 以上，负查询（键不存在）同样会被缓存，且同键写入硬上限为 `1 write/s`、最低 `cacheTtl` 为 30 s [[2]](https://developers.cloudflare.com/kv/concepts/how-kv-works/) [[3]](https://developers.cloudflare.com/kv/platform/limits/)。在 60 s 收敛窗模型下，单键每 100 s 改 1 次（`0.01 write/s`）时异地读旧概率已达 45.12%，每 10 s 改 1 次（`0.1 write/s`）升至 99.75%；触及 `1 write/s` 时，100 ms 盲写竞争窗内的写覆盖风险达 9.52%（见算例 2）。
+- **单线程强一致 Actor（Durable Objects）以 Input/Output Gates 阻断常见竞态，但须按实体分片避开排队拐点**：Cloudflare Durable Objects 为每个对象 ID 提供全球唯一、单线程执行且内置 SQLite/KV 事务存储的强一致实体，借助 Input Gates 与 Output Gates 在存储操作期间串行化外部事件与网络确认 [[4]](https://developers.cloudflare.com/durable-objects/) [[5]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/) [[6]](https://blog.cloudflare.com/durable-objects-easy-fast-correct-choose-three/)。按单次提交 1.0 ms（对应官方软上限 1,000 req/s）的 M/D/1 模型核算，负载 50% 时总耗时 1.50 ms，80% 时为 3.00 ms，逼近 95%（950 req/s）与 98%（980 req/s）时升至 10.50 ms 与 25.50 ms（放大 25.5×，见算例 3）。按用户、房间或租户分片是避免全局单点的前提 [[7]](https://developers.cloudflare.com/durable-objects/platform/limits/) [[5]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)。
+- **读写比决定架构选型，且边缘 KV 存在隐性的中心存储共模风险**：在 `99:1` 读多写少场景下，边缘 KV 加权平均延迟（6.15 ms）比中心主库（140.00 ms）快 22.76×。当写比例升至 `20%–50%` 或要求 Read-Your-Writes 会话一致性时，应转向区域只读副本加写后读保护：包括采用会话位点令牌的 Cloudflare D1 Sessions API、Fly LiteFS 代理，以及采用本地副本写回同步的 Turso Embedded Replicas；在 `80:20` 区域副本模型下均值 42.40 ms 且消除写后读回跳（见算例 4）[[8]](https://developers.cloudflare.com/d1/best-practices/read-replication/) [[9]](https://docs.fly.io/litefs) [[10]](https://docs.turso.tech/features/embedded-replicas/introduction)。2025 年 6 月 12 日 Cloudflare 因 Workers KV 底层第三方云存储故障引发 `2 小时 28 分钟` 跨产品中断表明，核心认证与开关若硬依赖边缘 KV 而无本地静态降级，会在底层中心故障时全线失效 [[11]](https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/)。
 
 从全书四个工程维度看，本篇在路由与收敛层以光纤 RTT 下界和 60 s KV 收敛模型划清跨洲同步的时间边界。在命中与护源层剖析边缘 KV 缓存与负缓存、区域只读副本就近读取及写转发主库的流量分流机制。在端网与体验层解决读写分离导致的 Read-Your-Writes 回跳与 Feature Flag 跨 POP 版本横跳。在经济与韧性层结合 2025-06-12 Cloudflare Workers KV 公开复盘与单 Actor 分片法则建立防单点过载与防共模失效的状态基线。
 
@@ -44,10 +44,10 @@
 
 ![跨洲光纤与绕行将 1 至 2 跳强一致写锁在 76 至 462 ms](assets/10-edge-state-kv-consistency/fig-02.svg)
 
-图 2 给出全球边缘数据架构的基本前提（详见 Google Spanner [[17]](https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett) 与 Jepsen 一致性谱系 [[19]](https://jepsen.io/consistency)）：低延迟本地写与全球跨洲线性化不可能在同一笔写操作上兼得。架构设计应按业务能承受的最低一致性层级对数据分流：
+图 2 给出全球边缘数据架构的基本前提（详见 Google Spanner [[1]](https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett) 与 Jepsen 一致性谱系 [[12]](https://jepsen.io/consistency)）：低延迟本地写与全球跨洲线性化不可能在同一笔写操作上兼得。架构设计应按业务能承受的最低一致性层级对数据分流：
 
-- **最终一致性（Eventual Consistency）**：如 Amazon Dynamo 确立的模型 [[18]](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)，读本地边缘缓存仅需 1–5 ms，允许数秒至数十秒读到旧值，适合路由映射表、静态配置、黑名单与内容元数据。
-- **会话读己之所写与顺序一致性（Read-Your-Writes / Sequential Consistency）**：按 Jepsen 谱系 [[19]](https://jepsen.io/consistency)，读己之所写（RYW）约束单会话内可见性，确保用户写完的数据在紧随其后的刷新中可见。顺序一致性进一步要求所有操作存在全局逻辑全序，自动包含 RYW、单调读、单调写与写随读，但不要求跨洲实时时钟线性化；如 Cloudflare D1 Sessions API [[10]](https://developers.cloudflare.com/d1/best-practices/read-replication/)，适合用户资料、购物车与个人设置。
+- **最终一致性（Eventual Consistency）**：如 Amazon Dynamo 确立的模型 [[13]](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)，读本地边缘缓存仅需 1–5 ms，允许数秒至数十秒读到旧值，适合路由映射表、静态配置、黑名单与内容元数据。
+- **会话读己之所写与顺序一致性（Read-Your-Writes / Sequential Consistency）**：按 Jepsen 谱系 [[12]](https://jepsen.io/consistency)，读己之所写（RYW）约束单会话内可见性，确保用户写完的数据在紧随其后的刷新中可见。顺序一致性进一步要求所有操作存在全局逻辑全序，自动包含 RYW、单调读、单调写与写随读，但不要求跨洲实时时钟线性化；如 Cloudflare D1 Sessions API [[8]](https://developers.cloudflare.com/d1/best-practices/read-replication/)，适合用户资料、购物车与个人设置。
 - **单实体线性化强一致（Per-Entity Linearizability）**：对某一特定实体（单个聊天室、单张票务库存、单个租户限流桶）的所有读写要求全局唯一顺序。此时应将该实体的主副本锚定在靠近活跃用户的单一区域，而非在全球跨洲运行分布式事务。
 
 ![三类主流边缘状态方案的一致性模型、写吞吐与容错边界对照](assets/10-edge-state-kv-consistency/fig-06.svg)
@@ -56,11 +56,11 @@
 
 ## 第 2 章 · 边缘最终一致 KV 的收敛延迟、负缓存与写入限额
 
-以 Cloudflare Workers KV [[1]](https://developers.cloudflare.com/kv/concepts/how-kv-works/)、Fastly KV Store / Config Store [[12]](https://www.fastly.com/documentation/guides/compute/edge-data-storage/about-edge-data-stores/) [[13]](https://www.fastly.com/documentation/reference/api/services/resources/kv-store/) 与 AWS CloudFront KeyValueStore [[14]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/kvs-with-functions.html) 为代表的边缘 KV，底层均为「中心持久化主存储加全球边缘 POP 只读缓存」。
+以 Cloudflare Workers KV [[2]](https://developers.cloudflare.com/kv/concepts/how-kv-works/)、Fastly KV Store / Config Store [[14]](https://www.fastly.com/documentation/guides/compute/edge-data-storage/about-edge-data-stores/) [[15]](https://www.fastly.com/documentation/reference/api/services/resources/kv-store/) 与 AWS CloudFront KeyValueStore [[16]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/kvs-with-functions.html) 为代表的边缘 KV，底层均为「中心持久化主存储加全球边缘 POP 只读缓存」。
 
 ### 2.1 算例 2：60 秒收敛窗口下的脏读曲线与 1 write/s 同键限额
 
-根据 Cloudflare Workers KV 官方文档，生产中须认清四项行为边界 [[1]](https://developers.cloudflare.com/kv/concepts/how-kv-works/) [[2]](https://developers.cloudflare.com/kv/platform/limits/) [[3]](https://developers.cloudflare.com/kv/api/read-key-value-pairs/)：
+根据 Cloudflare Workers KV 官方文档，生产中须认清四项行为边界 [[2]](https://developers.cloudflare.com/kv/concepts/how-kv-works/) [[3]](https://developers.cloudflare.com/kv/platform/limits/) [[17]](https://developers.cloudflare.com/kv/api/read-key-value-pairs/)：
 1. **全球收敛长达 `60 seconds` 及以上**：一次写入通常在本地边缘节点立即可见，但传播至其他全球边缘节点（尤其是已缓存旧值的热点 POP）最长可能耗时 60 s 以上。
 2. **负查询缓存（Negative Lookup Caching）**：若边缘节点在键创建前查过该键并返回 `null`，这个「不存在」的结果本身也会被边缘缓存最长 60 s。因此刚写完新键立刻跨区读取，同样会遇到长达一分钟的假性 404 或 `null`。
 3. **单键写入硬上限 `1 write/s`**：Cloudflare Workers KV 对同键写入限制为每秒最多 1 次（Free 与 Paid 计划一致）；单 Key 上限 `512 bytes`、Metadata `1,024 bytes`、Value 25 MiB，最小可调 `cacheTtl` 为 `30 seconds`。
@@ -84,19 +84,19 @@
 
 ## 第 3 章 · 强一致单线程 Actor（Durable Objects）与单点分片边界
 
-要在边缘同时实现高频写入、强一致事务与低延迟协作（如在线协同编辑、游戏房间、分布式限流桶、WebSocket 广播枢纽），主流方案是以 Cloudflare Durable Objects 为代表的单线程全局唯一 Actor 模型 [[4]](https://developers.cloudflare.com/durable-objects/) [[9]](https://blog.cloudflare.com/introducing-workers-durable-objects/)。
+要在边缘同时实现高频写入、强一致事务与低延迟协作（如在线协同编辑、游戏房间、分布式限流桶、WebSocket 广播枢纽），主流方案是以 Cloudflare Durable Objects 为代表的单线程全局唯一 Actor 模型 [[4]](https://developers.cloudflare.com/durable-objects/) [[18]](https://blog.cloudflare.com/introducing-workers-durable-objects/)。
 
 ### 3.1 Input Gates / Output Gates 与内置 SQLite 事务存储
 
 每个 Durable Object 拥有全球唯一名称或 ID。无论哪个边缘 POP 发起调用，边缘网络都会将请求路由至托管该唯一实例的物理节点，因此在单对象粒度天然具备线性化强一致性，无需跨洲 Raft 或 Paxos 写协调 [[4]](https://developers.cloudflare.com/durable-objects/)。
 
-针对单线程异步事件循环中常见的 `await` 重入竞态——例如请求 A 读出余额 100 后挂起写盘，请求 B 趁机切入也读出 100 引发双花——Cloudflare Durable Objects 引入了两套运行时门控机制 [[7]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/) [[8]](https://blog.cloudflare.com/durable-objects-easy-fast-correct-choose-three/)：
+针对单线程异步事件循环中常见的 `await` 重入竞态——例如请求 A 读出余额 100 后挂起写盘，请求 B 趁机切入也读出 100 引发双花——Cloudflare Durable Objects 引入了两套运行时门控机制 [[5]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/) [[6]](https://blog.cloudflare.com/durable-objects-easy-fast-correct-choose-three/)：
 - **Input Gates（输入门控）**：Actor 正在执行挂起的本地存储操作时，运行时暂缓向该对象投递新的外部事件或请求，只推进当前存储回调，默认阻断跨请求的存储交错竞态。需留意两类边界：同一事件内连续发起未 `await` 的存储调用仍会竞态；在读写之间穿插外部 `await fetch()` 会打开输入门控，允许其他请求交错。
-- **Output Gates（输出门控）**：Actor 发起写盘并发送网络响应时，输出门控会扣留对外发包直至持久化落盘确认；若写盘失败则丢弃待发包、返回错误并重启对象，避免客户端收到成功回执后数据随节点崩溃丢失。此外，SQLite-backed Durable Objects 提供原生的同步事务 SQLite 存储 API [[6]](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/)。
+- **Output Gates（输出门控）**：Actor 发起写盘并发送网络响应时，输出门控会扣留对外发包直至持久化落盘确认；若写盘失败则丢弃待发包、返回错误并重启对象，避免客户端收到成功回执后数据随节点崩溃丢失。此外，SQLite-backed Durable Objects 提供原生的同步事务 SQLite 存储 API [[19]](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/)。
 
 ### 3.2 算例 3：单对象 M/D/1 排队拐点与「避免全局单点」分片法则
 
-单线程强一致的代价同样明确：单个 Durable Object 实例在物理上串行推进。Cloudflare 文档给出单对象 1,000 req/s 的软上限（soft limit，非吞吐保证，实际可持续速率取决于单请求的 CPU 与存储开销；持续超载时先排队再返回 `overloaded` 错误）[[5]](https://developers.cloudflare.com/durable-objects/platform/limits/) [[7]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)。以对应该软上限的基准参数——单次串行处理与本地持久化提交耗时 $`S = 1.0\text{ ms}`$（服务率 $`\mu = 1{,}000\text{ req/s}`$）建立 M/D/1 排队模型 $`W_q = \frac{\rho \cdot S}{2(1 - \rho)}`$，按 `calc/10.py` 算例 3 可见逼近饱和时的非线性拐点：
+单线程强一致的代价同样明确：单个 Durable Object 实例在物理上串行推进。Cloudflare 文档给出单对象 1,000 req/s 的软上限（soft limit，非吞吐保证，实际可持续速率取决于单请求的 CPU 与存储开销；持续超载时先排队再返回 `overloaded` 错误）[[7]](https://developers.cloudflare.com/durable-objects/platform/limits/) [[5]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)。以对应该软上限的基准参数——单次串行处理与本地持久化提交耗时 $`S = 1.0\text{ ms}`$（服务率 $`\mu = 1{,}000\text{ req/s}`$）建立 M/D/1 排队模型 $`W_q = \frac{\rho \cdot S}{2(1 - \rho)}`$，按 `calc/10.py` 算例 3 可见逼近饱和时的非线性拐点：
 
 | 单 Actor 负载率 ($`\rho`$) | 到达速率 | M/D/1 平均排队等待 ($`W_q`$) | Actor 总处理耗时 ($`S + W_q`$) | 相对无排队放大倍数 |
 |---:|---:|---:|---:|---:|
@@ -109,7 +109,7 @@
 
 ![单线程 Actor 逼近 1,000 req/s 满载时排队延迟跃增至 25.5 倍](assets/10-edge-state-kv-consistency/fig-04.svg)
 
-图 4 印证了 Cloudflare *Rules of Durable Objects* 的核心原则 [[7]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)：不要为全站建全局单例 Durable Object（如 `global-rate-limiter` 或 `global-counter`）。应按最小业务一致域切分状态——每个用户 ID、每个聊天室 ID、每个租户加接口限流键各对应一个独立 Actor，并将单对象稳态负载压在 70% 以下。对十万人直播间这类单一热门房间，应采用两级树形扇出分片（1 个主写协调 Actor 加 N 个区域只读广播分片 Actor），将写仲裁与读广播解耦。
+图 4 印证了 Cloudflare *Rules of Durable Objects* 的核心原则 [[5]](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)：不要为全站建全局单例 Durable Object（如 `global-rate-limiter` 或 `global-counter`）。应按最小业务一致域切分状态——每个用户 ID、每个聊天室 ID、每个租户加接口限流键各对应一个独立 Actor，并将单对象稳态负载压在 70% 以下。对十万人直播间这类单一热门房间，应采用两级树形扇出分片（1 个主写协调 Actor 加 N 个区域只读广播分片 Actor），将写仲裁与读广播解耦。
 
 ---
 
@@ -120,8 +120,8 @@
 ### 4.1 算例 4：读写比驱动的三种全球边缘状态架构延迟对比
 
 单区主库写加全球区域只读副本与写后读保护，正好填补了边缘 KV 与中心主库之间的选型空白。工程上有两条常见落地路径：
-- **路径 A：跨副本会话位点令牌（Bookmark / TXID）**：代表实现为 Cloudflare D1 Global Read Replication Sessions API（目前处于 Beta、仅支持 Worker Binding）[[10]](https://developers.cloudflare.com/d1/best-practices/read-replication/) 与 Fly.io LiteFS 内置 HTTP 代理 [[15]](https://docs.fly.io/litefs)。需注意 Fly.io 官方文档已标注 LiteFS 处于 pre-1.0 且不在官方支持范围内，也不可与 Fly Machines 的 autostop/autostart 混用，否则易因租约陈旧触发回滚丢数。写请求转发至主库提交后，返回单调递增的复制位点令牌（D1 Bookmark 或 LiteFS Proxy 的 TXID Cookie）透传给用户会话；后续读请求携带该令牌抵达就近区域副本，副本已追平即以约 18 ms 返回，短暂落后时等待追平该位点后再响应，在同一会话内保障顺序一致性与 Read-Your-Writes [[10]](https://developers.cloudflare.com/d1/best-practices/read-replication/)。
-- **路径 B：嵌入式本地副本写回同步**：代表实现为 Turso Embedded Replicas [[16]](https://docs.turso.tech/features/embedded-replicas/introduction)（官方对新同步项目另推荐 Turso Sync）。应用进程在本地维护微秒级只读 SQLite 副本，写操作转发到远程主库提交成功后自动回写至发起该写的本地副本。同一实例由此天然满足 Read-Your-Writes，无需经 HTTP 头跨副本传递位点令牌，但跨实例读仍依赖同步周期或显式 `sync()`。
+- **路径 A：跨副本会话位点令牌（Bookmark / TXID）**：代表实现为 Cloudflare D1 Global Read Replication Sessions API（目前处于 Beta、仅支持 Worker Binding）[[8]](https://developers.cloudflare.com/d1/best-practices/read-replication/) 与 Fly.io LiteFS 内置 HTTP 代理 [[9]](https://docs.fly.io/litefs)。需注意 Fly.io 官方文档已标注 LiteFS 处于 pre-1.0 且不在官方支持范围内，也不可与 Fly Machines 的 autostop/autostart 混用，否则易因租约陈旧触发回滚丢数。写请求转发至主库提交后，返回单调递增的复制位点令牌（D1 Bookmark 或 LiteFS Proxy 的 TXID Cookie）透传给用户会话；后续读请求携带该令牌抵达就近区域副本，副本已追平即以约 18 ms 返回，短暂落后时等待追平该位点后再响应，在同一会话内保障顺序一致性与 Read-Your-Writes [[8]](https://developers.cloudflare.com/d1/best-practices/read-replication/)。
+- **路径 B：嵌入式本地副本写回同步**：代表实现为 Turso Embedded Replicas [[10]](https://docs.turso.tech/features/embedded-replicas/introduction)（官方对新同步项目另推荐 Turso Sync）。应用进程在本地维护微秒级只读 SQLite 副本，写操作转发到远程主库提交成功后自动回写至发起该写的本地副本。同一实例由此天然满足 Read-Your-Writes，无需经 HTTP 头跨副本传递位点令牌，但跨实例读仍依赖同步周期或显式 `sync()`。
 
 按 `calc/10.py` 算例 4，设边缘 KV 本地读 5 ms / 写 120 ms、区域副本读 18 ms / 写转发主库 140 ms、单中心强一致主库读写均 140 ms，对比三种架构在不同读写比下的加权平均延迟：
 
@@ -134,7 +134,7 @@
 
 ![99:1 读多写少场景边缘 KV 比中心主库快 22.8 倍，读写均衡差距收窄](assets/10-edge-state-kv-consistency/fig-05.svg)
 
-下面是一段借助会话位点令牌（对标 Cloudflare D1 Sessions API [[10]](https://developers.cloudflare.com/d1/best-practices/read-replication/)）在边缘修复 Read-Your-Writes 读写分裂的最小代码示例：
+下面是一段借助会话位点令牌（对标 Cloudflare D1 Sessions API [[8]](https://developers.cloudflare.com/d1/best-practices/read-replication/)）在边缘修复 Read-Your-Writes 读写分裂的最小代码示例：
 
 ```javascript
 export default {
@@ -191,7 +191,7 @@ export default {
 
 部分团队把灰度开关（Feature Flag）与 A/B 实验分桶规则直接存入边缘 KV，却忽视了全球 60 s 收敛窗在高流量下的漂移量级。按 `calc/10.py` 算例 5，在 100,000 QPS 的站点上把开关从 `v1` 切向 `v2`：
 - 在默认 60 s KV 收敛窗口内，全网流过 6,000,000 次请求。按线性收敛近似，约 3,000,000 次请求仍命中旧版 `v1`；同一用户若因移动切网或 Anycast 抖动落入不同 POP，会在 1 分钟内反复在 `v1` 和 `v2` 界面之间横跳。
-- 将读取 `cacheTtl` 调至 Cloudflare KV 允许的下限 30 s [[2]](https://developers.cloudflare.com/kv/platform/limits/)，可将收敛期旧值请求减半至 1,500,000 次（削减 50.0%）。
+- 将读取 `cacheTtl` 调至 Cloudflare KV 允许的下限 30 s [[3]](https://developers.cloudflare.com/kv/platform/limits/)，可将收敛期旧值请求减半至 1,500,000 次（削减 50.0%）。
 - 更稳妥的做法是叠加会话粘滞（Session Pinning）：首次进入边缘时按确定性哈希分桶并将选定版本号写入加密 Cookie，后续请求优先遵循会话 Cookie 版本，直到主动升级或紧急 Kill Switch 强制失效。
 
 ![压缩收敛 TTL 从 60 s 至 30 s 可将灰度漂移请求减半至 150 万次](assets/10-edge-state-kv-consistency/fig-07.svg)
@@ -249,43 +249,43 @@ export default {
 
 ## 参考文献
 
-[1] Cloudflare. How KV works — Cloudflare Workers KV Documentation (2026) [https://developers.cloudflare.com/kv/concepts/how-kv-works/](https://developers.cloudflare.com/kv/concepts/how-kv-works/)
+[1] James C. Corbett, Jeffrey Dean, Michael Epstein, Andrew Fikes, Christopher Frost, JJ Furman, Sanjay Ghemawat, Andrey Gubarev, Christopher Heiser, Peter Hochschild, Wilson Hsieh, Sebastian Kanthak, Eugene Kogan, Hongyi Li, Alexander Lloyd, Sergey Melnik, David Mwaura, David Nagle, Sean Quinlan, Rajesh Rao, Lindsay Rolig, Yasushi Saito, Michal Szymaniak, Christopher Taylor, Ruth Wang, Dale Woodford. Spanner: Google's Globally-Distributed Database, USENIX OSDI (2012) [https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett](https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett)
 
-[2] Cloudflare. Limits — Cloudflare Workers KV Documentation (2026) [https://developers.cloudflare.com/kv/platform/limits/](https://developers.cloudflare.com/kv/platform/limits/)
+[2] Cloudflare. How KV works — Cloudflare Workers KV Documentation (2026) [https://developers.cloudflare.com/kv/concepts/how-kv-works/](https://developers.cloudflare.com/kv/concepts/how-kv-works/)
 
-[3] Cloudflare. Read key-value pairs — Cloudflare Workers KV Documentation (2026) [https://developers.cloudflare.com/kv/api/read-key-value-pairs/](https://developers.cloudflare.com/kv/api/read-key-value-pairs/)
+[3] Cloudflare. Limits — Cloudflare Workers KV Documentation (2026) [https://developers.cloudflare.com/kv/platform/limits/](https://developers.cloudflare.com/kv/platform/limits/)
 
 [4] Cloudflare. Overview — Cloudflare Durable Objects Documentation (2026) [https://developers.cloudflare.com/durable-objects/](https://developers.cloudflare.com/durable-objects/)
 
-[5] Cloudflare. Limits — Cloudflare Durable Objects Documentation (2026) [https://developers.cloudflare.com/durable-objects/platform/limits/](https://developers.cloudflare.com/durable-objects/platform/limits/)
+[5] Cloudflare. Rules of Durable Objects — Cloudflare Durable Objects Documentation (2026) [https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)
 
-[6] Cloudflare. Access Durable Objects Storage — Cloudflare Durable Objects Documentation (2026) [https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/)
+[6] Kenton Varda (Cloudflare Blog). Durable Objects: Easy, Fast, Correct — Choose three (2021) [https://blog.cloudflare.com/durable-objects-easy-fast-correct-choose-three/](https://blog.cloudflare.com/durable-objects-easy-fast-correct-choose-three/)
 
-[7] Cloudflare. Rules of Durable Objects — Cloudflare Durable Objects Documentation (2026) [https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)
+[7] Cloudflare. Limits — Cloudflare Durable Objects Documentation (2026) [https://developers.cloudflare.com/durable-objects/platform/limits/](https://developers.cloudflare.com/durable-objects/platform/limits/)
 
-[8] Kenton Varda (Cloudflare Blog). Durable Objects: Easy, Fast, Correct — Choose three (2021) [https://blog.cloudflare.com/durable-objects-easy-fast-correct-choose-three/](https://blog.cloudflare.com/durable-objects-easy-fast-correct-choose-three/)
+[8] Cloudflare. Global read replication — Cloudflare D1 Documentation (2026) [https://developers.cloudflare.com/d1/best-practices/read-replication/](https://developers.cloudflare.com/d1/best-practices/read-replication/)
 
-[9] Kenton Varda (Cloudflare Blog). Workers Durable Objects Beta: A New Approach to Stateful Serverless (2020) [https://blog.cloudflare.com/introducing-workers-durable-objects/](https://blog.cloudflare.com/introducing-workers-durable-objects/)
+[9] Fly.io. LiteFS: Distributed SQLite Documentation (2026) [https://docs.fly.io/litefs](https://docs.fly.io/litefs)
 
-[10] Cloudflare. Global read replication — Cloudflare D1 Documentation (2026) [https://developers.cloudflare.com/d1/best-practices/read-replication/](https://developers.cloudflare.com/d1/best-practices/read-replication/)
+[10] Turso. Embedded Replicas — Turso Documentation (2026) [https://docs.turso.tech/features/embedded-replicas/introduction](https://docs.turso.tech/features/embedded-replicas/introduction)
 
 [11] Cloudflare Blog. Cloudflare service outage June 12, 2025 (2025) [https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/](https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/)
 
-[12] Fastly. About edge data stores — Fastly Compute Documentation (2026) [https://www.fastly.com/documentation/guides/compute/edge-data-storage/about-edge-data-stores/](https://www.fastly.com/documentation/guides/compute/edge-data-storage/about-edge-data-stores/)
+[12] Kyle Kingsbury (Jepsen). Consistency Models (2026) [https://jepsen.io/consistency](https://jepsen.io/consistency)
 
-[13] Fastly. KV Store API Reference — Fastly Documentation (2026) [https://www.fastly.com/documentation/reference/api/services/resources/kv-store/](https://www.fastly.com/documentation/reference/api/services/resources/kv-store/)
+[13] Giuseppe DeCandia, Deniz Hastorun, Madan Jampani, Gunavardhan Kakulapati, Avinash Lakshman, Alex Pilchin, Swaminathan Sivasubramanian, Peter Vosshall, Werner Vogels. Dynamo: Amazon's Highly Available Key-value Store, ACM SOSP (2007) [https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)
 
-[14] Amazon Web Services. Amazon CloudFront KeyValueStore — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/kvs-with-functions.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/kvs-with-functions.html)
+[14] Fastly. About edge data stores — Fastly Compute Documentation (2026) [https://www.fastly.com/documentation/guides/compute/edge-data-storage/about-edge-data-stores/](https://www.fastly.com/documentation/guides/compute/edge-data-storage/about-edge-data-stores/)
 
-[15] Fly.io. LiteFS: Distributed SQLite Documentation (2026) [https://docs.fly.io/litefs](https://docs.fly.io/litefs)
+[15] Fastly. KV Store API Reference — Fastly Documentation (2026) [https://www.fastly.com/documentation/reference/api/services/resources/kv-store/](https://www.fastly.com/documentation/reference/api/services/resources/kv-store/)
 
-[16] Turso. Embedded Replicas — Turso Documentation (2026) [https://docs.turso.tech/features/embedded-replicas/introduction](https://docs.turso.tech/features/embedded-replicas/introduction)
+[16] Amazon Web Services. Amazon CloudFront KeyValueStore — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/kvs-with-functions.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/kvs-with-functions.html)
 
-[17] James C. Corbett, Jeffrey Dean, Michael Epstein, Andrew Fikes, Christopher Frost, JJ Furman, Sanjay Ghemawat, Andrey Gubarev, Christopher Heiser, Peter Hochschild, Wilson Hsieh, Sebastian Kanthak, Eugene Kogan, Hongyi Li, Alexander Lloyd, Sergey Melnik, David Mwaura, David Nagle, Sean Quinlan, Rajesh Rao, Lindsay Rolig, Yasushi Saito, Michal Szymaniak, Christopher Taylor, Ruth Wang, Dale Woodford. Spanner: Google's Globally-Distributed Database, USENIX OSDI (2012) [https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett](https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett)
+[17] Cloudflare. Read key-value pairs — Cloudflare Workers KV Documentation (2026) [https://developers.cloudflare.com/kv/api/read-key-value-pairs/](https://developers.cloudflare.com/kv/api/read-key-value-pairs/)
 
-[18] Giuseppe DeCandia, Deniz Hastorun, Madan Jampani, Gunavardhan Kakulapati, Avinash Lakshman, Alex Pilchin, Swaminathan Sivasubramanian, Peter Vosshall, Werner Vogels. Dynamo: Amazon's Highly Available Key-value Store, ACM SOSP (2007) [https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)
+[18] Kenton Varda (Cloudflare Blog). Workers Durable Objects Beta: A New Approach to Stateful Serverless (2020) [https://blog.cloudflare.com/introducing-workers-durable-objects/](https://blog.cloudflare.com/introducing-workers-durable-objects/)
 
-[19] Kyle Kingsbury (Jepsen). Consistency Models (2026) [https://jepsen.io/consistency](https://jepsen.io/consistency)
+[19] Cloudflare. Access Durable Objects Storage — Cloudflare Durable Objects Documentation (2026) [https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/)
 
 ---
 

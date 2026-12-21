@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **JS RUM 会漏掉近八成脚本前故障，须由带外 W3C NEL（`Report-To`）与边缘日志互证**：Google SRE Book 第 6 章强调黑盒与白盒监控互补 [[22]](https://sre.google/sre-book/monitoring-distributed-systems/)。算例 1 显示，若 80% 失败发生在脚本加载前，真实 20% 中断在 JS RUM 中仅报出 4.76%（低估 4.20×）。部署物理隔离域名的 W3C NEL [[12]](https://w3c.github.io/network-error-logging/) 与 Reporting API [[11]](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)，并联动边缘流日志（如 Fastly Streaming Logs [[21]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)），才能覆盖 DNS、TCP 与 TLS 建连盲区。
+- **JS RUM 会漏掉近八成脚本前故障，须由带外 W3C NEL（`Report-To`）与边缘日志互证**：Google SRE Book 第 6 章强调黑盒与白盒监控互补 [[1]](https://sre.google/sre-book/monitoring-distributed-systems/)。算例 1 显示，若 80% 失败发生在脚本加载前，真实 20% 中断在 JS RUM 中仅报出 4.76%（低估 4.20×）。部署物理隔离域名的 W3C NEL [[2]](https://w3c.github.io/network-error-logging/) 与 Reporting API [[3]](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)，并联动边缘流日志（如 Fastly Streaming Logs [[4]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)），才能覆盖 DNS、TCP 与 TLS 建连盲区。
 - **禁止以全球混合均值作 P0 告警，必须按“国家 × 重点 ASN × POP”切片独立判定**：算例 2 显示，占全球 3% 流量的国家遭遇 15% 中断时，全球混合可用性仍维持在 99.531%。只有下沉至核心区域切片，并配套结果分层置信下界与流量断崖保护，才能避免单国瘫痪漏报。
-- **LCP 四段拆解叠加三枚标准响应头实现端、边、源一跳定责**：按 Web Vitals 标准（Core Web Vitals P75：LCP `<= 2.5 s`、2024 年 3 月取代 FID 的 INP `<= 200 ms`、CLS `<= 0.1`；辅助诊断指标 TTFB `<= 800 ms`）[[1]](https://web.dev/articles/vitals) [[2]](https://web.dev/articles/lcp) [[3]](https://web.dev/articles/ttfb) [[4]](https://web.dev/articles/inp)，`web.dev` 将 LCP 拆为四段 [[5]](https://web.dev/articles/optimize-lcp)。算例 3 显示同为 3.3–3.6 s 慢页，边缘穿透卡在 TTFB（60.0%），前端阻塞卡在加载与渲染延迟（73.6%）。打通 Navigation/Resource Timing [[6]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming) [[7]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming) [[18]](https://w3c.github.io/navigation-timing/)、`Timing-Allow-Origin` [[9]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)、`Server-Timing` [[8]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) [[13]](https://w3c.github.io/server-timing/) 与 RFC 9211 `Cache-Status` [[16]](https://datatracker.ietf.org/doc/html/rfc9211) 后，即可快速定位归属层。
-- **机房拨测、住宅探针、RUM 与 CrUX 职责分离，采样遵循地区分层加权加异常 100% 尾部上报**：算例 4 显示骨干机房拨测（65 ms）与真机弱网（520–1,380 ms）存在 `8.0×–21.2×` 延迟偏差；CrUX 是 28 天滞后滚动统计 [[14]](https://developer.chrome.com/docs/crux/)，Lighthouse 属于单机实验室审计 [[15]](https://developer.chrome.com/docs/lighthouse/overview/)。算例 5 显示 0.1% 均匀采样误差半宽达 `±1.95%`（5% 故障下达 `±4.27%`）。生产应按超大型主区 `1%–2%`、中型核心 `5%–10%`、中小国家 `25%–100%` 分层抽样，叠加错误和慢页 100% 尾部上报，经 `navigator.sendBeacon()` 离页异步发送 [[10]](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon) [[17]](https://github.com/GoogleChrome/web-vitals) [[19]](https://docs.datadoghq.com/real_user_monitoring/) [[20]](https://developers.cloudflare.com/analytics/web-analytics/)。
+- **LCP 四段拆解叠加三枚标准响应头实现端、边、源一跳定责**：按 Web Vitals 标准（Core Web Vitals P75：LCP `<= 2.5 s`、2024 年 3 月取代 FID 的 INP `<= 200 ms`、CLS `<= 0.1`；辅助诊断指标 TTFB `<= 800 ms`）[[5]](https://web.dev/articles/vitals) [[6]](https://web.dev/articles/lcp) [[7]](https://web.dev/articles/ttfb) [[8]](https://web.dev/articles/inp)，`web.dev` 将 LCP 拆为四段 [[9]](https://web.dev/articles/optimize-lcp)。算例 3 显示同为 3.3–3.6 s 慢页，边缘穿透卡在 TTFB（60.0%），前端阻塞卡在加载与渲染延迟（73.6%）。打通 Navigation/Resource Timing [[10]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming) [[11]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming) [[12]](https://w3c.github.io/navigation-timing/)、`Timing-Allow-Origin` [[13]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)、`Server-Timing` [[14]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) [[15]](https://w3c.github.io/server-timing/) 与 RFC 9211 `Cache-Status` [[16]](https://datatracker.ietf.org/doc/html/rfc9211) 后，即可快速定位归属层。
+- **机房拨测、住宅探针、RUM 与 CrUX 职责分离，采样遵循地区分层加权加异常 100% 尾部上报**：算例 4 显示骨干机房拨测（65 ms）与真机弱网（520–1,380 ms）存在 `8.0×–21.2×` 延迟偏差；CrUX 是 28 天滞后滚动统计 [[17]](https://developer.chrome.com/docs/crux/)，Lighthouse 属于单机实验室审计 [[18]](https://developer.chrome.com/docs/lighthouse/overview/)。算例 5 显示 0.1% 均匀采样误差半宽达 `±1.95%`（5% 故障下达 `±4.27%`）。生产应按超大型主区 `1%–2%`、中型核心 `5%–10%`、中小国家 `25%–100%` 分层抽样，叠加错误和慢页 100% 尾部上报，经 `navigator.sendBeacon()` 离页异步发送 [[19]](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon) [[20]](https://github.com/GoogleChrome/web-vitals) [[21]](https://docs.datadoghq.com/real_user_monitoring/) [[22]](https://developers.cloudflare.com/analytics/web-analytics/)。
 
 本篇贯通全书四条主线：路由与收敛侧用 NEL 与切片告警发现运营商末梢黑洞；命中与护源侧用 `Cache-Status` 与 `Server-Timing` 量化回源穿透；端网与体验侧用 LCP 四段归因与 `sendBeacon` 精确拆分端、边、源耗时；经济与韧性侧以 5 个定量模型平衡采样精度与采集成本，衔接下一篇 [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) 的边缘日志管道治理。
 
@@ -29,7 +29,7 @@
 
 ## 第 1 章 · 真机埋点幸存者偏差与全球均值盲区
 
-对单数据中心内的传统后端微服务，Google SRE Book 第 6 章的“四大黄金信号（延迟、流量、错误、饱和度）”通常可由服务端监控直接捕获 [[22]](https://sre.google/sre-book/monitoring-distributed-systems/)。但业务部署到跨数百个边缘 POP、数千家运营商 ASN 与亿级移动终端的全球网络后，服务端监控会出现结构性盲区：运营商递归 DNS 污染、海缆中断引发的 Anycast 黑洞（见 [EDGE-01](./01-anycast-bgp-edge-ingress.md)）、中间盒丢弃 TLS 1.3（见 [EDGE-04](./04-edge-tls-quic-http3.md)）或缺失中间证书导致旧终端握手失败时，请求根本未抵达边缘网关，服务端错误率依然为 0.00%。
+对单数据中心内的传统后端微服务，Google SRE Book 第 6 章的“四大黄金信号（延迟、流量、错误、饱和度）”通常可由服务端监控直接捕获 [[1]](https://sre.google/sre-book/monitoring-distributed-systems/)。但业务部署到跨数百个边缘 POP、数千家运营商 ASN 与亿级移动终端的全球网络后，服务端监控会出现结构性盲区：运营商递归 DNS 污染、海缆中断引发的 Anycast 黑洞（见 [EDGE-01](./01-anycast-bgp-edge-ingress.md)）、中间盒丢弃 TLS 1.3（见 [EDGE-04](./04-edge-tls-quic-http3.md)）或缺失中间证书导致旧终端握手失败时，请求根本未抵达边缘网关，服务端错误率依然为 0.00%。
 
 ### 1.1 算例 1：页面内 JS RUM 幸存者偏差与 80% 脚本前故障漏报
 
@@ -53,13 +53,13 @@ $$
 
 ![JS RUM 幸存者偏差：80% 失败死在脚本前，20% 真实故障仅报出 4.8%](assets/17-global-rum-synthetic-observability/fig-02.svg)
 
-图 2 给出了直接的量化警示：单国 20% 用户白屏时，纯 JS RUM 表观错误率仅 4.76%，甚至触不到 5.0% 告警线；5% 中度断网在 JS RUM 中仅显 1.04%。此外还有两重失真会进一步压低表观故障率：广告拦截器屏蔽商业统计或 `/analytics` 路径（Cloudflare Web Analytics 等无 Cookie 轻量信标可降低拦截率 [[20]](https://developers.cloudflare.com/analytics/web-analytics/)，但仍无法观测主文档白屏）；以及弱网用户等待 4 秒未打开即关闭标签页，沿用 `window.onload` 或 `unload` 的旧 SDK 会丢失最慢的一批样本，使 LCP 曲线在变慢时反而显得更平滑。
+图 2 给出了直接的量化警示：单国 20% 用户白屏时，纯 JS RUM 表观错误率仅 4.76%，甚至触不到 5.0% 告警线；5% 中度断网在 JS RUM 中仅显 1.04%。此外还有两重失真会进一步压低表观故障率：广告拦截器屏蔽商业统计或 `/analytics` 路径（Cloudflare Web Analytics 等无 Cookie 轻量信标可降低拦截率 [[22]](https://developers.cloudflare.com/analytics/web-analytics/)，但仍无法观测主文档白屏）；以及弱网用户等待 4 秒未打开即关闭标签页，沿用 `window.onload` 或 `unload` 的旧 SDK 会丢失最慢的一批样本，使 LCP 曲线在变慢时反而显得更平滑。
 
 ### 1.2 用 W3C NEL、Reporting API 与边缘实时日志补齐脚本前盲区
 
 要打破“脚本未加载就无法报错”的限制，必须把故障感知下沉到浏览器网络栈原生层与边缘接入层，形成三轨互补。
 
-第一轨是 W3C Network Error Logging（NEL）[[12]](https://w3c.github.io/network-error-logging/) 与 Reporting API [[11]](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)。当客户端此前成功访问过主域名 `www.example.com` 时，边缘网关随正常响应下发 `Report-To` 和 `NEL` 两个响应头。需注意 W3C NEL 与 Chromium 的实现约束：NEL 必须依赖 Reporting API v0 的 origin 级持久化端点组 `Report-To` 才能在网络断开、文档未加载时路由报告；Reporting API v1 的文档级 `Reporting-Endpoints` 头只用于 CSP、COOP、COEP、Deprecation 与 Crash 等文档级报告，不支持 NEL，因此不可删除 `Report-To`。下发策略后，浏览器在 `max_age` 秒（如 86400 秒）内会对该域名及子域名的所有请求按设定比例（如 `failure_fraction: 1.0`、`success_fraction: 0.01`）由内核在后台异步发往独立采集端点。
+第一轨是 W3C Network Error Logging（NEL）[[2]](https://w3c.github.io/network-error-logging/) 与 Reporting API [[3]](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)。当客户端此前成功访问过主域名 `www.example.com` 时，边缘网关随正常响应下发 `Report-To` 和 `NEL` 两个响应头。需注意 W3C NEL 与 Chromium 的实现约束：NEL 必须依赖 Reporting API v0 的 origin 级持久化端点组 `Report-To` 才能在网络断开、文档未加载时路由报告；Reporting API v1 的文档级 `Reporting-Endpoints` 头只用于 CSP、COOP、COEP、Deprecation 与 Crash 等文档级报告，不支持 NEL，因此不可删除 `Report-To`。下发策略后，浏览器在 `max_age` 秒（如 86400 秒）内会对该域名及子域名的所有请求按设定比例（如 `failure_fraction: 1.0`、`success_fraction: 0.01`）由内核在后台异步发往独立采集端点。
 
 即便次日某国运营商出现 TCP 超时、TLS 证书链校验失败或边缘返回 502/503 空响应，页面 JS 未下载一个字节，Chromium 内核浏览器（Chrome、Edge、Android WebView）仍会在网络恢复或经备用路由时把报告带外送达。报告包含精确错误码（如 `dns.name_not_resolved`、`tcp.timed_out`、`tls.cert.authority_invalid`、`http.error`）、边缘 POP IP、耗时 `elapsed_time` 与请求方法。同时须了解 W3C NEL 的同 IP 隐私降级规则：当失败请求解析出的服务器 IP 与最初注册策略时的 IP 不同（如 DNS 投毒或多 CDN/Anycast 切换命中不同网段 IP），浏览器会将其降级为 `phase: "dns", type: "dns.address_changed"`，并清空 `status_code` 与 `elapsed_time`。线上大规模突发的 `dns.address_changed` 正是识别地区 DNS 劫持或路由漂移的直接信号，但不能指望它再携带 HTTP 或 TLS 明细。
 
@@ -68,7 +68,7 @@ $$
 - 区分成功采样率与失败采样率：`failure_fraction` 建议设为 1.0（或高流量大区 0.5–1.0）以捕捉全量网络黑洞；`success_fraction` 不可设为 1.0，否则每次静态资源成功加载都会翻倍上报，迅速打满接收网关。生产通常设为 0.005–0.01（或设为 0.0 并由边缘日志提供成功分母）。
 - 认清跨浏览器覆盖边界：截至 2026 年，W3C NEL 在 Chromium 生态支持完善，但在 Safari/WebKit 与 Firefox 上覆盖有限。因此不能只靠 NEL，还须结合 iOS 原生 SDK 的底层网络探针（记录 `NSURLSessionTaskMetrics` 错误）与第 3 章的住宅合成拨测补齐 Safari/iOS 视野。
 
-第二轨是边缘实时流日志（如 Fastly Real-Time Streaming Logs [[21]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/) 或各主流 CDN 的 Logpush/实时日志管道）。尽管边缘日志无法看到“DNS 未解析到本 POP”的完全失联，但凡请求抵达边缘 TLS 终结层，无论是 499 客户端中断、TLS 握手失败、边缘 WAF 误拦截（见 [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md)）还是源站 502/504，边缘日志都会在秒级全量输出，并附带 `ASN`、`country`、`POP` 与缓存状态。将边缘日志的分地区入站 QPS 突降检测与 NEL 的 `dns.*`/`tcp.*` 报错飙升联动，只要某国边缘入站 QPS 突降 15% 且 NEL 建连报错同步抬头，2 分钟内即可确认运营商末梢或路由层故障，补齐 JS RUM 幸存者偏差。
+第二轨是边缘实时流日志（如 Fastly Real-Time Streaming Logs [[4]](https://www.fastly.com/documentation/guides/integrations/streaming-logs/) 或各主流 CDN 的 Logpush/实时日志管道）。尽管边缘日志无法看到“DNS 未解析到本 POP”的完全失联，但凡请求抵达边缘 TLS 终结层，无论是 499 客户端中断、TLS 握手失败、边缘 WAF 误拦截（见 [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md)）还是源站 502/504，边缘日志都会在秒级全量输出，并附带 `ASN`、`country`、`POP` 与缓存状态。将边缘日志的分地区入站 QPS 突降检测与 NEL 的 `dns.*`/`tcp.*` 报错飙升联动，只要某国边缘入站 QPS 突降 15% 且 NEL 建连报错同步抬头，2 分钟内即可确认运营商末梢或路由层故障，补齐 JS RUM 幸存者偏差。
 
 ### 1.3 算例 2：单地区 15% 严重中断被全球混合大盘稀释的辛普森陷阱
 
@@ -103,20 +103,20 @@ $$
 
 ### 2.1 Core Web Vitals 统一体验标尺：LCP、INP、CLS 与 TTFB
 
-行业通用标尺 Google Core Web Vitals [[1]](https://web.dev/articles/vitals) 按真实页面加载的 P75（避免受离群极值拉偏的均值）分移动端与桌面端评估：
+行业通用标尺 Google Core Web Vitals [[5]](https://web.dev/articles/vitals) 按真实页面加载的 P75（避免受离群极值拉偏的均值）分移动端与桌面端评估：
 
 | 指标 | 度量维度 | 良好（Good） | 需改进（Needs Improvement） | 较差（Poor） | 与边缘网络的核心关联 |
 |---|---|---|---|---|---|
-| LCP（最大内容绘制）[[2]](https://web.dev/articles/lcp) | 首屏加载感知速度 | `<= 2.5 s` | `2.5 s – 4.0 s` | > 4.0 s | 受 TTFB、主图/字体 CDN 吞吐、预加载与压缩影响 |
-| INP（交互到下次绘制）[[4]](https://web.dev/articles/inp) | 全生命周期交互响应度 | `<= 200 ms` | `200 ms – 500 ms` | > 500 ms | 2024 年 3 月取代 FID；主受前端 JS 长任务影响，边缘脚本注入过重亦可恶化 |
-| CLS（累计布局偏移）[[1]](https://web.dev/articles/vitals) | 视觉稳定性 | `<= 0.1` | `0.1 – 0.25` | > 0.25 | 边缘插广告、未定尺寸图片或慢字体回退（FOUT）易诱发跳动 |
-| TTFB（首字节时间）[[3]](https://web.dev/articles/ttfb) | 端到源站响应基线 | `<= 800 ms` | `800 ms – 1,800 ms` | > 1,800 ms | 重定向、DNS、TCP/QUIC、TLS、边缘命中与回源耗时的总和 |
+| LCP（最大内容绘制）[[6]](https://web.dev/articles/lcp) | 首屏加载感知速度 | `<= 2.5 s` | `2.5 s – 4.0 s` | > 4.0 s | 受 TTFB、主图/字体 CDN 吞吐、预加载与压缩影响 |
+| INP（交互到下次绘制）[[8]](https://web.dev/articles/inp) | 全生命周期交互响应度 | `<= 200 ms` | `200 ms – 500 ms` | > 500 ms | 2024 年 3 月取代 FID；主受前端 JS 长任务影响，边缘脚本注入过重亦可恶化 |
+| CLS（累计布局偏移）[[5]](https://web.dev/articles/vitals) | 视觉稳定性 | `<= 0.1` | `0.1 – 0.25` | > 0.25 | 边缘插广告、未定尺寸图片或慢字体回退（FOUT）易诱发跳动 |
+| TTFB（首字节时间）[[7]](https://web.dev/articles/ttfb) | 端到源站响应基线 | `<= 800 ms` | `800 ms – 1,800 ms` | > 1,800 ms | 重定向、DNS、TCP/QUIC、TLS、边缘命中与回源耗时的总和 |
 
-INP 自 2024 年 3 月取代仅测首次点击延迟的 FID [[4]](https://web.dev/articles/inp)，覆盖整个生命周期全部交互的“输入延迟 + 回调处理 + 下一帧绘制”。在边缘 Worker（见 [EDGE-09](./09-edge-compute-isolate-wasm.md)）中注入过多第三方同步脚本，会同时抬高 INP 与 LCP 渲染延迟。
+INP 自 2024 年 3 月取代仅测首次点击延迟的 FID [[8]](https://web.dev/articles/inp)，覆盖整个生命周期全部交互的“输入延迟 + 回调处理 + 下一帧绘制”。在边缘 Worker（见 [EDGE-09](./09-edge-compute-isolate-wasm.md)）中注入过多第三方同步脚本，会同时抬高 INP 与 LCP 渲染延迟。
 
 ### 2.2 算例 3：LCP 四段拆解区分边缘回源穿透与前端阻塞
 
-Google `web.dev/articles/optimize-lcp` 的四段拆解法 [[5]](https://web.dev/articles/optimize-lcp) 借助浏览器原生 `PerformanceNavigationTiming` [[6]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming) [[18]](https://w3c.github.io/navigation-timing/) 与 `PerformanceResourceTiming` [[7]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming)，将导航起点到最大首屏元素上屏的总耗时切分为互不重叠、加总等于总 LCP 的四段：
+Google `web.dev/articles/optimize-lcp` 的四段拆解法 [[9]](https://web.dev/articles/optimize-lcp) 借助浏览器原生 `PerformanceNavigationTiming` [[10]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming) [[12]](https://w3c.github.io/navigation-timing/) 与 `PerformanceResourceTiming` [[11]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming)，将导航起点到最大首屏元素上屏的总耗时切分为互不重叠、加总等于总 LCP 的四段：
 
 1. TTFB（`nav.responseStart`）：涵盖重定向、DNS、TCP/QUIC、TLS、边缘命中/回源与源站渲染。
 2. Resource Load Delay（`res.startTime - nav.responseStart`）：收到 HTML 后迟迟未发起 LCP 资源请求的等待期，常见于 URL 藏在异步 JS、`<head>` 同步阻塞脚本或缺少 `<link rel="preload" fetchpriority="high">` 的页面。
@@ -133,7 +133,7 @@ Google `web.dev/articles/optimize-lcp` 的四段拆解法 [[5]](https://web.dev/
 
 ![LCP 四段精准归因：同样 3.3–3.6 s 慢页，根因可差在 TTFB 60% 或前端 74%](assets/17-global-rum-synthetic-observability/fig-04.svg)
 
-图 4 让归因直接落到数据：边缘穿透站点的 1,950 ms TTFB 占了 60.0%，前端拆包无法缓解，排查应直奔缓存键膨胀（[EDGE-06](./06-cache-key-vary-poisoning.md)）与 Origin Shield（[EDGE-05](./05-multi-tier-cache-origin-shield.md)）。前端阻塞站点 TTFB 仅 350 ms（9.7%），加载与渲染两段延迟却占去 2,650 ms（73.6%），扩容 CDN 无法改善，必须通过服务端 HTML 直出 preload 与拆减水合长任务治理。同时注意 W3C Navigation Timing Level 2 与 `web.dev/articles/ttfb` [[3]](https://web.dev/articles/ttfb) [[18]](https://w3c.github.io/navigation-timing/) 的口径差异：导航级总 TTFB 是 `nav.responseStart - nav.startTime`（含建连，与四段加总对齐），而 `nav.responseStart - nav.requestStart` 仅计纯请求等待耗时，埋点应同时上报以免混用。
+图 4 让归因直接落到数据：边缘穿透站点的 1,950 ms TTFB 占了 60.0%，前端拆包无法缓解，排查应直奔缓存键膨胀（[EDGE-06](./06-cache-key-vary-poisoning.md)）与 Origin Shield（[EDGE-05](./05-multi-tier-cache-origin-shield.md)）。前端阻塞站点 TTFB 仅 350 ms（9.7%），加载与渲染两段延迟却占去 2,650 ms（73.6%），扩容 CDN 无法改善，必须通过服务端 HTML 直出 preload 与拆减水合长任务治理。同时注意 W3C Navigation Timing Level 2 与 `web.dev/articles/ttfb` [[7]](https://web.dev/articles/ttfb) [[12]](https://w3c.github.io/navigation-timing/) 的口径差异：导航级总 TTFB 是 `nav.responseStart - nav.startTime`（含建连，与四段加总对齐），而 `nav.responseStart - nav.requestStart` 仅计纯请求等待耗时，埋点应同时上报以免混用。
 
 ### 2.3 端边源零断点归因：`Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status`
 
@@ -141,15 +141,15 @@ Google `web.dev/articles/optimize-lcp` 的四段拆解法 [[5]](https://web.dev/
 
 把 LCP 拆出 TTFB 和资源下载后，还需解决两个实际问题才能打通图 5 的端、边、源计时链路：第一，为什么不少站点的静态 CDN 图片在 RUM 里 `responseStart` 与 `domainLookupStart` 全是 0；第二，当 `TTFB = 1,950 ms` 时，如何区分其中多少毫秒耗在无线弱网 RTT、多少耗在边缘 WAF/Worker、多少耗在跨洋回源、多少耗在源站数据库。解法是配齐三枚标准 HTTP 响应头。
 
-第一枚是 `Timing-Allow-Origin`（TAO）响应头 [[7]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming) [[9]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)。全球站点通常把图片、CSS、JS 和字体放在独立静态域名（如 `cdn.example.net`）而主文档在 `www.example.com`，以避免静态请求携带主域 Cookie。出于防范跨域隐私探测与计时侧信道攻击，W3C Resource Timing 规范规定：跨域子资源若未携带匹配页面 Origin 的 `Timing-Allow-Origin` 头，浏览器必须将其详细计时字段全部归零或置空。受影响的字段包括 `redirectStart/End`、`domainLookupStart/End`、`connectStart/End`、`secureConnectionStart`、`requestStart`、`responseStart`、`transferSize` 以及 `serverTiming` 数组。无 TAO 时浏览器仍保留粗粒度 `res.startTime` 与 `res.responseEnd`，前端虽能算出 LCP 四段轮廓，却丧失对静态 CDN 握手耗时、资源 TTFB（`responseStart`）、真实传输字节与边缘 `Server-Timing` 的观测。应在公开静态域名上显式下发精确源白名单（如 `Timing-Allow-Origin: https://www.example.com`，纯公共无状态静态库可配 `*`），同时避免在依赖 Cookie 鉴权的私有敏感 API 上配置 `*`。
+第一枚是 `Timing-Allow-Origin`（TAO）响应头 [[11]](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming) [[13]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)。全球站点通常把图片、CSS、JS 和字体放在独立静态域名（如 `cdn.example.net`）而主文档在 `www.example.com`，以避免静态请求携带主域 Cookie。出于防范跨域隐私探测与计时侧信道攻击，W3C Resource Timing 规范规定：跨域子资源若未携带匹配页面 Origin 的 `Timing-Allow-Origin` 头，浏览器必须将其详细计时字段全部归零或置空。受影响的字段包括 `redirectStart/End`、`domainLookupStart/End`、`connectStart/End`、`secureConnectionStart`、`requestStart`、`responseStart`、`transferSize` 以及 `serverTiming` 数组。无 TAO 时浏览器仍保留粗粒度 `res.startTime` 与 `res.responseEnd`，前端虽能算出 LCP 四段轮廓，却丧失对静态 CDN 握手耗时、资源 TTFB（`responseStart`）、真实传输字节与边缘 `Server-Timing` 的观测。应在公开静态域名上显式下发精确源白名单（如 `Timing-Allow-Origin: https://www.example.com`，纯公共无状态静态库可配 `*`），同时避免在依赖 Cookie 鉴权的私有敏感 API 上配置 `*`。
 
-第二枚是 W3C `Server-Timing` 响应头 [[8]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) [[13]](https://w3c.github.io/server-timing/)。浏览器只能观测自身到边缘 POP 的时间戳，看不到边缘内部及边缘到源站的耗时。`Server-Timing` 允许边缘与源站用逗号分隔的短语法，把服务端各阶段耗时随响应带回浏览器：
+第二枚是 W3C `Server-Timing` 响应头 [[14]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) [[15]](https://w3c.github.io/server-timing/)。浏览器只能观测自身到边缘 POP 的时间戳，看不到边缘内部及边缘到源站的耗时。`Server-Timing` 允许边缘与源站用逗号分隔的短语法，把服务端各阶段耗时随响应带回浏览器：
 
 ```http
 Server-Timing: pop;desc="sin01", waf;dur=3.4, cache;desc="MISS", origin-rtt;dur=142.8, app;dur=1530.2
 ```
 
-浏览器原生解析该头部并挂载到 `PerformanceNavigationTiming.serverTiming` 与 `PerformanceResourceTiming.serverTiming` 只读数组中（受跨域 `Timing-Allow-Origin` 校验约束）。官方 `web-vitals` 库（attribution build）[[17]](https://github.com/GoogleChrome/web-vitals) 或自研 RUM 脚本只需少量代码即可将其打包上报。落地 `Server-Timing` 须守住两条约束：第一，绝不可将源站私网 IP、数据库主机名、SQL 语句或内部微服务名写入 `desc` 字段（公网用户打开浏览器 DevTools Network 面板即可直接读取），只暴露脱敏的固定枚举阶段名与毫秒数；第二，单响应 `Server-Timing` 控制在 200 字节以内，避免拖累 HTTP/2 HPACK 头部压缩效率。
+浏览器原生解析该头部并挂载到 `PerformanceNavigationTiming.serverTiming` 与 `PerformanceResourceTiming.serverTiming` 只读数组中（受跨域 `Timing-Allow-Origin` 校验约束）。官方 `web-vitals` 库（attribution build）[[20]](https://github.com/GoogleChrome/web-vitals) 或自研 RUM 脚本只需少量代码即可将其打包上报。落地 `Server-Timing` 须守住两条约束：第一，绝不可将源站私网 IP、数据库主机名、SQL 语句或内部微服务名写入 `desc` 字段（公网用户打开浏览器 DevTools Network 面板即可直接读取），只暴露脱敏的固定枚举阶段名与毫秒数；第二，单响应 `Server-Timing` 控制在 200 字节以内，避免拖累 HTTP/2 HPACK 头部压缩效率。
 
 第三枚是 RFC 9211 `Cache-Status` 响应头 [[16]](https://datatracker.ietf.org/doc/html/rfc9211)。在多 CDN 混合调度架构下（见 [EDGE-03](./03-multi-cdn-orchestration.md)），各家厂商的私有缓存头互不兼容（如 `X-Cache: Hit from cloudfront`、`CF-Cache-Status: REVALIDATED`、`X-Cache-Hits: 42`），迫使 RUM 端与日志管道维护脆弱的正则适配表。2022 年发布的 RFC 9211 定义了基于结构化字段（RFC 8941）的统一多跳缓存状态头：
 
@@ -187,11 +187,11 @@ Cache-Status: OriginShield; hit; ttl=840, EdgePOP; fwd=miss; fwd-status=200; key
 - 拆分冷连接（Cold Connection，新建 DNS、TCP/QUIC 与 TLS）与复用连接（Warm Connection）两套指标，防止长连接池掩盖首次握手失败。
 - 对首页加载、登录、下单结算等关键路径配置基于无头浏览器的多步事务拨测，不只发单条 `HTTP HEAD /healthz`。静态资源 CDN 失效或第三方 JS 死循环白屏时，`HEAD /healthz` 仍会返回 `200 OK`。
 
-研发、产品与运维还常混淆 Chrome CrUX（Chrome User Experience Report）[[14]](https://developer.chrome.com/docs/crux/)、Lighthouse [[15]](https://developer.chrome.com/docs/lighthouse/overview/)、自建或商业 RUM（如 Datadog RUM [[19]](https://docs.datadoghq.com/real_user_monitoring/)）与带外 NEL 的定位。图 7 划定了四类手段的覆盖范围与时效：
+研发、产品与运维还常混淆 Chrome CrUX（Chrome User Experience Report）[[17]](https://developer.chrome.com/docs/crux/)、Lighthouse [[18]](https://developer.chrome.com/docs/lighthouse/overview/)、自建或商业 RUM（如 Datadog RUM [[21]](https://docs.datadoghq.com/real_user_monitoring/)）与带外 NEL 的定位。图 7 划定了四类手段的覆盖范围与时效：
 
 ![四大全球监测手段（JS RUM / NEL / 合成拨测 / CrUX）的盲区与时效对照](assets/17-global-rum-synthetic-observability/fig-07.svg)
 
-两条职责边界不可越界：第一，不要拿 Chrome CrUX 做灰度校验或线上告警，因为 CrUX 是 28 天滚动窗口的 P75 滞后统计 [[14]](https://developer.chrome.com/docs/crux/)，只适合月度或季度体验评估与竞品对照；第二，不要拿 Lighthouse 单机实验室跑分替代真机 RUM，Lighthouse 适合放进 CI/CD 拦截大体积未压缩图片、阻塞脚本与 CLS 回归 [[15]](https://developer.chrome.com/docs/lighthouse/overview/)，无法模拟全球运营商末梢路由与真实交互 INP。
+两条职责边界不可越界：第一，不要拿 Chrome CrUX 做灰度校验或线上告警，因为 CrUX 是 28 天滚动窗口的 P75 滞后统计 [[17]](https://developer.chrome.com/docs/crux/)，只适合月度或季度体验评估与竞品对照；第二，不要拿 Lighthouse 单机实验室跑分替代真机 RUM，Lighthouse 适合放进 CI/CD 拦截大体积未压缩图片、阻塞脚本与 CLS 回归 [[18]](https://developer.chrome.com/docs/lighthouse/overview/)，无法模拟全球运营商末梢路由与真实交互 INP。
 
 ### 3.2 算例 5：全球统一 0.1% 采样的统计失明 vs 地区分层加权 + 异常 100% 尾部采样
 
@@ -649,49 +649,49 @@ def evaluate_global_and_slices(
 
 ## 参考文献
 
-[1] Google Chrome Developers (web.dev). Web Vitals (2026) [https://web.dev/articles/vitals](https://web.dev/articles/vitals)
+[1] Google SRE Book (Chapter 6). Monitoring Distributed Systems (2016) [https://sre.google/sre-book/monitoring-distributed-systems/](https://sre.google/sre-book/monitoring-distributed-systems/)
 
-[2] Google Chrome Developers (web.dev). Largest Contentful Paint (LCP) (2026) [https://web.dev/articles/lcp](https://web.dev/articles/lcp)
+[2] W3C Web Performance Working Group. Network Error Logging (NEL) Specification (2026) [https://w3c.github.io/network-error-logging/](https://w3c.github.io/network-error-logging/)
 
-[3] Google Chrome Developers (web.dev). Time to First Byte (TTFB) (2026) [https://web.dev/articles/ttfb](https://web.dev/articles/ttfb)
+[3] MDN Web Docs. Reporting API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)
 
-[4] Google Chrome Developers (web.dev). Interaction to Next Paint (INP) (2026) [https://web.dev/articles/inp](https://web.dev/articles/inp)
+[4] Fastly. Streaming Logs — Real-Time Edge Log Delivery (2026) [https://www.fastly.com/documentation/guides/integrations/streaming-logs/](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)
 
-[5] Google Chrome Developers (web.dev). Optimize Largest Contentful Paint — Four Sub-Parts Breakdown (2026) [https://web.dev/articles/optimize-lcp](https://web.dev/articles/optimize-lcp)
+[5] Google Chrome Developers (web.dev). Web Vitals (2026) [https://web.dev/articles/vitals](https://web.dev/articles/vitals)
 
-[6] MDN Web Docs. PerformanceNavigationTiming API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming)
+[6] Google Chrome Developers (web.dev). Largest Contentful Paint (LCP) (2026) [https://web.dev/articles/lcp](https://web.dev/articles/lcp)
 
-[7] MDN Web Docs. PerformanceResourceTiming API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming)
+[7] Google Chrome Developers (web.dev). Time to First Byte (TTFB) (2026) [https://web.dev/articles/ttfb](https://web.dev/articles/ttfb)
 
-[8] MDN Web Docs. Server-Timing HTTP Response Header (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing)
+[8] Google Chrome Developers (web.dev). Interaction to Next Paint (INP) (2026) [https://web.dev/articles/inp](https://web.dev/articles/inp)
 
-[9] MDN Web Docs. Timing-Allow-Origin HTTP Response Header (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)
+[9] Google Chrome Developers (web.dev). Optimize Largest Contentful Paint — Four Sub-Parts Breakdown (2026) [https://web.dev/articles/optimize-lcp](https://web.dev/articles/optimize-lcp)
 
-[10] MDN Web Docs. Navigator: sendBeacon() Method (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon)
+[10] MDN Web Docs. PerformanceNavigationTiming API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming)
 
-[11] MDN Web Docs. Reporting API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)
+[11] MDN Web Docs. PerformanceResourceTiming API (2026) [https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming)
 
-[12] W3C Web Performance Working Group. Network Error Logging (NEL) Specification (2026) [https://w3c.github.io/network-error-logging/](https://w3c.github.io/network-error-logging/)
+[12] W3C Web Performance Working Group. Navigation Timing Level 2 Specification (2026) [https://w3c.github.io/navigation-timing/](https://w3c.github.io/navigation-timing/)
 
-[13] W3C Web Performance Working Group. Server Timing Specification (2026) [https://w3c.github.io/server-timing/](https://w3c.github.io/server-timing/)
+[13] MDN Web Docs. Timing-Allow-Origin HTTP Response Header (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin)
 
-[14] Chrome Developers. Overview of CrUX (Chrome User Experience Report) (2026) [https://developer.chrome.com/docs/crux/](https://developer.chrome.com/docs/crux/)
+[14] MDN Web Docs. Server-Timing HTTP Response Header (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing)
 
-[15] Chrome Developers. Introduction to Lighthouse (2026) [https://developer.chrome.com/docs/lighthouse/overview/](https://developer.chrome.com/docs/lighthouse/overview/)
+[15] W3C Web Performance Working Group. Server Timing Specification (2026) [https://w3c.github.io/server-timing/](https://w3c.github.io/server-timing/)
 
 [16] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
 
-[17] GoogleChrome. web-vitals Official Library (2026) [https://github.com/GoogleChrome/web-vitals](https://github.com/GoogleChrome/web-vitals)
+[17] Chrome Developers. Overview of CrUX (Chrome User Experience Report) (2026) [https://developer.chrome.com/docs/crux/](https://developer.chrome.com/docs/crux/)
 
-[18] W3C Web Performance Working Group. Navigation Timing Level 2 Specification (2026) [https://w3c.github.io/navigation-timing/](https://w3c.github.io/navigation-timing/)
+[18] Chrome Developers. Introduction to Lighthouse (2026) [https://developer.chrome.com/docs/lighthouse/overview/](https://developer.chrome.com/docs/lighthouse/overview/)
 
-[19] Datadog. Real User Monitoring (RUM) Documentation (2026) [https://docs.datadoghq.com/real_user_monitoring/](https://docs.datadoghq.com/real_user_monitoring/)
+[19] MDN Web Docs. Navigator: sendBeacon() Method (2026) [https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon)
 
-[20] Cloudflare. Cloudflare Web Analytics Documentation (2026) [https://developers.cloudflare.com/analytics/web-analytics/](https://developers.cloudflare.com/analytics/web-analytics/)
+[20] GoogleChrome. web-vitals Official Library (2026) [https://github.com/GoogleChrome/web-vitals](https://github.com/GoogleChrome/web-vitals)
 
-[21] Fastly. Streaming Logs — Real-Time Edge Log Delivery (2026) [https://www.fastly.com/documentation/guides/integrations/streaming-logs/](https://www.fastly.com/documentation/guides/integrations/streaming-logs/)
+[21] Datadog. Real User Monitoring (RUM) Documentation (2026) [https://docs.datadoghq.com/real_user_monitoring/](https://docs.datadoghq.com/real_user_monitoring/)
 
-[22] Google SRE Book (Chapter 6). Monitoring Distributed Systems (2016) [https://sre.google/sre-book/monitoring-distributed-systems/](https://sre.google/sre-book/monitoring-distributed-systems/)
+[22] Cloudflare. Cloudflare Web Analytics Documentation (2026) [https://developers.cloudflare.com/analytics/web-analytics/](https://developers.cloudflare.com/analytics/web-analytics/)
 
 ---
 

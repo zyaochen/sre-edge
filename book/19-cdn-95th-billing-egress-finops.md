@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **95 计费的实质是每月 36 小时（30 天）不可再生削顶配额，必须依托实时 5 分钟水位预警与溢峰卸荷防超额**：依据电信与 CDN 行业通行的 95 计费规则（Burstable Billing）[[19]](https://en.wikipedia.org/wiki/Burstable_billing)，系统每 5 分钟采一个平均带宽点，30 天共 8,640 点。结算时丢弃最高的 5%（432 点 = 36.0 小时），以第 433 高的点乘以单价计费。算例 1 显示，300 Gbps 突发从第 35 小时 延至第 37 小时 仅多出 2 小时，整月费用却从 `$150,000` 升至 `$450,000`。在累计超峰达 30 小时（360 点）时将溢峰 200 Gbps 切至按量备商，总月费仅 `$162,600`，节省 63.9%。
-- **跨云回源出口税是高昂的隐性成本，须通过 Origin Shield 与零出口源站或专线消除**：公有云对象存储向第三方 CDN 的公网出口单价（`$0.085–$0.09/GB`）[[4]](https://aws.amazon.com/s3/pricing/) 通常是商业 CDN 出口价的 `5×–10×`。算例 2 表明，5 PB 月交付业务在 60% 命中率下每月仅回源税即达 `$170,000`。通过 RFC 9111 缓存语义 [[11]](https://datatracker.ietf.org/doc/html/rfc9111)、RFC 9211 `Cache-Status` 回源核算 [[22]](https://datatracker.ietf.org/doc/html/rfc9211) 与 Origin Shield / Tiered Cache / Shielding [[12]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html) [[13]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) [[14]](https://www.fastly.com/documentation/guides/concepts/shielding/) 可先压降重复回源。再将静态资产迁至 Cloudflare R2 [[2]](https://developers.cloudflare.com/r2/pricing/)、Backblaze B2 [[8]](https://www.backblaze.com/cloud-storage/pricing)（Bandwidth Alliance [[1]](https://www.cloudflare.com/bandwidth-alliance/)）或同云免回源（S3 → CloudFront [[3]](https://aws.amazon.com/cloudfront/pricing/)）、Direct Connect 专线 [[21]](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html)，可将回源出口税压缩 `76%–100%`。
-- **多 CDN 调度须在性能安全校验内纳入保底进度与边际单价，优化优先投向高单价区域**：参考 FinOps Foundation 的 Inform / Optimize / Operate 实践框架 [[9]](https://www.finops.org/framework/)，配合 IBM NS1 Connect [[18]](https://www.ibm.com/products/ns1-connect) 或 Cloudflare Load Balancing [[17]](https://developers.cloudflare.com/load-balancing/)，算例 3 表明保底水位调度可消除沉没保底与超额罚价，月省 `$21,000–$24,000`。算例 4 对照 Fastly [[7]](https://www.fastly.com/pricing)、Google Cloud CDN [[5]](https://cloud.google.com/cdn/pricing) [[6]](https://cloud.google.com/network-tiers/pricing)、Azure Front Door [[15]](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison) 与 Azure Bandwidth [[16]](https://azure.microsoft.com/en-us/pricing/details/bandwidth/) 定价可见，拉美/中东与新兴市场仅占 20% 流量却占 52.0% 预算；其中 Azure CDN classic 已进入退役期，主力已迁至 Front Door Standard/Premium。在这些区域推进 AVIF/AV1 编码与本地 IXP 对等互联（PeeringDB [[10]](https://www.peeringdb.com/)），单位降本回报是北美/西欧的 `5.6×–8.1×`。
-- **以边缘 2-Hit 防冷尾污染准入配零出口冷仓治理 500 TB 帕累托资产库，可降低 87.5% 综合成本**：算例 5 结合 Amazon S3 存储分层 [[20]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html) 与零出口冷仓表明，阻止占 80% 容量但仅占 5% 流量的冷尾文件冲刷边缘热盘，可将缓存命中率从 78% 提至 `92%–96%`，月度存储加回源总支出由 `$105,000` 压至 `$13,140`。
+- **95 计费的实质是每月 36 小时（30 天）不可再生削顶配额，必须依托实时 5 分钟水位预警与溢峰卸荷防超额**：依据电信与 CDN 行业通行的 95 计费规则（Burstable Billing）[[1]](https://en.wikipedia.org/wiki/Burstable_billing)，系统每 5 分钟采一个平均带宽点，30 天共 8,640 点。结算时丢弃最高的 5%（432 点 = 36.0 小时），以第 433 高的点乘以单价计费。算例 1 显示，300 Gbps 突发从第 35 小时 延至第 37 小时 仅多出 2 小时，整月费用却从 `$150,000` 升至 `$450,000`。在累计超峰达 30 小时（360 点）时将溢峰 200 Gbps 切至按量备商，总月费仅 `$162,600`，节省 63.9%。
+- **跨云回源出口税是高昂的隐性成本，须通过 Origin Shield 与零出口源站或专线消除**：公有云对象存储向第三方 CDN 的公网出口单价（`$0.085–$0.09/GB`）[[2]](https://aws.amazon.com/s3/pricing/) 通常是商业 CDN 出口价的 `5×–10×`。算例 2 表明，5 PB 月交付业务在 60% 命中率下每月仅回源税即达 `$170,000`。通过 RFC 9111 缓存语义 [[3]](https://datatracker.ietf.org/doc/html/rfc9111)、RFC 9211 `Cache-Status` 回源核算 [[4]](https://datatracker.ietf.org/doc/html/rfc9211) 与 Origin Shield / Tiered Cache / Shielding [[5]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html) [[6]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) [[7]](https://www.fastly.com/documentation/guides/concepts/shielding/) 可先压降重复回源。再将静态资产迁至 Cloudflare R2 [[8]](https://developers.cloudflare.com/r2/pricing/)、Backblaze B2 [[9]](https://www.backblaze.com/cloud-storage/pricing)（Bandwidth Alliance [[10]](https://www.cloudflare.com/bandwidth-alliance/)）或同云免回源（S3 → CloudFront [[11]](https://aws.amazon.com/cloudfront/pricing/)）、Direct Connect 专线 [[12]](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html)，可将回源出口税压缩 `76%–100%`。
+- **多 CDN 调度须在性能安全校验内纳入保底进度与边际单价，优化优先投向高单价区域**：参考 FinOps Foundation 的 Inform / Optimize / Operate 实践框架 [[13]](https://www.finops.org/framework/)，配合 IBM NS1 Connect [[14]](https://www.ibm.com/products/ns1-connect) 或 Cloudflare Load Balancing [[15]](https://developers.cloudflare.com/load-balancing/)，算例 3 表明保底水位调度可消除沉没保底与超额罚价，月省 `$21,000–$24,000`。算例 4 对照 Fastly [[16]](https://www.fastly.com/pricing)、Google Cloud CDN [[17]](https://cloud.google.com/cdn/pricing) [[18]](https://cloud.google.com/network-tiers/pricing)、Azure Front Door [[19]](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison) 与 Azure Bandwidth [[20]](https://azure.microsoft.com/en-us/pricing/details/bandwidth/) 定价可见，拉美/中东与新兴市场仅占 20% 流量却占 52.0% 预算；其中 Azure CDN classic 已进入退役期，主力已迁至 Front Door Standard/Premium。在这些区域推进 AVIF/AV1 编码与本地 IXP 对等互联（PeeringDB [[21]](https://www.peeringdb.com/)），单位降本回报是北美/西欧的 `5.6×–8.1×`。
+- **以边缘 2-Hit 防冷尾污染准入配零出口冷仓治理 500 TB 帕累托资产库，可降低 87.5% 综合成本**：算例 5 结合 Amazon S3 存储分层 [[22]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html) 与零出口冷仓表明，阻止占 80% 容量但仅占 5% 流量的冷尾文件冲刷边缘热盘，可将缓存命中率从 78% 提至 `92%–96%`，月度存储加回源总支出由 `$105,000` 压至 `$13,140`。
 
 本篇在全书四个核心维度上的落点如下。在路由与收敛维度，将 95 削顶水位与多 CDN 保底进度嵌入第 1 阶段多商调度体系（见 [EDGE-03](./03-multi-cdn-orchestration.md)），并限制单周期步长防止缓存震荡。在命中与护源维度，将第 2 阶段的缓存命中率、2-Hit 准入与 Origin Shield（见 [EDGE-05](./05-multi-tier-cache-origin-shield.md)）折算为可核对的财务收益。在端网与体验维度，坚持性能 SLA 优先于省钱的强制校验，不为了压低单价将流量切往高丢包线路。在经济与韧性维度，用五个定量模型补齐边缘 FinOps 核算体系，并为下一章 [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) 的全球边缘混沌演练与整网逃逸明确成本边界。
 
@@ -33,7 +33,7 @@
 
 ### 1.1 算例 1：95 计费（Burstable Billing）的 36 小时削顶上限与溢峰卸荷测算
 
-在企业级大带宽 CDN 与运营商 BGP 传输合同中，业务规模跨过数十 Gbps 乃至 Tbps 后，为了获取更低的单位带宽单价，多数客户会采用 95 计费（95th Percentile / Burstable Billing）[[19]](https://en.wikipedia.org/wiki/Burstable_billing) 合同，而非单纯按字节总量结算。
+在企业级大带宽 CDN 与运营商 BGP 传输合同中，业务规模跨过数十 Gbps 乃至 Tbps 后，为了获取更低的单位带宽单价，多数客户会采用 95 计费（95th Percentile / Burstable Billing）[[1]](https://en.wikipedia.org/wiki/Burstable_billing) 合同，而非单纯按字节总量结算。
 
 95 计费的结算规则简明，但具有强非线性特征：
 - 计费系统在整个自然月内每 5 分钟采集一个平均出口带宽样本点，按该 300 秒内吞吐字节数乘以 8 再除以 300 秒折算为 Gbps。
@@ -59,7 +59,7 @@
 
 ### 1.2 算例 2：公有云跨云回源出口税与四大消除路线
 
-不少团队把商业 CDN 出口单价谈到了 `$0.008/GB`，月底收到云厂商结算单后却发现源站费用远超预期。原因是公有云对象存储（如 AWS S3、GCP Cloud Storage、Azure Blob）向外部第三方 CDN 回源的公网出口费常达 `$0.085–$0.09/GB` [[4]](https://aws.amazon.com/s3/pricing/)，达到 CDN 出口价的 10 倍。一旦边缘缓存命中率（Cache Hit Ratio, CHR）因缓存键配置失误（见 [EDGE-06](./06-cache-key-vary-poisoning.md)）或高频主动刷新（见 [EDGE-08](./08-global-purge-cache-invalidation.md)）出现下滑，回源出口税会迅速超过 CDN 主合同费用。
+不少团队把商业 CDN 出口单价谈到了 `$0.008/GB`，月底收到云厂商结算单后却发现源站费用远超预期。原因是公有云对象存储（如 AWS S3、GCP Cloud Storage、Azure Blob）向外部第三方 CDN 回源的公网出口费常达 `$0.085–$0.09/GB` [[2]](https://aws.amazon.com/s3/pricing/)，达到 CDN 出口价的 10 倍。一旦边缘缓存命中率（Cache Hit Ratio, CHR）因缓存键配置失误（见 [EDGE-06](./06-cache-key-vary-poisoning.md)）或高频主动刷新（见 [EDGE-08](./08-global-purge-cache-invalidation.md)）出现下滑，回源出口税会迅速超过 CDN 主合同费用。
 
 设某平台每月经由多 CDN 向全球交付 5,000 TB（5 PB）内容。用 `calc/19.py` 的 `model2_cloud_origin_egress_tax` 对比在 95%、90%、80%、60% 四档边缘命中率下，四种回源架构的月度纯回源出口税（不含 CDN 侧出口费）：
 
@@ -76,10 +76,10 @@
 
 ![四大源站与互联降本方案（同云零出口 / R2 / Direct Connect / PNI）选型对照](assets/19-cdn-95th-billing-egress-finops/fig-04.svg)
 
-- 第一步（开齐 Origin Shield 与规范缓存键）：当全球 200 座边缘 POP 各自穿透直接回源时，同一冷文件会被重复拉取上百次。开启 AWS CloudFront Origin Shield [[12]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)、Cloudflare Tiered Cache [[13]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) 或 Fastly Origin Shielding [[14]](https://www.fastly.com/documentation/guides/concepts/shielding/)（见 [EDGE-05](./05-multi-tier-cache-origin-shield.md)），可将数百个边缘节点的回源折叠到少数区域护源盾中，通常可削减 `50%–70%` 重复回源字节。在 60% CHR 下，月回源税即由 `$170,000` 压至 `$68,000`。需注意 Origin Shield 另按每万次请求收取小额请求费，对中大文件远低于省下的公网出口税。
-- 第二步（静态大库迁往零出口源站）：图片、视频分片、安装包与游戏补丁等大字节静态资产适合迁往零出口对象存储。Cloudflare R2 [[2]](https://developers.cloudflare.com/r2/pricing/) 对任意公网与多 CDN 均免收出口流量费。Backblaze B2 [[8]](https://www.backblaze.com/cloud-storage/pricing) 对 Bandwidth Alliance [[1]](https://www.cloudflare.com/bandwidth-alliance/) 及 Fastly、Bunny 等合作 CDN 伙伴提供无限 `$0` 出口。对非合作第三方 CDN，B2 提供月均存储量 3× 免费出口，超出按 `$0.01/GB` 计费，例如 500 TB 存储库每月含 1,500 TB 免费非合作出口。采用 R2 或 B2 时需监控按百万次计费的 API 请求费（如 R2 Class A/B Operations），依赖长 TTL 与 Origin Shield 控制回源 QPS，防止碎小对象高并发拉高请求支出。
-- 第三步（强合规动态源站走同云直连或云专线）：若源站因数据合规或计算耦合必须留在 AWS/GCP 主云内，单 CDN 场景可直接利用 AWS S3/EC2/ALB 到 CloudFront 的免费回源政策 [[3]](https://aws.amazon.com/cloudfront/pricing/)。需要多 CDN 容灾议价时，可通过 AWS Direct Connect [[21]](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html) 或 Google Cloud CDN Interconnect [[6]](https://cloud.google.com/network-tiers/pricing) 经合作 CDN 对等直连。上表 `$0.02/GB` 为 AWS Direct Connect 北美/西欧区数据传出费（DTO）标杆价，日本/亚太区约 `$0.049–$0.06/GB`，拉美/中东/非洲达 `$0.11/GB`。实盘总成本还须计入端口小时固定费与交叉连接线路费，其中 10 Gbps 端口约 `$1,620/月`、100 Gbps 约 `$16,200/月`，因此更适合中大持续流量的高合规业务。
-- 第四步（超大规模自建 POP + 本地 IXP / PNI 对等互联）：当区域持续流量突破数百 Gbps 后，可经 PeeringDB [[10]](https://www.peeringdb.com/) 接入主流互联网交换中心（IXP）或与大型终端运营商建立私有直连（PNI），将传输边际单价进一步压至 `$0.001–$0.004/GB`。
+- 第一步（开齐 Origin Shield 与规范缓存键）：当全球 200 座边缘 POP 各自穿透直接回源时，同一冷文件会被重复拉取上百次。开启 AWS CloudFront Origin Shield [[5]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)、Cloudflare Tiered Cache [[6]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) 或 Fastly Origin Shielding [[7]](https://www.fastly.com/documentation/guides/concepts/shielding/)（见 [EDGE-05](./05-multi-tier-cache-origin-shield.md)），可将数百个边缘节点的回源折叠到少数区域护源盾中，通常可削减 `50%–70%` 重复回源字节。在 60% CHR 下，月回源税即由 `$170,000` 压至 `$68,000`。需注意 Origin Shield 另按每万次请求收取小额请求费，对中大文件远低于省下的公网出口税。
+- 第二步（静态大库迁往零出口源站）：图片、视频分片、安装包与游戏补丁等大字节静态资产适合迁往零出口对象存储。Cloudflare R2 [[8]](https://developers.cloudflare.com/r2/pricing/) 对任意公网与多 CDN 均免收出口流量费。Backblaze B2 [[9]](https://www.backblaze.com/cloud-storage/pricing) 对 Bandwidth Alliance [[10]](https://www.cloudflare.com/bandwidth-alliance/) 及 Fastly、Bunny 等合作 CDN 伙伴提供无限 `$0` 出口。对非合作第三方 CDN，B2 提供月均存储量 3× 免费出口，超出按 `$0.01/GB` 计费，例如 500 TB 存储库每月含 1,500 TB 免费非合作出口。采用 R2 或 B2 时需监控按百万次计费的 API 请求费（如 R2 Class A/B Operations），依赖长 TTL 与 Origin Shield 控制回源 QPS，防止碎小对象高并发拉高请求支出。
+- 第三步（强合规动态源站走同云直连或云专线）：若源站因数据合规或计算耦合必须留在 AWS/GCP 主云内，单 CDN 场景可直接利用 AWS S3/EC2/ALB 到 CloudFront 的免费回源政策 [[11]](https://aws.amazon.com/cloudfront/pricing/)。需要多 CDN 容灾议价时，可通过 AWS Direct Connect [[12]](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html) 或 Google Cloud CDN Interconnect [[18]](https://cloud.google.com/network-tiers/pricing) 经合作 CDN 对等直连。上表 `$0.02/GB` 为 AWS Direct Connect 北美/西欧区数据传出费（DTO）标杆价，日本/亚太区约 `$0.049–$0.06/GB`，拉美/中东/非洲达 `$0.11/GB`。实盘总成本还须计入端口小时固定费与交叉连接线路费，其中 10 Gbps 端口约 `$1,620/月`、100 Gbps 约 `$16,200/月`，因此更适合中大持续流量的高合规业务。
+- 第四步（超大规模自建 POP + 本地 IXP / PNI 对等互联）：当区域持续流量突破数百 Gbps 后，可经 PeeringDB [[21]](https://www.peeringdb.com/) 接入主流互联网交换中心（IXP）或与大型终端运营商建立私有直连（PNI），将传输边际单价进一步压至 `$0.001–$0.004/GB`。
 
 ---
 
@@ -91,7 +91,7 @@
 
 ![多 CDN 保底承诺与 95 削顶联动调度状态机：先填保底、再切弹性、严防破崖](assets/19-cdn-95th-billing-egress-finops/fig-05.svg)
 
-图 5 展示了依据 FinOps Foundation 实践框架 [[9]](https://www.finops.org/framework/) 设计的四阶段联动调度状态机，四层优先级严格排序：
+图 5 展示了依据 FinOps Foundation 实践框架 [[13]](https://www.finops.org/framework/) 设计的四阶段联动调度状态机，四层优先级严格排序：
 1. 性能安全强制校验排第一：由 [EDGE-17](./17-global-rum-synthetic-observability.md) 的真机 RUM、NEL 与住宅合成拨测实时校验。只要某家 CDN 在目标区域可用性低于 99.9% 或 P75 TTFB 超出 SLO，立即取消其成本加权资格并摘除流量，不为填保底或省单价牺牲可用性。
 2. 保底承诺进度追踪排第二：保底量属于无论是否用满都要全额支付的刚性沉没成本。调度系统每日按自然月已过天数核算每家健康厂商的实际累计流量与应达线性进度；进度滞后于保底线的厂商边际增量成本为 `$0`，在安全范围内优先调高权重。
 3. 95 削顶倒计时防超额排第三：对按 95 计费的厂商，每 5 分钟计数超过目标预算峰值的样本点。一旦当月累计超峰点逼近安全阈值（30 天月份触及 360 点即 30 小时，预留 6 小时 余量），立即将超出目标峰值的溢峰比例导向按量备商。
@@ -118,7 +118,7 @@
 
 ### 2.3 算例 4：全球区域带宽单价倒挂：20% 新兴市场流量占 52% 预算
 
-许多工程团队安排带宽压缩优先级时，习惯按总请求量从高到低排序：北美与西欧占全球 60% 流量，就优先投入研发人力将北美图片再压缩 10%。但对照 Fastly [[7]](https://www.fastly.com/pricing)、Google Cloud CDN [[5]](https://cloud.google.com/cdn/pricing) 与 Azure Bandwidth [[16]](https://azure.microsoft.com/en-us/pricing/details/bandwidth/) 的公开区域定价表，这一排序与实际成本分布正好相反。
+许多工程团队安排带宽压缩优先级时，习惯按总请求量从高到低排序：北美与西欧占全球 60% 流量，就优先投入研发人力将北美图片再压缩 10%。但对照 Fastly [[16]](https://www.fastly.com/pricing)、Google Cloud CDN [[17]](https://cloud.google.com/cdn/pricing) 与 Azure Bandwidth [[20]](https://azure.microsoft.com/en-us/pricing/details/bandwidth/) 的公开区域定价表，这一排序与实际成本分布正好相反。
 
 欧美互联网骨干对等互联（IXP/PNI）供给充裕，商用 CDN 规模单价通常在 `$0.008/GB` 左右。跨太平洋与南美海缆、中东电信出口以及东南亚、南亚、非洲的高转接费市场，CDN 出口单价则高出欧美 3 倍至 8 倍。用 `calc/19.py` 的 `model4_regional_unit_cost_disparity` 核算全球 10 PB 月交付流量在四大区域的费用分布：
 
@@ -145,7 +145,7 @@
 
 若边缘缓存层不做准入过滤、采用传统的 1-Hit 见即落盘策略，这 400 TB 一次性冷尾文件每次穿透都会写入边缘 POP 的 NVMe 热盘，将高频访问的 25 TB 热资产从 LRU 队列中逐出。由此引发的缓存抖动污染（Cache Thrashing）会把原本可达 `95%+` 的全网命中率拉低至 78%。
 
-用 `calc/19.py` 的 `model5_hot_cold_asset_tiering_roi` 核算三种架构的月度源站存储费与公网回源出口税（`$0.085/GB`）之和。存储单价参照 Amazon S3 Standard `$0.023/GB·月`、IA 低频 `$0.0125/GB·月` [[20]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html) 与零出口对象存储 R2 `$0.015/GB·月` [[2]](https://developers.cloudflare.com/r2/pricing/)：
+用 `calc/19.py` 的 `model5_hot_cold_asset_tiering_roi` 核算三种架构的月度源站存储费与公网回源出口税（`$0.085/GB`）之和。存储单价参照 Amazon S3 Standard `$0.023/GB·月`、IA 低频 `$0.0125/GB·月` [[22]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html) 与零出口对象存储 R2 `$0.015/GB·月` [[8]](https://developers.cloudflare.com/r2/pricing/)：
 
 | 500 TB 资产库存储与缓存准入架构（月交付 5,000 TB） | 月度存储费 | 月度回源出口税 | 月度综合总成本 | 较无分层节省比例 |
 |---|---:|---:|---:|---:|
@@ -531,49 +531,49 @@ server {
 
 ## 参考文献
 
-[1] Cloudflare. The Bandwidth Alliance — Discounted or Waived Data Transfer Fees (2026) [https://www.cloudflare.com/bandwidth-alliance/](https://www.cloudflare.com/bandwidth-alliance/)
+[1] Wikipedia. Burstable Billing — 95th Percentile Sampling & Calculation Rules (2026) [https://en.wikipedia.org/wiki/Burstable_billing](https://en.wikipedia.org/wiki/Burstable_billing)
 
-[2] Cloudflare. Cloudflare R2 Object Storage Pricing — Zero Egress Fees (2026) [https://developers.cloudflare.com/r2/pricing/](https://developers.cloudflare.com/r2/pricing/)
+[2] Amazon Web Services. Amazon S3 Pricing — Data Transfer & Storage Tiers (2026) [https://aws.amazon.com/s3/pricing/](https://aws.amazon.com/s3/pricing/)
 
-[3] Amazon Web Services. Amazon CloudFront Pricing — Free Data Transfer Out from AWS Origins (2026) [https://aws.amazon.com/cloudfront/pricing/](https://aws.amazon.com/cloudfront/pricing/)
+[3] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9111: HTTP Caching (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
 
-[4] Amazon Web Services. Amazon S3 Pricing — Data Transfer & Storage Tiers (2026) [https://aws.amazon.com/s3/pricing/](https://aws.amazon.com/s3/pricing/)
+[4] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
 
-[5] Google Cloud. Cloud CDN Pricing — Cache Egress & Cache Fill Regional Tiers (2026) [https://cloud.google.com/cdn/pricing](https://cloud.google.com/cdn/pricing)
+[5] Amazon Web Services. Using Amazon CloudFront Origin Shield (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)
 
-[6] Google Cloud. Network Service Tiers & Internet Egress Pricing (2026) [https://cloud.google.com/network-tiers/pricing](https://cloud.google.com/network-tiers/pricing)
+[6] Cloudflare. Tiered Cache — Reducing Origin Egress & Improving Hit Ratio (2026) [https://developers.cloudflare.com/cache/how-to/tiered-cache/](https://developers.cloudflare.com/cache/how-to/tiered-cache/)
 
-[7] Fastly. Fastly Pricing — Regional Bandwidth & Request Pricing Tiers (2026) [https://www.fastly.com/pricing](https://www.fastly.com/pricing)
+[7] Fastly. Origin Shielding Concepts & Architecture Guide (2026) [https://www.fastly.com/documentation/guides/concepts/shielding/](https://www.fastly.com/documentation/guides/concepts/shielding/)
 
-[8] Backblaze. Backblaze B2 Cloud Storage Pricing & Zero-Egress CDN Partners (2026) [https://www.backblaze.com/cloud-storage/pricing](https://www.backblaze.com/cloud-storage/pricing)
+[8] Cloudflare. Cloudflare R2 Object Storage Pricing — Zero Egress Fees (2026) [https://developers.cloudflare.com/r2/pricing/](https://developers.cloudflare.com/r2/pricing/)
 
-[9] FinOps Foundation. FinOps Framework — Inform, Optimize & Operate Lifecycle (2026) [https://www.finops.org/framework/](https://www.finops.org/framework/)
+[9] Backblaze. Backblaze B2 Cloud Storage Pricing & Zero-Egress CDN Partners (2026) [https://www.backblaze.com/cloud-storage/pricing](https://www.backblaze.com/cloud-storage/pricing)
 
-[10] PeeringDB. Global Interconnection & IXP/PNI Peering Registry (2026) [https://www.peeringdb.com/](https://www.peeringdb.com/)
+[10] Cloudflare. The Bandwidth Alliance — Discounted or Waived Data Transfer Fees (2026) [https://www.cloudflare.com/bandwidth-alliance/](https://www.cloudflare.com/bandwidth-alliance/)
 
-[11] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9111: HTTP Caching (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
+[11] Amazon Web Services. Amazon CloudFront Pricing — Free Data Transfer Out from AWS Origins (2026) [https://aws.amazon.com/cloudfront/pricing/](https://aws.amazon.com/cloudfront/pricing/)
 
-[12] Amazon Web Services. Using Amazon CloudFront Origin Shield (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)
+[12] Amazon Web Services. What Is AWS Direct Connect — Dedicated Private Egress (2026) [https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html)
 
-[13] Cloudflare. Tiered Cache — Reducing Origin Egress & Improving Hit Ratio (2026) [https://developers.cloudflare.com/cache/how-to/tiered-cache/](https://developers.cloudflare.com/cache/how-to/tiered-cache/)
+[13] FinOps Foundation. FinOps Framework — Inform, Optimize & Operate Lifecycle (2026) [https://www.finops.org/framework/](https://www.finops.org/framework/)
 
-[14] Fastly. Origin Shielding Concepts & Architecture Guide (2026) [https://www.fastly.com/documentation/guides/concepts/shielding/](https://www.fastly.com/documentation/guides/concepts/shielding/)
+[14] IBM. IBM NS1 Connect — Managed DNS & Multi-CDN Traffic Steering (2026) [https://www.ibm.com/products/ns1-connect](https://www.ibm.com/products/ns1-connect)
 
-[15] Microsoft Learn. Azure Front Door & CDN Tier Comparison (2026) [https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison)
+[15] Cloudflare. Cloudflare Load Balancing — Dynamic Traffic Steering & Pool Weights (2026) [https://developers.cloudflare.com/load-balancing/](https://developers.cloudflare.com/load-balancing/)
 
-[16] Microsoft Azure. Bandwidth Pricing — Regional Internet Egress Tiers (2026) [https://azure.microsoft.com/en-us/pricing/details/bandwidth/](https://azure.microsoft.com/en-us/pricing/details/bandwidth/)
+[16] Fastly. Fastly Pricing — Regional Bandwidth & Request Pricing Tiers (2026) [https://www.fastly.com/pricing](https://www.fastly.com/pricing)
 
-[17] Cloudflare. Cloudflare Load Balancing — Dynamic Traffic Steering & Pool Weights (2026) [https://developers.cloudflare.com/load-balancing/](https://developers.cloudflare.com/load-balancing/)
+[17] Google Cloud. Cloud CDN Pricing — Cache Egress & Cache Fill Regional Tiers (2026) [https://cloud.google.com/cdn/pricing](https://cloud.google.com/cdn/pricing)
 
-[18] IBM. IBM NS1 Connect — Managed DNS & Multi-CDN Traffic Steering (2026) [https://www.ibm.com/products/ns1-connect](https://www.ibm.com/products/ns1-connect)
+[18] Google Cloud. Network Service Tiers & Internet Egress Pricing (2026) [https://cloud.google.com/network-tiers/pricing](https://cloud.google.com/network-tiers/pricing)
 
-[19] Wikipedia. Burstable Billing — 95th Percentile Sampling & Calculation Rules (2026) [https://en.wikipedia.org/wiki/Burstable_billing](https://en.wikipedia.org/wiki/Burstable_billing)
+[19] Microsoft Learn. Azure Front Door & CDN Tier Comparison (2026) [https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison)
 
-[20] Amazon Web Services. Understanding and Managing Amazon S3 Storage Classes (2026) [https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)
+[20] Microsoft Azure. Bandwidth Pricing — Regional Internet Egress Tiers (2026) [https://azure.microsoft.com/en-us/pricing/details/bandwidth/](https://azure.microsoft.com/en-us/pricing/details/bandwidth/)
 
-[21] Amazon Web Services. What Is AWS Direct Connect — Dedicated Private Egress (2026) [https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html)
+[21] PeeringDB. Global Interconnection & IXP/PNI Peering Registry (2026) [https://www.peeringdb.com/](https://www.peeringdb.com/)
 
-[22] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
+[22] Amazon Web Services. Understanding and Managing Amazon S3 Storage Classes (2026) [https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)
 
 ---
 

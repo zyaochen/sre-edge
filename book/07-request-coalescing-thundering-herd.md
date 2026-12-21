@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **单层合并随 POP 数量线性放大，L1+L2 两级合并才能把惊群压到个位数**：按 Little 定律，热点对象在单 POP 到达率 250 RPS、源站耗时 400 ms 时，单 POP 并发未命中达 100 路。全网 120 个 POP 叠加就是 12,000 路并发回源，峰值达 30,000 RPS。开启 L1 边缘请求合并（Collapsed Forwarding）可将回源并发压缩 100.0× 至 120 路，但 POP 数量翻倍时源站承压也会翻倍。叠加 4 个区域 Origin Shield 或单全局 Shield 做 L2 二级合并后，源站瞬时并发降至 4 路或 1 路，总削峰 3,000.0× 至 12,000.0×（见算例 1）[[7]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/) [[16]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) [[18]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。
-- **请求合并最危险的副作用在于不可缓存响应触发的请求串行化（Request Serialization）**：边缘对同一 URL 的并发请求加锁合并后，若源站返回 `Set-Cookie` 或 `Cache-Control: private / no-store`，排队中的后续请求无法复用该响应，只能逐个唤醒回源 [[7]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/)。在单次源站耗时 120 ms、同 POP 并发 50 路的模型中，缺乏 Hit-for-Miss 或 Hit-for-Pass 保护会把最差延迟放大 50.0× 至 6,000.0 ms，均值升至 3,060.0 ms。启用 `pass` 或 Varnish Hit-for-Miss（`beresp.uncacheable = true`，默认 120 s TTL）后，延迟回到 120.0 ms，尾延迟削减 98.0%（见算例 2）[[11]](https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/)。
-- **`stale-while-revalidate` 可消除过期窗口内的同步等待，但需避开 `s-maxage` 语义冲突与 NGINX 配置遗漏**：在单 POP 200 RPS、边缘命中 8 ms、源站耗时 350 ms 的短 TTL 热点页上，即使开了请求合并，每次过期仍有 70.0 个前台请求被同步阻塞。TTL 为 5 s 或 15 s 时，阻塞占比达 7.00% 与 2.333%，P99 被抬至 301.14 ms 与 203.43 ms。配置 RFC 5861 `stale-while-revalidate` 后，只要窗口内持续有请求触发后台刷新，前台即可无阻塞返回陈旧副本，Cloudflare 日志记为 `UPDATING`，P99 稳在 8.0 ms（见算例 3）[[1]](https://datatracker.ietf.org/doc/html/rfc5861) [[14]](https://developers.cloudflare.com/cache/concepts/revalidation/)。落地有两处常见陷阱。一是在 Cloudflare 开启 Origin Cache Control 时，响应同带 `s-maxage` 会按 RFC 9111 隐含 `proxy-revalidate`，导致 SWR 被静默禁用 [[15]](https://developers.cloudflare.com/cache/concepts/cache-control/)。二是 NGINX 开启 `proxy_cache_background_update on`（1.11.10 引入）后，必须配套 `proxy_cache_use_stale updating` 或响应头 `stale-while-revalidate` 允许更新期返回陈旧副本，否则不会触发异步刷新 [[12]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)。
-- **批量对象过期靠 TTL 抖动与 XFetch 错峰，源站 5xx 故障靠 `stale-if-error` 备用保障**：对 10,000 个定时发布、`TTL = 300 s` 的对象，无抖动同步过期会形成 10,000.0 QPS（峰均比 300.0×）的回源尖峰。叠加 `±10%` 或 `±20%` 均匀抖动后，峰值分别压至 166.67 QPS（削峰 98.33%）与 83.33 QPS（削峰 99.17%，见算例 4）[[21]](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)。在源站持续 30 min 的 `500/502/503/504` 故障期（热区缓存占比 85%、默认 TTL 60 s），未配 `stale-if-error` 时整窗读可用率仅 1.42%。配置 `stale-if-error=1800` 以上可将读可用率维持在 85.00%；价格、库存、支付等强时效接口则应显式下发 `stale-if-error=0`（见算例 5）[[1]](https://datatracker.ietf.org/doc/html/rfc5861) [[15]](https://developers.cloudflare.com/cache/concepts/cache-control/)。
+- **单层合并随 POP 数量线性放大，L1+L2 两级合并才能把惊群压到个位数**：按 Little 定律，热点对象在单 POP 到达率 250 RPS、源站耗时 400 ms 时，单 POP 并发未命中达 100 路。全网 120 个 POP 叠加就是 12,000 路并发回源，峰值达 30,000 RPS。开启 L1 边缘请求合并（Collapsed Forwarding）可将回源并发压缩 100.0× 至 120 路，但 POP 数量翻倍时源站承压也会翻倍。叠加 4 个区域 Origin Shield 或单全局 Shield 做 L2 二级合并后，源站瞬时并发降至 4 路或 1 路，总削峰 3,000.0× 至 12,000.0×（见算例 1）[[1]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/) [[2]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) [[3]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。
+- **请求合并最危险的副作用在于不可缓存响应触发的请求串行化（Request Serialization）**：边缘对同一 URL 的并发请求加锁合并后，若源站返回 `Set-Cookie` 或 `Cache-Control: private / no-store`，排队中的后续请求无法复用该响应，只能逐个唤醒回源 [[1]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/)。在单次源站耗时 120 ms、同 POP 并发 50 路的模型中，缺乏 Hit-for-Miss 或 Hit-for-Pass 保护会把最差延迟放大 50.0× 至 6,000.0 ms，均值升至 3,060.0 ms。启用 `pass` 或 Varnish Hit-for-Miss（`beresp.uncacheable = true`，默认 120 s TTL）后，延迟回到 120.0 ms，尾延迟削减 98.0%（见算例 2）[[4]](https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/)。
+- **`stale-while-revalidate` 可消除过期窗口内的同步等待，但需避开 `s-maxage` 语义冲突与 NGINX 配置遗漏**：在单 POP 200 RPS、边缘命中 8 ms、源站耗时 350 ms 的短 TTL 热点页上，即使开了请求合并，每次过期仍有 70.0 个前台请求被同步阻塞。TTL 为 5 s 或 15 s 时，阻塞占比达 7.00% 与 2.333%，P99 被抬至 301.14 ms 与 203.43 ms。配置 RFC 5861 `stale-while-revalidate` 后，只要窗口内持续有请求触发后台刷新，前台即可无阻塞返回陈旧副本，Cloudflare 日志记为 `UPDATING`，P99 稳在 8.0 ms（见算例 3）[[5]](https://datatracker.ietf.org/doc/html/rfc5861) [[6]](https://developers.cloudflare.com/cache/concepts/revalidation/)。落地有两处常见陷阱。一是在 Cloudflare 开启 Origin Cache Control 时，响应同带 `s-maxage` 会按 RFC 9111 隐含 `proxy-revalidate`，导致 SWR 被静默禁用 [[7]](https://developers.cloudflare.com/cache/concepts/cache-control/)。二是 NGINX 开启 `proxy_cache_background_update on`（1.11.10 引入）后，必须配套 `proxy_cache_use_stale updating` 或响应头 `stale-while-revalidate` 允许更新期返回陈旧副本，否则不会触发异步刷新 [[8]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)。
+- **批量对象过期靠 TTL 抖动与 XFetch 错峰，源站 5xx 故障靠 `stale-if-error` 备用保障**：对 10,000 个定时发布、`TTL = 300 s` 的对象，无抖动同步过期会形成 10,000.0 QPS（峰均比 300.0×）的回源尖峰。叠加 `±10%` 或 `±20%` 均匀抖动后，峰值分别压至 166.67 QPS（削峰 98.33%）与 83.33 QPS（削峰 99.17%，见算例 4）[[9]](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)。在源站持续 30 min 的 `500/502/503/504` 故障期（热区缓存占比 85%、默认 TTL 60 s），未配 `stale-if-error` 时整窗读可用率仅 1.42%。配置 `stale-if-error=1800` 以上可将读可用率维持在 85.00%；价格、库存、支付等强时效接口则应显式下发 `stale-if-error=0`（见算例 5）[[5]](https://datatracker.ietf.org/doc/html/rfc5861) [[7]](https://developers.cloudflare.com/cache/concepts/cache-control/)。
 
 从全书四个工程维度看，本篇在路由与收敛层说明多 POP 并发如何经 L1 与 L2 Shield 分层汇聚收拢全局回源扇出。在命中与护源层定量刻画请求合并、TTL 抖动与 XFetch 提前刷新对源站并发尖峰的抑制效果。在端网与体验层拆解不可缓存串行化与同步过期等待对 P99 尾延迟的放大机理，并以 SWR 和 Hit-for-Miss 消除前台卡顿。在经济与韧性层用 RFC 5861 `stale-if-error` 分级备用保障和 RFC 9211 `Cache-Status` `collapsed` 参数建立可验证的抗惊群发布基线。
 
@@ -40,7 +40,7 @@ $$
 
 如果边缘和汇聚层没有合并机制，全球 120 个 POP 将在同一 400 ms 窗口内向源站发出 $`M \cdot C_{\mathrm{pop}} = 12{,}000`$ 路在途并发请求，瞬时峰值达 30,000.0 RPS。源站处理 12,000 路并发时，CPU 争抢和数据库连接池耗尽会把响应时间 $`L`$ 从 0.4 s 拉长到数秒。空窗期进一步拉长并吸纳更多未命中请求，引发正反馈级联过载。
 
-请求合并（Request Coalescing / Collapsed Forwarding）的机制是同键加锁、单路回源、结果广播。同一边缘节点收到针对同一缓存键的多路并发未命中时，仅放行第 1 路请求回源，其余并发请求挂入内存等待队列（Waitinglist）。待第 1 路拿到可缓存响应并写入缓存后，节点一次性把响应副本分发给队列中全部等待者 [[7]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/) [[9]](https://www.fastly.com/documentation/guides/concepts/cache/) [[17]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)。主流代理实现包括 Squid 的 `collapsed_forwarding` [[20]](https://www.squid-cache.org/Doc/config/collapsed_forwarding/)、Apache Traffic Server 的 Read-While-Writer 与 `open_read_retry` [[19]](https://docs.trafficserver.apache.org/en/latest/admin-guide/configuration/cache-basics.en.html)、NGINX 的 `proxy_cache_lock` [[12]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)，以及 Fastly、Cloudflare 与 AWS CloudFront 默认启用的边缘请求合并 [[7]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/) [[17]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)。
+请求合并（Request Coalescing / Collapsed Forwarding）的机制是同键加锁、单路回源、结果广播。同一边缘节点收到针对同一缓存键的多路并发未命中时，仅放行第 1 路请求回源，其余并发请求挂入内存等待队列（Waitinglist）。待第 1 路拿到可缓存响应并写入缓存后，节点一次性把响应副本分发给队列中全部等待者 [[1]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/) [[10]](https://www.fastly.com/documentation/guides/concepts/cache/) [[11]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)。主流代理实现包括 Squid 的 `collapsed_forwarding` [[12]](https://www.squid-cache.org/Doc/config/collapsed_forwarding/)、Apache Traffic Server 的 Read-While-Writer 与 `open_read_retry` [[13]](https://docs.trafficserver.apache.org/en/latest/admin-guide/configuration/cache-basics.en.html)、NGINX 的 `proxy_cache_lock` [[8]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)，以及 Fastly、Cloudflare 与 AWS CloudFront 默认启用的边缘请求合并 [[1]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/) [[11]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)。
 
 按 `calc/07.py` 算例 1 对比四种合并拓扑在热点过期时刻的源站峰值承压：
 
@@ -53,20 +53,20 @@ $$
 
 ![两级请求合并可将 12,000 路惊群并发压至 1–4 路回源](assets/07-request-coalescing-thundering-herd/fig-02.svg)
 
-图 2 揭示了一条常被低估的容量规律：只做 L1 单层合并时，源站的惊群并发与边缘 POP 数量成正比。当 CDN 供应商把全球 POP 从 60 个扩建到 250 个，或业务接入多商 CDN 时，单个热点对象过期就会从全球弹出数百路同步回源。若同一秒有 20 个热点对象同时过期，中心源站立刻面对数千路同步重计算。引入区域 L2 Origin Shield 做二级合并后，常见实现包括 Cloudflare Tiered Cache [[16]](https://developers.cloudflare.com/cache/how-to/tiered-cache/)、AWS CloudFront Origin Shield [[18]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html) 和 Fastly Shielding [[7]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/)。在缓存键一致且 Shield 健康的前提下，无论边缘扩展到多少个 L1 POP，单对象过期时的源站并发都稳定收敛在 L2 Shield 数量级别，例如 4 路或 1 路。
+图 2 揭示了一条常被低估的容量规律：只做 L1 单层合并时，源站的惊群并发与边缘 POP 数量成正比。当 CDN 供应商把全球 POP 从 60 个扩建到 250 个，或业务接入多商 CDN 时，单个热点对象过期就会从全球弹出数百路同步回源。若同一秒有 20 个热点对象同时过期，中心源站立刻面对数千路同步重计算。引入区域 L2 Origin Shield 做二级合并后，常见实现包括 Cloudflare Tiered Cache [[2]](https://developers.cloudflare.com/cache/how-to/tiered-cache/)、AWS CloudFront Origin Shield [[3]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html) 和 Fastly Shielding [[1]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/)。在缓存键一致且 Shield 健康的前提下，无论边缘扩展到多少个 L1 POP，单对象过期时的源站并发都稳定收敛在 L2 Shield 数量级别，例如 4 路或 1 路。
 
 ### 1.2 合并日志归因与锁超时逃逸边界
 
 线上排查合并是否生效，要区分不同 CDN 的日志口径：
-- **AWS CloudFront**：对共享同一缓存键的并发请求自动执行 Request Collapsing。在访问日志的 `x-edge-result-type` 字段中，第 1 路真正回源的请求记为 `Miss`，其余被合并复用该次响应的并发请求记为 `Hit` [[17]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)。如果请求携带了未剥离的追踪参数或 Cookie，缓存键发生分裂，CloudFront 不会合并，日志会呈现成片 `Miss`。
-- **RFC 9211 `Cache-Status` 标准参数**：规范定义了布尔参数 `collapsed`，用于明示当前请求在回源转发前与另一路在途请求发生了合并，例如响应头 `Cache-Status: edge-pop; fwd=miss; collapsed; stored` [[4]](https://datatracker.ietf.org/doc/html/rfc9211)。
-- **NGINX `proxy_cache_lock_timeout` 与 `proxy_cache_lock_age` 超时边界**：NGINX 的 `proxy_cache_lock` 默认为 `off`，显式开启后有两个关键超时参数，默认值均为 5s [[12]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)。第 1 路回源耗时超过 `proxy_cache_lock_age`（默认 5s，NGINX 1.7.8 引入）时，NGINX 会再放行 1 路探针回源，避免首路卡死拖垮全部队列。等待请求自身排队超过 `proxy_cache_lock_timeout`（默认 5s）时，该请求会直接解锁穿透回源，且本次响应不写入缓存。如果源站慢接口 P99 耗时超过 5 s 却保留默认锁参数，高峰期锁会集体超时失效，把等待队列集中放进源站。
+- **AWS CloudFront**：对共享同一缓存键的并发请求自动执行 Request Collapsing。在访问日志的 `x-edge-result-type` 字段中，第 1 路真正回源的请求记为 `Miss`，其余被合并复用该次响应的并发请求记为 `Hit` [[11]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)。如果请求携带了未剥离的追踪参数或 Cookie，缓存键发生分裂，CloudFront 不会合并，日志会呈现成片 `Miss`。
+- **RFC 9211 `Cache-Status` 标准参数**：规范定义了布尔参数 `collapsed`，用于明示当前请求在回源转发前与另一路在途请求发生了合并，例如响应头 `Cache-Status: edge-pop; fwd=miss; collapsed; stored` [[14]](https://datatracker.ietf.org/doc/html/rfc9211)。
+- **NGINX `proxy_cache_lock_timeout` 与 `proxy_cache_lock_age` 超时边界**：NGINX 的 `proxy_cache_lock` 默认为 `off`，显式开启后有两个关键超时参数，默认值均为 5s [[8]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)。第 1 路回源耗时超过 `proxy_cache_lock_age`（默认 5s，NGINX 1.7.8 引入）时，NGINX 会再放行 1 路探针回源，避免首路卡死拖垮全部队列。等待请求自身排队超过 `proxy_cache_lock_timeout`（默认 5s）时，该请求会直接解锁穿透回源，且本次响应不写入缓存。如果源站慢接口 P99 耗时超过 5 s 却保留默认锁参数，高峰期锁会集体超时失效，把等待队列集中放进源站。
 
 ---
 
 ## 第 2 章 · 不可缓存响应触发请求合并串行化与防串行原语
 
-请求合并在生产中引发副作用，最常见的根源是将不可缓存流量拉进等待队列，引发请求串行化（Request Serialization）[[7]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/)。
+请求合并在生产中引发副作用，最常见的根源是将不可缓存流量拉进等待队列，引发请求串行化（Request Serialization）[[1]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/)。
 
 ### 2.1 算例 2：无 Hit-for-Miss 时 50 并发延迟放大 50 倍至 6,000 ms
 
@@ -98,9 +98,9 @@ $$
 
 ![主流边缘代理的请求合并、防串行与异步刷新原语对照](assets/07-request-coalescing-thundering-herd/fig-04.svg)
 
-- **请求阶段前置绕过（Pass on Request）**：凡确定为私有动态路由（如 `/api/checkout`、`/account/*`）或携带登录 Cookie、`Authorization` 头的请求，在查缓存前直接走 `pass` 绕过合并锁。Varnish 6.0 LTS 内置 VCL 采用这一保守策略：非 `GET`/`HEAD` 标准方法（如 `POST`/`PUT`/`DELETE`）或携带 `Authorization`/`Cookie` 的请求默认 `return (pass)`，非标准方法则 `return (pipe)` [[11]](https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/)。
-- **响应阶段动态立牌（Hit-for-Miss / Hit-for-Pass）**：当看似可缓存的 URL 回源后意外返回 `Set-Cookie`、`Cache-Control: private / no-store / no-cache`、`Vary: *` 或零 TTL 时，Varnish 内置 VCL 会在 `vcl_backend_response` 中写入一条 Hit-for-Miss 占位对象，即 `set beresp.ttl = 120s; set beresp.uncacheable = true;`。该操作立刻唤醒 waitinglist 中全部等待请求并发直通源站。在接下来的 120 s 内，后续请求命中占位符时不再加锁排队；一旦源站恢复返回可缓存响应，也能立刻重新写入缓存。Fastly VCL 则提供同源的 `hit-for-pass` 机制，在 `vcl_fetch` 中用 `return(pass)` 写入标记并唤醒等待队列。区别在于，命中 `hit-for-pass` 的请求在标记过期前一律强制 `pass`，不会在过期前重新写入缓存 [[7]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/) [[9]](https://www.fastly.com/documentation/guides/concepts/cache/) [[11]](https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/)。
-- **NGINX 避免对动态路径全局误开 `proxy_cache_lock`**：NGINX 缺少原生 Hit-for-Miss 占位对象。若对混合了私有响应的 `location` 开启 `proxy_cache_lock on`，一旦某条路由返回 `Cache-Control: private` 或 `Set-Cookie`，并发请求会反复串行化直至触发 `proxy_cache_lock_timeout`。工程上应按路由严格切分公开可缓存接口与私有动态接口，并通过 `proxy_cache_bypass` 与 `proxy_no_cache` 显式绕开携带登录态 Cookie 的请求 [[12]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)。
+- **请求阶段前置绕过（Pass on Request）**：凡确定为私有动态路由（如 `/api/checkout`、`/account/*`）或携带登录 Cookie、`Authorization` 头的请求，在查缓存前直接走 `pass` 绕过合并锁。Varnish 6.0 LTS 内置 VCL 采用这一保守策略：非 `GET`/`HEAD` 标准方法（如 `POST`/`PUT`/`DELETE`）或携带 `Authorization`/`Cookie` 的请求默认 `return (pass)`，非标准方法则 `return (pipe)` [[4]](https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/)。
+- **响应阶段动态立牌（Hit-for-Miss / Hit-for-Pass）**：当看似可缓存的 URL 回源后意外返回 `Set-Cookie`、`Cache-Control: private / no-store / no-cache`、`Vary: *` 或零 TTL 时，Varnish 内置 VCL 会在 `vcl_backend_response` 中写入一条 Hit-for-Miss 占位对象，即 `set beresp.ttl = 120s; set beresp.uncacheable = true;`。该操作立刻唤醒 waitinglist 中全部等待请求并发直通源站。在接下来的 120 s 内，后续请求命中占位符时不再加锁排队；一旦源站恢复返回可缓存响应，也能立刻重新写入缓存。Fastly VCL 则提供同源的 `hit-for-pass` 机制，在 `vcl_fetch` 中用 `return(pass)` 写入标记并唤醒等待队列。区别在于，命中 `hit-for-pass` 的请求在标记过期前一律强制 `pass`，不会在过期前重新写入缓存 [[1]](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/) [[10]](https://www.fastly.com/documentation/guides/concepts/cache/) [[4]](https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/)。
+- **NGINX 避免对动态路径全局误开 `proxy_cache_lock`**：NGINX 缺少原生 Hit-for-Miss 占位对象。若对混合了私有响应的 `location` 开启 `proxy_cache_lock on`，一旦某条路由返回 `Cache-Control: private` 或 `Set-Cookie`，并发请求会反复串行化直至触发 `proxy_cache_lock_timeout`。工程上应按路由严格切分公开可缓存接口与私有动态接口，并通过 `proxy_cache_bypass` 与 `proxy_no_cache` 显式绕开携带登录态 Cookie 的请求 [[8]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)。
 
 ---
 
@@ -108,8 +108,8 @@ $$
 
 即使做好了 L1+L2 两级请求合并与 Hit-for-Miss 防串行，同步缓存刷新仍有两块体验与韧性短板。其一，对象过期后，即便只放 1 路请求回源，该 POP 内落在源站耗时 $`L`$ 内的所有前台用户仍要同步等待。其二，中心源站出现短暂 `500/502/503/504` 故障或网络中断时，边缘刷新失败后只能把 5xx 错误透传给正常用户。
 
-Mark Nottingham 在 2010 年发布的 RFC 5861（HTTP Cache-Control Extensions for Stale Content）用两个扩展指令把这两件事解耦，Fastly、Cloudflare 等主流 CDN 均原生实现了这两条陈旧响应语义 [[1]](https://datatracker.ietf.org/doc/html/rfc5861) [[8]](https://www.fastly.com/documentation/guides/concepts/cache/stale/)：
-- **`stale-while-revalidate=<seconds>`（RFC 5861 §3）**：允许缓存在对象过期后的指定秒数内，立即将已有陈旧副本返回给前台用户，同时在后台异步发起单路条件验证（`If-None-Match` / `If-Modified-Since` [[3]](https://datatracker.ietf.org/doc/html/rfc9110)）或全量刷新；
+Mark Nottingham 在 2010 年发布的 RFC 5861（HTTP Cache-Control Extensions for Stale Content）用两个扩展指令把这两件事解耦，Fastly、Cloudflare 等主流 CDN 均原生实现了这两条陈旧响应语义 [[5]](https://datatracker.ietf.org/doc/html/rfc5861) [[15]](https://www.fastly.com/documentation/guides/concepts/cache/stale/)：
+- **`stale-while-revalidate=<seconds>`（RFC 5861 §3）**：允许缓存在对象过期后的指定秒数内，立即将已有陈旧副本返回给前台用户，同时在后台异步发起单路条件验证（`If-None-Match` / `If-Modified-Since` [[16]](https://datatracker.ietf.org/doc/html/rfc9110)）或全量刷新；
 - **`stale-if-error=<seconds>`（RFC 5861 §4）**：当后台或前台刷新遇到源站错误（包括网络中断、DNS 失败或 500、502、503、504 状态码）时，允许缓存在额外容忍窗口内继续返回已有陈旧副本备用保障服务。
 
 ### 3.1 算例 3：短 TTL 热点页开启 SWR 将 P99 从 301 ms 压回 8 ms
@@ -126,12 +126,12 @@ Mark Nottingham 在 2010 年发布的 RFC 5861（HTTP Cache-Control Extensions f
 
 ![短 TTL 热点页开启 SWR 可将 P99 延迟从 301 ms 压回 8 ms](assets/07-request-coalescing-thundering-herd/fig-05.svg)
 
-图 5 给出了一条明确的工程判据：当 TTL 缩至 30 s 以下（尤其是 5–15 s 的准实时内容）时，同步等待占比突破 1%，P99 延迟立刻从个位数毫秒跳升到 57–301 ms，最差达 350 ms。配置 `Cache-Control: public, max-age=15, stale-while-revalidate=60` 后，只要 60 s SWR 窗口内持续有请求到达并触发后台异步验证，过期后的首条及并发请求都会立即以 8.0 ms 拿到陈旧副本，Cloudflare 日志中标记为 `UPDATING` [[14]](https://developers.cloudflare.com/cache/concepts/revalidation/)，前台阻塞数降为 0。按 RFC 5861 §3.1，若流量稀疏超出 SWR 窗口或后台验证未在窗口内完成，后续请求仍会回退为同步阻塞 [[1]](https://datatracker.ietf.org/doc/html/rfc5861) [[22]](https://web.dev/articles/stale-while-revalidate)。
+图 5 给出了一条明确的工程判据：当 TTL 缩至 30 s 以下（尤其是 5–15 s 的准实时内容）时，同步等待占比突破 1%，P99 延迟立刻从个位数毫秒跳升到 57–301 ms，最差达 350 ms。配置 `Cache-Control: public, max-age=15, stale-while-revalidate=60` 后，只要 60 s SWR 窗口内持续有请求到达并触发后台异步验证，过期后的首条及并发请求都会立即以 8.0 ms 拿到陈旧副本，Cloudflare 日志中标记为 `UPDATING` [[6]](https://developers.cloudflare.com/cache/concepts/revalidation/)，前台阻塞数降为 0。按 RFC 5861 §3.1，若流量稀疏超出 SWR 窗口或后台验证未在窗口内完成，后续请求仍会回退为同步阻塞 [[5]](https://datatracker.ietf.org/doc/html/rfc5861) [[17]](https://web.dev/articles/stale-while-revalidate)。
 
 在主流 CDN 和代理上落地 SWR 时，需留意三条常见陷阱：
-1. **Cloudflare 上 `s-maxage` 与 `stale-while-revalidate` 的隐式互斥**：按 RFC 9111 语义，`s-maxage` 隐含 `proxy-revalidate`，要求共享缓存过期后未完成再验证不得直接提供陈旧副本 [[2]](https://datatracker.ietf.org/doc/html/rfc9111)。因此 Cloudflare 官方文档指出，启用 Origin Cache Control 时，若源站同时返回 `s-maxage=30, stale-while-revalidate=60`，Cloudflare 会禁用 `stale-while-revalidate`，改为前台同步阻塞等待 [[15]](https://developers.cloudflare.com/cache/concepts/cache-control/)。此外，Cloudflare 启用 `Always Online` 功能时同样会忽略 `stale-while-revalidate` 与 `stale-if-error` 指令 [[15]](https://developers.cloudflare.com/cache/concepts/cache-control/)。
-2. **NGINX 成对开启后台更新与陈旧响应**：NGINX 自 1.11.10（2017 年发布）起提供 `proxy_cache_background_update on;`。官方文档提示需同时允许在更新期间使用陈旧响应，常见做法是在 `proxy_cache_use_stale` 中加入 `updating`，或由源站返回 `stale-while-revalidate` 响应头，且响应头优先级低于 `proxy_cache_use_stale` 指令；否则不会向客户端先返回陈旧副本 [[12]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) [[13]](https://docs.nginx.com/nginx/admin-guide/content-cache/content-caching/)。
-3. **Varnish Grace Mode 对应异步刷新**：Varnish 用对象级 `beresp.grace`（默认受运行时参数 `default_grace` 控制）在 TTL 过期后直接返回陈旧对象并由后台线程发起异步回源。如果后端探针标记源站不健康，Varnish 会沿用整个 `grace` 窗口持续备用保障读流量 [[10]](https://www.varnish.org/docs/users-guide/vcl-grace/)。
+1. **Cloudflare 上 `s-maxage` 与 `stale-while-revalidate` 的隐式互斥**：按 RFC 9111 语义，`s-maxage` 隐含 `proxy-revalidate`，要求共享缓存过期后未完成再验证不得直接提供陈旧副本 [[18]](https://datatracker.ietf.org/doc/html/rfc9111)。因此 Cloudflare 官方文档指出，启用 Origin Cache Control 时，若源站同时返回 `s-maxage=30, stale-while-revalidate=60`，Cloudflare 会禁用 `stale-while-revalidate`，改为前台同步阻塞等待 [[7]](https://developers.cloudflare.com/cache/concepts/cache-control/)。此外，Cloudflare 启用 `Always Online` 功能时同样会忽略 `stale-while-revalidate` 与 `stale-if-error` 指令 [[7]](https://developers.cloudflare.com/cache/concepts/cache-control/)。
+2. **NGINX 成对开启后台更新与陈旧响应**：NGINX 自 1.11.10（2017 年发布）起提供 `proxy_cache_background_update on;`。官方文档提示需同时允许在更新期间使用陈旧响应，常见做法是在 `proxy_cache_use_stale` 中加入 `updating`，或由源站返回 `stale-while-revalidate` 响应头，且响应头优先级低于 `proxy_cache_use_stale` 指令；否则不会向客户端先返回陈旧副本 [[8]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) [[19]](https://docs.nginx.com/nginx/admin-guide/content-cache/content-caching/)。
+3. **Varnish Grace Mode 对应异步刷新**：Varnish 用对象级 `beresp.grace`（默认受运行时参数 `default_grace` 控制）在 TTL 过期后直接返回陈旧对象并由后台线程发起异步回源。如果后端探针标记源站不健康，Varnish 会沿用整个 `grace` 窗口持续备用保障读流量 [[20]](https://www.varnish.org/docs/users-guide/vcl-grace/)。
 
 下面是一份可直接参考的 NGINX 异步刷新、请求合并与故障备用保障配置片段（限定于明确公开可缓存路由）：
 
@@ -179,7 +179,7 @@ server {
 
 ![30 分钟源站 5xx 故障期，SIE 可将读可用率从 1.4% 托底至 85%](assets/07-request-coalescing-thundering-herd/fig-07.svg)
 
-图 7 的工程取舍清晰：对新闻文章、商品基础详情、帮助中心与配置目录这类容许短时旧版的读路径，应在 `Cache-Control` 或边缘规则中配置能覆盖常见源站切流与回滚 RTO 的 `stale-if-error`（如 1800 至 86400 秒）。但对于实时库存、金融报价、订单支付状态和防超卖校验接口，应显式下发 `stale-if-error=0`。Cloudflare 支持通过 `stale-if-error=0` 关闭特定对象的陈旧报错回退 [[15]](https://developers.cloudflare.com/cache/concepts/cache-control/)，防止源站宕机期间继续向用户展示过期价格或虚假库存。
+图 7 的工程取舍清晰：对新闻文章、商品基础详情、帮助中心与配置目录这类容许短时旧版的读路径，应在 `Cache-Control` 或边缘规则中配置能覆盖常见源站切流与回滚 RTO 的 `stale-if-error`（如 1800 至 86400 秒）。但对于实时库存、金融报价、订单支付状态和防超卖校验接口，应显式下发 `stale-if-error=0`。Cloudflare 支持通过 `stale-if-error=0` 关闭特定对象的陈旧报错回退 [[7]](https://developers.cloudflare.com/cache/concepts/cache-control/)，防止源站宕机期间继续向用户展示过期价格或虚假库存。
 
 ---
 
@@ -189,7 +189,7 @@ server {
 
 ### 4.1 算例 4：±10% 至 ±20% TTL 抖动削去 98% 以上周期尖峰
 
-对 10,000 个基础 `TTL = 300 s` 的批量对象，其长期稳态平均刷新速率仅为 $`10{,}000 / 300 = 33.33\text{ QPS}`$。若不加抖动，全部 10,000 个对象在到期那一秒同步穿透，回源峰值达 10,000.0 QPS，峰均比高达 300.0×。为每个对象在写入缓存时附加均匀随机抖动 $`\mathrm{TTL}_{\mathrm{eff}} = \mathrm{TTL} \cdot (1 + U(-p, +p))`$，即可把过期事件分散到宽为 $`2 \cdot p \cdot \mathrm{TTL}`$ 的时间窗内。该做法与 AWS Builders' Library 阐述的退避抖动去同步原理同源 [[21]](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)，按 `calc/07.py` 算例 4 可得削峰曲线：
+对 10,000 个基础 `TTL = 300 s` 的批量对象，其长期稳态平均刷新速率仅为 $`10{,}000 / 300 = 33.33\text{ QPS}`$。若不加抖动，全部 10,000 个对象在到期那一秒同步穿透，回源峰值达 10,000.0 QPS，峰均比高达 300.0×。为每个对象在写入缓存时附加均匀随机抖动 $`\mathrm{TTL}_{\mathrm{eff}} = \mathrm{TTL} \cdot (1 + U(-p, +p))`$，即可把过期事件分散到宽为 $`2 \cdot p \cdot \mathrm{TTL}`$ 的时间窗内。该做法与 AWS Builders' Library 阐述的退避抖动去同步原理同源 [[9]](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)，按 `calc/07.py` 算例 4 可得削峰曲线：
 
 | TTL 均匀抖动幅度 ($`\pm p`$) | 过期分散时间窗 | 过期脉冲峰值回源 QPS | 峰均比（对比 33.33 QPS） | 相对无抖动削峰比例 |
 |---|---:|---:|---:|---:|
@@ -205,7 +205,7 @@ server {
 
 ### 4.2 VLDB 2015 XFetch 概率提前刷新与 404/5xx 负缓存边界
 
-除了给固定 TTL 加抖动，Andrea Vattani、Flavio Chierichetti 与 Keegan Lowenstein 在 VLDB 2015 论文 *Optimal Probabilistic Cache Stampede Prevention* 中提出了无锁、零协调开销的 XFetch（eXponential fetch）概率提前刷新算法 [[5]](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf)。
+除了给固定 TTL 加抖动，Andrea Vattani、Flavio Chierichetti 与 Keegan Lowenstein 在 VLDB 2015 论文 *Optimal Probabilistic Cache Stampede Prevention* 中提出了无锁、零协调开销的 XFetch（eXponential fetch）概率提前刷新算法 [[21]](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf)。
 
 XFetch 在缓存条目中额外记录上次重新计算该对象花费的时长 $`\delta`$（Delta）以及过期时间戳 $`t_{\mathrm{expiry}}`$。每当一次命中读取到达时，客户端或边缘节点独立采样一个 $`(0, 1]`$ 均匀随机数 $`u`$，若满足：
 
@@ -213,7 +213,7 @@ $$
 t_{\mathrm{now}} - \delta \cdot \beta \cdot \ln(u) \ge t_{\mathrm{expiry}}
 $$
 
-则在对象尚未真正过期前提前触发重算并覆盖缓存。调节参数 $`\beta > 0`$ 默认取 1.0；增大 $`\beta`$ 会更早触发刷新以进一步降低惊群概率，代价是略微缩短有效缓存寿命。该公式的核心特性有两点：越临近过期时刻，或者重算耗时 $`\delta`$ 越昂贵的对象，被提前选中的概率呈指数上升；在任意高并发速率下都能在无锁前提下以理论最优的方式避免过期踩踏 [[5]](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf)。
+则在对象尚未真正过期前提前触发重算并覆盖缓存。调节参数 $`\beta > 0`$ 默认取 1.0；增大 $`\beta`$ 会更早触发刷新以进一步降低惊群概率，代价是略微缩短有效缓存寿命。该公式的核心特性有两点：越临近过期时刻，或者重算耗时 $`\delta`$ 越昂贵的对象，被提前选中的概率呈指数上升；在任意高并发速率下都能在无锁前提下以理论最优的方式避免过期踩踏 [[21]](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf)。
 
 对热点缺失路径（如热门商品下架后返回 `404 Not Found`）的惊群防护，还需在边缘配合短时负缓存（Negative Caching）与并发限流：
 - 对确定性 404、410 静态缺页设置 10–60 s 短负缓存，防止爬虫或热点死链持续穿透消耗源站算力；
@@ -229,8 +229,8 @@ $$
 
 ### 5.1 【公开事件·审计报告】Facebook NSDI 2013 Memcache Thundering Herd 与 Lease 实测削峰
 
-- **背景与发表**：Rajesh Nishtala 等人在 USENIX NSDI 2013 发表 *Scaling Memcache at Facebook*，披露了超大规模 Web 架构中热点键高速读写引发的缓存惊群问题 [[6]](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala)。
-- **机制与实测数据**：当热点键同时遭遇高频写入失效与海量读取时，每次写入清空缓存后，大量并发读取立即穿透涌向后端数据库。Facebook 为此引入了轻量级 Lease（租约）机制：默认对每个键每 10 秒仅发放 1 枚 64 位租约令牌给未命中客户端，用于限流回源并协同回填；窗口内其余请求收到短暂等待通知后再重试，令牌校验同时阻止过期写入覆写新值。论文公开的一周生产未命中观测显示：未启用 Lease 时，易发惊群键集合的后端数据库峰值查询速率达 `17K/s`；启用 Lease 后，数据库峰值降至 `1.3K/s`，削峰超过 13× [[6]](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala)。该观测虽位于中心 Memcache 层，但数学结构与边缘 CDN 的 L1/L2 Request Coalescing 同构。数据库容量通常按峰值负载规划，压住失效脉冲峰值直接决定了系统的承载边界。
+- **背景与发表**：Rajesh Nishtala 等人在 USENIX NSDI 2013 发表 *Scaling Memcache at Facebook*，披露了超大规模 Web 架构中热点键高速读写引发的缓存惊群问题 [[22]](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala)。
+- **机制与实测数据**：当热点键同时遭遇高频写入失效与海量读取时，每次写入清空缓存后，大量并发读取立即穿透涌向后端数据库。Facebook 为此引入了轻量级 Lease（租约）机制：默认对每个键每 10 秒仅发放 1 枚 64 位租约令牌给未命中客户端，用于限流回源并协同回填；窗口内其余请求收到短暂等待通知后再重试，令牌校验同时阻止过期写入覆写新值。论文公开的一周生产未命中观测显示：未启用 Lease 时，易发惊群键集合的后端数据库峰值查询速率达 `17K/s`；启用 Lease 后，数据库峰值降至 `1.3K/s`，削峰超过 13× [[22]](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala)。该观测虽位于中心 Memcache 层，但数学结构与边缘 CDN 的 L1/L2 Request Coalescing 同构。数据库容量通常按峰值负载规划，压住失效脉冲峰值直接决定了系统的承载边界。
 
 ### 5.2 【示意】短 TTL 热点过期叠加私有接口误走合并引发并发过载
 
@@ -274,49 +274,49 @@ $$
 
 ## 参考文献
 
-[1] M. Nottingham. RFC 5861: HTTP Cache-Control Extensions for Stale Content, Independent Submission (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
+[1] Fastly. Request collapsing — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/)
 
-[2] R. Fielding, M. Nottingham, J. Reschke. RFC 9111: HTTP Caching, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
+[2] Cloudflare. Tiered Cache — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/tiered-cache/](https://developers.cloudflare.com/cache/how-to/tiered-cache/)
 
-[3] R. Fielding, M. Nottingham, J. Reschke. RFC 9110: HTTP Semantics, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
+[3] Amazon Web Services. Use Amazon CloudFront Origin Shield — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)
 
-[4] M. Nottingham. RFC 9211: The Cache-Status HTTP Response Header Field, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
+[4] Varnish Software. Varnish built-in VCL (Varnish Cache 6.0 LTS) — Developer Portal (2026) [https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/](https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/)
 
-[5] Andrea Vattani, Flavio Chierichetti, Keegan Lowenstein. Optimal Probabilistic Cache Stampede Prevention, Proceedings of the VLDB Endowment (2015) [https://www.vldb.org/pvldb/vol8/p886-vattani.pdf](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf)
+[5] M. Nottingham. RFC 5861: HTTP Cache-Control Extensions for Stale Content, Independent Submission (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
 
-[6] Rajesh Nishtala, Hans Fugal, Steven Grimm, Marc Kwiatkowski, Herman Lee, Harry C. Li, Ryan McElroy, Mike Paleczny, Daniel Peek, Paul Saab, David Stafford, Tony Tung, Venkateshwaran Venkataramani. Scaling Memcache at Facebook, USENIX NSDI (2013) [https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala)
+[6] Cloudflare. Revalidation — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/concepts/revalidation/](https://developers.cloudflare.com/cache/concepts/revalidation/)
 
-[7] Fastly. Request collapsing — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/](https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/)
+[7] Cloudflare. Origin Cache Control — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/concepts/cache-control/](https://developers.cloudflare.com/cache/concepts/cache-control/)
 
-[8] Fastly. Lifetime and revalidation — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/cache/stale/](https://www.fastly.com/documentation/guides/concepts/cache/stale/)
+[8] NGINX. Module ngx_http_proxy_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_proxy_module.html](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
 
-[9] Fastly. Caching content with Fastly — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/cache/](https://www.fastly.com/documentation/guides/concepts/cache/)
+[9] Marc Brooker (AWS Builders' Library). Timeouts, retries, and backoff with jitter (2019) [https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
-[10] Varnish Cache. Grace mode and keep — Varnish Users Guide (2026) [https://www.varnish.org/docs/users-guide/vcl-grace/](https://www.varnish.org/docs/users-guide/vcl-grace/)
+[10] Fastly. Caching content with Fastly — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/cache/](https://www.fastly.com/documentation/guides/concepts/cache/)
 
-[11] Varnish Software. Varnish built-in VCL (Varnish Cache 6.0 LTS) — Developer Portal (2026) [https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/](https://www.varnish-software.com/developers/tutorials/varnish-builtin-vcl/)
+[11] Amazon Web Services. Request and response behavior for custom origins (Simultaneous requests / Request collapsing) — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)
 
-[12] NGINX. Module ngx_http_proxy_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_proxy_module.html](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+[12] Squid Cache. collapsed_forwarding Configuration Directive (2026) [https://www.squid-cache.org/Doc/config/collapsed_forwarding/](https://www.squid-cache.org/Doc/config/collapsed_forwarding/)
 
-[13] F5 / NGINX. NGINX Content Caching — Admin Guide (2026) [https://docs.nginx.com/nginx/admin-guide/content-cache/content-caching/](https://docs.nginx.com/nginx/admin-guide/content-cache/content-caching/)
+[13] Apache Traffic Server. HTTP Proxy Caching — Administrator's Guide (2026) [https://docs.trafficserver.apache.org/en/latest/admin-guide/configuration/cache-basics.en.html](https://docs.trafficserver.apache.org/en/latest/admin-guide/configuration/cache-basics.en.html)
 
-[14] Cloudflare. Revalidation — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/concepts/revalidation/](https://developers.cloudflare.com/cache/concepts/revalidation/)
+[14] M. Nottingham. RFC 9211: The Cache-Status HTTP Response Header Field, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
 
-[15] Cloudflare. Origin Cache Control — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/concepts/cache-control/](https://developers.cloudflare.com/cache/concepts/cache-control/)
+[15] Fastly. Lifetime and revalidation — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/cache/stale/](https://www.fastly.com/documentation/guides/concepts/cache/stale/)
 
-[16] Cloudflare. Tiered Cache — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/tiered-cache/](https://developers.cloudflare.com/cache/how-to/tiered-cache/)
+[16] R. Fielding, M. Nottingham, J. Reschke. RFC 9110: HTTP Semantics, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
 
-[17] Amazon Web Services. Request and response behavior for custom origins (Simultaneous requests / Request collapsing) — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)
+[17] Jeff Posnick (web.dev). Keeping things fresh with stale-while-revalidate (2019) [https://web.dev/articles/stale-while-revalidate](https://web.dev/articles/stale-while-revalidate)
 
-[18] Amazon Web Services. Use Amazon CloudFront Origin Shield — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)
+[18] R. Fielding, M. Nottingham, J. Reschke. RFC 9111: HTTP Caching, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
 
-[19] Apache Traffic Server. HTTP Proxy Caching — Administrator's Guide (2026) [https://docs.trafficserver.apache.org/en/latest/admin-guide/configuration/cache-basics.en.html](https://docs.trafficserver.apache.org/en/latest/admin-guide/configuration/cache-basics.en.html)
+[19] F5 / NGINX. NGINX Content Caching — Admin Guide (2026) [https://docs.nginx.com/nginx/admin-guide/content-cache/content-caching/](https://docs.nginx.com/nginx/admin-guide/content-cache/content-caching/)
 
-[20] Squid Cache. collapsed_forwarding Configuration Directive (2026) [https://www.squid-cache.org/Doc/config/collapsed_forwarding/](https://www.squid-cache.org/Doc/config/collapsed_forwarding/)
+[20] Varnish Cache. Grace mode and keep — Varnish Users Guide (2026) [https://www.varnish.org/docs/users-guide/vcl-grace/](https://www.varnish.org/docs/users-guide/vcl-grace/)
 
-[21] Marc Brooker (AWS Builders' Library). Timeouts, retries, and backoff with jitter (2019) [https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+[21] Andrea Vattani, Flavio Chierichetti, Keegan Lowenstein. Optimal Probabilistic Cache Stampede Prevention, Proceedings of the VLDB Endowment (2015) [https://www.vldb.org/pvldb/vol8/p886-vattani.pdf](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf)
 
-[22] Jeff Posnick (web.dev). Keeping things fresh with stale-while-revalidate (2019) [https://web.dev/articles/stale-while-revalidate](https://web.dev/articles/stale-while-revalidate)
+[22] Rajesh Nishtala, Hans Fugal, Steven Grimm, Marc Kwiatkowski, Herman Lee, Harry C. Li, Ryan McElroy, Mike Paleczny, Daniel Peek, Paul Saab, David Stafford, Tony Tung, Venkateshwaran Venkataramani. Scaling Memcache at Facebook, USENIX NSDI (2013) [https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala)
 
 ---
 

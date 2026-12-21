@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **全站 `Purge All` 等同于主动触发全球冷启动，日常发布应走定向标签加 Soft Purge**：Cloudflare 官方文档提示，执行 `Purge everything` 会一次性清空全区域缓存，后续请求全部穿透源站 [[8]](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-everything/)。在 100,000 QPS、稳态 CHR 96%（回源 4,000 QPS / 2.62 Gbps，平均对象 80 KiB）的站点上，当仅改动 2% 内容时，全站 `Purge All` 会把源站峰值推到 100,000 QPS（25.0×，65.54 Gbps）。改用 `Surrogate-Key` 硬清后峰值为 5,920 QPS（1.48×）；若叠加 Fastly `Soft Purge`（将对象标为 stale 而非物理删除）与 `stale-while-revalidate` 异步刷新，回源峰值仅为 4,020 QPS（1.005×），较 `Purge All` 削减 95.98%（见算例 1）[[12]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/soft-purges/)。
-- **百毫秒级全球 Purge 依赖分层或去中心多播，而非中心控制面分批直推**：在 300 个全球 POP 的模型中，单中心控制器按每批 20 连接跨洲直推（120 ms RTT）需要 15 轮，P50 为 915.0 ms，遇单次丢包重试时 P99 达 2,315.0 ms。改用两层区域中继广播树（10 中继 × 30 POP）或去中心多播发布订阅后，P99 分别降至 150.0 ms（提速 15.43×）与 120.0 ms（提速 19.29×，见算例 2）。Cloudflare 在 2024 年公开的 *Coreless Purge* 架构实测中，按 tag、hostname 和 prefix 发起的全球 Purge P50 延迟已压至 150 ms 以内，较 2022 年 5 月改善 90% [[5]](https://blog.cloudflare.com/instant-purge/)。
-- **`Surrogate-Key` 与 `Cache-Tag` 反向索引有明确的内存与协议头上限，高基数标签会挤占缓存或截断漏清**：按每条反向索引项 `64 B` 测算，单 POP 存放 100 万 对象时，4 标签/对象仅占 244.14 MiB，升至 32 标签/对象即增至 1,953.12 MiB（1.91 GiB）。到 500 万 对象 × 32 标签时高达 9,765.62 MiB（9.54 GiB，见算例 4）。同时 Fastly 规定单个 `Surrogate-Key` token 上限 1 KB、整个头长度上限 16 KB，超限后当前及后续标签会被直接忽略 [[11]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)。
-- **静态资产首选内容哈希文件名加 RFC 8246 `immutable`，将失效转化为版本指针切换**：AWS CloudFront、MDN 与 web.dev 均建议对频繁变更的静态文件采用版本化文件名而非高频 Invalidation [[13]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html) [[18]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching) [[19]](https://web.dev/articles/http-cache)。在日均 2 亿 静态请求（45% 刷新重复访问，折合 9,000 万 次 304 验证）的站点中，采用内容哈希加 `max-age=31536000, immutable`（按 85% 浏览器生效覆盖计）每日可省下 7,650 万 次条件验证与 62.67 GB 协议头流量（见算例 5）。这一测算与 2017 年 Facebook 联合 Firefox 49 与 Chrome 将服务器静态资源请求削减 60% 的实测结果方向一致 [[1]](https://datatracker.ietf.org/doc/html/rfc8246) [[16]](https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/) [[17]](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)。发布时严格按「传新资产→切 HTML→旧版保留 ≥ 7 天」执行，可覆盖 480 s 缓存重叠窗及 3,600 s SPA 长会话，消除发布期 404 错配白屏（见算例 3）。
+- **全站 `Purge All` 等同于主动触发全球冷启动，日常发布应走定向标签加 Soft Purge**：Cloudflare 官方文档提示，执行 `Purge everything` 会一次性清空全区域缓存，后续请求全部穿透源站 [[1]](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-everything/)。在 100,000 QPS、稳态 CHR 96%（回源 4,000 QPS / 2.62 Gbps，平均对象 80 KiB）的站点上，当仅改动 2% 内容时，全站 `Purge All` 会把源站峰值推到 100,000 QPS（25.0×，65.54 Gbps）。改用 `Surrogate-Key` 硬清后峰值为 5,920 QPS（1.48×）；若叠加 Fastly `Soft Purge`（将对象标为 stale 而非物理删除）与 `stale-while-revalidate` 异步刷新，回源峰值仅为 4,020 QPS（1.005×），较 `Purge All` 削减 95.98%（见算例 1）[[2]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/soft-purges/)。
+- **百毫秒级全球 Purge 依赖分层或去中心多播，而非中心控制面分批直推**：在 300 个全球 POP 的模型中，单中心控制器按每批 20 连接跨洲直推（120 ms RTT）需要 15 轮，P50 为 915.0 ms，遇单次丢包重试时 P99 达 2,315.0 ms。改用两层区域中继广播树（10 中继 × 30 POP）或去中心多播发布订阅后，P99 分别降至 150.0 ms（提速 15.43×）与 120.0 ms（提速 19.29×，见算例 2）。Cloudflare 在 2024 年公开的 *Coreless Purge* 架构实测中，按 tag、hostname 和 prefix 发起的全球 Purge P50 延迟已压至 150 ms 以内，较 2022 年 5 月改善 90% [[3]](https://blog.cloudflare.com/instant-purge/)。
+- **`Surrogate-Key` 与 `Cache-Tag` 反向索引有明确的内存与协议头上限，高基数标签会挤占缓存或截断漏清**：按每条反向索引项 `64 B` 测算，单 POP 存放 100 万 对象时，4 标签/对象仅占 244.14 MiB，升至 32 标签/对象即增至 1,953.12 MiB（1.91 GiB）。到 500 万 对象 × 32 标签时高达 9,765.62 MiB（9.54 GiB，见算例 4）。同时 Fastly 规定单个 `Surrogate-Key` token 上限 1 KB、整个头长度上限 16 KB，超限后当前及后续标签会被直接忽略 [[4]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)。
+- **静态资产首选内容哈希文件名加 RFC 8246 `immutable`，将失效转化为版本指针切换**：AWS CloudFront、MDN 与 web.dev 均建议对频繁变更的静态文件采用版本化文件名而非高频 Invalidation [[5]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html) [[6]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching) [[7]](https://web.dev/articles/http-cache)。在日均 2 亿 静态请求（45% 刷新重复访问，折合 9,000 万 次 304 验证）的站点中，采用内容哈希加 `max-age=31536000, immutable`（按 85% 浏览器生效覆盖计）每日可省下 7,650 万 次条件验证与 62.67 GB 协议头流量（见算例 5）。这一测算与 2017 年 Facebook 联合 Firefox 49 与 Chrome 将服务器静态资源请求削减 60% 的实测结果方向一致 [[8]](https://datatracker.ietf.org/doc/html/rfc8246) [[9]](https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/) [[10]](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)。发布时严格按「传新资产→切 HTML→旧版保留 ≥ 7 天」执行，可覆盖 480 s 缓存重叠窗及 3,600 s SPA 长会话，消除发布期 404 错配白屏（见算例 3）。
 
 从全书四个工程维度看，本篇在路由与收敛层拆解 300 POP 级 Purge 控制面从中心直连向分层及去中心多播演进的延迟边界。在命中与护源层定量对比 `Purge All`、`Surrogate-Key` 硬清与 `Soft Purge + SWR` 对回源 QPS、带宽与索引内存的影响。在端网与体验层说明内容哈希与 `immutable` 消除 304 往返的收益，以及双版本保留窗避免 SPA 懒加载 404 的发布顺序。在经济与韧性层结合 CloudFront Invalidation 计费与 Fastly `100,000 purges/hour` 限额给出低成本、可审计的失效治理校验机制。
 
@@ -28,11 +28,11 @@
 
 ## 第 1 章 · 全局 Purge 回源冲击与百毫秒广播控制面
 
-HTTP 缓存失效的原生协议机制（RFC 9111 §4.4）只覆盖同源非安全方法（如 `POST`、`PUT`、`DELETE`）经过同一缓存代理时的局部自动失效 [[2]](https://datatracker.ietf.org/doc/html/rfc9111)。但在全球分布式 CDN 中，内容写入发生在中心源站或 CMS 后台，写流量不经过全球数百个边缘 POP。因此 CDN 厂商需要一套独立于数据面的全球 Purge 控制面，例如 Cloudflare Purge Cache [[6]](https://developers.cloudflare.com/cache/how-to/purge-cache/) 与 Fastly Purging [[9]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/)，把失效指令从 API 入口在百毫秒至数秒内广播至每个 L1 边缘节点与 L2 Origin Shield。
+HTTP 缓存失效的原生协议机制（RFC 9111 §4.4）只覆盖同源非安全方法（如 `POST`、`PUT`、`DELETE`）经过同一缓存代理时的局部自动失效 [[11]](https://datatracker.ietf.org/doc/html/rfc9111)。但在全球分布式 CDN 中，内容写入发生在中心源站或 CMS 后台，写流量不经过全球数百个边缘 POP。因此 CDN 厂商需要一套独立于数据面的全球 Purge 控制面，例如 Cloudflare Purge Cache [[12]](https://developers.cloudflare.com/cache/how-to/purge-cache/) 与 Fastly Purging [[13]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/)，把失效指令从 API 入口在百毫秒至数秒内广播至每个 L1 边缘节点与 L2 Origin Shield。
 
 ### 1.1 算例 1：`Purge All` vs `Prefix` vs `Surrogate-Key` 与 `Soft Purge` 的回源冲击
 
-内容运营最常见的运维失误，是把全站清空（`Purge All` / `Purge Everything`）当作发布后的保底动作。Cloudflare 文档在 `Purge everything` 页面中明确提醒：全站清空会一次性移除该 Zone 的全部缓存对象，导致随后的全部用户请求直接回源，只适用于明确需要全量重置且源站具备承压余量的场景 [[8]](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-everything/)。
+内容运营最常见的运维失误，是把全站清空（`Purge All` / `Purge Everything`）当作发布后的保底动作。Cloudflare 文档在 `Purge everything` 页面中明确提醒：全站清空会一次性移除该 Zone 的全部缓存对象，导致随后的全部用户请求直接回源，只适用于明确需要全量重置且源站具备承压余量的场景 [[1]](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-everything/)。
 
 设某内容与电商站点总边缘流量为 100,000 QPS，稳态请求命中率 `CHR = 96%`，稳态回源 4,000.0 QPS。平均响应对象大小按 80 KiB 计，十进制 $`10^9\text{ bps}`$ 与 $`1\text{ KiB} = 1{,}024\text{ B}`$ 换算下，稳态回源带宽为 2.62 Gbps。若某次日常内容发布只修改了占总流量 2% 的商品详情页（2,000 QPS），按 `calc/08.py` 算例 1 可对比五种失效动作引发的源站峰值冲击：
 
@@ -46,7 +46,7 @@ HTTP 缓存失效的原生协议机制（RFC 9111 §4.4）只覆盖同源非安�
 
 ![仅改动 2% 内容时，Purge All 会把源站回源放大 25 倍](assets/08-global-purge-cache-invalidation/fig-02.svg)
 
-图 2 的差异很直观：同样只改了 2% 的页面，全站 `Purge All` 会把源站推向 25.0× 过载（65.54 Gbps），等同于对自家源站发起满负载回源冲击。改用 `Surrogate-Key + Soft Purge` 后，Fastly 等支持软失效的 CDN 不会把对象从边缘物理删除，而是将其剩余 TTL 标为过期（`stale`）[[12]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/soft-purges/)。后续请求抵达时，边缘立即按 EDGE-07 的 `stale-while-revalidate` 机制，结合条件请求 `If-None-Match` [[3]](https://datatracker.ietf.org/doc/html/rfc9110) 在后台单路拉取新版。即便源站恰好短暂返回 5xx，边缘仍能借 `stale-if-error` 返回旧版而不致全站报错。
+图 2 的差异很直观：同样只改了 2% 的页面，全站 `Purge All` 会把源站推向 25.0× 过载（65.54 Gbps），等同于对自家源站发起满负载回源冲击。改用 `Surrogate-Key + Soft Purge` 后，Fastly 等支持软失效的 CDN 不会把对象从边缘物理删除，而是将其剩余 TTL 标为过期（`stale`）[[2]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/soft-purges/)。后续请求抵达时，边缘立即按 EDGE-07 的 `stale-while-revalidate` 机制，结合条件请求 `If-None-Match` [[14]](https://datatracker.ietf.org/doc/html/rfc9110) 在后台单路拉取新版。即便源站恰好短暂返回 5xx，边缘仍能借 `stale-if-error` 返回旧版而不致全站报错。
 
 ### 1.2 算例 2：300 POP 全球 Purge 广播拓扑的 P50 / P99 延迟拆解
 
@@ -60,13 +60,13 @@ HTTP 缓存失效的原生协议机制（RFC 9111 §4.4）只覆盖同源非安�
 
 ![两层区域中继与去中心多播可将 300 POP Purge P99 压至 150 ms 内](assets/08-global-purge-cache-invalidation/fig-03.svg)
 
-图 3 对应了现代 CDN Purge 控制面的演进路径。早期架构把全球 API 请求统一汇聚到单一中心数据库落盘后再向数百个 POP 扇出，一旦中心队列抖动或出现跨洋丢包，P99 常拖到数秒甚至数十秒。新一代去中心架构（如 Cloudflare 2024 年发布的 Coreless Purge [[5]](https://blog.cloudflare.com/instant-purge/)）让 Purge 指令在距调用方最近的边缘节点接入多播发布订阅网络，经区域中继并行扩散并在各 POP 内存索引中原子生效，将按 tag、hostname 与 prefix 清除的全球中位延迟压至 150 ms 以内。
+图 3 对应了现代 CDN Purge 控制面的演进路径。早期架构把全球 API 请求统一汇聚到单一中心数据库落盘后再向数百个 POP 扇出，一旦中心队列抖动或出现跨洋丢包，P99 常拖到数秒甚至数十秒。新一代去中心架构（如 Cloudflare 2024 年发布的 Coreless Purge [[3]](https://blog.cloudflare.com/instant-purge/)）让 Purge 指令在距调用方最近的边缘节点接入多播发布订阅网络，经区域中继并行扩散并在各 POP 内存索引中原子生效，将按 tag、hostname 与 prefix 清除的全球中位延迟压至 150 ms 以内。
 
 ---
 
 ## 第 2 章 · `Surrogate-Key` 反向索引内存、截断上限与 Varnish `Ban` 开销
 
-在内容管理、新闻聚合与电商系统中，一次底层数据更新往往同时影响成百上千个不同路径的缓存页。例如修改某款商品价格后，需要同步刷新商品详情页 `/item/8821`、所属类目列表页 `/cat/phones`、首页推荐 JSON `/api/home` 以及多语言镜像页。靠业务代码手动拼接全部受影响 URL 逐条调用 URL Purge 极难维护。为此主流 CDN 普遍提供内容标签失效机制：Fastly 称为 `Surrogate-Key` [[11]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)，Cloudflare 称为 `Cache-Tag` [[7]](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-tags/)。
+在内容管理、新闻聚合与电商系统中，一次底层数据更新往往同时影响成百上千个不同路径的缓存页。例如修改某款商品价格后，需要同步刷新商品详情页 `/item/8821`、所属类目列表页 `/cat/phones`、首页推荐 JSON `/api/home` 以及多语言镜像页。靠业务代码手动拼接全部受影响 URL 逐条调用 URL Purge 极难维护。为此主流 CDN 普遍提供内容标签失效机制：Fastly 称为 `Surrogate-Key` [[4]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)，Cloudflare 称为 `Cache-Tag` [[15]](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-tags/)。
 
 ![三大缓存失效模式：硬清、Soft Purge 与 Varnish Ban 对照](assets/08-global-purge-cache-invalidation/fig-04.svg)
 
@@ -92,27 +92,27 @@ Surrogate-Key: item-8821 cat-phones brand-acme home-featured
 ![500 万对象各绑 32 个标签时，单 POP 反向索引耗内存 9.54 GiB](assets/08-global-purge-cache-invalidation/fig-05.svg)
 
 图 5 与一线文档共同划定了标签设计的三条约束：
-1. **严格控制每对象标签数量与基数（推荐 ≤ 8–12 个业务聚合标签）**：把列表页中 200 个商品的明细 ID 全部塞进单个 `Surrogate-Key` 响应头，在自建代理上会快速消耗数 GiB 内存挤压热对象池，在托管 CDN 上还会触及协议头截断上限。Fastly 明确规定单个 `Surrogate-Key` token 上限为 1 KB、整个 `Surrogate-Key` 响应头上限为 16 KB；一旦超限，当前解析中的 token 及后续所有 token 会被静默忽略，排在后面的商品更新时无法清除该列表页 [[11]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)。
-2. **边缘对外下发前剥离内部标签头**：Fastly 会在向终端浏览器下发响应前自动移除 `Surrogate-Key` 头 [[11]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)。自建 Varnish、NGINX 或其他网关须在出站阶段手动剥离内部标签头，防止向外部泄露数据库主键、租户 ID 或内容关系。
+1. **严格控制每对象标签数量与基数（推荐 ≤ 8–12 个业务聚合标签）**：把列表页中 200 个商品的明细 ID 全部塞进单个 `Surrogate-Key` 响应头，在自建代理上会快速消耗数 GiB 内存挤压热对象池，在托管 CDN 上还会触及协议头截断上限。Fastly 明确规定单个 `Surrogate-Key` token 上限为 1 KB、整个 `Surrogate-Key` 响应头上限为 16 KB；一旦超限，当前解析中的 token 及后续所有 token 会被静默忽略，排在后面的商品更新时无法清除该列表页 [[4]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)。
+2. **边缘对外下发前剥离内部标签头**：Fastly 会在向终端浏览器下发响应前自动移除 `Surrogate-Key` 头 [[4]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)。自建 Varnish、NGINX 或其他网关须在出站阶段手动剥离内部标签头，防止向外部泄露数据库主键、租户 ID 或内容关系。
 3. **聚合层与明细层分离**：列表页只绑定类目或频道级标签（如 `cat-phones`、`feed-tech`），不在单页内堆砌上百个明细 SKU 标签；精细价格或库存则拆分为独立小 JSON 片段，或采用短 TTL 加 SWR。
 
 ### 2.2 自建 Varnish 的 `Purge` vs `Ban` 与 `Ban Lurker` 性能边界
 
-在自建边缘缓存（尤其是 Varnish Cache）中，单对象精准失效与批量模式失效分别对应两种底层机制 [[15]](https://www.varnish.org/docs/users-guide/purging/)：
-- **`Purge`（哈希精准清除）**：对特定 URL 发起 `HTTP PURGE` 请求，在 `vcl_recv` 中经 ACL 白名单鉴权后执行 `return (purge)`。Varnish 直接按哈希定位该对象并连同全部 `Vary` 变体立即释放内存，时间复杂度 $`O(1)`$，几乎没有额外开销 [[15]](https://www.varnish.org/docs/users-guide/purging/)。
-- **`Ban`（规则链表模式匹配）**：按正则或自定义头（如 `ban obj.http.x-cache-tag ~ item-8821`）批量失效时，Varnish 不会全量扫描缓存，而是将该 ban 表达式追加到全局 ban list 链表。后续读请求命中旧对象时，需逐条检查时间戳晚于该对象的所有 ban 规则。若运维脚本高频写入非 lurker-friendly 的 `req.*` ban 规则，ban list 会持续拉长并拖慢每次缓存命中。工程上应确保 ban 表达式仅引用 `obj.*` 属性（如 `obj.http.x-url`、`obj.http.x-cache-tag`），使后台 Ban Lurker 线程能够异步扫描回收过期对象与旧规则，让 ban list 长度保持在低位 [[15]](https://www.varnish.org/docs/users-guide/purging/)。
+在自建边缘缓存（尤其是 Varnish Cache）中，单对象精准失效与批量模式失效分别对应两种底层机制 [[16]](https://www.varnish.org/docs/users-guide/purging/)：
+- **`Purge`（哈希精准清除）**：对特定 URL 发起 `HTTP PURGE` 请求，在 `vcl_recv` 中经 ACL 白名单鉴权后执行 `return (purge)`。Varnish 直接按哈希定位该对象并连同全部 `Vary` 变体立即释放内存，时间复杂度 $`O(1)`$，几乎没有额外开销 [[16]](https://www.varnish.org/docs/users-guide/purging/)。
+- **`Ban`（规则链表模式匹配）**：按正则或自定义头（如 `ban obj.http.x-cache-tag ~ item-8821`）批量失效时，Varnish 不会全量扫描缓存，而是将该 ban 表达式追加到全局 ban list 链表。后续读请求命中旧对象时，需逐条检查时间戳晚于该对象的所有 ban 规则。若运维脚本高频写入非 lurker-friendly 的 `req.*` ban 规则，ban list 会持续拉长并拖慢每次缓存命中。工程上应确保 ban 表达式仅引用 `obj.*` 属性（如 `obj.http.x-url`、`obj.http.x-cache-tag`），使后台 Ban Lurker 线程能够异步扫描回收过期对象与旧规则，让 ban list 长度保持在低位 [[16]](https://www.varnish.org/docs/users-guide/purging/)。
 
 ---
 
 ## 第 3 章 · 不可变版本化资产（RFC 8246 `immutable`）与三步原子发布
 
-缓存失效成本最低的做法，是让 90% 的静态资源（JS、CSS、字体、图片、Wasm 包）不再需要主动失效。构建工具按文件内容计算哈希指纹（如 `app.9f4c2a1e.js`）后，任何 1 字节代码修改都会生成新的 URL。在各自生命周期内，旧 URL 始终对应旧版本内容，新 URL 对应新版本内容 [[18]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching) [[19]](https://web.dev/articles/http-cache)。AWS CloudFront 官方文档在失效章节开篇即建议：对于频繁更新的文件，优先采用版本化文件名替代主动调用 Invalidation [[13]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html)。
+缓存失效成本最低的做法，是让 90% 的静态资源（JS、CSS、字体、图片、Wasm 包）不再需要主动失效。构建工具按文件内容计算哈希指纹（如 `app.9f4c2a1e.js`）后，任何 1 字节代码修改都会生成新的 URL。在各自生命周期内，旧 URL 始终对应旧版本内容，新 URL 对应新版本内容 [[6]](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching) [[7]](https://web.dev/articles/http-cache)。AWS CloudFront 官方文档在失效章节开篇即建议：对于频繁更新的文件，优先采用版本化文件名替代主动调用 Invalidation [[5]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html)。
 
 ### 3.1 算例 5：RFC 8246 `immutable` 削减 85% 浏览器刷新 304 验证
 
-即使给带内容哈希的静态资源设了 `Cache-Control: public, max-age=31536000`（1 年），在 `immutable` 扩展出现之前，只要用户点击浏览器刷新按钮，传统浏览器仍会对页面引用的几十个未过期静态资源逐一发出带 `If-None-Match` 的条件请求，等待边缘或源站返回 `304 Not Modified` [[1]](https://datatracker.ietf.org/doc/html/rfc8246) [[17]](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)。
+即使给带内容哈希的静态资源设了 `Cache-Control: public, max-age=31536000`（1 年），在 `immutable` 扩展出现之前，只要用户点击浏览器刷新按钮，传统浏览器仍会对页面引用的几十个未过期静态资源逐一发出带 `If-None-Match` 的条件请求，等待边缘或源站返回 `304 Not Modified` [[8]](https://datatracker.ietf.org/doc/html/rfc8246) [[10]](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)。
 
-Patrick McManus（Mozilla）于 2017 年 9 月推动发布 Standards Track 规范 RFC 8246（HTTP Immutable Responses）：响应头携带 `Cache-Control: public, max-age=31536000, immutable` 表示该资源在新鲜度生命周期内不会原地变更。浏览器在用户显式刷新页面时无需发起条件验证，直接从本地磁盘或内存缓存零网络往返加载 [[1]](https://datatracker.ietf.org/doc/html/rfc8246)。
+Patrick McManus（Mozilla）于 2017 年 9 月推动发布 Standards Track 规范 RFC 8246（HTTP Immutable Responses）：响应头携带 `Cache-Control: public, max-age=31536000, immutable` 表示该资源在新鲜度生命周期内不会原地变更。浏览器在用户显式刷新页面时无需发起条件验证，直接从本地磁盘或内存缓存零网络往返加载 [[8]](https://datatracker.ietf.org/doc/html/rfc8246)。
 
 按 `calc/08.py` 算例 5 核算一个日均 200,000,000 次静态资源访问的站点收益：其中 45% 为活跃用户重复刷新或回访，对应 90,000,000 次条件验证，单次 304 往返请求与响应头按 0.8 KiB 计：
 
@@ -135,7 +135,7 @@ Patrick McManus（Mozilla）于 2017 年 9 月推动发布 Standards Track 规�
 
 ![不可变资产发布需严格按「传新资产→切入口→留旧 ≥ 7 天」三步走](assets/08-global-purge-cache-invalidation/fig-06.svg)
 
-下面是一份区分不可变静态包与入口 HTML 缓存策略的 NGINX 边缘配置片段，基于 `ngx_http_proxy_module` [[20]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)，HTTPS 回源已配齐 SNI、Host 与 HTTP/1.1 Keep-Alive：
+下面是一份区分不可变静态包与入口 HTML 缓存策略的 NGINX 边缘配置片段，基于 `ngx_http_proxy_module` [[17]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)，HTTPS 回源已配齐 SNI、Host 与 HTTP/1.1 Keep-Alive：
 
 ```nginx
 server {
@@ -183,10 +183,10 @@ server {
 
 当业务从单站点扩展到多租户 CMS、自动化价格同步与多商 CDN 协同（见 EDGE-03）时，Purge 控制面自身就会成为高危故障源，需守住四条架构边界：
 
-1. **控制面 API 限流防护与批量去重（Batch + Deduplicate）**：主流 CDN 均对 Purge 控制面设有速率与配额上限。例如 Fastly 对 URL 和 Surrogate-Key Purge 的每客户平均限额为 `100,000 purges/hour`，`Purge All` 还会占用全局 API 限流配额 [[10]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/getting-started-with-purging/)。AWS CloudFront 的 Invalidation 按路径计费并设限额，每账号每月含 1,000 条免费路径，通配符如 `/*` 计 1 条路径 [[13]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html) [[14]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html)。如果上游商品库发生批量回刷（例如一分钟更新 50 万条记录），每条 DB 变更直接同步发一条 Purge HTTP 请求会快速耗尽控制面限流，导致紧急失效指令排在数小时队尾。应在源站与 CDN 之间增设失效聚合网关（Purge Coalescer）：按 1–3 s 滑动窗口对重复 `Surrogate-Key` 去重或收敛为粗粒度聚合标签以节省配额（Fastly 与 CloudFront 批量请求中每个独立 key/path 仍逐条计入限额或计费），合并打包以降低 HTTP API 调用频次，并为安全下架与投毒止血预留高优急救通道。
+1. **控制面 API 限流防护与批量去重（Batch + Deduplicate）**：主流 CDN 均对 Purge 控制面设有速率与配额上限。例如 Fastly 对 URL 和 Surrogate-Key Purge 的每客户平均限额为 `100,000 purges/hour`，`Purge All` 还会占用全局 API 限流配额 [[18]](https://www.fastly.com/documentation/guides/full-site-delivery/purging/getting-started-with-purging/)。AWS CloudFront 的 Invalidation 按路径计费并设限额，每账号每月含 1,000 条免费路径，通配符如 `/*` 计 1 条路径 [[5]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html) [[19]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html)。如果上游商品库发生批量回刷（例如一分钟更新 50 万条记录），每条 DB 变更直接同步发一条 Purge HTTP 请求会快速耗尽控制面限流，导致紧急失效指令排在数小时队尾。应在源站与 CDN 之间增设失效聚合网关（Purge Coalescer）：按 1–3 s 滑动窗口对重复 `Surrogate-Key` 去重或收敛为粗粒度聚合标签以节省配额（Fastly 与 CloudFront 批量请求中每个独立 key/path 仍逐条计入限额或计费），合并打包以降低 HTTP API 调用频次，并为安全下架与投毒止血预留高优急救通道。
 2. **L1 边缘与 L2 Origin Shield 的清除顺序（防回填旧内容）**：在多层缓存拓扑（见 EDGE-05）中，若只清除 L1 边缘 POP 而遗漏或晚清 L2 Origin Shield，L1 失效后立即回源 L2 就会拉回旧内容并重新锁满一个完整 TTL。自建两级缓存的清除顺序应为先清 L2 Origin Shield、确认生效后再清 L1 边缘 POP。托管 CDN（如 Fastly Shielding、Cloudflare Tiered Cache）的全局 Purge API 会自动在两层同步失效；多商 CDN 架构下，编排器仍须并发通知全部在役供应商。
 3. **发布刷新（Soft Purge）与安全删除（Hard Purge）权限隔离**：CI/CD 与内容运营后台的 API Token 仅授予按白名单域名或标签执行 `Soft Purge` 的最小权限。可触发 `Purge All` 或全前缀 Hard Purge 的高危权限须剥离出日常自动化流水线，纳入双人审批与全量审计日志。
-4. **用 RFC 9211 `Cache-Status` 与 `Age` 核验清除结果**：每次紧急 Purge 下发后，应通过固定边缘 IP 拨测核对响应 `Age` 归零、`ETag` 切换或 `Cache-Status` 出现 `fwd=miss` / `stored` [[4]](https://datatracker.ietf.org/doc/html/rfc9211)。这能及时发现因 URL 规范化差异（尾部斜杠、大小写、编码参数）导致的 API 返回 200 但实际缓存键未命中的问题。
+4. **用 RFC 9211 `Cache-Status` 与 `Age` 核验清除结果**：每次紧急 Purge 下发后，应通过固定边缘 IP 拨测核对响应 `Age` 归零、`ETag` 切换或 `Cache-Status` 出现 `fwd=miss` / `stored` [[20]](https://datatracker.ietf.org/doc/html/rfc9211)。这能及时发现因 URL 规范化差异（尾部斜杠、大小写、编码参数）导致的 API 返回 200 但实际缓存键未命中的问题。
 
 ![全局失效与不可变版本化发布六项工程校验机制](assets/08-global-purge-cache-invalidation/fig-09.svg)
 
@@ -198,12 +198,12 @@ server {
 
 ### 5.1 【公开事件·审计报告】Facebook 联合 Firefox 49（`immutable`）与 Chrome 刷新优化削减 60% 静态资源请求
 
-- **背景与发表**：2017 年 1 月 26 日，Facebook 工程师 Nate Schloss 与 Ben Maurer 在 Engineering at Meta 发布文章 *This browser tweak saved 60% of requests to Facebook* [[16]](https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/)。同日 Mozilla 的 Patrick McManus 在 Mozilla Hacks 同步发布 *Using Immutable Caching To Speed Up The Web* [[17]](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)。该实践于 2017 年 9 月沉淀为 IETF Standards Track 规范 RFC 8246 [[1]](https://datatracker.ietf.org/doc/html/rfc8246)。
-- **核心实测与启示**：Facebook 早已采用带内容哈希的 URI 版本化静态资产策略，但他们观测到信息流用户频繁刷新页面，导致浏览器向服务器发送大量不必要的 `304 Not Modified` 条件验证请求。在推动 Firefox 49 率先支持 `Cache-Control: immutable` 并与 Chrome 协同改进刷新缓存机制后，发往 Facebook 服务器的静态资源请求减少了 60%，页面加载速度同步提升 [[16]](https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/) [[17]](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)。这组公开数据改变了前端与边缘的协作方式：用不可变 URI 配合 `immutable` 消除条件验证，比扩容 304 处理集群和缩短 TTL 更具成本优势。
+- **背景与发表**：2017 年 1 月 26 日，Facebook 工程师 Nate Schloss 与 Ben Maurer 在 Engineering at Meta 发布文章 *This browser tweak saved 60% of requests to Facebook* [[9]](https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/)。同日 Mozilla 的 Patrick McManus 在 Mozilla Hacks 同步发布 *Using Immutable Caching To Speed Up The Web* [[10]](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)。该实践于 2017 年 9 月沉淀为 IETF Standards Track 规范 RFC 8246 [[8]](https://datatracker.ietf.org/doc/html/rfc8246)。
+- **核心实测与启示**：Facebook 早已采用带内容哈希的 URI 版本化静态资产策略，但他们观测到信息流用户频繁刷新页面，导致浏览器向服务器发送大量不必要的 `304 Not Modified` 条件验证请求。在推动 Firefox 49 率先支持 `Cache-Control: immutable` 并与 Chrome 协同改进刷新缓存机制后，发往 Facebook 服务器的静态资源请求减少了 60%，页面加载速度同步提升 [[9]](https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/) [[10]](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)。这组公开数据改变了前端与边缘的协作方式：用不可变 URI 配合 `immutable` 消除条件验证，比扩容 304 处理集群和缩短 TTL 更具成本优势。
 
 ### 5.2 【公开事件·审计报告】Cloudflare 2024 Coreless Purge 将全球多维 Purge 延迟压入 150 ms
 
-- **背景与实测**：2024 年，Cloudflare 工程师 Alex Krivit、Tim Kornhammar 与 Connor Harwood 在 *Coreless Purge* 系列第三篇 *Instant Purge: invalidating cached content in under 150ms* 中公开了其全球去中心失效控制面的演进结果。按 cache-tags、hostnames 与 prefixes 发起的全球 Purge 延迟中位数（P50）压至 150 ms 以内，较 2022 年 5 月的旧架构改善 90% [[5]](https://blog.cloudflare.com/instant-purge/)。
+- **背景与实测**：2024 年，Cloudflare 工程师 Alex Krivit、Tim Kornhammar 与 Connor Harwood 在 *Coreless Purge* 系列第三篇 *Instant Purge: invalidating cached content in under 150ms* 中公开了其全球去中心失效控制面的演进结果。按 cache-tags、hostnames 与 prefixes 发起的全球 Purge 延迟中位数（P50）压至 150 ms 以内，较 2022 年 5 月的旧架构改善 90% [[3]](https://blog.cloudflare.com/instant-purge/)。
 - **工程启示**：控制面去除中心单点瓶颈后，业务才无需因为担心改不掉旧内容而被迫压短 TTL。只有定向标签 Purge 稳定在百毫秒级，线上才能放心地把商品和资讯页边缘 TTL 设到数小时乃至数天，把稳态 CHR 推上 `96%+`。
 
 ### 5.3 【示意】误触发全站 `Purge All` 叠加提前删除旧静态包引发回源过载与前端 404
@@ -246,45 +246,45 @@ server {
 
 ## 参考文献
 
-[1] P. McManus. RFC 8246: HTTP Immutable Responses, IETF Standards Track (2017) [https://datatracker.ietf.org/doc/html/rfc8246](https://datatracker.ietf.org/doc/html/rfc8246)
+[1] Cloudflare. Purge everything — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/purge-cache/purge-everything/](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-everything/)
 
-[2] R. Fielding, M. Nottingham, J. Reschke. RFC 9111: HTTP Caching, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
+[2] Fastly. Soft purges — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/full-site-delivery/purging/soft-purges/](https://www.fastly.com/documentation/guides/full-site-delivery/purging/soft-purges/)
 
-[3] R. Fielding, M. Nottingham, J. Reschke. RFC 9110: HTTP Semantics, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
+[3] Alex Krivit, Tim Kornhammar, Connor Harwood (Cloudflare Blog). Instant Purge: invalidating cached content in under 150ms (Coreless Purge Part 3) (2024) [https://blog.cloudflare.com/instant-purge/](https://blog.cloudflare.com/instant-purge/)
 
-[4] M. Nottingham. RFC 9211: The Cache-Status HTTP Response Header Field, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
+[4] Fastly. Working with surrogate keys — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)
 
-[5] Alex Krivit, Tim Kornhammar, Connor Harwood (Cloudflare Blog). Instant Purge: invalidating cached content in under 150ms (Coreless Purge Part 3) (2024) [https://blog.cloudflare.com/instant-purge/](https://blog.cloudflare.com/instant-purge/)
+[5] Amazon Web Services. Invalidate files to remove content — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html)
 
-[6] Cloudflare. Purge cache — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/purge-cache/](https://developers.cloudflare.com/cache/how-to/purge-cache/)
+[6] MDN Web Docs. HTTP caching (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)
 
-[7] Cloudflare. Purge cache by cache-tags — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-tags/](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-tags/)
+[7] Ilya Grigorik, Jeff Posnick (web.dev). Prevent unnecessary network requests with the HTTP Cache (2018) [https://web.dev/articles/http-cache](https://web.dev/articles/http-cache)
 
-[8] Cloudflare. Purge everything — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/purge-cache/purge-everything/](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-everything/)
+[8] P. McManus. RFC 8246: HTTP Immutable Responses, IETF Standards Track (2017) [https://datatracker.ietf.org/doc/html/rfc8246](https://datatracker.ietf.org/doc/html/rfc8246)
 
-[9] Fastly. Purging — Fastly Full-Site Delivery Documentation (2026) [https://www.fastly.com/documentation/guides/full-site-delivery/purging/](https://www.fastly.com/documentation/guides/full-site-delivery/purging/)
+[9] Nate Schloss, Ben Maurer (Engineering at Meta). This browser tweak saved 60% of requests to Facebook (2017) [https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/](https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/)
 
-[10] Fastly. Getting started with purging — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/full-site-delivery/purging/getting-started-with-purging/](https://www.fastly.com/documentation/guides/full-site-delivery/purging/getting-started-with-purging/)
+[10] Patrick McManus (Mozilla Hacks). Using Immutable Caching To Speed Up The Web (2017) [https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)
 
-[11] Fastly. Working with surrogate keys — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/](https://www.fastly.com/documentation/guides/full-site-delivery/purging/working-with-surrogate-keys/)
+[11] R. Fielding, M. Nottingham, J. Reschke. RFC 9111: HTTP Caching, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
 
-[12] Fastly. Soft purges — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/full-site-delivery/purging/soft-purges/](https://www.fastly.com/documentation/guides/full-site-delivery/purging/soft-purges/)
+[12] Cloudflare. Purge cache — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/purge-cache/](https://developers.cloudflare.com/cache/how-to/purge-cache/)
 
-[13] Amazon Web Services. Invalidate files to remove content — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html)
+[13] Fastly. Purging — Fastly Full-Site Delivery Documentation (2026) [https://www.fastly.com/documentation/guides/full-site-delivery/purging/](https://www.fastly.com/documentation/guides/full-site-delivery/purging/)
 
-[14] Amazon Web Services. Pay for file invalidation — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html)
+[14] R. Fielding, M. Nottingham, J. Reschke. RFC 9110: HTTP Semantics, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
 
-[15] Varnish Cache. Purging and banning — Varnish Users Guide (2026) [https://www.varnish.org/docs/users-guide/purging/](https://www.varnish.org/docs/users-guide/purging/)
+[15] Cloudflare. Purge cache by cache-tags — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-tags/](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-tags/)
 
-[16] Nate Schloss, Ben Maurer (Engineering at Meta). This browser tweak saved 60% of requests to Facebook (2017) [https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/](https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/)
+[16] Varnish Cache. Purging and banning — Varnish Users Guide (2026) [https://www.varnish.org/docs/users-guide/purging/](https://www.varnish.org/docs/users-guide/purging/)
 
-[17] Patrick McManus (Mozilla Hacks). Using Immutable Caching To Speed Up The Web (2017) [https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/](https://hacks.mozilla.org/2017/01/using-immutable-caching-to-speed-up-the-web/)
+[17] NGINX. Module ngx_http_proxy_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_proxy_module.html](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
 
-[18] MDN Web Docs. HTTP caching (2026) [https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)
+[18] Fastly. Getting started with purging — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/full-site-delivery/purging/getting-started-with-purging/](https://www.fastly.com/documentation/guides/full-site-delivery/purging/getting-started-with-purging/)
 
-[19] Ilya Grigorik, Jeff Posnick (web.dev). Prevent unnecessary network requests with the HTTP Cache (2018) [https://web.dev/articles/http-cache](https://web.dev/articles/http-cache)
+[19] Amazon Web Services. Pay for file invalidation — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html)
 
-[20] NGINX. Module ngx_http_proxy_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_proxy_module.html](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+[20] M. Nottingham. RFC 9211: The Cache-Status HTTP Response Header Field, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
 
 ---
 

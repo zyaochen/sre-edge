@@ -6,9 +6,9 @@
 
 ## 核心结论
 
-- **边缘系统的六大反直觉拐点均为非线性函数，不能用线性均值估算**：第一，DNS `TTL` 从 60 s 放到 3,600 s，等效中断时长从 0.60 min 升至 30.00 min，放大 50 倍 [[1]](https://datatracker.ietf.org/doc/html/rfc1035)。第二，Cache Hit Ratio 从 98% 跌至 90% 或 0%，回源流量分别放大 5 倍 与 50 倍 [[5]](https://datatracker.ietf.org/doc/html/rfc9111)。第三，3 跳链路各重试 3 次（4 次 尝试），故障期最坏放大 64 倍 [[15]](https://sre.google/sre-book/handling-overload/)。第四，80% 前置失败盲区下，JS RUM 幸存者偏差把 20% 真实报错压成 4.76%，低估 4.20 倍 [[17]](https://w3c.github.io/network-error-logging/)。第五，95 计费 30 天内超峰 35 h 与 37 h 仅差 2 h，月费却因跨过 36.0 h 削顶配额从 `$150,000` 跳升至 `$450,000`。第六，单 POP 摘除若由最近邻承接 60% 溢出，静态稳定红线是基线负载 `<= 62.5%`，而非 80%。
+- **边缘系统的六大反直觉拐点均为非线性函数，不能用线性均值估算**：第一，DNS `TTL` 从 60 s 放到 3,600 s，等效中断时长从 0.60 min 升至 30.00 min，放大 50 倍 [[1]](https://datatracker.ietf.org/doc/html/rfc1035)。第二，Cache Hit Ratio 从 98% 跌至 90% 或 0%，回源流量分别放大 5 倍 与 50 倍 [[2]](https://datatracker.ietf.org/doc/html/rfc9111)。第三，3 跳链路各重试 3 次（4 次 尝试），故障期最坏放大 64 倍 [[3]](https://sre.google/sre-book/handling-overload/)。第四，80% 前置失败盲区下，JS RUM 幸存者偏差把 20% 真实报错压成 4.76%，低估 4.20 倍 [[4]](https://w3c.github.io/network-error-logging/)。第五，95 计费 30 天内超峰 35 h 与 37 h 仅差 2 h，月费却因跨过 36.0 h 削顶配额从 `$150,000` 跳升至 `$450,000`。第六，单 POP 摘除若由最近邻承接 60% 溢出，静态稳定红线是基线负载 `<= 62.5%`，而非 80%。
 - **仓库内 `tools/arith.py` 为纯 Python 3 标准库实现，单条命令覆盖全仓自检**：无需安装第三方依赖，运行 `python3 tools/arith.py --selftest` 即可在 2 秒内完成 26 条速查公式断言与 `calc/01..20.py` 全部 100 个模型的完整性校验。
-- **每条公式必须连同失效边界一并核对**：Mathis 丢包吞吐上限假设单流 TCP Reno 且丢包独立随机，不适用于 BBRv2 与突发丢包 [[13]](https://dl.acm.org/doi/10.1145/263932.264023)。两比例 z 检验灰度样本量假设设备错误独立同分布，不适用于聚集性机房故障。95 计费 36 小时模型以 30 天 5 分钟采样计费周期为前提，31 天月份或拆区独立计费合同须按条款修正。
+- **每条公式必须连同失效边界一并核对**：Mathis 丢包吞吐上限假设单流 TCP Reno 且丢包独立随机，不适用于 BBRv2 与突发丢包 [[5]](https://dl.acm.org/doi/10.1145/263932.264023)。两比例 z 检验灰度样本量假设设备错误独立同分布，不适用于聚集性机房故障。95 计费 36 小时模型以 30 天 5 分钟采样计费周期为前提，31 天月份或拆区独立计费合同须按条款修正。
 
 ![六组 26 个可复算公式与 20 份章节脚本覆盖全球边缘全栈定量工程](assets/22-edge-arithmetic/fig-01.svg)
 
@@ -43,7 +43,7 @@ python3 tools/arith.py --selftest
 
 ### 2.1 `bgp_converge`：RFC 8326 优雅排空与硬超时黑洞等效断流
 
-数学式：设优雅排空时长 $`T_{\text{drain}}`$、切换瞬态受影响流占比 $`p_{\text{loss}}`$、优雅抖动衰减系数 $`0.05`$，硬故障 BGP Hold Timer 为 $`H_{\text{hard}}`$、探测附加延迟 $`T_{\text{hold}}`$ [[2]](https://datatracker.ietf.org/doc/html/rfc8326)：
+数学式：设优雅排空时长 $`T_{\text{drain}}`$、切换瞬态受影响流占比 $`p_{\text{loss}}`$、优雅抖动衰减系数 $`0.05`$，硬故障 BGP Hold Timer 为 $`H_{\text{hard}}`$、探测附加延迟 $`T_{\text{hold}}`$ [[6]](https://datatracker.ietf.org/doc/html/rfc8326)：
 
 ```text
 T_graceful_eq = T_drain * p_loss * 0.05
@@ -59,7 +59,7 @@ python3 tools/arith.py bgp_converge 30 60 0.08 180
 
 ### 2.2 `dns_ttl_drain`：多 CDN 权威 DNS 切换残余黑洞与等效中断时长
 
-数学式：设权威记录生存时间 $`\text{TTL}`$，违规强缓最小 `TTL` 的解析器占比为 $`r`$，其强制下限为 $`\text{TTL}_{\text{rogue}} = \max(\text{TTL}, T_{\min})`$。在均匀缓存到期假设下（线面积分因子 $`0.5`$）[[1]](https://datatracker.ietf.org/doc/html/rfc1035) [[19]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)：
+数学式：设权威记录生存时间 $`\text{TTL}`$，违规强缓最小 `TTL` 的解析器占比为 $`r`$，其强制下限为 $`\text{TTL}_{\text{rogue}} = \max(\text{TTL}, T_{\min})`$。在均匀缓存到期假设下（线面积分因子 $`0.5`$）[[1]](https://datatracker.ietf.org/doc/html/rfc1035) [[7]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)：
 
 ```text
 T_eff_outage = 0.5 * ((1 - r) * TTL + r * TTL_rogue)
@@ -102,7 +102,7 @@ python3 tools/arith.py multi_cdn_avail 0.999 0.999 0.05
 
 ### 2.4 `handshake_rtt`：TCP+TLS 1.2、TLS 1.3 与 QUIC 1-RTT / 0-RTT 建连时延
 
-数学式：设端到边缘往返时延为 $`\text{RTT}`$（ms），TCP+TLS 1.2 需 `3 RTT`、TCP+TLS 1.3 需 `2 RTT` [[3]](https://datatracker.ietf.org/doc/html/rfc8446)、QUIC 1-RTT 需 `1 RTT` [[4]](https://datatracker.ietf.org/doc/html/rfc9000)、会话复用 QUIC 0-RTT 为 `0 RTT`：
+数学式：设端到边缘往返时延为 $`\text{RTT}`$（ms），TCP+TLS 1.2 需 `3 RTT`、TCP+TLS 1.3 需 `2 RTT` [[8]](https://datatracker.ietf.org/doc/html/rfc8446)、QUIC 1-RTT 需 `1 RTT` [[9]](https://datatracker.ietf.org/doc/html/rfc9000)、会话复用 QUIC 0-RTT 为 `0 RTT`：
 
 ```bash
 python3 tools/arith.py handshake_rtt 50 1 3
@@ -135,7 +135,7 @@ python3 tools/arith.py quic_udp_ratio 0.85 0.05
 
 ### 3.1 `origin_amp`：缓存命中率（CHR）跌落引发的源站回源非线性放大倍率
 
-数学式：设故障前命中率为 $`\text{CHR}_0`$、跌落后为 $`\text{CHR}_1`$，回源放大倍率由未命中率之比决定 [[5]](https://datatracker.ietf.org/doc/html/rfc9111)：
+数学式：设故障前命中率为 $`\text{CHR}_0`$、跌落后为 $`\text{CHR}_1`$，回源放大倍率由未命中率之比决定 [[2]](https://datatracker.ietf.org/doc/html/rfc9111)：
 
 ```text
 Amp = (1 - CHR_1) / (1 - CHR_0)
@@ -148,7 +148,7 @@ python3 tools/arith.py origin_amp 0.98 0.00
 # miss_before=2.00%, miss_after=100.00%, origin_amplification=50.00x
 ```
 
-适用条件与失效边界：衡量稳态请求数（RPS）放大，建议结合 RFC 9211 `Cache-Status` 响应头 [[7]](https://datatracker.ietf.org/doc/html/rfc9211) 区分边缘与二级命中。若未命中对象为大体积媒体块，需再乘以未命中对象平均字节与整体平均字节之比核算 Byte Hit Ratio 带宽放大，详见 [EDGE-05](./05-multi-tier-cache-origin-shield.md)。
+适用条件与失效边界：衡量稳态请求数（RPS）放大，建议结合 RFC 9211 `Cache-Status` 响应头 [[10]](https://datatracker.ietf.org/doc/html/rfc9211) 区分边缘与二级命中。若未命中对象为大体积媒体块，需再乘以未命中对象平均字节与整体平均字节之比核算 Byte Hit Ratio 带宽放大，详见 [EDGE-05](./05-multi-tier-cache-origin-shield.md)。
 
 ### 3.2 `shield_collapse`：Origin Shield 收敛多 POP 回源扇出压降率
 
@@ -196,11 +196,11 @@ python3 tools/arith.py herd_collapse 500 0.85 1000
 # raw_qps=500, collapsed_qps=75, origin_util=7.5%
 ```
 
-适用条件与失效边界：仅对符合 HTTP 语义 [[8]](https://datatracker.ietf.org/doc/html/rfc9110) 的可缓存 `GET`/`HEAD` 且未携带独占 `Authorization` 或 `Cache-Control: private / no-store` 的响应有效。若源站返回不可缓存大响应，折叠队列可能发生串行化阻塞，详见 [EDGE-07](./07-request-coalescing-thundering-herd.md)。
+适用条件与失效边界：仅对符合 HTTP 语义 [[11]](https://datatracker.ietf.org/doc/html/rfc9110) 的可缓存 `GET`/`HEAD` 且未携带独占 `Authorization` 或 `Cache-Control: private / no-store` 的响应有效。若源站返回不可缓存大响应，折叠队列可能发生串行化阻塞，详见 [EDGE-07](./07-request-coalescing-thundering-herd.md)。
 
 ### 3.5 `purge_qps`：全球同步强刷与带抖动软刷新的回源脉冲峰值比
 
-数学式：设批量失效的热键数为 $`K`$，若 1 秒内全球同步硬刷（`Hard Purge`），最坏回源脉冲逼近 $`K`$ QPS；若通过 `stale-while-revalidate` [[6]](https://datatracker.ietf.org/doc/html/rfc5861) 与抖动窗口 $`W`$（秒）摊平，则峰值压降至 $`K / W`$：
+数学式：设批量失效的热键数为 $`K`$，若 1 秒内全球同步硬刷（`Hard Purge`），最坏回源脉冲逼近 $`K`$ QPS；若通过 `stale-while-revalidate` [[12]](https://datatracker.ietf.org/doc/html/rfc5861) 与抖动窗口 $`W`$（秒）摊平，则峰值压降至 $`K / W`$：
 
 ```bash
 python3 tools/arith.py purge_qps 50000 30
@@ -217,7 +217,7 @@ python3 tools/arith.py purge_qps 50000 30
 
 ### 4.1 `cold_start`：V8 Isolate / Wasm 与传统容器冷启动尾延迟期望
 
-数学式：设 Isolate 冷启动耗时 $`L_{\text{iso}}`$、容器冷启动耗时 $`L_{\text{cnt}}`$、长尾流量冷启动触发率 $`p_{\text{cold}}`$ [[9]](https://developers.cloudflare.com/workers/reference/how-workers-works/)：
+数学式：设 Isolate 冷启动耗时 $`L_{\text{iso}}`$、容器冷启动耗时 $`L_{\text{cnt}}`$、长尾流量冷启动触发率 $`p_{\text{cold}}`$ [[13]](https://developers.cloudflare.com/workers/reference/how-workers-works/)：
 
 ```text
 E_add_iso  = L_iso * p_cold
@@ -234,7 +234,7 @@ python3 tools/arith.py cold_start 1.5 120 0.02
 
 ### 4.2 `kv_stale_prob`：边缘最终一致性 KV 传播窗口内的陈旧读概率
 
-数学式：设某热键集合规模为 $`K_{\text{hot}}`$、总写入速率为 $`W`$ QPS（单键写速率 $`\lambda = W / K_{\text{hot}}`$）、全球最终一致同步传播窗口为 $`T_{\text{prop}}`$（秒）。在泊松写入下，读到旧版本的概率下界为 [[10]](https://developers.cloudflare.com/kv/concepts/how-kv-works/)：
+数学式：设某热键集合规模为 $`K_{\text{hot}}`$、总写入速率为 $`W`$ QPS（单键写速率 $`\lambda = W / K_{\text{hot}}`$）、全球最终一致同步传播窗口为 $`T_{\text{prop}}`$（秒）。在泊松写入下，读到旧版本的概率下界为 [[14]](https://developers.cloudflare.com/kv/concepts/how-kv-works/)：
 
 ```text
 P_stale = 1 - exp(-lambda * T_prop)
@@ -249,7 +249,7 @@ python3 tools/arith.py kv_stale_prob 60 1000 5
 
 ### 4.3 `ddos_drop_cap`：L3/L4 64B 最小包线速 Mpps 与 XDP 清洗余量
 
-数学式：依据以太网帧结构（64B 帧 + 8B 前导 + 12B 帧间隙 = 84B = 672 bit），每 10 Gbps 链路的最小包理论线速为 `14.88 Mpps` [[11]](https://www.rfc-editor.org/rfc/rfc2544)；乘以总链路带宽（Gbps）与网卡/XDP 实际处理比 $`\rho`$：
+数学式：依据以太网帧结构（64B 帧 + 8B 前导 + 12B 帧间隙 = 84B = 672 bit），每 10 Gbps 链路的最小包理论线速为 `14.88 Mpps` [[15]](https://www.rfc-editor.org/rfc/rfc2544)；乘以总链路带宽（Gbps）与网卡/XDP 实际处理比 $`\rho`$：
 
 ```text
 Cap_Mpps = (Link_Gbps / 10) * 14.88 * rho
@@ -272,7 +272,7 @@ python3 tools/arith.py ddos_drop_cap 1000 14.88 1.0
 
 ### 5.1 `abr_rebuffer`：流媒体 ABR 缓冲区耗尽与卡顿倒计时
 
-数学式：设当前播放码率为 $`V`$（Mbps）、可用网络吞吐为 $`A`$（Mbps，且 $`A < V`$）、播放器当前剩余缓冲时长为 $`B`$（秒），缓冲区存量数据为 $`B \cdot V`$、净消耗速率为 $`V - A`$，边播边下耗尽缓冲触发卡顿的时间为 $`T_{\text{rebuffer}} = \frac{B \cdot V}{V - A}`$ [[12]](https://datatracker.ietf.org/doc/html/rfc8216)：
+数学式：设当前播放码率为 $`V`$（Mbps）、可用网络吞吐为 $`A`$（Mbps，且 $`A < V`$）、播放器当前剩余缓冲时长为 $`B`$（秒），缓冲区存量数据为 $`B \cdot V`$、净消耗速率为 $`V - A`$，边播边下耗尽缓冲触发卡顿的时间为 $`T_{\text{rebuffer}} = \frac{B \cdot V}{V - A}`$ [[16]](https://datatracker.ietf.org/doc/html/rfc8216)：
 
 ```text
 T_rebuffer = B * V / (V - A)
@@ -298,7 +298,7 @@ python3 tools/arith.py media_egress_bw 1000000 4.5
 
 ### 5.3 `mobile_loss_tput`：Mathis 弱网随机丢包下的 TCP 吞吐上限
 
-数学式：给定往返时延 $`\text{RTT}`$（秒）、独立随机丢包率 $`p`$ 与最大报文段 $`\text{MSS}`$（字节），Mathis 方程给出基于丢包拥塞控制（TCP Reno）的单流吞吐上限 [[13]](https://dl.acm.org/doi/10.1145/263932.264023)：
+数学式：给定往返时延 $`\text{RTT}`$（秒）、独立随机丢包率 $`p`$ 与最大报文段 $`\text{MSS}`$（字节），Mathis 方程给出基于丢包拥塞控制（TCP Reno）的单流吞吐上限 [[5]](https://dl.acm.org/doi/10.1145/263932.264023)：
 
 ```text
 Throughput_bps = (MSS * 8 * 1.22) / (RTT * sqrt(p))
@@ -309,11 +309,11 @@ python3 tools/arith.py mobile_loss_tput 80 0.02 1460
 # mathis_tcp_ceiling=1.26 Mbps (RTT=80ms, loss=2.00%)
 ```
 
-适用条件与失效边界：2% 丢包叠加 80 ms RTT 会将单流 TCP Reno 压至 1.26 Mbps，即便基站标称 5G 千兆也无济于事。改用 BBR [[14]](https://queue.acm.org/detail.cfm?id=3022184) 或 QUIC 多路复用可抬升上限，但超过 `5%–10%` 突发丢包后仍会受重传队头或功耗制约，详见 [EDGE-13](./13-mobile-weak-network-resilience.md)。
+适用条件与失效边界：2% 丢包叠加 80 ms RTT 会将单流 TCP Reno 压至 1.26 Mbps，即便基站标称 5G 千兆也无济于事。改用 BBR [[17]](https://queue.acm.org/detail.cfm?id=3022184) 或 QUIC 多路复用可抬升上限，但超过 `5%–10%` 突发丢包后仍会受重传队头或功耗制约，详见 [EDGE-13](./13-mobile-weak-network-resilience.md)。
 
 ### 5.4 `retry_amp`：多跳链路（客户端 → 边缘 → 网关）级联重试放大倍率
 
-数学式：设串联 $`H`$ 跳，每跳失败概率 $`p`$、最多总尝试 $`M`$ 次（首次 + `M-1` 次重试）。单跳期望尝试为 $`(1 - p^M)/(1 - p)`$，端到端期望与 100% 故障最坏放大倍率为 [[15]](https://sre.google/sre-book/handling-overload/)：
+数学式：设串联 $`H`$ 跳，每跳失败概率 $`p`$、最多总尝试 $`M`$ 次（首次 + `M-1` 次重试）。单跳期望尝试为 $`(1 - p^M)/(1 - p)`$，端到端期望与 100% 故障最坏放大倍率为 [[3]](https://sre.google/sre-book/handling-overload/)：
 
 ```text
 Amp_expected = ((1 - p^M) / (1 - p)) ^ H
@@ -376,7 +376,7 @@ python3 tools/arith.py sync_queue_drain 5000 200 1.2
 
 ### 6.1 `rum_bias`：页面内 JS RUM 幸存者偏差表观失真公式
 
-数学式：设真实端到端失败率为 $`f`$，死在 JS 探针加载之前（DNS/TCP/TLS/白屏）因而无法上报的盲区占比为 $`b`$，页面内 JS RUM 观测到的失真报错率为 [[17]](https://w3c.github.io/network-error-logging/)：
+数学式：设真实端到端失败率为 $`f`$，死在 JS 探针加载之前（DNS/TCP/TLS/白屏）因而无法上报的盲区占比为 $`b`$，页面内 JS RUM 观测到的失真报错率为 [[4]](https://w3c.github.io/network-error-logging/)：
 
 ```text
 f_RUM = (f * (1 - b)) / (1 - f * b)
@@ -430,7 +430,7 @@ python3 tools/arith.py log_egress_cost 10000000 800 6.5 0.08
 
 ### 7.1 `billing_95th`：30 天 5 分钟 95 计费 36 小时削顶月费核算
 
-数学式：30 天按每 5 分钟采 1 个带宽点共 8,640 点，可丢弃最高的 5% 即 432 点（36.0 小时）[[20]](https://www.finops.org/framework/)。若高突刺累计时长超过 36.0 小时，第 433 高点落入突刺平台，整月带宽费用即按突刺峰值结算：
+数学式：30 天按每 5 分钟采 1 个带宽点共 8,640 点，可丢弃最高的 5% 即 432 点（36.0 小时）[[18]](https://www.finops.org/framework/)。若高突刺累计时长超过 36.0 小时，第 433 高点落入突刺平台，整月带宽费用即按突刺峰值结算：
 
 ```bash
 python3 tools/arith.py billing_95th 30 100 300 1500 35
@@ -443,7 +443,7 @@ python3 tools/arith.py billing_95th 30 100 300 1500 37
 
 ### 7.2 `pop_spill`：单 POP 摘除热点邻近承接负荷与静态稳定红线
 
-数学式：设全网同级 POP 高峰基线利用率为 $`U`$（%），单 POP 摘除或黑洞后由最近邻热点 POP 吸收的 BGP 溢出份额为 $`s`$。摘除后热点邻近负荷与不超过 100% 的静态稳定基线红线为 [[16]](https://sre.google/sre-book/addressing-cascading-failures/)：
+数学式：设全网同级 POP 高峰基线利用率为 $`U`$（%），单 POP 摘除或黑洞后由最近邻热点 POP 吸收的 BGP 溢出份额为 $`s`$。摘除后热点邻近负荷与不超过 100% 的静态稳定基线红线为 [[19]](https://sre.google/sre-book/addressing-cascading-failures/)：
 
 ```text
 U_after = U * (1 + s)
@@ -459,7 +459,7 @@ python3 tools/arith.py pop_spill 65 0.60
 
 ### 7.3 `chaos_budget`：边缘混沌演练单次月度 SLO 错误预算消耗率
 
-数学式：设月度可用性目标为 $`\text{SLO}`$，30 天月度错误预算为 $`B_{\text{mo}} = 43200 \times (1 - \text{SLO})`$（99.95% 对应 21.60 min）。若演练影响真实用户流量占比为 $`w`$、自动熔断止损时长为 $`T_{\text{stop}}`$（分钟）、切片故障率为 $`e`$ [[18]](https://principlesofchaos.org/)：
+数学式：设月度可用性目标为 $`\text{SLO}`$，30 天月度错误预算为 $`B_{\text{mo}} = 43200 \times (1 - \text{SLO})`$（99.95% 对应 21.60 min）。若演练影响真实用户流量占比为 $`w`$、自动熔断止损时长为 $`T_{\text{stop}}`$（分钟）、切片故障率为 $`e`$ [[20]](https://principlesofchaos.org/)：
 
 ```text
 Burn_min    = T_stop * w * e
@@ -562,43 +562,43 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 
 [1] P. Mockapetris (IETF). RFC 1035: Domain Names — Implementation and Specification (1987) [https://datatracker.ietf.org/doc/html/rfc1035](https://datatracker.ietf.org/doc/html/rfc1035)
 
-[2] P. Francois, B. Decraene, C. Pelsser, K. Patel, C. Filsfils (IETF). RFC 8326: Graceful BGP Session Shutdown (2018) [https://datatracker.ietf.org/doc/html/rfc8326](https://datatracker.ietf.org/doc/html/rfc8326)
+[2] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9111: HTTP Caching (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
 
-[3] E. Rescorla (IETF). RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3 (2018) [https://datatracker.ietf.org/doc/html/rfc8446](https://datatracker.ietf.org/doc/html/rfc8446)
+[3] Google SRE Book. Chapter 21: Handling Overload (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
 
-[4] J. Iyengar, M. Thomson (IETF). RFC 9000: QUIC — A UDP-Based Multiplexed and Secure Transport (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
+[4] W3C. Network Error Logging (NEL) Specification (2026) [https://w3c.github.io/network-error-logging/](https://w3c.github.io/network-error-logging/)
 
-[5] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9111: HTTP Caching (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
+[5] M. Mathis, J. Semke, J. Mahdavi, T. Ott. The Macroscopic Behavior of the TCP Congestion Avoidance Algorithm, ACM SIGCOMM CCR (1997) [https://dl.acm.org/doi/10.1145/263932.264023](https://dl.acm.org/doi/10.1145/263932.264023)
 
-[6] M. Nottingham (IETF). RFC 5861: HTTP Cache-Control Extensions for Stale Content (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
+[6] P. Francois, B. Decraene, C. Pelsser, K. Patel, C. Filsfils (IETF). RFC 8326: Graceful BGP Session Shutdown (2018) [https://datatracker.ietf.org/doc/html/rfc8326](https://datatracker.ietf.org/doc/html/rfc8326)
 
-[7] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
+[7] Amazon Web Services. Configuring DNS Failover in Amazon Route 53 (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)
 
-[8] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9110: HTTP Semantics (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
+[8] E. Rescorla (IETF). RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3 (2018) [https://datatracker.ietf.org/doc/html/rfc8446](https://datatracker.ietf.org/doc/html/rfc8446)
 
-[9] Cloudflare Docs. How Cloudflare Workers Works — V8 Isolates (2026) [https://developers.cloudflare.com/workers/reference/how-workers-works/](https://developers.cloudflare.com/workers/reference/how-workers-works/)
+[9] J. Iyengar, M. Thomson (IETF). RFC 9000: QUIC — A UDP-Based Multiplexed and Secure Transport (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
 
-[10] Cloudflare Docs. How Workers KV Works — Eventual Consistency (2026) [https://developers.cloudflare.com/kv/concepts/how-kv-works/](https://developers.cloudflare.com/kv/concepts/how-kv-works/)
+[10] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
 
-[11] S. Bradner, J. McQuaid (IETF). RFC 2544: Benchmarking Methodology for Network Interconnect Devices (1999) [https://www.rfc-editor.org/rfc/rfc2544](https://www.rfc-editor.org/rfc/rfc2544)
+[11] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9110: HTTP Semantics (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
 
-[12] R. Pantos, W. May (IETF). RFC 8216: HTTP Live Streaming (2017) [https://datatracker.ietf.org/doc/html/rfc8216](https://datatracker.ietf.org/doc/html/rfc8216)
+[12] M. Nottingham (IETF). RFC 5861: HTTP Cache-Control Extensions for Stale Content (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
 
-[13] M. Mathis, J. Semke, J. Mahdavi, T. Ott. The Macroscopic Behavior of the TCP Congestion Avoidance Algorithm, ACM SIGCOMM CCR (1997) [https://dl.acm.org/doi/10.1145/263932.264023](https://dl.acm.org/doi/10.1145/263932.264023)
+[13] Cloudflare Docs. How Cloudflare Workers Works — V8 Isolates (2026) [https://developers.cloudflare.com/workers/reference/how-workers-works/](https://developers.cloudflare.com/workers/reference/how-workers-works/)
 
-[14] N. Cardwell, Y. Cheng, C. S. Gunn, S. H. Yeganeh, V. Jacobson. BBR: Congestion-Based Congestion Control, ACM Queue (2016) [https://queue.acm.org/detail.cfm?id=3022184](https://queue.acm.org/detail.cfm?id=3022184)
+[14] Cloudflare Docs. How Workers KV Works — Eventual Consistency (2026) [https://developers.cloudflare.com/kv/concepts/how-kv-works/](https://developers.cloudflare.com/kv/concepts/how-kv-works/)
 
-[15] Google SRE Book. Chapter 21: Handling Overload (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
+[15] S. Bradner, J. McQuaid (IETF). RFC 2544: Benchmarking Methodology for Network Interconnect Devices (1999) [https://www.rfc-editor.org/rfc/rfc2544](https://www.rfc-editor.org/rfc/rfc2544)
 
-[16] Google SRE Book. Chapter 22: Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
+[16] R. Pantos, W. May (IETF). RFC 8216: HTTP Live Streaming (2017) [https://datatracker.ietf.org/doc/html/rfc8216](https://datatracker.ietf.org/doc/html/rfc8216)
 
-[17] W3C. Network Error Logging (NEL) Specification (2026) [https://w3c.github.io/network-error-logging/](https://w3c.github.io/network-error-logging/)
+[17] N. Cardwell, Y. Cheng, C. S. Gunn, S. H. Yeganeh, V. Jacobson. BBR: Congestion-Based Congestion Control, ACM Queue (2016) [https://queue.acm.org/detail.cfm?id=3022184](https://queue.acm.org/detail.cfm?id=3022184)
 
-[18] Principles of Chaos Engineering Community. Principles of Chaos Engineering (2026) [https://principlesofchaos.org/](https://principlesofchaos.org/)
+[18] FinOps Foundation. FinOps Framework — Inform, Optimize & Operate Lifecycle (2026) [https://www.finops.org/framework/](https://www.finops.org/framework/)
 
-[19] Amazon Web Services. Configuring DNS Failover in Amazon Route 53 (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)
+[19] Google SRE Book. Chapter 22: Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
 
-[20] FinOps Foundation. FinOps Framework — Inform, Optimize & Operate Lifecycle (2026) [https://www.finops.org/framework/](https://www.finops.org/framework/)
+[20] Principles of Chaos Engineering Community. Principles of Chaos Engineering (2026) [https://principlesofchaos.org/](https://principlesofchaos.org/)
 
 ---
 

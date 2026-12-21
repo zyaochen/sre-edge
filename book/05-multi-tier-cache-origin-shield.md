@@ -6,11 +6,11 @@
 
 ## 核心结论
 
-- **命中率每跌几个百分点，源站承受乘数级回源冲击**：在 500,000 QPS 总流量下，边缘请求命中率（CHR）为 99.0% 时源站仅承受 5,000.0 QPS（1.0×）。CHR 跌到 98.0% 回源翻倍至 10,000.0 QPS（2.0×），跌到 95.0% 放大 5.0×（25,000.0 QPS），跌到 90.0% 放大 10.0×（50,000.0 QPS），跌到 80.0% 放大 20.0×（100,000.0 QPS）。在 L1（85.0%）后串联一层 L2 Origin Shield（80.0%），联合命中率跃升至 97.0%，回源从 75,000.0 QPS 削减 80.0% 至 15,000.0 QPS（见算例 1）[[4]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) [[7]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。
-- **一次性长尾对象既稀释命中率又磨损边缘 NVMe，2-Hit 准入可同时缓解**：Zipf(`s=0.9`) 20 万对象、100 万次请求中，36.8% 的独立对象在窗口内仅访问一次（one-hit wonders）。相对见一次即写盘的 1-Hit LRU，改用 NGINX `proxy_cache_min_uses 2` [[10]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) 等 2-Hit 准入，或 TinyLFU / S3-FIFO [[17]](https://doi.org/10.1145/3600006.3613147) [[18]](https://doi.org/10.1145/3149371)，既把 CHR 从 59.81% 提升至 63.13%（+3.33 pp），又将写盘次数从 401,945 压低 76.5% 至 94,462（见算例 2）。
-- **闪存寿命是边缘缓存的硬物理约束**：一台 40 Gbps（5.0 GB/s，日出向 432.0 TB）边缘节点配 15.36 TB 读密集型企业 NVMe（标称 1 DWPD / 5 年），RAM 承接 65% 热读（3.25 GB/s），NVMe 承接 35%（1.75 GB/s）。采用 1-Hit 随机写时，主机日写 34.56 TB（2.25 Host DWPD），乘以 FTL 写放大 2.2 得 `76.03 TB/天` NAND 写，等效 `4.95 DWPD`，按 WAF=1.0 擦写预算折算寿命仅 1.01 年。叠加 RIPQ / Kangaroo / Baleen [[15]](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang) [[16]](https://www.usenix.org/conference/fast24/presentation/wong) [[19]](https://doi.org/10.1145/3477132.3483568) 提出的准入过滤与顺序聚合后，主机日写降至 12.10 TB（0.79 Host DWPD），NAND 日写降至 16.93 TB（`1.10 DWPD`），折算盘龄延回 4.54 年（见算例 4）。
+- **命中率每跌几个百分点，源站承受乘数级回源冲击**：在 500,000 QPS 总流量下，边缘请求命中率（CHR）为 99.0% 时源站仅承受 5,000.0 QPS（1.0×）。CHR 跌到 98.0% 回源翻倍至 10,000.0 QPS（2.0×），跌到 95.0% 放大 5.0×（25,000.0 QPS），跌到 90.0% 放大 10.0×（50,000.0 QPS），跌到 80.0% 放大 20.0×（100,000.0 QPS）。在 L1（85.0%）后串联一层 L2 Origin Shield（80.0%），联合命中率跃升至 97.0%，回源从 75,000.0 QPS 削减 80.0% 至 15,000.0 QPS（见算例 1）[[1]](https://developers.cloudflare.com/cache/how-to/tiered-cache/) [[2]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。
+- **一次性长尾对象既稀释命中率又磨损边缘 NVMe，2-Hit 准入可同时缓解**：Zipf(`s=0.9`) 20 万对象、100 万次请求中，36.8% 的独立对象在窗口内仅访问一次（one-hit wonders）。相对见一次即写盘的 1-Hit LRU，改用 NGINX `proxy_cache_min_uses 2` [[3]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) 等 2-Hit 准入，或 TinyLFU / S3-FIFO [[4]](https://doi.org/10.1145/3600006.3613147) [[5]](https://doi.org/10.1145/3149371)，既把 CHR 从 59.81% 提升至 63.13%（+3.33 pp），又将写盘次数从 401,945 压低 76.5% 至 94,462（见算例 2）。
+- **闪存寿命是边缘缓存的硬物理约束**：一台 40 Gbps（5.0 GB/s，日出向 432.0 TB）边缘节点配 15.36 TB 读密集型企业 NVMe（标称 1 DWPD / 5 年），RAM 承接 65% 热读（3.25 GB/s），NVMe 承接 35%（1.75 GB/s）。采用 1-Hit 随机写时，主机日写 34.56 TB（2.25 Host DWPD），乘以 FTL 写放大 2.2 得 `76.03 TB/天` NAND 写，等效 `4.95 DWPD`，按 WAF=1.0 擦写预算折算寿命仅 1.01 年。叠加 RIPQ / Kangaroo / Baleen [[6]](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang) [[7]](https://www.usenix.org/conference/fast24/presentation/wong) [[8]](https://doi.org/10.1145/3477132.3483568) 提出的准入过滤与顺序聚合后，主机日写降至 12.10 TB（0.79 Host DWPD），NAND 日写降至 16.93 TB（`1.10 DWPD`），折算盘龄延回 4.54 年（见算例 4）。
 - **Origin Shield 把 60 座 POP 扇出压成 1 路，但也引入上层单点风险**：60 座边缘 POP 每秒 200 个热点到期时，单座 Shield 可把源站回源从 12,000 QPS 压至 200 QPS（60.0× 汇聚），双区域 Shield 压至 400 QPS（30.0×）。但若单座 Shield 故障且所有 L1 节点 Fail-Open 直连源站，回源会骤然放大 60.0×（见算例 3）。Cloudflare 2022 年 10 月 25 日 Tiered Cache 软件缺陷事故持续近 6 小时、峰值约 5% 请求返 HTTP 530，但直接命中本地 POP L1 缓存的请求不受影响 [[9]](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)。
-- **大文件 Range 请求不做切片缓存会产生 33 倍回源浪费**：对 100 MiB 大对象，若用户平均只看前 3 MiB 即滑走，整包缓存回源 100.0 MiB（33.33× 浪费）。启用 NGINX `slice 1m` 做 1 MiB 切片 [[11]](https://nginx.org/en/docs/http/ngx_http_slice_module.html) 可把回源压至 3.0 MiB（1.00×），每文件仅占 100 个缓存键和 3 次子请求，避免了 256 KiB 过细切片带来的 4 倍元数据膨胀（400 键、12 子请求，见算例 5）。
+- **大文件 Range 请求不做切片缓存会产生 33 倍回源浪费**：对 100 MiB 大对象，若用户平均只看前 3 MiB 即滑走，整包缓存回源 100.0 MiB（33.33× 浪费）。启用 NGINX `slice 1m` 做 1 MiB 切片 [[10]](https://nginx.org/en/docs/http/ngx_http_slice_module.html) 可把回源压至 3.0 MiB（1.00×），每文件仅占 100 个缓存键和 3 次子请求，避免了 256 KiB 过细切片带来的 4 倍元数据膨胀（400 键、12 子请求，见算例 5）。
 
 本篇在全书四个核心维度上的落点清晰可查。在路由与收敛维度，本篇解释 Origin Shield 选址为何要靠近源站而非用户以收敛跨洲扇出。在命中与护源维度，本篇建立 CHR/BHR 区分、L1+L2 联合命中率、抗扫描准入算法与 Range 切片对齐的定量模型。在端网与体验维度，本篇阐明 RFC 9213 `CDN-Cache-Control` 如何把浏览器端短缓存与边缘长缓存解耦。在经济与韧性维度，本篇核算边缘 NVMe 擦写寿命（DWPD）、Cache Reserve 长尾持久存储及 Shield 故障降级对成本与源站存活的约束。
 
@@ -33,7 +33,7 @@
 
 ### 1.1 CHR 与 BHR 的工程分岔：先看清谁在消耗源站
 
-按 RFC 9111 [[1]](https://datatracker.ietf.org/doc/html/rfc9111) 衡量多层 HTTP 缓存效率时，两个指标必须分开看：
+按 RFC 9111 [[11]](https://datatracker.ietf.org/doc/html/rfc9111) 衡量多层 HTTP 缓存效率时，两个指标必须分开看：
 
 - **请求命中率（CHR, Cache/Request Hit Ratio）**：由边缘直接响应的请求数占总请求数的比例，决定源站承受的 QPS、连接数与 CPU 算力压力。
 - **字节命中率（BHR, Byte Hit Ratio）**：由边缘直接响应的字节数占总出向字节数的比例，决定源站机房的出网带宽与云对象存储回源出口税（详见 EDGE-19）。
@@ -68,7 +68,7 @@ $$
 
 图 2 展示了高命中率站点（CHR ≥ 98%）对回源波动的高度敏感性。从 99% 跌到 98% 只是 1 个百分点的波动，源站承受的 QPS 就翻倍；跌到 90% 是 10.0× 冲击，跌到 80% 则是 20.0×。对于按 `2×–3×` 峰值余量规划的源站，哪怕大盘 CHR 仍停留在看似平稳的 95%，源站早已进入过载排队。
 
-当边缘 POP 数量从 20 座扩张到 200 座时，单 POP 分摊到的流量稀释了 10 倍，长尾对象在单个小 POP 内两次访问间隔容易超过淘汰周期，L1 命中率自然跌落到 `80%–85%`。此时串联一层 Origin Shield 汇聚全部 POP 的未命中请求，可把散落在 200 座 POP 里的零星访问重新汇聚成高密度工作集。该机制在 Cloudflare 称为 Tiered Cache [[4]](https://developers.cloudflare.com/cache/how-to/tiered-cache/)，在 Fastly 称为 Shielding [[6]](https://www.fastly.com/documentation/guides/concepts/shielding/)。AWS CloudFront 则将其命名为 Origin Shield [[7]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。即便 L1 只有 85.0%（穿透 75,000.0 QPS），只要 L2 对穿透流量实现 80.0% 命中，联合命中率便跃升至 97.0%，抵达源站的流量削减 80.0% 至 15,000.0 QPS。
+当边缘 POP 数量从 20 座扩张到 200 座时，单 POP 分摊到的流量稀释了 10 倍，长尾对象在单个小 POP 内两次访问间隔容易超过淘汰周期，L1 命中率自然跌落到 `80%–85%`。此时串联一层 Origin Shield 汇聚全部 POP 的未命中请求，可把散落在 200 座 POP 里的零星访问重新汇聚成高密度工作集。该机制在 Cloudflare 称为 Tiered Cache [[1]](https://developers.cloudflare.com/cache/how-to/tiered-cache/)，在 Fastly 称为 Shielding [[12]](https://www.fastly.com/documentation/guides/concepts/shielding/)。AWS CloudFront 则将其命名为 Origin Shield [[2]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。即便 L1 只有 85.0%（穿透 75,000.0 QPS），只要 L2 对穿透流量实现 80.0% 命中，联合命中率便跃升至 97.0%，抵达源站的流量削减 80.0% 至 15,000.0 QPS。
 
 ![L1 与 L2 Origin Shield 串联把联合命中率从 85% 推升至 97%](assets/05-multi-tier-cache-origin-shield/fig-03.svg)
 
@@ -80,11 +80,11 @@ $$
 
 ### 2.1 算例 2：Zipf 一次性对象污染与 2-Hit 准入的双重收益
 
-Meta 在 SOSP 2013 对全球照片缓存系统的经典实证研究揭示了 CDN 流量「头部极热、尾部极长」的结构特征 [[20]](https://doi.org/10.1145/2517349.2522722)。按 `calc/05.py` 算例 2 构造一个标准解析 Zipf(`s = 0.9`) 工作负载：对象池 $`N = 200{,}000`$、观测窗口 $`W = 1{,}000{,}000`$ 次请求、单节点缓存槽位 $`C = 10{,}000`$（占全集 5%）。在窗口内按泊松到达模型精确计算：
+Meta 在 SOSP 2013 对全球照片缓存系统的经典实证研究揭示了 CDN 流量「头部极热、尾部极长」的结构特征 [[13]](https://doi.org/10.1145/2517349.2522722)。按 `calc/05.py` 算例 2 构造一个标准解析 Zipf(`s = 0.9`) 工作负载：对象池 $`N = 200{,}000`$、观测窗口 $`W = 1{,}000{,}000`$ 次请求、单节点缓存槽位 $`C = 10{,}000`$（占全集 5%）。在窗口内按泊松到达模型精确计算：
 
 - 全窗口被访问过的独立对象中，高达 36.8% 是只出现过 1 次的一次性长尾对象（one-hit wonders）。
 - **1-Hit 无准入 LRU**：所有未命中对象见一次即强行插入缓存头部并写入磁盘，不仅产生 401,945 次磁盘写入，还会把有效热区槽位挤压至约 65%（6,500 槽），最终请求命中率被拉低到 59.81%。
-- **2-Hit 准入过滤**：以 NGINX `proxy_cache_min_uses 2` 为代表 [[10]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)，首次访问仅在轻量元数据表或布隆过滤器中登记、不写缓存体，第二次访问穿透回源并准入缓存，第三次起命中。热区 10,000 槽不再受一次性扫描驱逐。在 `calc/05.py` 解析模型中计入 2-Hit 相对 1-Hit 额外多付的一次冷准入未命中（1.00 pp）后，CHR 净升 3.33 个百分点至 63.13%；窗口独立对象写盘次数下界降至 94,462 次（下降 76.5%，不含非热区对象淘汰后的重复写入）。
+- **2-Hit 准入过滤**：以 NGINX `proxy_cache_min_uses 2` 为代表 [[3]](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)，首次访问仅在轻量元数据表或布隆过滤器中登记、不写缓存体，第二次访问穿透回源并准入缓存，第三次起命中。热区 10,000 槽不再受一次性扫描驱逐。在 `calc/05.py` 解析模型中计入 2-Hit 相对 1-Hit 额外多付的一次冷准入未命中（1.00 pp）后，CHR 净升 3.33 个百分点至 63.13%；窗口独立对象写盘次数下界降至 94,462 次（下降 76.5%，不含非热区对象淘汰后的重复写入）。
 
 ![2-Hit 准入滤除 36.8% 一次性对象，写盘降 76.5% 且命中升 3.33 点](assets/05-multi-tier-cache-origin-shield/fig-04.svg)
 
@@ -92,22 +92,22 @@ Meta 在 SOSP 2013 对全球照片缓存系统的经典实证研究揭示了 CDN
 
 ![边缘缓存淘汰与准入算法在抗扫描、内存开销与多核扩展间权衡](assets/05-multi-tier-cache-origin-shield/fig-05.svg)
 
-- **W-TinyLFU（ACM ToS 2017）**：用紧凑的 Count-Min Sketch 频率草图估算候选对象与即将被驱逐受害者的历史频次，只有频次更高的对象才获准进入主缓存，有效压低扫描污染 [[18]](https://doi.org/10.1145/3149371)。
-- **S3-FIFO（ACM SOSP 2023）**：用三条简单的先进先出队列替代链表重排，包括约 10% 容量的 Small 试用队列、90% 的 Main 主队列与 Ghost 历史记录队列。一次性对象在 Small 队列尾快速驱逐，热对象命中时仅原子递增 2-bit 访问计数器（上限 3）、无需加全局锁挪动链表指针，在大规模 Web 缓存轨迹上既抗扫描又具备良好多核可扩展性 [[17]](https://doi.org/10.1145/3600006.3613147)。
-- **AdaptSize（USENIX NSDI 2017）与 Baleen（USENIX FAST 2024）**：CDN 对象体积横跨几百字节到几百 MiB，AdaptSize 通过动态调节体积准入概率阻止少数超大冷对象挤走成千上万个热点小对象，提升热对象内存缓存（HOC）的 OHR [[14]](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/berger)。Baleen 则针对闪存缓存引入基于访问片段（Episodes）的机器学习准入与预取，直接以磁盘写率与后端负载为约束优化目标 [[16]](https://www.usenix.org/conference/fast24/presentation/wong)。
+- **W-TinyLFU（ACM ToS 2017）**：用紧凑的 Count-Min Sketch 频率草图估算候选对象与即将被驱逐受害者的历史频次，只有频次更高的对象才获准进入主缓存，有效压低扫描污染 [[5]](https://doi.org/10.1145/3149371)。
+- **S3-FIFO（ACM SOSP 2023）**：用三条简单的先进先出队列替代链表重排，包括约 10% 容量的 Small 试用队列、90% 的 Main 主队列与 Ghost 历史记录队列。一次性对象在 Small 队列尾快速驱逐，热对象命中时仅原子递增 2-bit 访问计数器（上限 3）、无需加全局锁挪动链表指针，在大规模 Web 缓存轨迹上既抗扫描又具备良好多核可扩展性 [[4]](https://doi.org/10.1145/3600006.3613147)。
+- **AdaptSize（USENIX NSDI 2017）与 Baleen（USENIX FAST 2024）**：CDN 对象体积横跨几百字节到几百 MiB，AdaptSize 通过动态调节体积准入概率阻止少数超大冷对象挤走成千上万个热点小对象，提升热对象内存缓存（HOC）的 OHR [[14]](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/berger)。Baleen 则针对闪存缓存引入基于访问片段（Episodes）的机器学习准入与预取，直接以磁盘写率与后端负载为约束优化目标 [[7]](https://www.usenix.org/conference/fast24/presentation/wong)。
 
 ### 2.2 算例 4：边缘 RAM + NVMe 分层带宽与 SSD 物理寿命（DWPD）预算
 
-现代边缘缓存节点普遍采用「热内存（RAM）+ 大容量闪存（NVMe SSD）」两级存储。例如 Wikimedia 用前端 Varnish 管内存热区与合并请求，后端接 Apache Traffic Server 管磁盘存储 [[12]](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html) [[13]](https://wikitech.wikimedia.org/wiki/CDN)。边缘运维容易只盯住网卡 40 Gbps 吞吐，却忽略闪存物理擦写寿命（DWPD, Drive Writes Per Day）这一硬硬件上限。
+现代边缘缓存节点普遍采用「热内存（RAM）+ 大容量闪存（NVMe SSD）」两级存储。例如 Wikimedia 用前端 Varnish 管内存热区与合并请求，后端接 Apache Traffic Server 管磁盘存储 [[15]](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html) [[16]](https://wikitech.wikimedia.org/wiki/CDN)。边缘运维容易只盯住网卡 40 Gbps 吞吐，却忽略闪存物理擦写寿命（DWPD, Drive Writes Per Day）这一硬硬件上限。
 
 按 `calc/05.py` 算例 4 核算一台满载 40 Gbps（5.0 GB/s，每日总出向 432.0 TB）的边缘节点：
 - 内存热区承接 65% 字节命中（3.25 GB/s 零磁盘读），NVMe 承接余下 35%（1.75 GB/s 读，对两块 PCIe Gen4 企业级 NVMe 压力较小）。盘阵总容量为 `2 × 7.68 TB = 15.36 TB`，读密集型额定 `1.0 DWPD / 5 年`。
 - **1-Hit 无准入随机写**：假设占出向字节 8% 的未命中对象全部直接写盘，主机日写入达 `34.56 TB/天`（按 JEDEC JESD218B 主机写口径为 2.25 Host DWPD）。叠加小对象随机写引发的 SSD FTL 内部垃圾回收写放大（WAF 取 2.2），实际 NAND 日写入高达 `76.03 TB/天`，等效 NAND 写入 `4.95 DWPD`。按顺序参考基线（WAF = 1.0）对应的 `1.0 DWPD / 5 年` NAND 擦写预算折算，这批企业级 NVMe 仅 1.01 年 就会耗尽擦写周期并成批报废。
-- **2-Hit 准入 + 顺序分段聚合**：参考 RIPQ 与 Kangaroo 架构思路 [[15]](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang) [[19]](https://doi.org/10.1145/3477132.3483568)，准入过滤把主机写入压低至原来的 35%（`12.10 TB/天`，即 0.79 Host DWPD），并在内存写缓冲聚合为大块顺序刷盘，将 FTL 写放大压至 1.4。实际 NAND 日写入降至 `16.93 TB/天`（NAND 等效 `1.10 DWPD`），按同一 NAND 擦写预算折算盘龄延回 4.54 年，匹配服务器 4–5 年服役周期。注：企业盘标称 DWPD 按 JEDEC JESD218B 为主机写口径，已按标准随机负载内含参考 WAF，日常 SMART 主机写巡检见第 6 章 Runbook #6。
+- **2-Hit 准入 + 顺序分段聚合**：参考 RIPQ 与 Kangaroo 架构思路 [[6]](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang) [[8]](https://doi.org/10.1145/3477132.3483568)，准入过滤把主机写入压低至原来的 35%（`12.10 TB/天`，即 0.79 Host DWPD），并在内存写缓冲聚合为大块顺序刷盘，将 FTL 写放大压至 1.4。实际 NAND 日写入降至 `16.93 TB/天`（NAND 等效 `1.10 DWPD`），按同一 NAND 擦写预算折算盘龄延回 4.54 年，匹配服务器 4–5 年服役周期。注：企业盘标称 DWPD 按 JEDEC JESD218B 为主机写口径，已按标准随机负载内含参考 WAF，日常 SMART 主机写巡检见第 6 章 Runbook #6。
 
 ![准入过滤加顺序聚合把边缘 NVMe 寿命从 1.01 年延至 4.54 年](assets/05-multi-tier-cache-origin-shield/fig-07.svg)
 
-这也解释了为什么 Apache Traffic Server 支持直接操作裸块设备（Raw Disk，每卷至少 128 MB）并用环形日志顺序写入磁盘，同时在单盘故障失效时将其标为坏盘继续用剩余盘对外服务 [[12]](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html)，目的就是压制随机小写入对闪存 FTL 的磨损。
+这也解释了为什么 Apache Traffic Server 支持直接操作裸块设备（Raw Disk，每卷至少 128 MB）并用环形日志顺序写入磁盘，同时在单盘故障失效时将其标为坏盘继续用剩余盘对外服务 [[15]](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html)，目的就是压制随机小写入对闪存 FTL 的磨损。
 
 ---
 
@@ -117,7 +117,7 @@ Origin Shield（或称 L2 汇聚缓存、Upper-Tier Cache）是全球边缘和�
 
 ### 3.1 选址原则：就近贴合源站拓扑
 
-新手配置 Origin Shield 常犯的错误，是按用户分布把 Shield 设在用户最多的海外大区，例如源站在美东 `us-east-1`，却把 Shield 设在欧洲法兰克福。AWS CloudFront Origin Shield 官方文档给出了明确选址原则：把 Origin Shield 放在距离中心源站延迟最低的区域 [[7]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。原因有三：
+新手配置 Origin Shield 常犯的错误，是按用户分布把 Shield 设在用户最多的海外大区，例如源站在美东 `us-east-1`，却把 Shield 设在欧洲法兰克福。AWS CloudFront Origin Shield 官方文档给出了明确选址原则：把 Origin Shield 放在距离中心源站延迟最低的区域 [[2]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)。原因有三：
 
 - **最大化全球收敛度**：如果全球 60 座 POP 统一汇聚到靠近源站的 1 座（或 2 座）Shield，任何热门对象在全球只向源站回源 1 次；如果按用户所在大洲拆成 6 座分散的 Shield，全球回源次数就会放大 6 倍。
 - **利用 CDN 私有高速骨干**：边缘 POP 到 Origin Shield 走的是 CDN 厂商优化过长连接与路由的高吞吐私有骨干网，Shield 到源站则处于同地域低延迟段。这既省掉了跨洲源站回源的 TCP 慢启动与丢包重传，又把源站回源连接池规模收束在极少数出口 IP 段上。
@@ -143,7 +143,7 @@ Origin Shield 越有效，业务对它的隐性依赖就越深。按 `calc/05.py
 
 传统 `Cache-Control: public, max-age=3600` 的主要痛点，在于它同时约束用户浏览器与 CDN 边缘节点。设短了（如 60 s），用户虽能及时看到更新，却让 CDN 每分钟反复回源压垮源站；设长了（如 86400 s），虽然护住了源站，一旦发错版本，哪怕把 CDN 全球 Purge 干净，缓存在用户浏览器里长达 24 小时的旧页面仍无法撤回。
 
-IETF 在 2022 年正式发布的 RFC 9213（Targeted HTTP Cache Control）定义了标准响应头 `CDN-Cache-Control` 与面向特定 CDN 的命名约定，各厂商据此扩展专有细化头（如 `Cloudflare-CDN-Cache-Control`）[[3]](https://datatracker.ietf.org/doc/html/rfc9213)。源站由此可在同一份 HTTP 响应里，给不同层级的缓存下发各自独立的生存期：
+IETF 在 2022 年正式发布的 RFC 9213（Targeted HTTP Cache Control）定义了标准响应头 `CDN-Cache-Control` 与面向特定 CDN 的命名约定，各厂商据此扩展专有细化头（如 `Cloudflare-CDN-Cache-Control`）[[17]](https://datatracker.ietf.org/doc/html/rfc9213)。源站由此可在同一份 HTTP 响应里，给不同层级的缓存下发各自独立的生存期：
 
 ```http
 Cache-Control: public, max-age=60
@@ -160,9 +160,9 @@ CDN-Cache-Control: public, max-age=86400, stale-while-revalidate=300, stale-if-e
 
 ### 4.1 算例 5：Range GET 切片粒度（`slice`）的带宽与键数权衡
 
-RFC 9110 §14 定义的 HTTP Range 请求 [[2]](https://datatracker.ietf.org/doc/html/rfc9110) 允许客户端只拉取大文件的一段字节区间，服务端返回 `206 Partial Content`。在边缘代理侧，如果未开启分片切片缓存，第一次收到 `Range: bytes=0-1048575` 时，代理往往为了把完整对象放进缓存而向源站发起无 Range 的整包回源。AWS CloudFront 的 Range GET 文档提示了两处容易静默退化成整包传输的条件：一是客户端请求的多个 Range 必须严格递增且不重叠；二是若源站对 Range 响应返回 `Transfer-Encoding: chunked` 而缺少精确 `Content-Length`，边缘会退回向客户端发送整个对象 [[8]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html)。
+RFC 9110 §14 定义的 HTTP Range 请求 [[18]](https://datatracker.ietf.org/doc/html/rfc9110) 允许客户端只拉取大文件的一段字节区间，服务端返回 `206 Partial Content`。在边缘代理侧，如果未开启分片切片缓存，第一次收到 `Range: bytes=0-1048575` 时，代理往往为了把完整对象放进缓存而向源站发起无 Range 的整包回源。AWS CloudFront 的 Range GET 文档提示了两处容易静默退化成整包传输的条件：一是客户端请求的多个 Range 必须严格递增且不重叠；二是若源站对 Range 响应返回 `Transfer-Encoding: chunked` 而缺少精确 `Content-Length`，边缘会退回向客户端发送整个对象 [[19]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html)。
 
-NGINX 从 1.9.8 起提供 `ngx_http_slice_module`，把大对象自动拆成固定大小（如 `slice 1m`）的对齐子请求，并将 `$slice_range` 写入 `proxy_cache_key` 实现按块独立缓存 [[11]](https://nginx.org/en/docs/http/ngx_http_slice_module.html)。切片大小不能凭经验估算：太粗会浪费回源字节，太细会撑爆缓存键元数据与回源子请求开销。按 `calc/05.py` 算例 5 核算一个 100 MiB 大视频对象、用户在短视频滑动或进度条试看中仅消费前 3 MiB 时的五种配置对比：
+NGINX 从 1.9.8 起提供 `ngx_http_slice_module`，把大对象自动拆成固定大小（如 `slice 1m`）的对齐子请求，并将 `$slice_range` 写入 `proxy_cache_key` 实现按块独立缓存 [[10]](https://nginx.org/en/docs/http/ngx_http_slice_module.html)。切片大小不能凭经验估算：太粗会浪费回源字节，太细会撑爆缓存键元数据与回源子请求开销。按 `calc/05.py` 算例 5 核算一个 100 MiB 大视频对象、用户在短视频滑动或进度条试看中仅消费前 3 MiB 时的五种配置对比：
 
 | 分片缓存配置 | 回源拉取字节 | 回源冗余倍数 | 消费 3 MiB 的子请求数 | 100 MiB 对象总缓存键数 | 工程权衡结论 |
 |---|---:|---:|---:|---:|---|
@@ -196,7 +196,7 @@ location /media/ {
 
 即便有了 L1 POP 和 L2 Origin Shield，长尾内容（例如历史商品高清图、几年前的播客音频、小众安装包）受限于 SSD 物理容量，几天没被访问依然会被淘汰；下一次再被访问时，又得穿越公有云出口回到中心对象存储付费拉取一遍。
 
-为此，现代边缘平台在 L2 之后引入了「L3 持久化上层缓存」，典型代表为底层建在零出口费对象存储 R2 之上的 Cloudflare Cache Reserve [[5]](https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve/)。它把可缓存的静态长尾对象持久化锁在边缘侧云对象库中，免受本地 SSD 容量淘汰影响。当源站存放在高出口费公有云（每 GB 出网 0.05–0.09 美元）且长尾静态资产重复拉取率较高时，L3 持久化缓存能把按次反复支付的云出口税转变为单次入库加低廉静态存储费，改写多层缓存的 FinOps 账单（详细账单算术见 EDGE-19）。
+为此，现代边缘平台在 L2 之后引入了「L3 持久化上层缓存」，典型代表为底层建在零出口费对象存储 R2 之上的 Cloudflare Cache Reserve [[20]](https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve/)。它把可缓存的静态长尾对象持久化锁在边缘侧云对象库中，免受本地 SSD 容量淘汰影响。当源站存放在高出口费公有云（每 GB 出网 0.05–0.09 美元）且长尾静态资产重复拉取率较高时，L3 持久化缓存能把按次反复支付的云出口税转变为单次入库加低廉静态存储费，改写多层缓存的 FinOps 账单（详细账单算术见 EDGE-19）。
 
 ---
 
@@ -212,9 +212,9 @@ location /media/ {
 
 ### 5.2 公开运维架构实践：Wikimedia CDN 的 Varnish + Apache Traffic Server 两级分工
 
-维基媒体基金会（Wikimedia Foundation）在公开的 Wikitech CDN 运维文档中完整披露了其全球多层缓存分工 [[13]](https://wikitech.wikimedia.org/wiki/CDN)：
+维基媒体基金会（Wikimedia Foundation）在公开的 Wikitech CDN 运维文档中完整披露了其全球多层缓存分工 [[16]](https://wikitech.wikimedia.org/wiki/CDN)：
 - **前端层（Varnish）**：部署在每个边缘 POP 最外侧，专注高频热对象内存缓存与并发回源请求合并（Request Coalescing），直接吸收热点词条突发流量，不承担大容量冷盘 IO。
-- **后端层（Apache Traffic Server, ATS）**：承接 Varnish 穿透后的大容量磁盘缓存（自 2020 年 4 月起 ATS 后端 TTL 上限封顶 24 h），ATS 未命中与 HTTP 304 续期请求才最终回源至 MediaWiki 应用集群 [[13]](https://wikitech.wikimedia.org/wiki/CDN)。
+- **后端层（Apache Traffic Server, ATS）**：承接 Varnish 穿透后的大容量磁盘缓存（自 2020 年 4 月起 ATS 后端 TTL 上限封顶 24 h），ATS 未命中与 HTTP 304 续期请求才最终回源至 MediaWiki 应用集群 [[16]](https://wikitech.wikimedia.org/wiki/CDN)。
 - **工程启示**：把纯内存热区加并发合并与大容量持久盘存储拆给两类各自擅长的引擎，可以避免磁盘慢 IO 阻塞前端内存快路径，让两层独立按最优参数调优。
 
 ### 5.3 【示意】单 Origin Shield 绕过叠加 1-Hit 扫描导致源站过载与盘阵磨损
@@ -258,45 +258,45 @@ location /media/ {
 
 ## 参考文献
 
-[1] R. Fielding, M. Nottingham, J. Reschke. RFC 9111: HTTP Caching, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
+[1] Cloudflare. Tiered Cache — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/tiered-cache/](https://developers.cloudflare.com/cache/how-to/tiered-cache/)
 
-[2] R. Fielding, M. Nottingham, J. Reschke. RFC 9110: HTTP Semantics, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
+[2] Amazon Web Services. Use Amazon CloudFront Origin Shield — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)
 
-[3] S. Ludin, M. Nottingham, Y. Wu. RFC 9213: Targeted HTTP Cache Control, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9213](https://datatracker.ietf.org/doc/html/rfc9213)
+[3] NGINX. Module ngx_http_proxy_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_proxy_module.html](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
 
-[4] Cloudflare. Tiered Cache — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/tiered-cache/](https://developers.cloudflare.com/cache/how-to/tiered-cache/)
+[4] Juncheng Yang, Yazhuo Zhang, Ziyue Qiu, Yao Yue, Rashmi Vinayak. FIFO queues are all you need for cache eviction, ACM SOSP (2023) [https://doi.org/10.1145/3600006.3613147](https://doi.org/10.1145/3600006.3613147)
 
-[5] Cloudflare. Cache Reserve — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve/](https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve/)
+[5] Gil Einziger, Roy Friedman, Ben Manes. TinyLFU: A Highly Efficient Cache Admission Policy, ACM Transactions on Storage (2017) [https://doi.org/10.1145/3149371](https://doi.org/10.1145/3149371)
 
-[6] Fastly. Shielding — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/shielding/](https://www.fastly.com/documentation/guides/concepts/shielding/)
+[6] Linpeng Tang, Qi Huang, Wyatt Lloyd, Sanjeev Kumar, Kai Li. RIPQ: Advanced Photo Caching on Flash for Facebook, USENIX FAST (2015) [https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang)
 
-[7] Amazon Web Services. Use Amazon CloudFront Origin Shield — Amazon CloudFront Developer Guide (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)
+[7] Daniel Lin-Kit Wong, Hao Wu, Carson Molder, Sathya Gunasekar, Jimmy Lu, Snehal Khandkar, Abhinav Sharma, Daniel S. Berger, Nathan Beckmann, Gregory R. Ganger. Baleen: ML Admission & Prefetching for Flash Caches, USENIX FAST (2024) [https://www.usenix.org/conference/fast24/presentation/wong](https://www.usenix.org/conference/fast24/presentation/wong)
 
-[8] Amazon Web Services. How CloudFront processes partial requests for an object (range GETs) (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html)
+[8] Sara McAllister, Benjamin Berg, Julian Tutuncu-Macias, Juncheng Yang, Sathya Gunasekar, Jimmy Lu, Daniel S. Berger, Nathan Beckmann, Gregory R. Ganger. Kangaroo: Caching Billions of Tiny Objects on Flash, ACM SOSP (2021) [https://doi.org/10.1145/3477132.3483568](https://doi.org/10.1145/3477132.3483568)
 
 [9] Cloudflare. Partial Cloudflare outage on October 25, 2022 (2022) [https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/](https://blog.cloudflare.com/partial-cloudflare-outage-on-october-25-2022/)
 
-[10] NGINX. Module ngx_http_proxy_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_proxy_module.html](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+[10] NGINX. Module ngx_http_slice_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_slice_module.html](https://nginx.org/en/docs/http/ngx_http_slice_module.html)
 
-[11] NGINX. Module ngx_http_slice_module Documentation (2026) [https://nginx.org/en/docs/http/ngx_http_slice_module.html](https://nginx.org/en/docs/http/ngx_http_slice_module.html)
+[11] R. Fielding, M. Nottingham, J. Reschke. RFC 9111: HTTP Caching, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
 
-[12] Apache Software Foundation. Cache Storage — Apache Traffic Server Documentation (2026) [https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html)
+[12] Fastly. Shielding — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/shielding/](https://www.fastly.com/documentation/guides/concepts/shielding/)
 
-[13] Wikimedia Foundation. CDN — Wikitech Documentation (2026) [https://wikitech.wikimedia.org/wiki/CDN](https://wikitech.wikimedia.org/wiki/CDN)
+[13] Qi Huang, Ken Birman, Robbert van Renesse, Wyatt Lloyd, Sanjeev Kumar, Harry C. Li. An analysis of Facebook photo caching, ACM SOSP (2013) [https://doi.org/10.1145/2517349.2522722](https://doi.org/10.1145/2517349.2522722)
 
 [14] Daniel S. Berger, Ramesh K. Sitaraman, Mor Harchol-Balter. AdaptSize: Orchestrating the Hot Object Memory Cache in a Content Delivery Network, USENIX NSDI (2017) [https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/berger](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/berger)
 
-[15] Linpeng Tang, Qi Huang, Wyatt Lloyd, Sanjeev Kumar, Kai Li. RIPQ: Advanced Photo Caching on Flash for Facebook, USENIX FAST (2015) [https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang](https://www.usenix.org/conference/fast15/technical-sessions/presentation/tang)
+[15] Apache Software Foundation. Cache Storage — Apache Traffic Server Documentation (2026) [https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html](https://docs.trafficserver.apache.org/en/latest/admin-guide/storage/index.en.html)
 
-[16] Daniel Lin-Kit Wong, Hao Wu, Carson Molder, Sathya Gunasekar, Jimmy Lu, Snehal Khandkar, Abhinav Sharma, Daniel S. Berger, Nathan Beckmann, Gregory R. Ganger. Baleen: ML Admission & Prefetching for Flash Caches, USENIX FAST (2024) [https://www.usenix.org/conference/fast24/presentation/wong](https://www.usenix.org/conference/fast24/presentation/wong)
+[16] Wikimedia Foundation. CDN — Wikitech Documentation (2026) [https://wikitech.wikimedia.org/wiki/CDN](https://wikitech.wikimedia.org/wiki/CDN)
 
-[17] Juncheng Yang, Yazhuo Zhang, Ziyue Qiu, Yao Yue, Rashmi Vinayak. FIFO queues are all you need for cache eviction, ACM SOSP (2023) [https://doi.org/10.1145/3600006.3613147](https://doi.org/10.1145/3600006.3613147)
+[17] S. Ludin, M. Nottingham, Y. Wu. RFC 9213: Targeted HTTP Cache Control, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9213](https://datatracker.ietf.org/doc/html/rfc9213)
 
-[18] Gil Einziger, Roy Friedman, Ben Manes. TinyLFU: A Highly Efficient Cache Admission Policy, ACM Transactions on Storage (2017) [https://doi.org/10.1145/3149371](https://doi.org/10.1145/3149371)
+[18] R. Fielding, M. Nottingham, J. Reschke. RFC 9110: HTTP Semantics, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
 
-[19] Sara McAllister, Benjamin Berg, Julian Tutuncu-Macias, Juncheng Yang, Sathya Gunasekar, Jimmy Lu, Daniel S. Berger, Nathan Beckmann, Gregory R. Ganger. Kangaroo: Caching Billions of Tiny Objects on Flash, ACM SOSP (2021) [https://doi.org/10.1145/3477132.3483568](https://doi.org/10.1145/3477132.3483568)
+[19] Amazon Web Services. How CloudFront processes partial requests for an object (range GETs) (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RangeGETs.html)
 
-[20] Qi Huang, Ken Birman, Robbert van Renesse, Wyatt Lloyd, Sanjeev Kumar, Harry C. Li. An analysis of Facebook photo caching, ACM SOSP (2013) [https://doi.org/10.1145/2517349.2522722](https://doi.org/10.1145/2517349.2522722)
+[20] Cloudflare. Cache Reserve — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve/](https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve/)
 
 ---
 

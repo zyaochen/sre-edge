@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **单 POP 摘除前须满足静态稳定容量红线，并以 RFC 8326 优雅排空替代硬断会话**：依据 Google SRE Book 第 22 章级联故障分析 [[3]](https://sre.google/sre-book/addressing-cascading-failures/) 与 Amazon Builders' Library 静态稳定性原则 [[19]](https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones)，算例 1 表明最近邻 POP 吸收 60% 溢出流量时，常态利用率超过 62.5% 就会在单 POP 失效时引发区域级联过载。计划摘除须采用 BGP 优雅关闭（RFC 8326 `GRACEFUL_SHUTDOWN` 社区 `65535:0`）[[11]](https://datatracker.ietf.org/doc/html/rfc8326) 与优雅重启（RFC 4724）[[12]](https://datatracker.ietf.org/doc/html/rfc4724)，并遵循 MANRS 路由安全规范防误广播与前缀泄漏 [[21]](https://manrs.org/)。
-- **逃逸链路与权威 DNS 必须与受损主商控制面物理隔离，并将 TTL 约束在 30–60 秒**：Fastly 2021-06-08 [[6]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2020-07-17 / 2022-06-21 / 2023-11-02 [[7]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/) [[8]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) [[9]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/) 及 Meta 2021-10-04 [[10]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 复盘均显示，严重二次延误常源于逃逸工具、配置下发或权威 DNS 与故障数据面共享同一控制面。使用独立托管的 Route 53 DNS Failover [[15]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html) 或独立多商流量调度器 [[16]](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/)，算例 2 表明将 TTL 设为 60 s 可把等效黑洞中断压至 0.60 min，比 3,600 s 快 50×。
-- **全冷缓存逃逸须压降 50 倍回源冲击，源站全断靠 `stale-if-error` 加边缘降级保留 90% 核心可用**：依据 Google SRE Book 第 21 章过载保护 [[4]](https://sre.google/sre-book/handling-overload/) 与 Amazon 过载卸载实践 [[20]](https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload)，算例 3 显示 `100 万 QPS` 裸切冷备商会制造 50× 回源冲击。需结合平时 `5%–10%` 备商保温底流、Top-10k 热键预热、请求折叠、Origin Shield、RFC 9211 `Cache-Status` 观测 [[22]](https://datatracker.ietf.org/doc/html/rfc9211) 与 `10% → 30% → 60% → 100%` 阶梯切流，才可将峰值压至 `3.6 万 QPS`。针对中心源站断连，算例 4 表明结合 RFC 9111 [[13]](https://datatracker.ietf.org/doc/html/rfc9111)、RFC 5861 `stale-if-error=86400` [[14]](https://datatracker.ietf.org/doc/html/rfc5861)、双源自动故障转移 [[17]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html) 与边缘 KV 降级快照，可在 6 小时内保持 90.0% 核心业务存活。
-- **混沌演练须严控爆炸半径并绑定 30 秒自动止损，纳入高频例行研发节奏**：遵循 Principles of Chaos Engineering [[1]](https://principlesofchaos.org/)、Google DiRT 可靠性测试 [[2]](https://sre.google/sre-book/testing-reliability/)、AWS Well-Architected 可靠性支柱 [[18]](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html) 与 AWS FIS 止损条件机制 [[5]](https://docs.aws.amazon.com/fis/latest/userguide/what-is.html)，算例 5 表明将实验限定在单 POP 2% 金丝雀并配 30 秒自动熔断仅消耗 0.01% 月度错误预算，纯影子或合成染色流量对真实用户预算损耗为 0.00%。
+- **单 POP 摘除前须满足静态稳定容量红线，并以 RFC 8326 优雅排空替代硬断会话**：依据 Google SRE Book 第 22 章级联故障分析 [[1]](https://sre.google/sre-book/addressing-cascading-failures/) 与 Amazon Builders' Library 静态稳定性原则 [[2]](https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones)，算例 1 表明最近邻 POP 吸收 60% 溢出流量时，常态利用率超过 62.5% 就会在单 POP 失效时引发区域级联过载。计划摘除须采用 BGP 优雅关闭（RFC 8326 `GRACEFUL_SHUTDOWN` 社区 `65535:0`）[[3]](https://datatracker.ietf.org/doc/html/rfc8326) 与优雅重启（RFC 4724）[[4]](https://datatracker.ietf.org/doc/html/rfc4724)，并遵循 MANRS 路由安全规范防误广播与前缀泄漏 [[5]](https://manrs.org/)。
+- **逃逸链路与权威 DNS 必须与受损主商控制面物理隔离，并将 TTL 约束在 30–60 秒**：Fastly 2021-06-08 [[6]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2020-07-17 / 2022-06-21 / 2023-11-02 [[7]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/) [[8]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) [[9]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/) 及 Meta 2021-10-04 [[10]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 复盘均显示，严重二次延误常源于逃逸工具、配置下发或权威 DNS 与故障数据面共享同一控制面。使用独立托管的 Route 53 DNS Failover [[11]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html) 或独立多商流量调度器 [[12]](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/)，算例 2 表明将 TTL 设为 60 s 可把等效黑洞中断压至 0.60 min，比 3,600 s 快 50×。
+- **全冷缓存逃逸须压降 50 倍回源冲击，源站全断靠 `stale-if-error` 加边缘降级保留 90% 核心可用**：依据 Google SRE Book 第 21 章过载保护 [[13]](https://sre.google/sre-book/handling-overload/) 与 Amazon 过载卸载实践 [[14]](https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload)，算例 3 显示 `100 万 QPS` 裸切冷备商会制造 50× 回源冲击。需结合平时 `5%–10%` 备商保温底流、Top-10k 热键预热、请求折叠、Origin Shield、RFC 9211 `Cache-Status` 观测 [[15]](https://datatracker.ietf.org/doc/html/rfc9211) 与 `10% → 30% → 60% → 100%` 阶梯切流，才可将峰值压至 `3.6 万 QPS`。针对中心源站断连，算例 4 表明结合 RFC 9111 [[16]](https://datatracker.ietf.org/doc/html/rfc9111)、RFC 5861 `stale-if-error=86400` [[17]](https://datatracker.ietf.org/doc/html/rfc5861)、双源自动故障转移 [[18]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html) 与边缘 KV 降级快照，可在 6 小时内保持 90.0% 核心业务存活。
+- **混沌演练须严控爆炸半径并绑定 30 秒自动止损，纳入高频例行研发节奏**：遵循 Principles of Chaos Engineering [[19]](https://principlesofchaos.org/)、Google DiRT 可靠性测试 [[20]](https://sre.google/sre-book/testing-reliability/)、AWS Well-Architected 可靠性支柱 [[21]](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html) 与 AWS FIS 止损条件机制 [[22]](https://docs.aws.amazon.com/fis/latest/userguide/what-is.html)，算例 5 表明将实验限定在单 POP 2% 金丝雀并配 30 秒自动熔断仅消耗 0.01% 月度错误预算，纯影子或合成染色流量对真实用户预算损耗为 0.00%。
 
 本篇是全书 20 篇正文的收官篇，在真实故障演练语境下统一检验前 19 章的四个维度。在路由与收敛维度，验证 BGP Anycast（[EDGE-01](./01-anycast-bgp-edge-ingress.md)）、DNS TTL 调度（[EDGE-02](./02-dns-global-traffic-routing.md)）与多 CDN 编排（[EDGE-03](./03-multi-cdn-orchestration.md)）能否在分钟级脱离受损控制面完成逃逸。在命中与护源维度，检验多级缓存与 Origin Shield（[EDGE-05](./05-multi-tier-cache-origin-shield.md)）及请求折叠（[EDGE-07](./07-request-coalescing-thundering-herd.md)）能否承受全冷缓存 50 倍回源压力。在端网与体验维度，核实端侧退避熔断（[EDGE-14](./14-client-retry-backoff-degradation.md)）与弱网降级在切流窗口不放大重试。在经济与韧性维度，用四维可观测切片告警（[EDGE-17](./17-global-rum-synthetic-observability.md)）驱动自动止损，并在逃逸切备商时兼顾 95 计费溢峰与回源预算（[EDGE-19](./19-cdn-95th-billing-egress-finops.md)），衔接 [EDGE-21](./21-edge-runbook-index.md) 与 [EDGE-22](./22-edge-arithmetic.md)。
 
@@ -48,11 +48,11 @@
 
 ![单 POP 摘除级联算术：常态 65% 水位遇 BGP 热点溢出即冲至 104% 过载](assets/20-edge-chaos-pop-evacuation-drill/fig-02.svg)
 
-图 2 给出了明确的容量临界点：62.5%（$`100\% / 1.60`$）。若沿用“平时跑到 75% 才不浪费硬件”的规划口径，只需失效一座 POP，最近邻热点 POP 就会被推至 120% 过载。即便在 65% 水位下，热点 POP 也会冲至 104.0%。一旦该节点因 CPU 饱和导致健康检查超时并被自动摘除，原本 2 座 POP 的合并流量就会涌向第 3 座邻近 POP，在数分钟内引发区域级联过载，即 Google SRE Book 第 22 章描述的级联故障（Cascading Failure）[[3]](https://sre.google/sre-book/addressing-cascading-failures/)。
+图 2 给出了明确的容量临界点：62.5%（$`100\% / 1.60`$）。若沿用“平时跑到 75% 才不浪费硬件”的规划口径，只需失效一座 POP，最近邻热点 POP 就会被推至 120% 过载。即便在 65% 水位下，热点 POP 也会冲至 104.0%。一旦该节点因 CPU 饱和导致健康检查超时并被自动摘除，原本 2 座 POP 的合并流量就会涌向第 3 座邻近 POP，在数分钟内引发区域级联过载，即 Google SRE Book 第 22 章描述的级联故障（Cascading Failure）[[1]](https://sre.google/sre-book/addressing-cascading-failures/)。
 
 要守住单 POP 逃逸安全，须同时执行两条硬规则：
-- 静态稳定容量余量（Static Stability）[[19]](https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones)：核心大区 POP 晚高峰常态 CPU 与带宽利用率严守 `<= 55%–60%`，确保在不依赖动态扩容或人工干预的前提下直接承接单 POP 失效的 60% 热点溢出。面对突发断电或断纤，则依靠 BFD 秒级收敛与本地自适应过载卸荷（Adaptive Load Shedding），优先丢弃低优批量与爬虫流量，保住核心交易与登录 [[20]](https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload)。
-- 计划维护与演练严禁直接 `kill` 进程或硬撤路由，必须走 RFC 8326 `GRACEFUL_SHUTDOWN` 优雅排空 [[11]](https://datatracker.ietf.org/doc/html/rfc8326)：按 RFC 8326 与 RFC 4271 规则，`LOCAL_PREF` 仅在 AS 内（iBGP）传递、不会跨 eBGP 发出。发起排空的路由器在 eBGP 出口附带标准 Well-known 社区 `65535:0`（`GRACEFUL_SHUTDOWN`），并可辅以高 `MED` 或适度 AS-Path Prepend 兼容非 RFC 8326 对端。上游运营商对端在 eBGP 入口策略匹配 `(65535, 0)` 后，自动将该路径 `LOCAL_PREF` 降至最低（如 0），使旧路径在仍可转发数据包的状态下完成平滑切流。待入站新连接归零、存量长连接排空完毕（通常 60–180 秒）后再断开会话。守护进程计划重启不中断转发面须启用 RFC 4724 BGP Graceful Restart [[12]](https://datatracker.ietf.org/doc/html/rfc4724)，路由过滤同时对齐 MANRS 规范（RPKI ROA 校验与严格出口前缀过滤）[[21]](https://manrs.org/)。
+- 静态稳定容量余量（Static Stability）[[2]](https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones)：核心大区 POP 晚高峰常态 CPU 与带宽利用率严守 `<= 55%–60%`，确保在不依赖动态扩容或人工干预的前提下直接承接单 POP 失效的 60% 热点溢出。面对突发断电或断纤，则依靠 BFD 秒级收敛与本地自适应过载卸荷（Adaptive Load Shedding），优先丢弃低优批量与爬虫流量，保住核心交易与登录 [[14]](https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload)。
+- 计划维护与演练严禁直接 `kill` 进程或硬撤路由，必须走 RFC 8326 `GRACEFUL_SHUTDOWN` 优雅排空 [[3]](https://datatracker.ietf.org/doc/html/rfc8326)：按 RFC 8326 与 RFC 4271 规则，`LOCAL_PREF` 仅在 AS 内（iBGP）传递、不会跨 eBGP 发出。发起排空的路由器在 eBGP 出口附带标准 Well-known 社区 `65535:0`（`GRACEFUL_SHUTDOWN`），并可辅以高 `MED` 或适度 AS-Path Prepend 兼容非 RFC 8326 对端。上游运营商对端在 eBGP 入口策略匹配 `(65535, 0)` 后，自动将该路径 `LOCAL_PREF` 降至最低（如 0），使旧路径在仍可转发数据包的状态下完成平滑切流。待入站新连接归零、存量长连接排空完毕（通常 60–180 秒）后再断开会话。守护进程计划重启不中断转发面须启用 RFC 4724 BGP Graceful Restart [[4]](https://datatracker.ietf.org/doc/html/rfc4724)，路由过滤同时对齐 MANRS 规范（RPKI ROA 校验与严格出口前缀过滤）[[5]](https://manrs.org/)。
 
 ### 1.2 四起全球边缘公开事故中的控制面耦合教训
 
@@ -75,7 +75,7 @@
 
 ### 2.1 算例 2：多 CDN 一键逃逸的 DNS TTL 残余黑洞衰减算术
 
-经由权威 DNS（AWS Route 53 [[15]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)、Cloudflare Load Balancing [[16]](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/) 或独立托管 DNS）实施跨 CDN 逃逸时，权威记录秒级生效并不代表全球流量立即切换。数十万台运营商递归解析器与终端本地缓存在旧记录 TTL 过期前不会重新查询。此外，公网上约有 5% 的老旧地方 ISP 递归解析器会忽略过短 TTL，将最小缓存时间强行锁在 300 秒（5 分钟）左右（见 [EDGE-02](./02-dns-global-traffic-routing.md)）。
+经由权威 DNS（AWS Route 53 [[11]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)、Cloudflare Load Balancing [[12]](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/) 或独立托管 DNS）实施跨 CDN 逃逸时，权威记录秒级生效并不代表全球流量立即切换。数十万台运营商递归解析器与终端本地缓存在旧记录 TTL 过期前不会重新查询。此外，公网上约有 5% 的老旧地方 ISP 递归解析器会忽略过短 TTL，将最小缓存时间强行锁在 300 秒（5 分钟）左右（见 [EDGE-02](./02-dns-global-traffic-routing.md)）。
 
 设在 $`t = 0`$ 时刻权威 DNS 将流量 100% 从故障商 A 切往健康备商 B。稳态均匀查询下，遵守 TTL 的 95% 流量残余缓存寿命服从 `[0, TTL]` 均匀分布，随时间按 $`\max(0, 1 - t/\text{TTL})`$ 线性衰减；5% 违规解析器按 $`\max(0, 1 - t/\max(\text{TTL}, 300))`$ 衰减。对残余曲线积分，可得单次逃逸的全局等效完全中断分钟数：
 
@@ -124,7 +124,7 @@ $$
   1. 平时常年向备商 B 分配 `5%–10%` 真实底流保温（Active-Active Warm Standby），既让备商边缘盘与 Origin Shield 常驻热点内容，又能持续核验备商 TLS 证书、WAF 策略与回源白名单有效性。
   2. 定时导出 Top-10k 热键清单（覆盖约 55% 全网热点流量）并存放在与主商隔离的对象存储中，逃逸前并行预热备商 Origin Shield。
   3. 备商侧强制开启请求折叠与 Origin Shield。在 100% 切入的独立因子静态估算下，剩余 45% 流量经 `1 - (1 - 0.80)(1 - 0.60) = 92%` 折减压至 36,000 QPS，占 60,000 QPS 上限的 60.0%。由于线上冷尾并发折叠率通常低于头部，还须配合第 4 重阶梯放量摊平峰值。
-  4. 按 `10% → 30% → 60% → 100%` 阶梯切流，每阶紧盯 RFC 9211 `Cache-Status` [[22]](https://datatracker.ietf.org/doc/html/rfc9211) 的命中率爬升与源站 CPU/QPS 水位，达标再推下一阶。主商故障修复后回切主商，同样须走 `5% → 20% → 50% → 90%` 慢坡，避免全冷主商引发二次回源冲击。
+  4. 按 `10% → 30% → 60% → 100%` 阶梯切流，每阶紧盯 RFC 9211 `Cache-Status` [[15]](https://datatracker.ietf.org/doc/html/rfc9211) 的命中率爬升与源站 CPU/QPS 水位，达标再推下一阶。主商故障修复后回切主商，同样须走 `5% → 20% → 50% → 90%` 慢坡，避免全冷主商引发二次回源冲击。
 
 ---
 
@@ -151,8 +151,8 @@ $$
 ![源站断连 6 小时保底算术：stale-if-error 加边缘快照保住 90% 核心可用](assets/20-edge-chaos-pop-evacuation-drill/fig-06.svg)
 
 图 6 对比了不同配置的断连存活曲线：
-- 未配 RFC 5861 `stale-if-error` [[14]](https://datatracker.ietf.org/doc/html/rfc5861) 与 RFC 9111 陈旧缓存服务语义 [[13]](https://datatracker.ietf.org/doc/html/rfc9111) 时，常态 `max-age=600`（10 分钟）在源站断连 10 分钟后即全部失效。随后边缘节点集中回源并将 502/504 返回用户，第 30 分钟 存活率归零。
-- 对静态与半静态读显式签发 `Cache-Control: public, max-age=600, stale-while-revalidate=60, stale-if-error=86400`，同时在商业 CDN 开启双源自动故障转移 Origin Failover [[17]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html)（主源 5xx 或超时自动切向独立对象存储静态备份源），并将 20% 动态读绑定边缘 KV 定时刷新的降级快照。即使中心源站断连长达 6 小时，全球用户仍可保持 90.0% 核心浏览与降级存活，将全站中断降级为仅 10% 写操作受限的只读态。
+- 未配 RFC 5861 `stale-if-error` [[17]](https://datatracker.ietf.org/doc/html/rfc5861) 与 RFC 9111 陈旧缓存服务语义 [[16]](https://datatracker.ietf.org/doc/html/rfc9111) 时，常态 `max-age=600`（10 分钟）在源站断连 10 分钟后即全部失效。随后边缘节点集中回源并将 502/504 返回用户，第 30 分钟 存活率归零。
+- 对静态与半静态读显式签发 `Cache-Control: public, max-age=600, stale-while-revalidate=60, stale-if-error=86400`，同时在商业 CDN 开启双源自动故障转移 Origin Failover [[18]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html)（主源 5xx 或超时自动切向独立对象存储静态备份源），并将 20% 动态读绑定边缘 KV 定时刷新的降级快照。即使中心源站断连长达 6 小时，全球用户仍可保持 90.0% 核心浏览与降级存活，将全站中断降级为仅 10% 写操作受限的只读态。
 
 ![无控制面依赖的静态稳定逃逸链路：离线预渲染、独立 DNS 与一键阶梯切流](assets/20-edge-chaos-pop-evacuation-drill/fig-07.svg)
 
@@ -162,7 +162,7 @@ $$
 
 许多团队认同混沌工程的价值，却长期把演练一再推迟，原因在于把演练等同于在生产全网无保护地断网，担心演练自身引发 P0 事故。
 
-依据 Principles of Chaos Engineering [[1]](https://principlesofchaos.org/)、Google SRE Book 第 17 章 DiRT（Disaster Recovery Testing）[[2]](https://sre.google/sre-book/testing-reliability/)、AWS Well-Architected Reliability Pillar [[18]](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html) 与 AWS Fault Injection Service（FIS）[[5]](https://docs.aws.amazon.com/fis/latest/userguide/what-is.html)，生产混沌演练的核心是受控爆炸半径（Blast Radius）与自动止损条件（Stop Conditions）：
+依据 Principles of Chaos Engineering [[19]](https://principlesofchaos.org/)、Google SRE Book 第 17 章 DiRT（Disaster Recovery Testing）[[20]](https://sre.google/sre-book/testing-reliability/)、AWS Well-Architected Reliability Pillar [[21]](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html) 与 AWS Fault Injection Service（FIS）[[22]](https://docs.aws.amazon.com/fis/latest/userguide/what-is.html)，生产混沌演练的核心是受控爆炸半径（Blast Radius）与自动止损条件（Stop Conditions）：
 1. 建立稳态假设与三级源站保护梯次：明确实验期间不可突破的用户体验红线（区域切片可用性 `>= 99.9%`、LCP/TTFB P75 增量 `<= 150 ms`），并对源站设置递增三级阈值：75% 稳态演练告警线 → 80% 本地自适应过载卸荷线 → 85% 编排器自动止损熔断线。
 2. 最小化爆炸半径：先从与真实用户物理隔离的纯影子或合成染色流量（0.5%）起步，验证无误后再扩展至单个低谷末梢 POP（2% 真实流量），连续三次演练无异常再推进至区域级 Game Day。
 3. 强制绑定 30 秒自动止损熔断（Auto-Abort Stop Condition）：监控连续 2 个 15 秒窗口突破稳态红线时，编排器无需等待人工确认，在 30 秒内自动撤销故障注入并回退稳态。
@@ -401,7 +401,7 @@ def run_staged_evacuation(
 
 生产落地单 POP 优雅排空与中心源站断连保底生存，依赖下面两段标准配置。
 
-第一段用于自建边缘主机级 Anycast 宣告器（Anycast VIP 绑定在本地 `lo`，路由表不由 BIRD 写入内核），演示 BIRD 2.x 的 RFC 8326 `GRACEFUL_SHUTDOWN`（`65535:0`）开关配置。演练或维护摘除单 POP 时，将 `define POP_DRAIN = true;` 并执行 `birdc configure`，即可向所有上游 eBGP 邻居打上标准 `GRACEFUL_SHUTDOWN` 社区与高 `MED`。按 RFC 4271，`LOCAL_PREF` 不会跨 eBGP 传播，实际执行 `bgp_local_pref = 0` 的是对端运营商的 eBGP import filter；附带的 `AS-Path Prepend` 仅作非 RFC 8326 对端备用保障。出口过滤器同时限制仅宣告己方授权 Anycast 前缀，符合 MANRS 防前缀泄漏规范 [[21]](https://manrs.org/)：
+第一段用于自建边缘主机级 Anycast 宣告器（Anycast VIP 绑定在本地 `lo`，路由表不由 BIRD 写入内核），演示 BIRD 2.x 的 RFC 8326 `GRACEFUL_SHUTDOWN`（`65535:0`）开关配置。演练或维护摘除单 POP 时，将 `define POP_DRAIN = true;` 并执行 `birdc configure`，即可向所有上游 eBGP 邻居打上标准 `GRACEFUL_SHUTDOWN` 社区与高 `MED`。按 RFC 4271，`LOCAL_PREF` 不会跨 eBGP 传播，实际执行 `bgp_local_pref = 0` 的是对端运营商的 eBGP import filter；附带的 `AS-Path Prepend` 仅作非 RFC 8326 对端备用保障。出口过滤器同时限制仅宣告己方授权 Anycast 前缀，符合 MANRS 防前缀泄漏规范 [[5]](https://manrs.org/)：
 
 ```conf
 # /etc/bird/bird.conf — BIRD 2.x 主机级 Anycast 单 POP RFC 8326 GRACEFUL_SHUTDOWN (65535:0) 配置
@@ -600,15 +600,15 @@ server {
 
 ## 参考文献
 
-[1] Principles of Chaos Engineering Community. Principles of Chaos Engineering (2026) [https://principlesofchaos.org/](https://principlesofchaos.org/)
+[1] Google SRE Book. Chapter 22: Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
 
-[2] Google SRE Book. Chapter 17: Testing for Reliability & DiRT (2016) [https://sre.google/sre-book/testing-reliability/](https://sre.google/sre-book/testing-reliability/)
+[2] Amazon Builders' Library. Static Stability Using Availability Zones (2020) [https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones](https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones)
 
-[3] Google SRE Book. Chapter 22: Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
+[3] P. Francois, B. Decraene, C. Pelsser, K. Patel, C. Filsfils (IETF). RFC 8326: Graceful BGP Session Shutdown (2018) [https://datatracker.ietf.org/doc/html/rfc8326](https://datatracker.ietf.org/doc/html/rfc8326)
 
-[4] Google SRE Book. Chapter 21: Handling Overload (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
+[4] S. Sangli, E. Chen, R. Fernando, J. Scudder, Y. Rekhter (IETF). RFC 4724: Graceful Restart Mechanism for BGP (2007) [https://datatracker.ietf.org/doc/html/rfc4724](https://datatracker.ietf.org/doc/html/rfc4724)
 
-[5] Amazon Web Services. What Is AWS Fault Injection Service (FIS)? (2026) [https://docs.aws.amazon.com/fis/latest/userguide/what-is.html](https://docs.aws.amazon.com/fis/latest/userguide/what-is.html)
+[5] Internet Society. MANRS — Mutually Agreed Norms for Routing Security (2026) [https://manrs.org/](https://manrs.org/)
 
 [6] Fastly. Summary of June 8 Outage (2021) [https://www.fastly.com/blog/summary-of-june-8-outage](https://www.fastly.com/blog/summary-of-june-8-outage)
 
@@ -620,29 +620,29 @@ server {
 
 [10] Meta Engineering. More Details About the October 4 Outage (2021) [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
 
-[11] P. Francois, B. Decraene, C. Pelsser, K. Patel, C. Filsfils (IETF). RFC 8326: Graceful BGP Session Shutdown (2018) [https://datatracker.ietf.org/doc/html/rfc8326](https://datatracker.ietf.org/doc/html/rfc8326)
+[11] Amazon Web Services. Configuring DNS Failover in Amazon Route 53 (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)
 
-[12] S. Sangli, E. Chen, R. Fernando, J. Scudder, Y. Rekhter (IETF). RFC 4724: Graceful Restart Mechanism for BGP (2007) [https://datatracker.ietf.org/doc/html/rfc4724](https://datatracker.ietf.org/doc/html/rfc4724)
+[12] Cloudflare. Cloudflare Load Balancing — Traffic Steering & Failover (2026) [https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/)
 
-[13] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9111: HTTP Caching (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
+[13] Google SRE Book. Chapter 21: Handling Overload (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
 
-[14] M. Nottingham (IETF). RFC 5861: HTTP Cache-Control Extensions for Stale Content (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
+[14] Amazon Builders' Library. Using Load Shedding to Avoid Overload (2020) [https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload](https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload)
 
-[15] Amazon Web Services. Configuring DNS Failover in Amazon Route 53 (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html)
+[15] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
 
-[16] Cloudflare. Cloudflare Load Balancing — Traffic Steering & Failover (2026) [https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/)
+[16] R. Fielding, M. Nottingham, J. Reschke (IETF). RFC 9111: HTTP Caching (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
 
-[17] Amazon Web Services. Optimizing High Availability with CloudFront Origin Failover (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html)
+[17] M. Nottingham (IETF). RFC 5861: HTTP Cache-Control Extensions for Stale Content (2010) [https://datatracker.ietf.org/doc/html/rfc5861](https://datatracker.ietf.org/doc/html/rfc5861)
 
-[18] Amazon Web Services. AWS Well-Architected Framework — Reliability Pillar (2026) [https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html)
+[18] Amazon Web Services. Optimizing High Availability with CloudFront Origin Failover (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html)
 
-[19] Amazon Builders' Library. Static Stability Using Availability Zones (2020) [https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones](https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones)
+[19] Principles of Chaos Engineering Community. Principles of Chaos Engineering (2026) [https://principlesofchaos.org/](https://principlesofchaos.org/)
 
-[20] Amazon Builders' Library. Using Load Shedding to Avoid Overload (2020) [https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload](https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload)
+[20] Google SRE Book. Chapter 17: Testing for Reliability & DiRT (2016) [https://sre.google/sre-book/testing-reliability/](https://sre.google/sre-book/testing-reliability/)
 
-[21] Internet Society. MANRS — Mutually Agreed Norms for Routing Security (2026) [https://manrs.org/](https://manrs.org/)
+[21] Amazon Web Services. AWS Well-Architected Framework — Reliability Pillar (2026) [https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html)
 
-[22] M. Nottingham (IETF). RFC 9211: The Cache-Status HTTP Response Header Field (2022) [https://datatracker.ietf.org/doc/html/rfc9211](https://datatracker.ietf.org/doc/html/rfc9211)
+[22] Amazon Web Services. What Is AWS Fault Injection Service (FIS)? (2026) [https://docs.aws.amazon.com/fis/latest/userguide/what-is.html](https://docs.aws.amazon.com/fis/latest/userguide/what-is.html)
 
 ---
 

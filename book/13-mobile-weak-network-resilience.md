@@ -6,10 +6,10 @@
 
 ## 核心结论
 
-- **切网断流的 99% 耗时花在等待失效 TCP 超时，QUIC 连接迁移与 OS 路径回调可将恢复耗时压降 13–63 倍**：TCP 连接绑定 `(源 IP, 源端口, 目的 IP, 目的端口)` 四元组。手机从 Wi-Fi 切入 5G 后旧四元组静默失效，按 RFC 9293 指数退避等待 `1+2+4+8 = 15 s` 再加 DNS 与 3-RTT 重连，总耗时达 15.15 s [[7]](https://datatracker.ietf.org/doc/html/rfc9293)。按 `calc/13.py` 算例 1 核算，接入 Apple `Network.framework` (`NWPathMonitor`) [[16]](https://developer.apple.com/documentation/network) 与 Android `ConnectivityManager` (`NetworkCallback`) [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state) 感知切网并关闭旧连接池，可将恢复压至 1.15 s（13.17× 提速）。启用 RFC 9000 §9 QUIC 连接迁移后，客户端改用 Connection ID 标识会话，经 `PATH_CHALLENGE`/`PATH_RESPONSE` 完成路径验证并遵守验证前 3× 反放大限制，恢复仅需 240 ms（63.12× 提速）。服务端前置条件是边缘四层负载均衡支持按 QUIC CID 做一致性路由 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) [[19]](https://developer.android.com/develop/connectivity/cronet) [[20]](https://github.com/facebook/mvfst) [[21]](https://github.com/google/quiche)。
-- **IPv6 静默丢包、MTU 隧道超限与 Captive Portal 是移动建连的三类高频静默故障**：RFC 8305（Happy Eyeballs v2）设定 DNS `Resolution Delay = 50 ms` 与 `Connection Attempt Delay = 250 ms` [[3]](https://datatracker.ietf.org/doc/html/rfc8305)。算例 2 表明，面对 IPv6 静默丢包，纯串行等待 7 s SYN 超时耗时 7,040–7,400 ms，而 Happy Eyeballs v2 将建连压稳在 290–650 ms（快 `11.38×–24.28×`）。Happy Eyeballs v3 与 RFC 9460 DNS `HTTPS`/`SVCB` 记录正把这一机制扩展到 HTTP/3 与 HTTP/2 协议竞速 [[4]](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3) [[5]](https://datatracker.ietf.org/doc/html/rfc9460)。在蜂窝与 VPN 隧道场景，传输层应遵循 RFC 8899 DPLPMTUD `1,200 B` 安全基底以避开 PMTUD 丢包 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) [[9]](https://datatracker.ietf.org/doc/html/rfc8899)，并提前识别 RFC 8952 Captive Portal 状态，避免将酒店认证页劫持误判为后端证书故障 [[10]](https://datatracker.ietf.org/doc/html/rfc8952)。
-- **高断线率弱网下整包上传成本呈几何级发散，断点续传可节省近九成流量**：算例 3 按 10 MiB 分段核算 100 MiB 文件在 `5% / 10% / 20% / 30%` 段断线率下的期望流量。无续传整包重传在 20% 断线率时消耗 415.66 MiB（4.16×），在 30% 时发散至 1,146.71 MiB（11.47×，单次成功率仅 2.82%）。改用 tus 1.0.x [[14]](https://tus.io/protocols/resumable-upload) 或 IETF HTTP 可恢复上传草案 [[13]](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload) 的 `HEAD` 查偏移加 `PATCH` 续传后，相同 30% 断线率仅耗 142.86 MiB（1.43×），节省 87.54% 流量。
-- **窄带弱网的延迟瓶颈常来自 App 后台自造的 Bufferbloat 与冗余载荷**：算例 4 显示，后台大包上传占满 1–2 Mbps 上行时，路由器 512 KiB 深 FIFO 队列会引入 4,194.3 ms 和 2,097.2 ms 的排队延迟，远高于 RFC 8290 §5.2.2 FQ-CoDel 计入单 MTU 串行化后的 5–12 ms 目标 [[11]](https://datatracker.ietf.org/doc/html/rfc8290) [[12]](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)。算例 5 显示，在 `500 kbps` 带宽与 200 ms RTT 下下载 200 KB 首页 JSON，未压缩耗时 3,600.0 ms。经 RFC 7932 Brotli [[15]](https://datatracker.ietf.org/doc/html/rfc7932) 与字段裁剪加 Protobuf 压缩至 20 KB 后，总耗时降至 720.0 ms（快 5.0×）。移动端须同步落实前台交易高优、后台上传限速让路与默认 Brotli 压缩。
+- **切网断流的 99% 耗时花在等待失效 TCP 超时，QUIC 连接迁移与 OS 路径回调可将恢复耗时压降 13–63 倍**：TCP 连接绑定 `(源 IP, 源端口, 目的 IP, 目的端口)` 四元组。手机从 Wi-Fi 切入 5G 后旧四元组静默失效，按 RFC 9293 指数退避等待 `1+2+4+8 = 15 s` 再加 DNS 与 3-RTT 重连，总耗时达 15.15 s [[1]](https://datatracker.ietf.org/doc/html/rfc9293)。按 `calc/13.py` 算例 1 核算，接入 Apple `Network.framework` (`NWPathMonitor`) [[2]](https://developer.apple.com/documentation/network) 与 Android `ConnectivityManager` (`NetworkCallback`) [[3]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state) 感知切网并关闭旧连接池，可将恢复压至 1.15 s（13.17× 提速）。启用 RFC 9000 §9 QUIC 连接迁移后，客户端改用 Connection ID 标识会话，经 `PATH_CHALLENGE`/`PATH_RESPONSE` 完成路径验证并遵守验证前 3× 反放大限制，恢复仅需 240 ms（63.12× 提速）。服务端前置条件是边缘四层负载均衡支持按 QUIC CID 做一致性路由 [[4]](https://datatracker.ietf.org/doc/html/rfc9000) [[5]](https://developer.android.com/develop/connectivity/cronet) [[6]](https://github.com/facebook/mvfst) [[7]](https://github.com/google/quiche)。
+- **IPv6 静默丢包、MTU 隧道超限与 Captive Portal 是移动建连的三类高频静默故障**：RFC 8305（Happy Eyeballs v2）设定 DNS `Resolution Delay = 50 ms` 与 `Connection Attempt Delay = 250 ms` [[8]](https://datatracker.ietf.org/doc/html/rfc8305)。算例 2 表明，面对 IPv6 静默丢包，纯串行等待 7 s SYN 超时耗时 7,040–7,400 ms，而 Happy Eyeballs v2 将建连压稳在 290–650 ms（快 `11.38×–24.28×`）。Happy Eyeballs v3 与 RFC 9460 DNS `HTTPS`/`SVCB` 记录正把这一机制扩展到 HTTP/3 与 HTTP/2 协议竞速 [[9]](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3) [[10]](https://datatracker.ietf.org/doc/html/rfc9460)。在蜂窝与 VPN 隧道场景，传输层应遵循 RFC 8899 DPLPMTUD `1,200 B` 安全基底以避开 PMTUD 丢包 [[4]](https://datatracker.ietf.org/doc/html/rfc9000) [[11]](https://datatracker.ietf.org/doc/html/rfc8899)，并提前识别 RFC 8952 Captive Portal 状态，避免将酒店认证页劫持误判为后端证书故障 [[12]](https://datatracker.ietf.org/doc/html/rfc8952)。
+- **高断线率弱网下整包上传成本呈几何级发散，断点续传可节省近九成流量**：算例 3 按 10 MiB 分段核算 100 MiB 文件在 `5% / 10% / 20% / 30%` 段断线率下的期望流量。无续传整包重传在 20% 断线率时消耗 415.66 MiB（4.16×），在 30% 时发散至 1,146.71 MiB（11.47×，单次成功率仅 2.82%）。改用 tus 1.0.x [[13]](https://tus.io/protocols/resumable-upload) 或 IETF HTTP 可恢复上传草案 [[14]](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload) 的 `HEAD` 查偏移加 `PATCH` 续传后，相同 30% 断线率仅耗 142.86 MiB（1.43×），节省 87.54% 流量。
+- **窄带弱网的延迟瓶颈常来自 App 后台自造的 Bufferbloat 与冗余载荷**：算例 4 显示，后台大包上传占满 1–2 Mbps 上行时，路由器 512 KiB 深 FIFO 队列会引入 4,194.3 ms 和 2,097.2 ms 的排队延迟，远高于 RFC 8290 §5.2.2 FQ-CoDel 计入单 MTU 串行化后的 5–12 ms 目标 [[15]](https://datatracker.ietf.org/doc/html/rfc8290) [[16]](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)。算例 5 显示，在 `500 kbps` 带宽与 200 ms RTT 下下载 200 KB 首页 JSON，未压缩耗时 3,600.0 ms。经 RFC 7932 Brotli [[17]](https://datatracker.ietf.org/doc/html/rfc7932) 与字段裁剪加 Protobuf 压缩至 20 KB 后，总耗时降至 720.0 ms（快 5.0×）。移动端须同步落实前台交易高优、后台上传限速让路与默认 Brotli 压缩。
 
 本篇在全书四个核心维度上的落点如下：路由与收敛侧覆盖 DNS `HTTPS`/`SVCB` 记录、Happy Eyeballs v2/v3 双栈与协议竞速，以及 Anycast QUIC CID 一致性路由；命中与护源侧用 `Upload-Offset` 分块续传与载荷裁剪削减无续传重试和无效重连流量；端网与体验侧治理蜂窝/Wi-Fi 假在线断流、MTU 隧道丢包、Captive Portal 劫持与弱网上行 Bufferbloat 四类故障；经济与韧性侧通过 5 个定量模型与 12 条弱网回归 Runbook，把移动最后一公里的网络波动收口到端侧自愈范围内。
 
@@ -30,11 +30,11 @@
 
 打开大型移动 App 的端侧网络监控大盘，常能看到一条反直觉的曲线：边缘 POP 服务端监测到的 HTTP/2 P99 耗时只有 60 ms，但手机端真实上报的请求 P99 却停留在 6–15 s。这类长尾请求高度集中在早上 8 点出门进电梯、午休走出写字楼和傍晚进地铁站三个时段。
 
-这种“服务端正常、客户端超时”的偏差，多数来自移动设备高频发生的网络接口切换（Network Handover）与衰减 Wi-Fi 假在线中断。用户携带手机离开办公区或家庭路由器覆盖范围时，Wi-Fi 信号强度（RSSI）跌至 `-85 dBm` 以下。此时操作系统尚未断开 Wi-Fi 关联，状态栏仍显示一格 Wi-Fi 图标，但空口丢包率已经接近 100%。即便几秒后操作系统（如 Apple Connectivity Assist / Wi-Fi Assist [[17]](https://support.apple.com/en-us/127686)）将默认路由切到 5G/LTE 蜂窝网，App 内已建立的 TCP 长连接也已失效。
+这种“服务端正常、客户端超时”的偏差，多数来自移动设备高频发生的网络接口切换（Network Handover）与衰减 Wi-Fi 假在线中断。用户携带手机离开办公区或家庭路由器覆盖范围时，Wi-Fi 信号强度（RSSI）跌至 `-85 dBm` 以下。此时操作系统尚未断开 Wi-Fi 关联，状态栏仍显示一格 Wi-Fi 图标，但空口丢包率已经接近 100%。即便几秒后操作系统（如 Apple Connectivity Assist / Wi-Fi Assist [[18]](https://support.apple.com/en-us/127686)）将默认路由切到 5G/LTE 蜂窝网，App 内已建立的 TCP 长连接也已失效。
 
 ### 1.1 TCP 四元组绑定与算例 1：15.15 秒切换卡顿的耗时拆解
 
-RFC 9293 定义的 TCP 协议以 `(源 IP, 源端口, 目的 IP, 目的端口)` 唯一标识一条连接 [[7]](https://datatracker.ietf.org/doc/html/rfc9293)。手机从 Wi-Fi（如局域网 NAT 地址 192.168.1.42）切换到 5G 蜂窝网（如运营商 CGNAT 地址 100.64.88.19）后，源 IP 与源端口同时变化，原 TCP 连接在传输层已失去可达路径。
+RFC 9293 定义的 TCP 协议以 `(源 IP, 源端口, 目的 IP, 目的端口)` 唯一标识一条连接 [[1]](https://datatracker.ietf.org/doc/html/rfc9293)。手机从 Wi-Fi（如局域网 NAT 地址 192.168.1.42）切换到 5G 蜂窝网（如运营商 CGNAT 地址 100.64.88.19）后，源 IP 与源端口同时变化，原 TCP 连接在传输层已失去可达路径。
 
 由于旧 Wi-Fi 路由器在空口静默丢包，既不会向手机返回 TCP `RST`，也不会返回 ICMP 不可达消息。运行在旧 socket 上的 HTTP/2 客户端无从察觉连接已断，只能继续按 TCP 指数退避等待重传。按 RFC 9293 §3.8.1 引用的 RFC 6298 §2.4 标准，初始和最小 RTO 为 1.0 s。Linux 内核的 `TCP_RTO_MIN` 实为 200 ms，但 4–5 轮指数退避仍会很快跨过 10 秒：第 1 次等 1 s，第 2 次等 2 s，第 3 次等 4 s，第 4 次等 8 s。上层应用若不介入，4 轮退避即消耗 15.0 s，直到应用超时熔断后，客户端才在新 5G 网卡上重走 DNS、TCP 三次握手、TLS 1.3 握手和 HTTP 请求。
 
@@ -52,11 +52,11 @@ RFC 9293 定义的 TCP 协议以 `(源 IP, 源端口, 目的 IP, 目的端口)` 
 
 ### 1.2 RFC 9000 §9 QUIC 连接迁移机理与边缘 L4 路由前置条件
 
-RFC 9000 第 9 节（Connection Migration）将传输会话与四元组解耦 [[1]](https://datatracker.ietf.org/doc/html/rfc9000)：QUIC 用报文头中显式携带的 Connection ID（CID）标识连接，不再绑定源 IP 与源端口。支持该特性的开源传输栈包括 Google `quiche` / Android `Cronet` [[19]](https://developer.android.com/develop/connectivity/cronet) [[21]](https://github.com/google/quiche) 与 Meta `mvfst` [[20]](https://github.com/facebook/mvfst)。终端从 Wi-Fi 切换至 5G 时，迁移流程分四步执行：
+RFC 9000 第 9 节（Connection Migration）将传输会话与四元组解耦 [[4]](https://datatracker.ietf.org/doc/html/rfc9000)：QUIC 用报文头中显式携带的 Connection ID（CID）标识连接，不再绑定源 IP 与源端口。支持该特性的开源传输栈包括 Google `quiche` / Android `Cronet` [[5]](https://developer.android.com/develop/connectivity/cronet) [[7]](https://github.com/google/quiche) 与 Meta `mvfst` [[6]](https://github.com/facebook/mvfst)。终端从 Wi-Fi 切换至 5G 时，迁移流程分四步执行：
 
 1. **客户端切换预签发未用 CID 从新网卡发包**：为防止网络嗅探者把用户的 Wi-Fi IP 与 5G IP 关联为同一设备，RFC 9000 §9.5 规定客户端从不同本地地址发包时禁止复用同一 Connection ID（MUST NOT reuse）。客户端会切换到服务端经 `NEW_CONNECTION_ID` 帧预先签发的未使用 CID，同时复用原 TLS 1.3 加密上下文与 HTTP/3 流状态继续发包（参见 [EDGE-04](./04-edge-tls-quic-http3.md)）。
 2. **边缘 L4 负载均衡按 CID 路由回原后端实例**：这是落地 QUIC 连接迁移时最常遗漏的服务端条件。传统四层负载均衡（如早期 ECMP 或五元组哈希的 LVS/Maglev）看到客户端源 IP 从 Wi-Fi 变为 5G 后，会把报文哈希到集群内另一台不含该会话密钥的边缘代理，导致迁移失败并触发 Stateless Reset，迫使客户端退回完整重建。边缘四层网关应解析 QUIC 固定偏移的 CID 路由位（服务端在签发 CID 时将节点 ID 编码其中），将同一连接的新源 IP 报文送回原终结实例。
-3. **服务端发起 `PATH_CHALLENGE` 验证并严守 3× 反放大**：收到未知新源地址发来的报文后，服务端不能直接向新 IP 推送大流量下行数据，否则攻击者可伪造源 IP 发动反射放大攻击。RFC 9000 规定，在新路径完成可达性验证前，服务端发往未验证地址的字节数不得超过收到字节数的 3 倍（Anti-Amplification Limit）。服务端同步回发带 8 字节随机令牌的 `PATH_CHALLENGE` 帧；按 RFC 9000 §8.2.1，承载 `PATH_CHALLENGE` 或 `PATH_RESPONSE` 的探测数据报还须填充至至少 `1,200 bytes`，以顺带验证新路径 MTU [[1]](https://datatracker.ietf.org/doc/html/rfc9000)。
+3. **服务端发起 `PATH_CHALLENGE` 验证并严守 3× 反放大**：收到未知新源地址发来的报文后，服务端不能直接向新 IP 推送大流量下行数据，否则攻击者可伪造源 IP 发动反射放大攻击。RFC 9000 规定，在新路径完成可达性验证前，服务端发往未验证地址的字节数不得超过收到字节数的 3 倍（Anti-Amplification Limit）。服务端同步回发带 8 字节随机令牌的 `PATH_CHALLENGE` 帧；按 RFC 9000 §8.2.1，承载 `PATH_CHALLENGE` 或 `PATH_RESPONSE` 的探测数据报还须填充至至少 `1,200 bytes`，以顺带验证新路径 MTU [[4]](https://datatracker.ietf.org/doc/html/rfc9000)。
 4. **客户端原路回传 `PATH_RESPONSE` 完成迁移**：客户端在新路径上将随机令牌封装进 `PATH_RESPONSE` 帧回传。服务端确认双向可达后解除 3× 限制，并重置拥塞控制器以适配新 5G 链路带宽，上层未完成的 HTTP/3 请求与流媒体下载得以续传。
 
 ![RFC 9000 §9 QUIC 连接迁移：脱离四元组绑定，用 PATH_CHALLENGE 守住 3× 反放大](assets/13-mobile-weak-network-resilience/fig-03.svg)
@@ -67,9 +67,9 @@ RFC 9000 第 9 节（Connection Migration）将传输会话与四元组解耦 [[
 
 ![三类移动端切网与多径方案的内核依赖、中间盒穿越与工程边界对照](assets/13-mobile-weak-network-resilience/fig-04.svg)
 
-- **首选主路径：QUIC 连接迁移（HTTP/3 [[2]](https://datatracker.ietf.org/doc/html/rfc9114)）**：运行在用户态，无需等待老旧操作系统内核升级。接入 Android `Cronet` [[19]](https://developer.android.com/develop/connectivity/cronet) 或 iOS `URLSession` / `Network.framework` [[16]](https://developer.apple.com/documentation/network) 即可跨平台落地，在 UDP 畅通的移动网络下提供亚秒级无缝切换。
-- **特定交互补充：Multipath TCP（RFC 8684 [[6]](https://datatracker.ietf.org/doc/html/rfc8684)）**：允许单条 TCP 连接在内核态同时维护 Wi-Fi 与蜂窝两条子流（Subflows），Apple 在 iOS 的 Siri、Apple Music 等自有基础设施中已有规模化应用。但两端内核与中间防火墙均须放行 MPTCP TCP Option，公网通用边缘部署门槛高，通常不作为普通业务的首选方案。
-- **全平台底层备用保障：OS 路径回调 + 主动废除旧连接池**：当 UDP 被封锁退回 TCP/HTTP2 时，iOS 应通过 `Network.framework` 的 `NWPathMonitor` [[16]](https://developer.apple.com/documentation/network) 监听 `path.status`、接口类型与 `isExpensive` 变化；Android 应使用 `ConnectivityManager.registerDefaultNetworkCallback` (`NetworkCallback`) [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)，不再依赖已废弃且易漏报的隐式广播。默认网卡切换或原路径失效时，客户端立即关闭旧 TCP 连接池里的闲置与挂起 socket，并仅对幂等请求（`GET`/`HEAD` 或带幂等键的写请求，见 [EDGE-14](./14-client-retry-backoff-degradation.md)）在新路径快速重建重发，避免 15 秒 RTO 盲等。若希望在 TCP 路径再省 1-RTT 握手，可评估 RFC 7413 TCP Fast Open（TFO）[[8]](https://datatracker.ietf.org/doc/html/rfc7413)，但受中间盒丢弃带数据 SYN 与 NAT 兼容性限制，现网收益通常低于直接迁往 QUIC 0-RTT 与连接迁移。
+- **首选主路径：QUIC 连接迁移（HTTP/3 [[19]](https://datatracker.ietf.org/doc/html/rfc9114)）**：运行在用户态，无需等待老旧操作系统内核升级。接入 Android `Cronet` [[5]](https://developer.android.com/develop/connectivity/cronet) 或 iOS `URLSession` / `Network.framework` [[2]](https://developer.apple.com/documentation/network) 即可跨平台落地，在 UDP 畅通的移动网络下提供亚秒级无缝切换。
+- **特定交互补充：Multipath TCP（RFC 8684 [[20]](https://datatracker.ietf.org/doc/html/rfc8684)）**：允许单条 TCP 连接在内核态同时维护 Wi-Fi 与蜂窝两条子流（Subflows），Apple 在 iOS 的 Siri、Apple Music 等自有基础设施中已有规模化应用。但两端内核与中间防火墙均须放行 MPTCP TCP Option，公网通用边缘部署门槛高，通常不作为普通业务的首选方案。
+- **全平台底层备用保障：OS 路径回调 + 主动废除旧连接池**：当 UDP 被封锁退回 TCP/HTTP2 时，iOS 应通过 `Network.framework` 的 `NWPathMonitor` [[2]](https://developer.apple.com/documentation/network) 监听 `path.status`、接口类型与 `isExpensive` 变化；Android 应使用 `ConnectivityManager.registerDefaultNetworkCallback` (`NetworkCallback`) [[3]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)，不再依赖已废弃且易漏报的隐式广播。默认网卡切换或原路径失效时，客户端立即关闭旧 TCP 连接池里的闲置与挂起 socket，并仅对幂等请求（`GET`/`HEAD` 或带幂等键的写请求，见 [EDGE-14](./14-client-retry-backoff-degradation.md)）在新路径快速重建重发，避免 15 秒 RTO 盲等。若希望在 TCP 路径再省 1-RTT 握手，可评估 RFC 7413 TCP Fast Open（TFO）[[21]](https://datatracker.ietf.org/doc/html/rfc7413)，但受中间盒丢弃带数据 SYN 与 NAT 兼容性限制，现网收益通常低于直接迁往 QUIC 0-RTT 与连接迁移。
 
 ---
 
@@ -81,7 +81,7 @@ RFC 9000 第 9 节（Connection Migration）将传输会话与四元组解耦 [[
 
 全球移动运营商已广泛部署双栈（Dual-Stack）与 IPv6-Only + NAT64，但不少家庭光猫或企业路由器仍会向终端通告不可达的 IPv6 前缀。此时 DNS 同时返回 `AAAA`（IPv6）和 `A`（IPv4）记录。客户端若严格按 RFC 6724 优先级串行尝试 `AAAA`，遇到静默丢弃 IPv6 SYN 的黑洞后，需干等 3 轮 SYN 指数退避（`1 + 2 + 4 = 7.0 s`，在更保守的系统默认配置下可达 21 s）才会回退到 IPv4。
 
-RFC 8305（Happy Eyeballs Version 2）用两个克制的竞速定时器解决了这一问题 [[3]](https://datatracker.ietf.org/doc/html/rfc8305)：
+RFC 8305（Happy Eyeballs Version 2）用两个克制的竞速定时器解决了这一问题 [[8]](https://datatracker.ietf.org/doc/html/rfc8305)：
 1. **DNS `Resolution Delay = 50 ms`**：客户端并发查询 `AAAA` 与 `A` 记录。若 `A` 记录先返回，客户端仅额外等待 50 ms 给 `AAAA` 机会，超时即用 `A` 记录建连，同时保持地址族交错排序（如 `[v6_1, v4_1, v6_2, v4_2]`）。
 2. **建连 `Connection Attempt Delay = 250 ms`**：客户端先向首选地址（IPv6）发起异步非阻塞建连。若 250 ms 内未完成握手，客户端保留 IPv6 尝试，同时并发向备选地址族（IPv4）发起第二条连接。先完成握手的一条胜出，客户端立即关闭另一条连接，避免浪费服务端资源或引发地址族无序冲击。
 
@@ -96,7 +96,7 @@ RFC 8305（Happy Eyeballs Version 2）用两个克制的竞速定时器解决了
 
 ![IPv6 静默黑洞下，RFC 8305 Happy Eyeballs 把建连耗时压在 290–650 ms](assets/13-mobile-weak-network-resilience/fig-05.svg)
 
-图 5 表明，单靠 250 ms 的并发错峰定时器，就能把 IPv6 静默丢包造成的 7+ 秒 卡顿压缩 `11.38×–24.28×`。在 HTTP/3 普及阶段，IETF 正通过 Happy Eyeballs v3（`draft-ietf-happy-happyeyeballs-v3`）[[4]](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3) 结合 RFC 9460 DNS `HTTPS`/`SVCB` 记录 [[5]](https://datatracker.ietf.org/doc/html/rfc9460)，把竞速机制推广到传输协议层。客户端首次解析域名即可从 `HTTPS` 记录获取 `alpn="h3,h2"` 与 IP 提示，并发错峰尝试 `QUIC/HTTP3` 与 `TCP/HTTP2`：UDP 443 畅通时直接使用 0/1-RTT HTTP/3，UDP 被企业防火墙静默丢弃时在 200–300 ms 内回落 HTTP/2，并短时缓存失败状态以防每次建连重复受阻。
+图 5 表明，单靠 250 ms 的并发错峰定时器，就能把 IPv6 静默丢包造成的 7+ 秒 卡顿压缩 `11.38×–24.28×`。在 HTTP/3 普及阶段，IETF 正通过 Happy Eyeballs v3（`draft-ietf-happy-happyeyeballs-v3`）[[9]](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3) 结合 RFC 9460 DNS `HTTPS`/`SVCB` 记录 [[10]](https://datatracker.ietf.org/doc/html/rfc9460)，把竞速机制推广到传输协议层。客户端首次解析域名即可从 `HTTPS` 记录获取 `alpn="h3,h2"` 与 IP 提示，并发错峰尝试 `QUIC/HTTP3` 与 `TCP/HTTP2`：UDP 443 畅通时直接使用 0/1-RTT HTTP/3，UDP 被企业防火墙静默丢弃时在 200–300 ms 内回落 HTTP/2，并短时缓存失败状态以防每次建连重复受阻。
 
 ### 2.2 蜂窝与 VPN 隧道的 PMTUD 静默丢包与 RFC 8899 `1,200 B` 安全基底
 
@@ -104,7 +104,7 @@ RFC 8305（Happy Eyeballs Version 2）用两个克制的竞速定时器解决了
 
 传统路径 MTU 发现（PMTUD）依赖沿途路由器在丢弃超长包时回发 ICMP `Fragmentation Needed`（IPv4）或 `Packet Too Big`（IPv6）。然而大量安全策略直接禁用了 ICMP，致使客户端发出的 `1,452 B` 大包在中途静默丢弃。线上症状高度典型：小报文（如 `ping` 和 TLS ClientHello）全部畅通，但服务端回传大证书链或客户端发送大 JSON、图片包时就会持续超时。
 
-RFC 8899（DPLPMTUD，数据报传输层路径 MTU 发现）[[9]](https://datatracker.ietf.org/doc/html/rfc8899) 与 RFC 9000 [[1]](https://datatracker.ietf.org/doc/html/rfc9000) 给出了不依赖 ICMP 的解法：
+RFC 8899（DPLPMTUD，数据报传输层路径 MTU 发现）[[11]](https://datatracker.ietf.org/doc/html/rfc8899) 与 RFC 9000 [[4]](https://datatracker.ietf.org/doc/html/rfc9000) 给出了不依赖 ICMP 的解法：
 - 将安全基底载荷上限 `BASE_PLPMTU` 锁定在 `1,200 bytes`。这一数值与 RFC 9000 规定的 QUIC Initial 包最小填充长度一致，低于 IPv6 最小 MTU `1,280 B` 扣除 IP/UDP 头后的安全空间。
 - 握手与业务数据始终优先以 `1,200 B` 安全包稳定通行，后台异步发送少量探测包逐步试探 `1,350 B`、`1,400 B`。若探测包未收到 ACK，仅放弃提大 MTU，不影响主业务流；若已提大的路径因隧道切换出现大包连丢，立即触发黑洞检测并回退到 `1,200 B` 基底。
 - 对仍走 TCP 的业务路径，边缘网关应开启 TCP MSS Clamping（将 IPv4/IPv6 SYN 包中的 MSS 钳制在 1,360 / 1,220 等安全值），并在服务端启用内核 `tcp_mtu_probing`。
@@ -113,8 +113,8 @@ RFC 8899（DPLPMTUD，数据报传输层路径 MTU 发现）[[9]](https://datatr
 
 第三类“信号满格但外网不可达”发生在机场、高铁站、酒店和咖啡馆的强制门户（Captive Portal）Wi-Fi。手机接入这类热点后，DHCP 已分配局域网私有 IP，状态栏显示满格 Wi-Fi，但在完成网页认证前，路由器会劫持外网 HTTP 流量并重定向到登录页，同时直接丢弃或用自签名证书拦截 HTTPS 443 流量。
 
-如果移动 App 仅凭“本地 Wi-Fi 已关联”就开始高频请求业务 API，会触发大量 `SSLHandshakeException` 与证书校验失败告警，污染安全监控与端侧 RUM（见 [EDGE-17](./17-global-rum-synthetic-observability.md)）。更常见的是，客户端把被劫持返回的 HTML 页面当作 JSON 解析，直接引发崩溃。遵循 RFC 8952（Captive Portal Architecture）[[10]](https://datatracker.ietf.org/doc/html/rfc8952) 与现代移动 OS 能力，端侧应落实两项保护：
-- 依赖操作系统级网络验证标志：Android 直接检查 `NetworkCapabilities.NET_CAPABILITY_VALIDATED` 且不含 `NET_CAPABILITY_CAPTIVE_PORTAL` [[18]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)。iOS 的 `NWPath` 不直接暴露 `isCaptivePortal` 布尔属性，通常结合 `NWPath.status == .satisfied`、RFC 8952 DHCP/RA 门户 API 响应，以及业务轻量明文探针或 TLS 握手特征联合判定 [[16]](https://developer.apple.com/documentation/network)。
+如果移动 App 仅凭“本地 Wi-Fi 已关联”就开始高频请求业务 API，会触发大量 `SSLHandshakeException` 与证书校验失败告警，污染安全监控与端侧 RUM（见 [EDGE-17](./17-global-rum-synthetic-observability.md)）。更常见的是，客户端把被劫持返回的 HTML 页面当作 JSON 解析，直接引发崩溃。遵循 RFC 8952（Captive Portal Architecture）[[12]](https://datatracker.ietf.org/doc/html/rfc8952) 与现代移动 OS 能力，端侧应落实两项保护：
+- 依赖操作系统级网络验证标志：Android 直接检查 `NetworkCapabilities.NET_CAPABILITY_VALIDATED` 且不含 `NET_CAPABILITY_CAPTIVE_PORTAL` [[3]](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)。iOS 的 `NWPath` 不直接暴露 `isCaptivePortal` 布尔属性，通常结合 `NWPath.status == .satisfied`、RFC 8952 DHCP/RA 门户 API 响应，以及业务轻量明文探针或 TLS 握手特征联合判定 [[2]](https://developer.apple.com/documentation/network)。
 - 检测到未验证的 Captive Portal 状态时，客户端主动暂停后台同步与重试，向用户展示“当前 Wi-Fi 需要网页认证”的提示条而非“服务器异常”，并引导用户跳转认证或切换蜂窝网络。
 
 ---
@@ -155,7 +155,7 @@ $$
 
 ### 3.2 工业标准协议：tus 1.0.x 与 IETF HTTP 可恢复上传草案
 
-与其在各业务线重复设计不兼容的私有分片接口，边缘上传网关应优先对接事实标准 tus 1.0.0 [[14]](https://tus.io/protocols/resumable-upload) 或跟进 IETF `draft-ietf-httpbis-resumable-upload` [[13]](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload)。两者都遵循“服务端持久化偏移 + `HEAD` 查询 `Upload-Offset` + `PATCH` 续传”的思路，协议细节上有所差异：tus 1.0.0 使用 `Tus-Resumable: 1.0.0` 版本头、`POST` 创建会话、`application/offset+octet-stream` 续传并用 `409 Conflict` 标示偏移冲突；IETF HTTPBIS 草案则取消了 `Tus-Resumable`，改用 `Upload-Complete` 布尔头、`104 Upload Resumption Supported` 信息响应与 `application/partial-upload` 媒体类型。下面以现网生态最成熟的 tus 1.0.0 四步流程为例拆解：
+与其在各业务线重复设计不兼容的私有分片接口，边缘上传网关应优先对接事实标准 tus 1.0.0 [[13]](https://tus.io/protocols/resumable-upload) 或跟进 IETF `draft-ietf-httpbis-resumable-upload` [[14]](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload)。两者都遵循“服务端持久化偏移 + `HEAD` 查询 `Upload-Offset` + `PATCH` 续传”的思路，协议细节上有所差异：tus 1.0.0 使用 `Tus-Resumable: 1.0.0` 版本头、`POST` 创建会话、`application/offset+octet-stream` 续传并用 `409 Conflict` 标示偏移冲突；IETF HTTPBIS 草案则取消了 `Tus-Resumable`，改用 `Upload-Complete` 布尔头、`104 Upload Resumption Supported` 信息响应与 `application/partial-upload` 媒体类型。下面以现网生态最成熟的 tus 1.0.0 四步流程为例拆解：
 
 1. **创建可恢复会话（`POST`）**：客户端携带 `Upload-Length: 104857600`、`Tus-Resumable: 1.0.0` 及可选元数据向上传入口发起 `POST`。服务端分配唯一不可猜测的上传资源 URI（如 `Location: /uploads/24e533e02ec3...`）并返回 `201 Created`。
 2. **分块流式追加（`PATCH`）**：客户端按弱网自适应块大小（典型 1–4 MiB）向该 URI 发送 `PATCH`，请求头携带 `Upload-Offset: <当前偏移>`、`Content-Type: application/offset+octet-stream` 与 `Tus-Resumable: 1.0.0`。单块完整性可由 `Upload-Checksum` 校验；按 tus checksum 扩展规范，`sha1` 为必选算法，`sha256` 需先经 `OPTIONS` 响应头 `Tus-Checksum-Algorithm` 确认服务端支持。服务端落盘后返回 `204 No Content` 与更新后的 `Upload-Offset`。
@@ -170,9 +170,9 @@ $$
 
 ### 4.1 算例 4：512 KiB 深 FIFO 队列对前台交易延迟的影响
 
-Bufferbloat（缓冲膨胀 [[12]](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)）指家用 Wi-Fi 路由器、光猫或蜂窝基站为了拉高吞吐跑分，在出口队列配置了很深的无管理 FIFO 缓冲区（常见 512 KiB 至 2 MiB）。平时没有大流量上传时队列为空，延迟表现正常；一旦手机后台线程开始上传高清图片、崩溃 Dump 或全量行为埋点，TCP 拥塞控制（如 Cubic）会把上行链路与路由器 FIFO 队列填满，直到队列溢出丢包才降速。
+Bufferbloat（缓冲膨胀 [[16]](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)）指家用 Wi-Fi 路由器、光猫或蜂窝基站为了拉高吞吐跑分，在出口队列配置了很深的无管理 FIFO 缓冲区（常见 512 KiB 至 2 MiB）。平时没有大流量上传时队列为空，延迟表现正常；一旦手机后台线程开始上传高清图片、崩溃 Dump 或全量行为埋点，TCP 拥塞控制（如 Cubic）会把上行链路与路由器 FIFO 队列填满，直到队列溢出丢包才降速。
 
-排在这些大上传包后面的，正是用户此时在前台点击的“下单支付”或“发送消息”小包。用 `calc/13.py` 的 `model4_bufferbloat_vs_fq_codel` 计算 512 KiB（`4,194,304 bits`）深 FIFO 队列被后台上传填满时的排队延迟，并与部署了 RFC 8290 FQ-CoDel 的链路对比。遵循 RFC 8290 §5.2.2，FQ-CoDel 默认 `target = 5.0 ms`，在低速链路上不低于单个 `1,500 B` MTU 的串行化耗时，即 1 Mbps 取 12.0 ms、2 Mbps 取 6.0 ms、`>= 5 Mbps` 保持 5.0 ms [[11]](https://datatracker.ietf.org/doc/html/rfc8290)：
+排在这些大上传包后面的，正是用户此时在前台点击的“下单支付”或“发送消息”小包。用 `calc/13.py` 的 `model4_bufferbloat_vs_fq_codel` 计算 512 KiB（`4,194,304 bits`）深 FIFO 队列被后台上传填满时的排队延迟，并与部署了 RFC 8290 FQ-CoDel 的链路对比。遵循 RFC 8290 §5.2.2，FQ-CoDel 默认 `target = 5.0 ms`，在低速链路上不低于单个 `1,500 B` MTU 的串行化耗时，即 1 Mbps 取 12.0 ms、2 Mbps 取 6.0 ms、`>= 5 Mbps` 保持 5.0 ms [[15]](https://datatracker.ietf.org/doc/html/rfc8290)：
 
 | 弱网上行可用带宽 | 512 KiB 深 FIFO 排队延迟（ms） | RFC 8290 FQ-CoDel 有效目标（ms） | 排队延迟劣化倍数 |
 |---:|---:|---:|---:|
@@ -203,7 +203,7 @@ Bufferbloat（缓冲膨胀 [[12]](https://www.bufferbloat.net/projects/bloat/wik
 
 ![500 kbps 弱网下载 200 KB JSON，裁剪与压缩把总耗时从 3.6 s 压至 0.72 s](assets/13-mobile-weak-network-resilience/fig-08.svg)
 
-图 8 展示了弱网优化的杠杆排序：在 `500 kbps` 窄带上，省去 1 个 TLS RTT 只快 200 ms，而开启边缘动态 Brotli（RFC 7932 [[15]](https://datatracker.ietf.org/doc/html/rfc7932)）并配合字段裁剪和紧凑二进制序列化（Protobuf），能把传输耗时从 3,200 ms 压至 320 ms，端到端总耗时从 3.60 s 降至 0.72 s（5.0× 提速）。动态接口建议采用 Brotli 压缩等级 4–5 以兼顾边缘 CPU 与压缩率，静态资源在构建期预压至等级 11。针对移动端图片与列表缩略图，检测到蜂窝弱网时还应自动降级分辨率并切换 WebP/AVIF 编码，避免向手机下发桌面端 4K 原图。
+图 8 展示了弱网优化的杠杆排序：在 `500 kbps` 窄带上，省去 1 个 TLS RTT 只快 200 ms，而开启边缘动态 Brotli（RFC 7932 [[17]](https://datatracker.ietf.org/doc/html/rfc7932)）并配合字段裁剪和紧凑二进制序列化（Protobuf），能把传输耗时从 3,200 ms 压至 320 ms，端到端总耗时从 3.60 s 降至 0.72 s（5.0× 提速）。动态接口建议采用 Brotli 压缩等级 4–5 以兼顾边缘 CPU 与压缩率，静态资源在构建期预压至等级 11。针对移动端图片与列表缩略图，检测到蜂窝弱网时还应自动降级分辨率并切换 WebP/AVIF 编码，避免向手机下发桌面端 4K 原图。
 
 ---
 
@@ -533,47 +533,47 @@ if __name__ == "__main__":
 
 ## 参考文献
 
-[1] J. Iyengar, M. Thomson (IETF). RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
+[1] W. Eddy (IETF). RFC 9293: Transmission Control Protocol (TCP) (2022) [https://datatracker.ietf.org/doc/html/rfc9293](https://datatracker.ietf.org/doc/html/rfc9293)
 
-[2] M. Bishop (IETF). RFC 9114: HTTP/3 (2022) [https://datatracker.ietf.org/doc/html/rfc9114](https://datatracker.ietf.org/doc/html/rfc9114)
+[2] Apple Developer. Network.framework Documentation — NWPathMonitor & NWConnection (2026) [https://developer.apple.com/documentation/network](https://developer.apple.com/documentation/network)
 
-[3] D. Schinazi, T. Pauly (IETF). RFC 8305: Happy Eyeballs Version 2: Better Connectivity Using Concurrency (2017) [https://datatracker.ietf.org/doc/html/rfc8305](https://datatracker.ietf.org/doc/html/rfc8305)
+[3] Android Developers. Read network state — ConnectivityManager & NetworkCallback (2026) [https://developer.android.com/develop/connectivity/network-ops/reading-network-state](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)
 
-[4] T. Pauly, D. Schinazi, N. Jaju, K. Ishibashi (IETF Draft). Happy Eyeballs Version 3 (draft-ietf-happy-happyeyeballs-v3) (2026) [https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3)
+[4] J. Iyengar, M. Thomson (IETF). RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport (2021) [https://datatracker.ietf.org/doc/html/rfc9000](https://datatracker.ietf.org/doc/html/rfc9000)
 
-[5] B. Schwartz, M. Bishop, E. Nygren (IETF). RFC 9460: Service Binding and Parameter Specification via the DNS (SVCB and HTTPS Resource Records) (2023) [https://datatracker.ietf.org/doc/html/rfc9460](https://datatracker.ietf.org/doc/html/rfc9460)
+[5] Android Developers. Perform network operations using Cronet (2026) [https://developer.android.com/develop/connectivity/cronet](https://developer.android.com/develop/connectivity/cronet)
 
-[6] A. Ford, C. Raiciu, M. Handley, O. Bonaventure, C. Paasch (IETF). RFC 8684: TCP Extensions for Multipath Operation with Multiple Addresses (2020) [https://datatracker.ietf.org/doc/html/rfc8684](https://datatracker.ietf.org/doc/html/rfc8684)
+[6] Meta. mvfst: An implementation of the QUIC transport protocol (2026) [https://github.com/facebook/mvfst](https://github.com/facebook/mvfst)
 
-[7] W. Eddy (IETF). RFC 9293: Transmission Control Protocol (TCP) (2022) [https://datatracker.ietf.org/doc/html/rfc9293](https://datatracker.ietf.org/doc/html/rfc9293)
+[7] Google. QUICHE: Production QUIC and HTTP/3 library (2026) [https://github.com/google/quiche](https://github.com/google/quiche)
 
-[8] Y. Cheng, J. Chu, S. Radhakrishnan, A. Jain (IETF). RFC 7413: TCP Fast Open (2014) [https://datatracker.ietf.org/doc/html/rfc7413](https://datatracker.ietf.org/doc/html/rfc7413)
+[8] D. Schinazi, T. Pauly (IETF). RFC 8305: Happy Eyeballs Version 2: Better Connectivity Using Concurrency (2017) [https://datatracker.ietf.org/doc/html/rfc8305](https://datatracker.ietf.org/doc/html/rfc8305)
 
-[9] G. Fairhurst, T. Jones, M. Tüxen, I. Rüngeler, T. Völker (IETF). RFC 8899: Packetization Layer Path MTU Discovery for Datagram Transports (2020) [https://datatracker.ietf.org/doc/html/rfc8899](https://datatracker.ietf.org/doc/html/rfc8899)
+[9] T. Pauly, D. Schinazi, N. Jaju, K. Ishibashi (IETF Draft). Happy Eyeballs Version 3 (draft-ietf-happy-happyeyeballs-v3) (2026) [https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3](https://datatracker.ietf.org/doc/html/draft-ietf-happy-happyeyeballs-v3)
 
-[10] K. Larose, D. Dolson, H. Liu (IETF). RFC 8952: Captive Portal Architecture (2020) [https://datatracker.ietf.org/doc/html/rfc8952](https://datatracker.ietf.org/doc/html/rfc8952)
+[10] B. Schwartz, M. Bishop, E. Nygren (IETF). RFC 9460: Service Binding and Parameter Specification via the DNS (SVCB and HTTPS Resource Records) (2023) [https://datatracker.ietf.org/doc/html/rfc9460](https://datatracker.ietf.org/doc/html/rfc9460)
 
-[11] T. Hoeiland-Joergensen, P. McKenney, D. Taht, J. Gettys, E. Dumazet (IETF). RFC 8290: The Flow Queue CoDel Packet Scheduler and Active Queue Management Algorithm (2018) [https://datatracker.ietf.org/doc/html/rfc8290](https://datatracker.ietf.org/doc/html/rfc8290)
+[11] G. Fairhurst, T. Jones, M. Tüxen, I. Rüngeler, T. Völker (IETF). RFC 8899: Packetization Layer Path MTU Discovery for Datagram Transports (2020) [https://datatracker.ietf.org/doc/html/rfc8899](https://datatracker.ietf.org/doc/html/rfc8899)
 
-[12] Bufferbloat.net. Introduction to Bufferbloat (2026) [https://www.bufferbloat.net/projects/bloat/wiki/Introduction/](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)
+[12] K. Larose, D. Dolson, H. Liu (IETF). RFC 8952: Captive Portal Architecture (2020) [https://datatracker.ietf.org/doc/html/rfc8952](https://datatracker.ietf.org/doc/html/rfc8952)
 
-[13] M. Kleidl, G. Zhang, L. Pardue, Eds. (IETF HTTPBIS Draft). Resumable Uploads for HTTP (draft-ietf-httpbis-resumable-upload) (2026) [https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload)
+[13] tus.io. Resumable Upload Protocol 1.0.x (2026) [https://tus.io/protocols/resumable-upload](https://tus.io/protocols/resumable-upload)
 
-[14] tus.io. Resumable Upload Protocol 1.0.x (2026) [https://tus.io/protocols/resumable-upload](https://tus.io/protocols/resumable-upload)
+[14] M. Kleidl, G. Zhang, L. Pardue, Eds. (IETF HTTPBIS Draft). Resumable Uploads for HTTP (draft-ietf-httpbis-resumable-upload) (2026) [https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload)
 
-[15] J. Alakuijala, Z. Szabadka (IETF). RFC 7932: Brotli Compressed Data Format (2016) [https://datatracker.ietf.org/doc/html/rfc7932](https://datatracker.ietf.org/doc/html/rfc7932)
+[15] T. Hoeiland-Joergensen, P. McKenney, D. Taht, J. Gettys, E. Dumazet (IETF). RFC 8290: The Flow Queue CoDel Packet Scheduler and Active Queue Management Algorithm (2018) [https://datatracker.ietf.org/doc/html/rfc8290](https://datatracker.ietf.org/doc/html/rfc8290)
 
-[16] Apple Developer. Network.framework Documentation — NWPathMonitor & NWConnection (2026) [https://developer.apple.com/documentation/network](https://developer.apple.com/documentation/network)
+[16] Bufferbloat.net. Introduction to Bufferbloat (2026) [https://www.bufferbloat.net/projects/bloat/wiki/Introduction/](https://www.bufferbloat.net/projects/bloat/wiki/Introduction/)
 
-[17] Apple Support. About Connectivity Assist (Wi-Fi Assist) (2026) [https://support.apple.com/en-us/127686](https://support.apple.com/en-us/127686)
+[17] J. Alakuijala, Z. Szabadka (IETF). RFC 7932: Brotli Compressed Data Format (2016) [https://datatracker.ietf.org/doc/html/rfc7932](https://datatracker.ietf.org/doc/html/rfc7932)
 
-[18] Android Developers. Read network state — ConnectivityManager & NetworkCallback (2026) [https://developer.android.com/develop/connectivity/network-ops/reading-network-state](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)
+[18] Apple Support. About Connectivity Assist (Wi-Fi Assist) (2026) [https://support.apple.com/en-us/127686](https://support.apple.com/en-us/127686)
 
-[19] Android Developers. Perform network operations using Cronet (2026) [https://developer.android.com/develop/connectivity/cronet](https://developer.android.com/develop/connectivity/cronet)
+[19] M. Bishop (IETF). RFC 9114: HTTP/3 (2022) [https://datatracker.ietf.org/doc/html/rfc9114](https://datatracker.ietf.org/doc/html/rfc9114)
 
-[20] Meta. mvfst: An implementation of the QUIC transport protocol (2026) [https://github.com/facebook/mvfst](https://github.com/facebook/mvfst)
+[20] A. Ford, C. Raiciu, M. Handley, O. Bonaventure, C. Paasch (IETF). RFC 8684: TCP Extensions for Multipath Operation with Multiple Addresses (2020) [https://datatracker.ietf.org/doc/html/rfc8684](https://datatracker.ietf.org/doc/html/rfc8684)
 
-[21] Google. QUICHE: Production QUIC and HTTP/3 library (2026) [https://github.com/google/quiche](https://github.com/google/quiche)
+[21] Y. Cheng, J. Chu, S. Radhakrishnan, A. Jain (IETF). RFC 7413: TCP Fast Open (2014) [https://datatracker.ietf.org/doc/html/rfc7413](https://datatracker.ietf.org/doc/html/rfc7413)
 
 ---
 

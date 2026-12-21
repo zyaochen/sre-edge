@@ -8,7 +8,7 @@
 
 - **共模故障直接吃掉三个数量级的纸面可用性**：单商 CDN 按 99.95%（年停机 262.80 min）计算，双商理想并联在纸面上可把 CDN 层停机压到 `0.13 min/年`（99.99998%）。但只要仍共用单一源站（99.99%）、单一权威 DNS（99.99%）和同源配置推送（99.995%），端到端实际停机仍高达 `131.52 min/年`（99.97498%）。把权威 DNS 拆成独立双商并隔离配置变更域后，端到端停机才收敛到 `52.70 min/年`（99.98997%，见算例 1）。
 - **单商同构软件栈与控制面断电是高频真实风险**：Fastly 2021 年 6 月 8 日一次合法客户配置触发潜伏近一个月的软件缺陷，导致全球 85% 网络返回错误，49 分钟内 95% 网络恢复正常 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)。Cloudflare 2023 年 11 月 2 日因 PDX-04 断电导致客户控制面与日志分析中断逾 6 小时，至 17:57 UTC 恢复大部，11 月 4 日 04:25 UTC 完全恢复 [[2]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。2025 年 11 月 18 日 Cloudflare 又因 ClickHouse 权限变更令 Bot Management 特征文件翻倍突破 200 项上限，引发 FL2 代理全局 HTTP 5xx 持续逾 3 小时 [[3]](https://blog.cloudflare.com/18-november-2025-outage/)。
-- **排空延迟高于探测延迟并主导 DNS 切换上限**：标准 60 s TTL 的 DNS 切流端到端 P95 RTO 为 255.0 s，其中仅递归缓存排空就占 180.0 s（70.6%）。引入 5 区域集群数据面共识的 AWS Route 53 ARC [[6]](https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html) 与 30 s TTL 可压到 135.0 s。只有上移到 HTTP 302/清单调度（约 45.0 s）或端侧 SDK 多域备用保障（约 8.5 s），才能突破递归缓存的物理下限（见算例 4）。
+- **排空延迟高于探测延迟并主导 DNS 切换上限**：标准 60 s TTL 的 DNS 切流端到端 P95 RTO 为 255.0 s，其中仅递归缓存排空就占 180.0 s（70.6%）。引入 5 区域集群数据面共识的 AWS Route 53 ARC [[4]](https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html) 与 30 s TTL 可压到 135.0 s。只有上移到 HTTP 302/清单调度（约 45.0 s）或端侧 SDK 多域备用保障（约 8.5 s），才能突破递归缓存的物理下限（见算例 4）。
 - **无滞回的激进自动切流比不切更危险**：在存在 1 个控制周期（30 s）感知滞后与单商负载-延迟耦合的反馈环中，看到 `ΔP95 > 10 ms` 就直接切 90% 权重，会把一次 60 s 短抖动放大成连续 21 次全网翻转，峰值延迟冲到 171.0 ms。加上 20 ms 滞回死区、0.10 单步限幅与 60 s（2 周期）冷却期后，翻转收敛为 1 次，峰值压在 137.5 ms（见算例 3）。
 - **纯冷备切流容易压垮源站，常驻 20% 温热双活才是护源底线**：在 200,000 QPS 总流量、稳态 CHR 95%、稳态回源 10,000 QPS 且源站红线 35,000 QPS 的条件下，冷备 100% 直切会立即产生 170,000 QPS（17.0× 稳态、4.86× 过载）。即便按 `10% → 30% → 60% → 100%` 每阶段 180 s 阶梯放量，60% 阶段峰值仍冲到 70,350.7 QPS（7.04×）。平时让备商承担 20% 温热流量维持 88% 缓存命中，全量接管峰值才落在 24,000 QPS（2.40×，见算例 2）。
 
@@ -37,7 +37,7 @@
 
 - **同构数据面软件与坏配置广播**：所有 POP 运行相同的反向代理与边缘规则引擎，一旦某个合法配置组合或每 5 分钟同步一次的全局特征文件触发内存越界或未捕获异常，全网节点会在一次推送周期内同步异常。2021 年 6 月 8 日 Fastly 事故中，5 月 12 日已上线的软件缺陷在特定客户配置下发后，导致全球 85% 网络返回错误 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)。2025 年 11 月 18 日 Cloudflare 事故中，Bot Management 特征文件翻倍突破 200 项预分配上限，直接触发新一代 Rust 代理 `FL2` 线程 `Result::unwrap()` 恐慌并向全球返回 HTTP 5xx [[3]](https://blog.cloudflare.com/18-november-2025-outage/)。这两类故障在单商内部无法靠增加 POP 数量或跨洲 Anycast 规避。
 - **控制面与数据面耦合导致的盲飞窗口**：即便边缘数据面仍在正常工作，一旦客户控制台、配置 API 或权威 DNS 托管在故障厂商的控制面集群内，值班团队就失去修改权重、吊销泄露密钥、调整 WAF 规则和执行故障切流的唯一入口。2023 年 11 月 2 日 Cloudflare PDX-04 数据中心断电期间，虽然核心 CDN 与安全数据面继续转发流量，但控制面与日志分析中断超 6 小时，依赖该控制台执行变更的业务无法实施任何在线处置 [[2]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
-- **区域互联劣化与运营商偏向**：即便没有全局事故，某家 CDN 在特定国家或特定 ISP 的对等互联（Peering）拥塞、海缆绕行或边缘节点限速，也会让局部地区用户的首字节时间（TTFB）与卡顿率明显高于另一家 CDN。Conviva 对超过 2 亿次互联网视频会话的实测（SIGCOMM 2012）表明，仅靠动态择优选择 CDN，常态下即可将平均卡顿率降低最高 2 倍，极端网络拥塞场景下可降低超过 1 个数量级（10 倍以上）[[18]](https://doi.org/10.1145/2342356.2342431)。
+- **区域互联劣化与运营商偏向**：即便没有全局事故，某家 CDN 在特定国家或特定 ISP 的对等互联（Peering）拥塞、海缆绕行或边缘节点限速，也会让局部地区用户的首字节时间（TTFB）与卡顿率明显高于另一家 CDN。Conviva 对超过 2 亿次互联网视频会话的实测（SIGCOMM 2012）表明，仅靠动态择优选择 CDN，常态下即可将平均卡顿率降低最高 2 倍，极端网络拥塞场景下可降低超过 1 个数量级（10 倍以上）[[5]](https://doi.org/10.1145/2342356.2342431)。
 
 ### 1.2 算例 1：并联可用性幻觉与共模依赖上限
 
@@ -84,9 +84,9 @@ $$
 
 ![三种多 CDN 调度面在收敛速度、改造成本与故障隔离间权衡](assets/03-multi-cdn-orchestration/fig-03.svg)
 
-- **权威 DNS 调度**：对业务域名配置多条 CNAME 或 ALIAS 分别指向 CDN-A 与 CDN-B，由权威 DNS 按加权、延迟、地理位置或 ARC 故障转移策略返回对应厂商的接入域名。AWS Route 53 支持加权（Weighted）、延迟（Latency）、主备故障转移（Failover）与地理位置（Geolocation）路由策略 [[5]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html)。针对需要高确定性逃逸的关键业务，Amazon Application Recovery Controller（ARC）把路由开关部署在五个 AWS 区域的数据面集群中，只要多数节点存活即可达成跨区共识并驱动 Route 53 健康检查翻红摘除故障厂商 [[6]](https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html)。DNS 层的优势是对浏览器、第三方爬虫、静态资源和所有协议零改造；短板在于 EDGE-02 详述的递归缓存与运营商 TTL 钳制（TTL Clamping），任何切流动作都避不开递归排空长尾。
-- **HTTP 302 重定向与清单（Manifest）调度**：对于视频点播/直播（HLS `.m3u8` / DASH `.mpd`）、大文件下载或对象分发，客户端先向轻量的中心调度网关发起小请求。网关依据实时 RUM 质量与厂商权重返回指向最优 CDN 域名的 HTTP `302 Found` / `307 Temporary Redirect` [[21]](https://datatracker.ietf.org/doc/html/rfc9110)，或直接在播放清单里把下一个媒体分片 URL 改写为备商域名。Conviva 在 NSDI 2015 公开的 C3 系统每天面向 244 个国家、100 多家内容商处理超过 1 亿次视频会话，采用「建模层与决策层分离」的拆分控制面（Split Control Plane），允许建模状态存在秒级轻微陈旧，从而换取互联网规模下的实时调度扩展性 [[16]](https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ganjam)。卡内基梅隆大学与 Conviva 在 SIGCOMM 2015 提出的 VDN 进一步通过「中心优化 + 分布备用保障」混合控制面实现 200 ms 级反应速度，平均码率提升 1.7 倍、分发成本减半 [[19]](https://doi.org/10.1145/2785956.2787475)。注意调度网关本身不能托管在被调度的主 CDN 之后，否则会形成自依赖单点。
-- **端侧 SDK 多域备用保障（Client-Side Multi-Domain Fallback）**：自有移动端 App、桌面客户端或播放器 SDK 在本地维护一份有序主备 CDN 域名表（如 `cdn-a.example.net`、`cdn-b.example.net`）。当单次请求发生建连超时、TLS 握手失败或 HTTP 5xx 时，端侧在秒级内自动将当前请求重试到备用域名，并把主域名放进本地短暂熔断窗口。Netflix Open Connect 与大规模移动应用普遍采用类似的客户端选路与后端控制面下发候选列表协同模式 [[20]](https://openconnect.netflix.com/en/appliances/)。它的风险在于版本长尾与静态配置固化（见 EDGE-15）：如果端侧把备商域名硬编码且缺乏服务端下发覆盖能力，某家厂商退役后老版本 App 会在数年内持续请求失效域名。
+- **权威 DNS 调度**：对业务域名配置多条 CNAME 或 ALIAS 分别指向 CDN-A 与 CDN-B，由权威 DNS 按加权、延迟、地理位置或 ARC 故障转移策略返回对应厂商的接入域名。AWS Route 53 支持加权（Weighted）、延迟（Latency）、主备故障转移（Failover）与地理位置（Geolocation）路由策略 [[6]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html)。针对需要高确定性逃逸的关键业务，Amazon Application Recovery Controller（ARC）把路由开关部署在五个 AWS 区域的数据面集群中，只要多数节点存活即可达成跨区共识并驱动 Route 53 健康检查翻红摘除故障厂商 [[4]](https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html)。DNS 层的优势是对浏览器、第三方爬虫、静态资源和所有协议零改造；短板在于 EDGE-02 详述的递归缓存与运营商 TTL 钳制（TTL Clamping），任何切流动作都避不开递归排空长尾。
+- **HTTP 302 重定向与清单（Manifest）调度**：对于视频点播/直播（HLS `.m3u8` / DASH `.mpd`）、大文件下载或对象分发，客户端先向轻量的中心调度网关发起小请求。网关依据实时 RUM 质量与厂商权重返回指向最优 CDN 域名的 HTTP `302 Found` / `307 Temporary Redirect` [[7]](https://datatracker.ietf.org/doc/html/rfc9110)，或直接在播放清单里把下一个媒体分片 URL 改写为备商域名。Conviva 在 NSDI 2015 公开的 C3 系统每天面向 244 个国家、100 多家内容商处理超过 1 亿次视频会话，采用「建模层与决策层分离」的拆分控制面（Split Control Plane），允许建模状态存在秒级轻微陈旧，从而换取互联网规模下的实时调度扩展性 [[8]](https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ganjam)。卡内基梅隆大学与 Conviva 在 SIGCOMM 2015 提出的 VDN 进一步通过「中心优化 + 分布备用保障」混合控制面实现 200 ms 级反应速度，平均码率提升 1.7 倍、分发成本减半 [[9]](https://doi.org/10.1145/2785956.2787475)。注意调度网关本身不能托管在被调度的主 CDN 之后，否则会形成自依赖单点。
+- **端侧 SDK 多域备用保障（Client-Side Multi-Domain Fallback）**：自有移动端 App、桌面客户端或播放器 SDK 在本地维护一份有序主备 CDN 域名表（如 `cdn-a.example.net`、`cdn-b.example.net`）。当单次请求发生建连超时、TLS 握手失败或 HTTP 5xx 时，端侧在秒级内自动将当前请求重试到备用域名，并把主域名放进本地短暂熔断窗口。Netflix Open Connect 与大规模移动应用普遍采用类似的客户端选路与后端控制面下发候选列表协同模式 [[10]](https://openconnect.netflix.com/en/appliances/)。它的风险在于版本长尾与静态配置固化（见 EDGE-15）：如果端侧把备商域名硬编码且缺乏服务端下发覆盖能力，某家厂商退役后老版本 App 会在数年内持续请求失效域名。
 
 ### 2.2 算例 4：端到端 P95 切换 RTO 四阶段拆解
 
@@ -96,7 +96,7 @@ $$
 \mathrm{RTO}_{P95} = T_{\mathrm{detect}} + T_{\mathrm{decide}} + T_{\mathrm{propagate}} + T_{\mathrm{drain},95}
 $$
 
-其中 $`T_{\mathrm{detect}}`$ 是多点探针或 RUM 聚合确认故障的时长，$`T_{\mathrm{decide}}`$ 是控制器防抖、安全规则校验或人工审批耗时，$`T_{\mathrm{propagate}}`$ 是权威 DNS 全球同步或调度网关热加载耗时，$`T_{\mathrm{drain},95}`$ 是已有缓存或会话排空 95% 流量所需时长。按 `calc/03.py` 算例 4 对四种典型方案做定量拆解，各阶段数值为示意工程基准，ARC 集群传播上限取 15 s 共识参考值 [[6]](https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html)：
+其中 $`T_{\mathrm{detect}}`$ 是多点探针或 RUM 聚合确认故障的时长，$`T_{\mathrm{decide}}`$ 是控制器防抖、安全规则校验或人工审批耗时，$`T_{\mathrm{propagate}}`$ 是权威 DNS 全球同步或调度网关热加载耗时，$`T_{\mathrm{drain},95}`$ 是已有缓存或会话排空 95% 流量所需时长。按 `calc/03.py` 算例 4 对四种典型方案做定量拆解，各阶段数值为示意工程基准，ARC 集群传播上限取 15 s 共识参考值 [[4]](https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html)：
 
 | 切换架构 | 探测确认 $`T_{\mathrm{detect}}`$ | 决策防抖 $`T_{\mathrm{decide}}`$ | 控制面下发 $`T_{\mathrm{propagate}}`$ | 95% 流量排空 $`T_{\mathrm{drain},95}`$ | 总计 P95 RTO | 排空占比 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -129,9 +129,9 @@ $$
 
 主流商业系统的健康判定都内置了多点共识与连续确认机制：
 
-- **多区域多数决**：AWS Route 53 从全球分布的多个健康检查器同时发起探测，探测间隔可选 10 s 或 30 s。只有超过 18% 的健康检查器报告端点健康时才维持在线，等于或低于 18% 才判定不健康 [[4]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html)。这一偏保守的低阈值，用来避免少数地区探测节点断网误摘全球正常的 CDN。
-- **连续确认与立即重试分离**：Cloudflare Load Balancing 允许在 API 中独立配置 `consecutive_up` 与 `consecutive_down` 连续达标次数，避免单次超时触发状态翻滚；同时规定超时重试（`retries`）立即发出，探测间隔（如 60 s）仅作用于成功周期之间 [[8]](https://developers.cloudflare.com/load-balancing/monitors/) [[9]](https://developers.cloudflare.com/load-balancing/monitors/create-monitor/)。在动态路由策略（Dynamic Steering）中，Cloudflare 使用指数加权移动平均（EWMA）平滑各区域 RTT 曲线来选择最快池，防止单次毛刺打乱路由 [[10]](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/) [[11]](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/steering-policies/dynamic-steering/)。
-- **滑动窗口多数决**：Fastly VCL 后端探测声明（`.probe`）采用「窗口 + 阈值」模型，典型配置如 `.interval = 60s`、`.timeout = 2s`、`.window = 5`、`.threshold = 4`，即最近 5 次探测至少成功 4 次才视为健康 [[12]](https://www.fastly.com/documentation/reference/vcl/declarations/backend/)。
+- **多区域多数决**：AWS Route 53 从全球分布的多个健康检查器同时发起探测，探测间隔可选 10 s 或 30 s。只有超过 18% 的健康检查器报告端点健康时才维持在线，等于或低于 18% 才判定不健康 [[11]](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html)。这一偏保守的低阈值，用来避免少数地区探测节点断网误摘全球正常的 CDN。
+- **连续确认与立即重试分离**：Cloudflare Load Balancing 允许在 API 中独立配置 `consecutive_up` 与 `consecutive_down` 连续达标次数，避免单次超时触发状态翻滚；同时规定超时重试（`retries`）立即发出，探测间隔（如 60 s）仅作用于成功周期之间 [[12]](https://developers.cloudflare.com/load-balancing/monitors/) [[13]](https://developers.cloudflare.com/load-balancing/monitors/create-monitor/)。在动态路由策略（Dynamic Steering）中，Cloudflare 使用指数加权移动平均（EWMA）平滑各区域 RTT 曲线来选择最快池，防止单次毛刺打乱路由 [[14]](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/) [[15]](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/steering-policies/dynamic-steering/)。
+- **滑动窗口多数决**：Fastly VCL 后端探测声明（`.probe`）采用「窗口 + 阈值」模型，典型配置如 `.interval = 60s`、`.timeout = 2s`、`.window = 5`、`.threshold = 4`，即最近 5 次探测至少成功 4 次才视为健康 [[16]](https://www.fastly.com/documentation/reference/vcl/declarations/backend/)。
 - **真机 RUM 交叉印证**：Microsoft 在 NSDI 2018 公开的 **Odin** 全球 CDN 测量体系通过终端侧主动测量与客户端反馈，持续评估不同 CDN 接入点在各 ASN 与地区下的真实性能与可用性，拉齐骨干探针与终端用户的观测偏差 [[17]](https://www.usenix.org/conference/nsdi18/presentation/calder)。生产落地时，可把「合成探针连错 + 对应地区 RUM 错误率越线」做成 AND 门触发自动降权，把全量摘除留给高置信度故障条件（如错误率 > 20% 持续 2 个窗口）。
 
 下面是一段典型的 Fastly VCL 健康探测声明，用来核对滑动窗口与间隔阈值是否留有防抖裕度：
@@ -177,7 +177,7 @@ $$
 
 比震荡更危险的是「全部开关同关」引发的失控状态。当中心源站短暂抖动或全网探针汇聚机房断网时，多 CDN 调度器同时收到 CDN-A 与 CDN-B 的失败告警。若缺乏全局防呆闸门，自动化脚本会把两家 CDN 的路由开关同时置为 `OFF`。在直接删除记录或输出空权重集的自建 DNS 系统里，这会造成全球解析空答（`NXDOMAIN`）；在 AWS Route 53 等带备用机制的 DNS 里，全部健康检查翻红会触发 **Fail-Open**（把所有节点视作健康并继续向故障商导流），同样破坏故障隔离。
 
-Amazon ARC 把这类保护抽象为两类数据面强制执行的安全规则（Safety Rules）[[7]](https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.safety-rules.html)：
+Amazon ARC 把这类保护抽象为两类数据面强制执行的安全规则（Safety Rules）[[18]](https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.safety-rules.html)：
 
 - **断言规则（Assertion Rule，例如至少保留 1 路开启的 `ATLEAST` 规则）**：每次修改路由开关前由 ARC 集群强校验，拒绝任何会导致全部路由开关同时关闭的 API 调用，防止在 Route 53 触发 Fail-Open 或在其他 DNS 系统引发空解析；
 - **门控规则（Gating Rule）**：设置独立的门控路由开关（gating routing control）总闸。将其置为 `Off` 后，ARC 会同时阻止对目标路由开关的一切自动与人工状态更新；紧急人工强切时必须显式传入 `--safety-rules-to-override` 越权，或先将总闸重新置为 `On`。
@@ -192,7 +192,7 @@ Amazon ARC 把这类保护抽象为两类数据面强制执行的安全规则（
 
 ### 4.1 算例 2：冷缓存回源浪涌与温热双活的护源数学
 
-HTTP 共享缓存（RFC 9111）在冷启动阶段没有任何热点对象副本，首次到达备商 POP 的每一次请求都会穿透到源站回源拉取 [[22]](https://datatracker.ietf.org/doc/html/rfc9111)。假设全球业务总流量为 200,000 QPS，主商稳态请求命中率（CHR）为 95%，源站平时只承受 10,000 QPS 回源，源站安全容量红线按 3.5× 余量规划为 35,000 QPS。再假设冷备 CDN 的初始命中率仅为 15%，其命中率随累积流入请求量按指数模型向 95% 预热，预热工作集常数 $`N_{\mathrm{warm}} = 200,000 \times 180\text{ s} = 3.6 \times 10^7\text{ req}`$：
+HTTP 共享缓存（RFC 9111）在冷启动阶段没有任何热点对象副本，首次到达备商 POP 的每一次请求都会穿透到源站回源拉取 [[19]](https://datatracker.ietf.org/doc/html/rfc9111)。假设全球业务总流量为 200,000 QPS，主商稳态请求命中率（CHR）为 95%，源站平时只承受 10,000 QPS 回源，源站安全容量红线按 3.5× 余量规划为 35,000 QPS。再假设冷备 CDN 的初始命中率仅为 15%，其命中率随累积流入请求量按指数模型向 95% 预热，预热工作集常数 $`N_{\mathrm{warm}} = 200,000 \times 180\text{ s} = 3.6 \times 10^7\text{ req}`$：
 
 $$
 \mathrm{CHR}(t) = 0.95 - (0.95 - 0.15) \exp\!\left(-\frac{Q_{\mathrm{cum}}(t)}{N_{\mathrm{warm}}}\right)
@@ -219,8 +219,8 @@ $$
 结论明确：单靠故障后再分步切流救不了纯冷备架构。要把多 CDN 切换时的回源浪涌压在安全红线内，有三道前置护源工程：
 
 - **常驻 15%–20% 温热双活基线**：Zipf 分布下头部 5%–10% 热门对象承接绝大多数请求。只要备商平时持续承载 20% 流量，热对象常驻边缘内存，全量接管初始峰值即可从 `170.0 kQPS`（170,000.0 QPS）降至 `24.0 kQPS`（24,000.0 QPS）；
-- **启用 Origin Shield / Tiered Cache**：Fastly Shielding 把全球各 POP 的回源汇聚到单一指定护盾 POP [[13]](https://www.fastly.com/documentation/guides/concepts/shielding/)，Cloudflare Tiered Cache 把边缘划为下层与上层汇聚缓存 [[14]](https://developers.cloudflare.com/cache/how-to/tiered-cache/)，防止多商切流期间数百个边缘 POP 并发重复拉取同一热门对象，详细算术见 EDGE-05 与 EDGE-07；
-- **源站侧双活回源组与状态码备用保障**：配合 CloudFront Origin Group 等源站故障转移能力（针对 5xx/404 等状态码自动切换备用源站）[[15]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html) 与 `stale-if-error` 响应头，在切流震荡窗保住源站存活。
+- **启用 Origin Shield / Tiered Cache**：Fastly Shielding 把全球各 POP 的回源汇聚到单一指定护盾 POP [[20]](https://www.fastly.com/documentation/guides/concepts/shielding/)，Cloudflare Tiered Cache 把边缘划为下层与上层汇聚缓存 [[21]](https://developers.cloudflare.com/cache/how-to/tiered-cache/)，防止多商切流期间数百个边缘 POP 并发重复拉取同一热门对象，详细算术见 EDGE-05 与 EDGE-07；
+- **源站侧双活回源组与状态码备用保障**：配合 CloudFront Origin Group 等源站故障转移能力（针对 5xx/404 等状态码自动切换备用源站）[[22]](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html) 与 `stale-if-error` 响应头，在切流震荡窗保住源站存活。
 
 ### 4.2 跨商配置语义对齐与漂移防线
 
@@ -325,43 +325,43 @@ $$
 
 [3] Cloudflare. Cloudflare outage on November 18, 2025 (2025) [https://blog.cloudflare.com/18-november-2025-outage/](https://blog.cloudflare.com/18-november-2025-outage/)
 
-[4] Amazon Web Services. How Amazon Route 53 determines whether a health check is healthy (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html)
+[4] Amazon Web Services. AWS Region availability for routing control — Amazon Application Recovery Controller (ARC) (2026) [https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html](https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html)
 
-[5] Amazon Web Services. Choosing a routing policy — Amazon Route 53 Developer Guide (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html)
+[5] Xi Liu, Florin Dobrian, Henry Milner, Junchen Jiang, Vyas Sekar, Ion Stoica, Hui Zhang. A Case for a Coordinated Internet Video Control Plane, ACM SIGCOMM (2012) [https://doi.org/10.1145/2342356.2342431](https://doi.org/10.1145/2342356.2342431)
 
-[6] Amazon Web Services. AWS Region availability for routing control — Amazon Application Recovery Controller (ARC) (2026) [https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html](https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-regions-routing.html)
+[6] Amazon Web Services. Choosing a routing policy — Amazon Route 53 Developer Guide (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html)
 
-[7] Amazon Web Services. Creating safety rules for routing control — Amazon ARC (2026) [https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.safety-rules.html](https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.safety-rules.html)
+[7] R. Fielding, M. Nottingham, J. Reschke. RFC 9110: HTTP Semantics, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
 
-[8] Cloudflare. Monitors — Cloudflare Load Balancing Documentation (2026) [https://developers.cloudflare.com/load-balancing/monitors/](https://developers.cloudflare.com/load-balancing/monitors/)
+[8] Aditya Ganjam, Junchen Jiang, Xi Liu, Vyas Sekar, Faisal Siddiqui, Ion Stoica, Jibin Zhan, Hui Zhang. C3: Internet-Scale Control Plane for Video Quality Optimization, USENIX NSDI (2015) [https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ganjam](https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ganjam)
 
-[9] Cloudflare. Manage monitors — Cloudflare Load Balancing Documentation (2026) [https://developers.cloudflare.com/load-balancing/monitors/create-monitor/](https://developers.cloudflare.com/load-balancing/monitors/create-monitor/)
+[9] Matthew K. Mukerjee, David Naylor, Junchen Jiang, Dongsu Han, Srinivasan Seshan, Hui Zhang. Practical, Real-Time Centralized Control for CDN-Based Live Video Delivery, ACM SIGCOMM (2015) [https://doi.org/10.1145/2785956.2787475](https://doi.org/10.1145/2785956.2787475)
 
-[10] Cloudflare. Traffic steering — Cloudflare Load Balancing Documentation (2026) [https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/)
+[10] Netflix. Open Connect Appliances (2026) [https://openconnect.netflix.com/en/appliances/](https://openconnect.netflix.com/en/appliances/)
 
-[11] Cloudflare. Dynamic steering — Cloudflare Load Balancing Documentation (2026) [https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/steering-policies/dynamic-steering/](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/steering-policies/dynamic-steering/)
+[11] Amazon Web Services. How Amazon Route 53 determines whether a health check is healthy (2026) [https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html)
 
-[12] Fastly. VCL backend declaration reference (health check probe) (2026) [https://www.fastly.com/documentation/reference/vcl/declarations/backend/](https://www.fastly.com/documentation/reference/vcl/declarations/backend/)
+[12] Cloudflare. Monitors — Cloudflare Load Balancing Documentation (2026) [https://developers.cloudflare.com/load-balancing/monitors/](https://developers.cloudflare.com/load-balancing/monitors/)
 
-[13] Fastly. Shielding — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/shielding/](https://www.fastly.com/documentation/guides/concepts/shielding/)
+[13] Cloudflare. Manage monitors — Cloudflare Load Balancing Documentation (2026) [https://developers.cloudflare.com/load-balancing/monitors/create-monitor/](https://developers.cloudflare.com/load-balancing/monitors/create-monitor/)
 
-[14] Cloudflare. Tiered Cache — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/tiered-cache/](https://developers.cloudflare.com/cache/how-to/tiered-cache/)
+[14] Cloudflare. Traffic steering — Cloudflare Load Balancing Documentation (2026) [https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/)
 
-[15] Amazon Web Services. Optimize high availability with CloudFront origin failover (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html)
+[15] Cloudflare. Dynamic steering — Cloudflare Load Balancing Documentation (2026) [https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/steering-policies/dynamic-steering/](https://developers.cloudflare.com/load-balancing/understand-basics/traffic-steering/steering-policies/dynamic-steering/)
 
-[16] Aditya Ganjam, Junchen Jiang, Xi Liu, Vyas Sekar, Faisal Siddiqui, Ion Stoica, Jibin Zhan, Hui Zhang. C3: Internet-Scale Control Plane for Video Quality Optimization, USENIX NSDI (2015) [https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ganjam](https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ganjam)
+[16] Fastly. VCL backend declaration reference (health check probe) (2026) [https://www.fastly.com/documentation/reference/vcl/declarations/backend/](https://www.fastly.com/documentation/reference/vcl/declarations/backend/)
 
 [17] Matt Calder, Ryan Gao, Manuel Schröder, Ryan Stewart, Jitendra Padhye, Ratul Mahajan, Ganesh Ananthanarayanan, Ethan Katz-Bassett. Odin: Microsoft's Scalable Fault-Tolerant CDN Measurement System, USENIX NSDI (2018) [https://www.usenix.org/conference/nsdi18/presentation/calder](https://www.usenix.org/conference/nsdi18/presentation/calder)
 
-[18] Xi Liu, Florin Dobrian, Henry Milner, Junchen Jiang, Vyas Sekar, Ion Stoica, Hui Zhang. A Case for a Coordinated Internet Video Control Plane, ACM SIGCOMM (2012) [https://doi.org/10.1145/2342356.2342431](https://doi.org/10.1145/2342356.2342431)
+[18] Amazon Web Services. Creating safety rules for routing control — Amazon ARC (2026) [https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.safety-rules.html](https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.safety-rules.html)
 
-[19] Matthew K. Mukerjee, David Naylor, Junchen Jiang, Dongsu Han, Srinivasan Seshan, Hui Zhang. Practical, Real-Time Centralized Control for CDN-Based Live Video Delivery, ACM SIGCOMM (2015) [https://doi.org/10.1145/2785956.2787475](https://doi.org/10.1145/2785956.2787475)
+[19] R. Fielding, M. Nottingham, J. Reschke. RFC 9111: HTTP Caching, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
 
-[20] Netflix. Open Connect Appliances (2026) [https://openconnect.netflix.com/en/appliances/](https://openconnect.netflix.com/en/appliances/)
+[20] Fastly. Shielding — Fastly Documentation (2026) [https://www.fastly.com/documentation/guides/concepts/shielding/](https://www.fastly.com/documentation/guides/concepts/shielding/)
 
-[21] R. Fielding, M. Nottingham, J. Reschke. RFC 9110: HTTP Semantics, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9110](https://datatracker.ietf.org/doc/html/rfc9110)
+[21] Cloudflare. Tiered Cache — Cloudflare Cache (CDN) Documentation (2026) [https://developers.cloudflare.com/cache/how-to/tiered-cache/](https://developers.cloudflare.com/cache/how-to/tiered-cache/)
 
-[22] R. Fielding, M. Nottingham, J. Reschke. RFC 9111: HTTP Caching, IETF (2022) [https://datatracker.ietf.org/doc/html/rfc9111](https://datatracker.ietf.org/doc/html/rfc9111)
+[22] Amazon Web Services. Optimize high availability with CloudFront origin failover (2026) [https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html)
 
 ---
 
