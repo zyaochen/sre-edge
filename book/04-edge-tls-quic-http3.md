@@ -134,7 +134,7 @@ RFC 8446 §8.1 与 §8.2 给出了两类服务端防重放手段：单次票据�
 
 - **第一道防线（边缘代理默认白名单）**：NGINX 默认将 `ssl_early_data` 设为 `off`（自 1.15.3 引入）[[6]](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)。Cloudflare 同样不再默认全局开启 0-RTT，站点启用后仅对安全幂等且不携带查询字符串的 `GET` 请求放行 0-RTT，自动排除 `POST`/`PUT`/`DELETE` 与带参动态请求，避免把状态变更写进带参 `GET` URL 时被重放触发副作用 [[17]](https://blog.cloudflare.com/introducing-0-rtt/)。
 - **第二道防线（`Early-Data: 1` 透传与 `425 Too Early` 拒收）**：RFC 8470 §5.1 定义了 `Early-Data: 1` 请求头，边缘代理在转发通过 0-RTT 收到的请求时必须向源站附带该标记。源站若判断该路径（如兑换优惠券、一次性登录票据或带写副作用的查询接口）不能承受重放风险，按 RFC 8470 §5.2 返回 `HTTP 425 Too Early` [[16]](https://datatracker.ietf.org/doc/html/rfc8470)。兼容 RFC 8470 的浏览器与客户端收到 425 后，会自动等待完整 1-RTT 握手完毕再静默重发该请求，对用户无感知且零副作用。
-- **第三道防线（单 POP 反重放窗口与业务幂等键）**：在单 POP 内存保留 10 秒级窗口过滤同站点重放作为纵深补充；核心写接口无论是否开启 0-RTT，仍坚持在业务层校验幂等键（Idempotency-Key），详见 SRE-Data 第 9 篇。
+- **第三道防线（单 POP 反重放窗口与业务幂等键）**：在单 POP 内存保留 10 秒级窗口过滤同站点重放作为纵深补充。
 
 下面是一段符合 RFC 8470 与 NGINX 最佳实践的边缘配置片段。该配置在边缘层只允许无参 `GET`/`HEAD` 放行 0-RTT，对其余走 Early Data 的请求直接返回 `425 Too Early` 或显式透传 `Early-Data` 头交由上游裁决：
 

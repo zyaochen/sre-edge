@@ -12,7 +12,7 @@
 - **负缓存与 DNSSEC 误撤会把 2 分钟抖动放大数十至数百倍，Serve-Stale 是核心备用保障**：RFC 2308 规定 `NXDOMAIN/NODATA` 负缓存取 `min(SOA.TTL, SOA.MINIMUM)`[[11]](https://datatracker.ietf.org/doc/html/rfc2308)，RFC 9520 规定 `SERVFAIL` 缓存上限为 300 s[[12]](https://datatracker.ietf.org/doc/html/rfc9520)。正 TTL 60 s 配默认 SOA 3,600 s 时，120 s 异常会污染 100.0% 递归，并将总窗口拉至 3,720 s（62 分钟，31.00×）；未等 `.com` 24 小时 DS 过期即关签名更会锁死 86,520 s（721.00×）[[13]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。递归开启 RFC 8767 Serve-Stale（1.8 s 超时、30 s 过期 TTL）可将权威失联等效停服压至 0[[14]](https://datatracker.ietf.org/doc/html/rfc8767)。
 - **CNAME 超过 2 跳会触发 P99 尾延迟跃升并线性扩大第三方故障面**：单跳 0.5% 的 1,000 ms UDP 超时在 1–2 跳下冷缓存 P99 为 80–160 ms，第 3 跳因累计超时率达 1.49% 使 P99 跃至 1,040 ms。实测显示 89% 头部站点依赖第三方 DNS/CDN/CA，间接依赖放大故障面达 25 倍[[15]](https://doi.org/10.1145/3419394.3423664)。CNAME 扁平化与 RFC 9460 HTTPS RR 可把多跳压回单往返[[16]](https://datatracker.ietf.org/doc/html/rfc9460)。
 
-本篇处于全书「路由与收敛」维度第二环，上承 [EDGE-01](./01-anycast-bgp-edge-ingress.md) 的 IP Anycast 入口，下启 [EDGE-03](./03-multi-cdn-orchestration.md) 的多 CDN 切换与 [EDGE-04](./04-edge-tls-quic-http3.md) 的 QUIC 卸载。底层 DNS 线格式见 SRE-Network NET-04，密钥轮换见 SRE-Security SEC-03。
+本篇处于全书「路由与收敛」维度第二环，上承 [EDGE-01](./01-anycast-bgp-edge-ingress.md) 的 IP Anycast 入口，下启 [EDGE-03](./03-multi-cdn-orchestration.md) 的多 CDN 切换与 [EDGE-04](./04-edge-tls-quic-http3.md) 的 QUIC 卸载。
 
 ![全球 DNS 调度需在缓存、定位、负缓存与委托四层设防](assets/02-dns-global-traffic-routing/fig-01.svg)
 
@@ -182,7 +182,7 @@ $$T_{\text{neg}} = \min\big(\text{SOA.TTL},\ \text{SOA.MINIMUM},\ T_{\text{resol
 
 ### 3.2 DNSSEC 校验链、激进 NSEC（RFC 8198）与回滚自锁边界
 
-DNSSEC 经由根区 → 顶级域 `DS` → 权威 `DNSKEY`/`RRSIG` 建立签名链，密钥轮换与托管见 SRE-Security SEC-03 与 SEC-04。在调度可用性上，DNSSEC 带来三类硬边界：
+DNSSEC 经由根区 → 顶级域 `DS` → 权威 `DNSKEY`/`RRSIG` 建立签名链。在调度可用性上，DNSSEC 带来三类硬边界：
 
 1. **报文膨胀与分片风险**：附带签名后报文常超传统 512 字节 UDP 限制[[2]](https://datatracker.ietf.org/doc/html/rfc1035)甚至 1,232 字节路径 MTU，应优先选用 ECDSA P-256（算法 13）并确保权威放行 TCP 53 回退。
 2. **激进 NSEC（RFC 8198）的联动放大**：RFC 8198 允许校验递归利用缓存的 `NSEC`/`NSEC3` 区间在本地合成 `NXDOMAIN` 与 `NODATA`[[20]](https://datatracker.ietf.org/doc/html/rfc8198)。若权威对通配符记录生成残缺 `NSEC` 位图，同时做类型推导的公共递归（如 8.8.8.8）会连带跳过 `A` 记录查询，造成整片区域解析失败[[13]](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)。
