@@ -134,7 +134,7 @@ RFC 8446 §8.1 与 §8.2 给出了两类服务端防重放手段：单次票据�
 
 - **第一道防线（边缘代理默认白名单）**：NGINX 默认将 `ssl_early_data` 设为 `off`（自 1.15.3 引入）[[6]](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)。Cloudflare 同样不再默认全局开启 0-RTT，站点启用后仅对安全幂等且不携带查询字符串的 `GET` 请求放行 0-RTT，自动排除 `POST`/`PUT`/`DELETE` 与带参动态请求，避免把状态变更写进带参 `GET` URL 时被重放触发副作用 [[17]](https://blog.cloudflare.com/introducing-0-rtt/)。
 - **第二道防线（`Early-Data: 1` 透传与 `425 Too Early` 拒收）**：RFC 8470 §5.1 定义了 `Early-Data: 1` 请求头，边缘代理在转发通过 0-RTT 收到的请求时必须向源站附带该标记。源站若判断该路径（如兑换优惠券、一次性登录票据或带写副作用的查询接口）不能承受重放风险，按 RFC 8470 §5.2 返回 `HTTP 425 Too Early` [[16]](https://datatracker.ietf.org/doc/html/rfc8470)。兼容 RFC 8470 的浏览器与客户端收到 425 后，会自动等待完整 1-RTT 握手完毕再静默重发该请求，对用户无感知且零副作用。
-- **第三道防线（单 POP 反重放窗口与业务幂等键）**：在单 POP 内存保留 10 秒级窗口过滤同站点重放作为纵深补充；核心写接口无论是否开启 0-RTT，仍坚持在业务层校验幂等键（Idempotency-Key），详见 [SRE-Data 第 9 篇](https://zyaochen.github.io/sre-data/09-2pc-saga-outbox/)。
+- **第三道防线（单 POP 反重放窗口与业务幂等键）**：在单 POP 内存保留 10 秒级窗口过滤同站点重放作为纵深补充；核心写接口无论是否开启 0-RTT，仍坚持在业务层校验幂等键（Idempotency-Key），详见 SRE-Data 第 9 篇。
 
 下面是一段符合 RFC 8470 与 NGINX 最佳实践的边缘配置片段。该配置在边缘层只允许无参 `GET`/`HEAD` 放行 0-RTT，对其余走 Early Data 的请求直接返回 `425 Too Early` 或显式透传 `Early-Data` 头交由上游裁决：
 
@@ -269,9 +269,6 @@ HTTP/2 虽然在应用层把多个资源多路复用进一条 TCP 连接，但�
 - [EDGE-01｜全球接入与路由｜Anycast 与边缘接入：BGP 健康撤路由、ECMP 会话漂移与 POP 过载防线](./01-anycast-bgp-edge-ingress.md) — QUIC Connection ID 如何解耦 ECMP 哈希重分布导致的连接重置。
 - [EDGE-02｜全球接入与路由｜DNS 全球流量调度：TTL 残留算术、EDNS0 ECS 偏差、递归缓存污染与 DoH/DoT 影响](./02-dns-global-traffic-routing.md) — RFC 9460 `HTTPS` DNS 记录与 DoH/DoT 传输加密细节。
 - [EDGE-13｜端侧与移动韧性｜移动端弱网与网络切换韧性：蜂窝/Wi-Fi 断流、QUIC 连接迁移、Happy Eyeballs 与断点续传](./13-mobile-weak-network-resilience.md) — QUIC 在 Wi-Fi 切 5G 时的无感连接迁移与端侧 Happy Eyeballs v2。
-- [SRE-Network · UDP、QUIC、DNS 与 TLS 传输机制](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/) — 内核网络栈、拥塞控制与 UDP GSO/GRO 底层机制。
-- [SRE-Security · PKI、证书自动化与密钥管理](https://zyaochen.github.io/sre-security/) — 零信任身份、mTLS 体系与全生命周期证书治理。
-
 ---
 
 ## 参考文献

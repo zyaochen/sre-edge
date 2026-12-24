@@ -121,7 +121,7 @@ $$
 
 ## 第 3 章 · 健康探测、防震荡控制与安全规则闸门
 
-把两家 CDN 接进同一个动态调度器后，最常见的生产事故往往出在切流过度频繁：不该切的时候乱切、切过去之后又立刻切回来，或者探针自身抖动把两家 CDN 同时判死造成全站解析中断。用控制论视角审视，多 CDN 自动切换是一个带测量噪声、观测滞后和非线性负载耦合的负反馈环，通用反馈控制理论可对照 [SRE-Control 第 4 篇](https://zyaochen.github.io/sre-control/04-oscillation-stability/)。
+把两家 CDN 接进同一个动态调度器后，最常见的生产事故往往出在切流过度频繁：不该切的时候乱切、切过去之后又立刻切回来，或者探针自身抖动把两家 CDN 同时判死造成全站解析中断。用控制论视角审视，多 CDN 自动切换是一个带测量噪声、观测滞后和非线性负载耦合的负反馈环，通用反馈控制理论可对照 SRE-Control 第 4 篇。
 
 ### 3.1 合成探测与 RUM 双信号融合仲裁
 
@@ -311,10 +311,6 @@ $$
 - [EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护](./05-multi-tier-cache-origin-shield.md) — Origin Shield 选址与多级缓存护源放大倍数。
 - [EDGE-19｜边缘可观测与经济性｜CDN 95 计费与出口税 FinOps：5 分钟峰值算术、跨云回源税、热冷分层与多商成本调度](./19-cdn-95th-billing-egress-finops.md) — 95 计费 8,640 点算术与多商削峰成本调度。
 - [EDGE-20｜边缘可观测与经济性｜全球边缘混沌演练与整网逃逸：单 POP 故障、源站断连、多商切流与全冷缓存恢复](./20-edge-chaos-pop-evacuation-drill.md) — 全网多商逃逸演练安全边界与全冷缓存预热模型。
-- [SRE-Control · 震荡与稳定性](https://zyaochen.github.io/sre-control/04-oscillation-stability/) — 反馈延迟、相移与滞回阻尼的通用控制论推导。
-- [SRE-Control · 全局流量切换控制](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/) — 多区域全局切流的容量约束与控制环设计。
-- [SRE-Network · 多机房高可用与全局路由](https://zyaochen.github.io/sre-network/12-multi-dc-ha/) — 底层网络与数据中心多活切换架构。
-
 ---
 
 ## 参考文献

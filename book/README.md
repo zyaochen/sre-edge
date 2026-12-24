@@ -99,29 +99,3 @@ python3 tools/check_book.py --all
 
 ---
 
-## 12 本 SRE 专著兄弟篇
-
-| 专著 | 聚焦领域 | 在线阅读 |
-|---|---|---|
-| SRE-RunBook | 全局 SLO、应急指挥、变更治理与大规模组织演进总纲（30 篇） | [在线阅读](https://zyaochen.github.io/sre-runbook/) |
-| SRE-Network | 骨干 BGP/ECMP、内核协议栈、拥塞控制与数据中心网络 | [在线阅读](https://zyaochen.github.io/sre-network/) |
-| SRE-System | Linux 内核调度、内存管理、IO 子系统与底层故障定位 | [在线阅读](https://zyaochen.github.io/sre-system/) |
-| SRE-Data | 数据库存储、复制共识、分布式缓存与数据密集型系统设计（24 篇） | [在线阅读](https://zyaochen.github.io/sre-data/) |
-| SRE-Observability | 指标、日志、链路追踪存储架构与后端可观测治理 | [在线阅读](https://zyaochen.github.io/sre-observability/) |
-| SRE-Security | 零信任身份、证书体系、供应链安全与纵深防御 | [在线阅读](https://zyaochen.github.io/sre-security/) |
-| SRE-Runtime | JVM/Go/Python/Node.js/Rust 运行时 GC、协程与尾延迟 | [在线阅读](https://zyaochen.github.io/sre-runtime/) |
-| SRE-Control | 反馈控制理论、自适应限流、过载保护与序贯统计检验 | [在线阅读](https://zyaochen.github.io/sre-control/) |
-| SRE-Facility | 数据中心供电、制冷、跨洋海缆接入机房与物理故障域 | [在线阅读](https://zyaochen.github.io/sre-facility/) |
-| SRE-AI Infra | GPU 集群网络、大模型推理尾延迟与 AI 基础设施韧性 | [在线阅读](https://zyaochen.github.io/sre-ai-infra/) |
-| SRE-Platform | IaC 状态爆炸半径、CI/CD 控制面自依赖与多集群舰队工程 | [在线阅读](https://zyaochen.github.io/sre-platform/) |
-| SRE-Edge（本书） | 全球边缘接入、多 CDN 编排、边缘计算与端侧韧性（22 篇） | [在线阅读](https://zyaochen.github.io/sre-edge/) |
-
-### SRE 编外体系（4 卷）
-
-十二卷正传之外的四本独立手绘插画专著，不写值班 Runbook，从协议机理、跨层事故、架构推演与形式化仿真四个维度与正传双向互链：
-
-- [分布式算法演进录](https://zyaochen.github.io/distributed-algorithms/)：1978–2026 分布式共识、复制、事务与形式化验证算法的理论推演、企业魔改与仿真
-- [世界级生产事故解剖录](https://zyaochen.github.io/outage-anatomy/)：22 起跨层公开生产大停机的逐分钟全栈解剖、级联分类学与 12 书反查表
-- [SRE 架构评审与故障推演](https://zyaochen.github.io/sre-review-drills/)：覆盖全部 12 层的 50 道生产级开放推演题、快速量级估算与三档评估标尺
-- [可靠性形式化验证与故障仿真](https://zyaochen.github.io/reliability-verification/)：9 套 CI 实跑 TLA+ 双配置反例与 10 个纯标准库离散事件仿真相变实验
-- [生产故障现场取证与排障实录](https://zyaochen.github.io/sre-debugging-labs/)：18 起六大故障域现场破案实录、干扰假线索证伪与确定性取证引擎 `tools/forensics.py`

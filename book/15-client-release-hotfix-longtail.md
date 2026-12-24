@@ -234,13 +234,11 @@ COMPILED_SAFE_DEFAULTS: dict[str, Any] = {
 
 _MASK_RE = re.compile(r"^(?:0x[0-9a-fA-F]+|0|[1-9][0-9]*)$")
 
-
 def deterministic_bucket_bps(flag_key: str, salt: str, subject_id: str) -> int:
     """确定性万分桶（0..9999）：同主体粘性一致、跨开关加盐正交、支持单调扩桶。"""
     digest = hashlib.sha256(f"{flag_key}:{salt}:{subject_id}".encode("utf-8")).digest()
     val = int.from_bytes(digest[:8], "big")
     return val % 10_000
-
 
 def is_in_rollout(flag_key: str, salt: str, subject_id: str, rollout_bps: int) -> bool:
     """rollout_bps 取值 0..10000（如 500 = 5.00%）。"""
@@ -249,7 +247,6 @@ def is_in_rollout(flag_key: str, salt: str, subject_id: str, rollout_bps: int) -
     if rollout_bps >= 10_000:
         return True
     return deterministic_bucket_bps(flag_key, salt, subject_id) < rollout_bps
-
 
 def validate_config_schema(cfg: dict[str, Any]) -> None:
     """严格 Schema 类型与上下界门禁，拦截坏配置进入磁盘缓存。"""
@@ -267,7 +264,6 @@ def validate_config_schema(cfg: dict[str, Any]) -> None:
         if not (lo <= val <= hi):
             raise ValueError(f"out of bounds for {key}: {val} not in [{lo}, {hi}]")
 
-
 def verify_and_parse_signed_config(raw_body: bytes, sig_hex: str, secret_key: bytes) -> dict[str, Any]:
     """恒定时间 HMAC-SHA256 验签 + JSON Schema 校验。"""
     expected = hmac.new(secret_key, raw_body, hashlib.sha256).hexdigest()
@@ -278,7 +274,6 @@ def verify_and_parse_signed_config(raw_body: bytes, sig_hex: str, secret_key: by
         raise ValueError("config root must be JSON object")
     validate_config_schema(parsed)
     return parsed
-
 
 @dataclass
 class SafeModeConfigLoader:

@@ -176,7 +176,6 @@ from __future__ import annotations
 import calendar
 from dataclasses import dataclass
 
-
 @dataclass(frozen=True)
 class VendorState:
     name: str
@@ -196,12 +195,10 @@ class VendorState:
     overage_rate_usd_gb: float = 0.015
     payg_rate_usd_gb: float = 0.012
 
-
 def compute_monthly_drop_samples(year: int, month: int) -> int:
     """按当月实际天数动态核算 5% 削顶配额（30 天=432 点，31 天=446 点，28 天二月=403 点）。"""
     days = calendar.monthrange(year, month)[1]
     return int(round(days * 24 * 12 * 0.05))
-
 
 def _round_to_100(weights: dict[str, float]) -> dict[str, float]:
     """最大余数法保留两位小数，保证各商权重之和严格等于 100.00%（不产生 99.99% 漂移）。"""
@@ -212,7 +209,6 @@ def _round_to_100(weights: dict[str, float]) -> dict[str, float]:
     for k in order[:max(0, rem)]:
         floors[k] += 1
     return {k: round(floors[k] / 100.0, 2) for k in weights}
-
 
 def clamp_weight_step(
     current: dict[str, float],
@@ -255,7 +251,6 @@ def clamp_weight_step(
         for k in target
     }
     return _round_to_100(projected)
-
 
 def schedule_region_weights(
     vendors: list[VendorState],

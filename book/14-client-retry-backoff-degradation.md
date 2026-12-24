@@ -244,13 +244,11 @@ from dataclasses import dataclass
 RETRYABLE_STATUS = frozenset({408, 429, 502, 503, 504})
 IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "PUT", "DELETE", "OPTIONS"})
 
-
 def _rand_uniform(low: float, high: float) -> float:
     """使用加密安全随机源，避免多端同秒启动产生伪随机同步波峰。"""
     if high <= low:
         return low
     return low + (high - low) * (secrets.randbits(53) / (1 << 53))
-
 
 def parse_retry_after_seconds(headers, max_wait_s: float = 60.0) -> float | None:
     """解析 Retry-After（支持 ASCII delay-seconds 与 HTTP-date，优先用服务端 Date 头并补齐 UTC 时区）。"""
@@ -276,7 +274,6 @@ def parse_retry_after_seconds(headers, max_wait_s: float = 60.0) -> float | None
         return min(max_wait_s, delta)
     except (TypeError, ValueError, OverflowError):
         return None
-
 
 @dataclass
 class AdaptiveThrottler:
@@ -319,7 +316,6 @@ class AdaptiveThrottler:
             if accepted:
                 self._accepts += 1
 
-
 @dataclass
 class RetryTokenBucket:
     """Thread-safe gRPC retryThrottling token bucket (maxTokens=10 int, tokenRatio=0.1, stop <= 5.0)."""
@@ -342,7 +338,6 @@ class RetryTokenBucket:
     def on_failure(self) -> None:
         with self._lock:
             self.tokens = max(0.0, self.tokens - 1.0)
-
 
 def resilient_request(
     url: str,

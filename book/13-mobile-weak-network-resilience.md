@@ -222,7 +222,6 @@ import asyncio
 import socket
 import sys
 
-
 def interleave_addresses(
     v6_addrs: list[tuple[int, str, int]],
     v4_addrs: list[tuple[int, str, int]],
@@ -236,7 +235,6 @@ def interleave_addresses(
         if i < len(v4_addrs):
             ordered.append(v4_addrs[i])
     return ordered
-
 
 async def resolve_family(host: str, port: int, family: int) -> list[tuple[int, str, int]]:
     loop = asyncio.get_running_loop()
@@ -252,7 +250,6 @@ async def resolve_family(host: str, port: int, family: int) -> list[tuple[int, s
             seen.add(ip)
             result.append((fam, ip, port))
     return result
-
 
 async def happy_eyeballs_connect(
     host: str,
@@ -336,7 +333,6 @@ async def happy_eyeballs_connect(
             w.close()
             await w.wait_closed()
 
-
 async def _demo() -> None:
     host = sys.argv[1] if len(sys.argv) > 1 else "example.com"
     port = int(sys.argv[2]) if len(sys.argv) > 2 else 443
@@ -344,7 +340,6 @@ async def _demo() -> None:
     print(f"CONNECTED: {host}:{port} -> winner IP {ip}")
     writer.close()
     await writer.wait_closed()
-
 
 if __name__ == "__main__":
     asyncio.run(_demo())
@@ -370,11 +365,9 @@ from pathlib import Path
 
 TUS_VERSION = "1.0.0"
 
-
 def _request(url: str, method: str, headers: dict[str, str], data: bytes | None = None, timeout: float = 15.0):
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     return urllib.request.urlopen(req, timeout=timeout)
-
 
 def create_session(endpoint: str, total_size: int) -> str:
     headers = {
@@ -388,7 +381,6 @@ def create_session(endpoint: str, total_size: int) -> str:
             raise RuntimeError("tus server missing Location header on 201 Created")
         return urllib.parse.urljoin(endpoint, loc)
 
-
 def query_offset(upload_url: str) -> int:
     headers = {"Tus-Resumable": TUS_VERSION, "Cache-Control": "no-cache"}
     with _request(upload_url, "HEAD", headers) as resp:
@@ -396,7 +388,6 @@ def query_offset(upload_url: str) -> int:
         if off is None or not off.isdigit():
             raise RuntimeError(f"invalid Upload-Offset from HEAD: {off!r}")
         return int(off)
-
 
 def upload_resumable(
     endpoint: str,
@@ -455,7 +446,6 @@ def upload_resumable(
             except (urllib.error.URLError, TimeoutError, OSError):
                 pass
     return upload_url
-
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:

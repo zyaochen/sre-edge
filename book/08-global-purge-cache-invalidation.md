@@ -240,8 +240,6 @@ server {
 - [EDGE-06｜缓存与源站防线｜缓存键设计与缓存投毒防线：查询参数爆炸、Vary 碎片化与 Web Cache Deception](./06-cache-key-vary-poisoning.md) — 缓存键规范化对 Purge 精准命中的影响，以及投毒/串号后的紧急 Hard Purge 止血流程。
 - [EDGE-07｜缓存与源站防线｜请求合并与回源惊群治理：Collapsed Forwarding、stale-while-revalidate 与热点失效防雪崩](./07-request-coalescing-thundering-herd.md) — `Soft Purge` 配合 `stale-while-revalidate` 与 `stale-if-error` 消除失效回源尖峰。
 - [EDGE-15｜端侧与移动韧性｜前端与移动端发布韧性：灰度分桶、旧版本长尾协议兼容、动态下发与端侧 Kill Switch](./15-client-release-hotfix-longtail.md) — Service Worker 缓存锁死与前端旧版本长尾资产兼容治理。
-- [SRE-Platform · 渐进式发布、不可变产物与回滚控制环](https://zyaochen.github.io/sre-platform/) — 不可变制品库与端到端发布校验设计。
-
 ---
 
 ## 参考文献

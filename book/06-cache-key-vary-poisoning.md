@@ -260,8 +260,6 @@ Martin Doyhenard 在 2024 年的 *Gotta cache 'em all* 中进一步将路径解�
 - [EDGE-07｜缓存与源站防线｜请求合并与回源惊群治理：Collapsed Forwarding、stale-while-revalidate 与热点失效保护](./07-request-coalescing-thundering-herd.md) — 不可缓存响应（`private`/`Set-Cookie`）误走请求合并引发的串行化阻塞。
 - [EDGE-08｜缓存与源站防线｜全局瞬时失效与版本化缓存：Purge 广播一致性、Surrogate-Key 级联与不可变资产策略](./08-global-purge-cache-invalidation.md) — 遭遇投毒或串号后百毫秒级全网 Purge 与双层清零机制。
 - [EDGE-11｜边缘计算与流量治理｜边缘 L7 WAF、Bot 防护与 DDoS 清洗：规则误杀、ReDoS 自锁与清洗容量过载](./11-edge-waf-bot-ddos-mitigation.md) — 抗 DDoS 时的正确边缘清洗路径，避免用错误缓存规则替代清洗。
-- [SRE-Security · Web 边界防护与身份会话安全](https://zyaochen.github.io/sre-security/) — 认证 Cookie 安全属性、零信任边界与漏洞应急响应流程。
-
 ---
 
 ## 参考文献

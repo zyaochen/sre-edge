@@ -87,7 +87,6 @@ EOF
 
 以下五个分表忠实映射全书 20 篇正文末章的全部 240 项验收与排障条目（每篇精确 12 项），支持按篇号直达原篇获取完整可执行命令块与阈值推导。
 
-
 ### 3.1 阶段 1：全球接入与路由（EDGE-01..04，共 48 项）
 
 | 篇目 | 编号 | 检查项与核心验收要点 |
@@ -140,7 +139,6 @@ EOF
 | [EDGE-04](./04-edge-tls-quic-http3.md) | `#10` | 验证 Keyless SSL 远端签名通道延迟与冗余度（如启用） |
 | [EDGE-04](./04-edge-tls-quic-http3.md) | `#11` | 演练 24 小时紧急全量证书轮换（防 CA 批量吊销） |
 | [EDGE-04](./04-edge-tls-quic-http3.md) | `#12` | 审计 QUIC `quic_retry` 地址验证开关对握手延迟的副作用 |
-
 
 ### 3.2 阶段 2：缓存与源站防线（EDGE-05..08，共 48 项）
 
@@ -195,7 +193,6 @@ EOF
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#11` | 演练合规紧急下架（Hard Purge）的全球端到端 P99 生效时长 |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#12` | 误发全站 `Purge All` 引发源站回源过载时的 3 分钟应急止血 |
 
-
 ### 3.3 阶段 3：边缘计算与流量治理（EDGE-09..12，共 48 项）
 
 | 篇目 | 编号 | 检查项与核心验收要点 |
@@ -248,7 +245,6 @@ EOF
 | [EDGE-12](./12-streaming-media-edge-delivery.md) | `#10` | 定位移动弱网画质锯齿震荡与「缓存命中差诱发假测速」 |
 | [EDGE-12](./12-streaming-media-edge-delivery.md) | `#11` | 针对可预测的头部大文件与新版本热更执行低谷期区域预热 |
 | [EDGE-12](./12-streaming-media-edge-delivery.md) | `#12` | 演练赛事直播「1 分钟 LL-HLS 降级为标准短切片 HLS + 码率削峰」预案 |
-
 
 ### 3.4 阶段 4：端侧与移动韧性（EDGE-13..16，共 48 项）
 
@@ -303,7 +299,6 @@ EOF
 | [EDGE-16](./16-offline-first-sync-conflict.md) | `#11` | 审计移动端后台同步框架配置，避免耗电被 OS 强杀或丢失离线任务 |
 | [EDGE-16](./16-offline-first-sync-conflict.md) | `#12` | 在 Safari 7 天未交互与低存储测试场景下，验证用户端“待同步未落云”明确视觉警示 |
 
-
 ### 3.5 阶段 5：边缘可观测与经济性（EDGE-17..20，共 48 项）
 
 | 篇目 | 编号 | 检查项与核心验收要点 |
@@ -356,7 +351,6 @@ EOF
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#10` | 核对单次混沌演练爆炸半径与月度错误预算红线（`<= 5%` 月预算） |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#11` | 演练故障修复后回切主商的慢坡重建防二次过载流程 |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | `#12` | 每次 Game Day 结束后 48 小时内输出无责复盘与隐患整改追踪 |
-
 
 ---
 
@@ -467,24 +461,6 @@ URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-
 - [ ] **#10 每季度演练一次多商阶梯切流与源站断连 `stale-if-error` 生存实验**：强制绑定连续 2 窗口（30 秒）自动熔断止损与 `<= 5%` 月错误预算上限，实测备商预热闸门、双源降级快照与恢复期慢坡回切流程。
 - [ ] **#11 每次端侧大版本发布落实最小灰度样本量与 30 秒位图 Kill Switch 演练**：按基线崩溃率核定灰度停留人数与 24 小时周期，并在预发验证坏配置启动连续闪退后自动触发 Safe Mode 回落内置默认配置。
 - [ ] **#12 演练与真实事故后 48 小时内完成缺陷整改并同步更新对应 Runbook**：将每次演练暴露的隐性耦合录入缺陷库，在下一次季度 Game Day 回归确认后方算关闭。
-
----
-
-## 第 7 章 · 12 本 SRE 电子书兄弟篇导航
-
-| 兄弟专著 | 与《SRE-Edge》的职责分界与联动入口 | 在线阅读 |
-|---|---|---|
-| SRE-RunBook | 全局 SLO/错误预算、应急指挥、变更管理与大规模组织演进总纲（SRE-01..30） | [zyaochen.github.io/sre-runbook](https://zyaochen.github.io/sre-runbook/) |
-| SRE-Network | 骨干 BGP/ECMP、内核协议栈、BBR 拥塞控制与丢包微突发底层原理 | [zyaochen.github.io/sre-network](https://zyaochen.github.io/sre-network/) |
-| SRE-System | Linux 内核调度、内存回收、页缓存与网卡中断/XDP 底层调优 | [zyaochen.github.io/sre-system](https://zyaochen.github.io/sre-system/) |
-| SRE-Data | 中心源站数据库、复制共识、分布式缓存一致性与数据密集型系统设计（含 DATA-23/24） | [zyaochen.github.io/sre-data](https://zyaochen.github.io/sre-data/) |
-| SRE-Observability | 全栈日志、指标、链路追踪存储引擎架构与后端告警治理引擎 | [zyaochen.github.io/sre-observability](https://zyaochen.github.io/sre-observability/) |
-| SRE-Security | 零信任身份、证书体系、供应链签名、WAF/纵深防御安全基线 | [zyaochen.github.io/sre-security](https://zyaochen.github.io/sre-security/) |
-| SRE-Runtime | JVM/Go/Python/Node.js/Rust 服务运行时 GC、协程与尾部延迟治理 | [zyaochen.github.io/sre-runtime](https://zyaochen.github.io/sre-runtime/) |
-| SRE-Control | 反馈控制理论、自适应限流、过载保护数学、金丝雀序贯检验与稳态判据 | [zyaochen.github.io/sre-control](https://zyaochen.github.io/sre-control/) |
-| SRE-Facility | 数据中心物理供电、制冷、跨洋海缆接入机房与物理故障域隔离 | [zyaochen.github.io/sre-facility](https://zyaochen.github.io/sre-facility/) |
-| SRE-AI Infra | GPU 集群网络、推理服务尾延迟、KV Cache 调度与大模型基础设施韧性 | [zyaochen.github.io/sre-ai-infra](https://zyaochen.github.io/sre-ai-infra/) |
-| SRE-Platform | IaC 状态爆炸半径、CI/CD 控制面自依赖、多集群舰队与区域冷启动 | [zyaochen.github.io/sre-platform](https://zyaochen.github.io/sre-platform/) |
 
 ---
 

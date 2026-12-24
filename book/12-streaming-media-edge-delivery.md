@@ -338,11 +338,9 @@ import sys
 import urllib.parse
 import urllib.request
 
-
 def parse_attrs(line: str) -> dict[str, str]:
     body = line.split(":", 1)[1] if ":" in line else ""
     return {m.group(1): m.group(2).strip('"') for m in re.finditer(r'([A-Z0-9-]+)=("[^"]*"|[^,]+)', body)}
-
 
 def validate_playlist(
     text: str,
@@ -431,7 +429,6 @@ def validate_playlist(
                 errors.append(f"live playlist TTL={eff_ttl}s exceeds 0.5x TARGETDURATION ({limit}s)")
     return errors, warnings
 
-
 def main() -> int:
     if len(sys.argv) < 2:
         print("Usage: check_llhls.py <media_playlist_url> [p95_rtt_seconds]", file=sys.stderr)
@@ -453,7 +450,6 @@ def main() -> int:
         return 1
     print(f"PASS: playlist compliant (blocking={is_blocking}, Cache-Control='{cc}', p95_rtt={p95_rtt}s)")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

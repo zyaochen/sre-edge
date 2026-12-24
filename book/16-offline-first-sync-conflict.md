@@ -182,7 +182,6 @@ from typing import Any
 PERMANENT_4XX = frozenset({400, 403, 404, 405, 409, 410, 413, 415, 422})
 MAX_RETRY_ATTEMPTS = 8
 
-
 @dataclass(frozen=True, order=True)
 class HLCStamp:
     """Hybrid Logical Clock (Kulkarni et al., 2014): (physical_ms, logical_counter, node_id)."""
@@ -190,7 +189,6 @@ class HLCStamp:
     physical_ms: int
     logical: int
     node_id: str
-
 
 class HybridLogicalClock:
     """带持久化状态与最大时钟漂移保护（默认 60 s）的端侧 HLC 时钟。"""
@@ -230,7 +228,6 @@ class HybridLogicalClock:
             c_next = 0
         self._last = HLCStamp(l_next, c_next, self.node_id)
         return self._last
-
 
 class OfflineOutboxStore:
     """SQLite WAL 事务 Outbox：BEGIN IMMEDIATE 写锁、in_flight 状态机、HLC 持久化、三路冲突上下文与防毒丸死信隔离。"""
