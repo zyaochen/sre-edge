@@ -196,13 +196,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-
 @dataclass(frozen=True)
 class PopCapacity:
     pop_id: str
     current_gbps: float
     capacity_gbps: float
-
 
 @dataclass(frozen=True)
 class LiveTelemetry:
@@ -210,7 +208,6 @@ class LiveTelemetry:
     origin_qps: float               # 中心源站当前实时总 QPS
     origin_max_qps: float           # 中心源站安全承压红线 QPS（必须 > 0）
     target_cdn_chr_pct: float       # 目标承接 CDN 的 RFC 9211 Cache-Status 命中率（%）
-
 
 def check_pop_evacuation_safe(
     evacuating_pop: PopCapacity,
@@ -246,7 +243,6 @@ def check_pop_evacuation_safe(
             f"BLOCKED: insufficient regional headroom (share={total_share:.2f}, free={total_free_gbps:.1f} Gbps)",
         )
     return True, f"SAFE: all {len(neighbors_with_spill_share)} neighbors stay <= {max_safe_util_pct:.1f}%"
-
 
 def _safe_rollback(
     apply_dns_weight: Callable[[int], None],
@@ -289,7 +285,6 @@ def _safe_rollback(
         "reason": reason,
         "audit_log": audit_log,
     }
-
 
 def run_staged_evacuation(
     current_weight_pct: int,

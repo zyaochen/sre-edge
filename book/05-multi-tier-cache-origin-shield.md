@@ -252,8 +252,6 @@ location /media/ {
 - [EDGE-07｜缓存与源站防线｜请求合并与回源惊群治理：Collapsed Forwarding、stale-while-revalidate 与热点失效保护](./07-request-coalescing-thundering-herd.md) — 同 POP 与 Shield 侧并发回源合并及异步刷新机制。
 - [EDGE-08｜缓存与源站防线｜全局瞬时失效与版本化缓存：Purge 广播一致性、Surrogate-Key 级联与不可变资产策略](./08-global-purge-cache-invalidation.md) — 配合长 `CDN-Cache-Control` TTL 的百毫秒级精准失效体系。
 - [EDGE-19｜边缘可观测与经济性｜CDN 95 计费与出口税 FinOps：5 分钟峰值算术、跨云回源税、热冷分层与多商成本调度](./19-cdn-95th-billing-egress-finops.md) — BHR 下跌触发的云出口税叠加与 L3 持久化账单模型。
-- [SRE-Data · 内存缓存高可用：Redis 异常与失效保护](https://zyaochen.github.io/sre-data/14-redis-cache-anomalies/) — 中心机房数据层内存缓存的穿透与淘汰边界。
-
 ---
 
 ## 参考文献

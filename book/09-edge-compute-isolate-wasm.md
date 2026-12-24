@@ -261,9 +261,6 @@ V8 Isolate 和 WebAssembly 运行时把成百上千个互不信任的租户放�
 - [EDGE-08｜缓存与源站防线｜全局瞬时失效与版本化缓存：Purge 广播一致性、Surrogate-Key 级联与不可变资产策略](./08-global-purge-cache-invalidation.md) — 边缘函数改写缓存键与标签头时的失效协同。
 - [EDGE-10｜边缘计算与流量治理｜边缘状态同步与全球一致性：边缘 KV 最终一致延迟、Durable Objects 单点与读写分裂](./10-edge-state-kv-consistency.md) — 在无状态边缘沙箱之上叠加全球 KV 与单线程 Actor 强一致状态的延迟与吞吐边界。
 - [EDGE-11｜边缘计算与流量治理｜边缘 L7 WAF、Bot 防护与 DDoS 清洗：规则误杀、ReDoS 自锁与清洗容量过载](./11-edge-waf-bot-ddos-mitigation.md) — 灾难性回溯正则（ReDoS）耗尽边缘 CPU 配额的机理与线性自动机根治。
-- [SRE-Runtime · 语言运行时内存模型、GC 停顿与并发调度](https://zyaochen.github.io/sre-runtime/) — 中心后端 JVM / Go / Node.js 运行时与边缘轻沙箱的资源模型对照。
-- [SRE-Security · 多租户隔离、SSRF 防护与密码学工程基线](https://zyaochen.github.io/sre-security/) — 零信任边界与安全编码规范。
-
 ---
 
 ## 参考文献

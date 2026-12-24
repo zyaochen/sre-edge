@@ -291,7 +291,6 @@ import uuid
 from collections import deque
 from dataclasses import dataclass, field
 
-
 @dataclass(frozen=True)
 class AccessLogEvent:
     trace_id: str
@@ -299,14 +298,12 @@ class AccessLogEvent:
     ttfb_ms: float
     pop: str
 
-
 @dataclass(frozen=True)
 class SampleDecision:
     keep: bool
     sample_weight: float
     tier_reason: str
     rate_capped: bool = False
-
 
 @dataclass
 class _PopWindowState:
@@ -316,7 +313,6 @@ class _PopWindowState:
     sec_epoch: int = 0
     sec_5xx_kept: int = 0
     sec_429_kept: int = 0
-
 
 class EdgeLogGovernor:
     """结合单 POP 隔离故障提档、确定性采样、雪崩速率封顶与三档水位背压降级的边缘日志治理器。"""

@@ -242,9 +242,6 @@ export default {
 
 - [EDGE-09｜边缘计算与流量治理｜边缘计算沙箱运行时：V8 Isolate 与 Wasm 冷启动、CPU 墙钟限额与多租户隔离边界](./09-edge-compute-isolate-wasm.md) — 无状态边缘计算沙箱、Smart Placement 选址与热复用 Isolate 全局态防串号。
 - [EDGE-16｜端侧与移动韧性｜端侧离线优先与冲突同步：本地存储配额、断网写入队列回放风暴与弱网状态合并](./16-offline-first-sync-conflict.md) — 将状态进一步下沉至终端 SQLite/IndexedDB 时的 CRDT 合并与上线回放治理。
-- [SRE-Data · 分布式一致性谱系、无主复制与线性化共识](https://zyaochen.github.io/sre-data/) — 中心机房 Raft/Paxos、Quorum 与多活数据库一致性原理（DATA-06/13/23）。
-- [SRE-Control · 全球配置下发控制环与过载准入保护](https://zyaochen.github.io/sre-control/) — 排队论饱和拐点控制与灰度配置安全推送机制。
-
 ---
 
 ## 参考文献

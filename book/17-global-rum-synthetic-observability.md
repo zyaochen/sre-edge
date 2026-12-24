@@ -480,7 +480,6 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-
 @dataclass(frozen=True)
 class SliceBucket:
     country: str
@@ -492,7 +491,6 @@ class SliceBucket:
     err_sample_weight: float     # 异常 100% 尾部采样 -> 1.0
     expected_est_reqs: float = 0.0  # 同周期历史基线估算请求量，用于捕捉全灭/流量骤降黑洞
 
-
 def wilson_lower_bound(successes: float, total: float, z: float = 1.959964) -> float:
     """计算二项比例的 Wilson 95% 置信下界，避免小样本偶发噪声导致误报抖动。"""
     if total <= 0:
@@ -502,7 +500,6 @@ def wilson_lower_bound(successes: float, total: float, z: float = 1.959964) -> f
     center = p + (z * z) / (2.0 * total)
     margin = z * math.sqrt((p * (1.0 - p) + (z * z) / (4.0 * total)) / total)
     return max(0.0, (center - margin) / denom)
-
 
 def stratified_effective_n(bucket: SliceBucket) -> float:
     """基于结果分层尾部采样的 Delta Method 精确方差推导等效样本量 n_eff。
@@ -523,7 +520,6 @@ def stratified_effective_n(bucket: SliceBucket) -> float:
     p = est_err / est_total
     deff = p * bucket.ok_sample_weight + (1.0 - p) * bucket.err_sample_weight
     return (est_total / deff) if deff > 0 else 0.0
-
 
 def evaluate_global_and_slices(
     slices: list[SliceBucket],

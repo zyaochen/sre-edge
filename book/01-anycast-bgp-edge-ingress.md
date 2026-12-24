@@ -12,7 +12,7 @@
 - **取模 ECMP 无法承载高频变更，Maglev 加双槽代转才是稳态方案**：RFC 2991 指出 Modulo-N 哈希在增删 1 台节点时会令 $`(N-1)/N`$ 的流改道[[8]](https://datatracker.ietf.org/doc/html/rfc2991)，64 机下线 1 台即导致 98.44% 连接重置。实测 Google Maglev（$`M = 65{,}537`$）可将总扰动压至 2.06%（1.56% 必然失效 + 0.50% 附带偏移）[[9]](https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud)。叠加 Cloudflare Unimog 双槽代转、Meta Katran 或 QUIC Connection ID 后，计划排空重置率可降至 0.00%[[10]](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)[[11]](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/)[[12]](https://datatracker.ietf.org/doc/html/rfc9000)。
 - **Anycast 溢出天然非对称，真实安全水位低于均匀直觉**：4 座 100 Gbps POP 区域环中，均匀假设允许基线 75.0%；一旦最近邻 POP-B 承接 60% 溢出，临界水位即跌至 62.5%。在 70% 水位撤离 POP-A 会令 POP-B 冲上 112.0%、残余 2 座 POP 达 140.0%，进而触发区域级联过载。过载疏导应依托 BGP Action Community 与 Anycast + DNS 混合溢出，而不是反复叠加 AS-Path Prepending[[13]](https://doi.org/10.1145/3419394.3423642)。
 
-本篇处于全书「路由与收敛」维度最前端，公网 AS 商业结算与 BGP 六步选路见 [SRE-Network NET-11](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/)。本篇聚焦多 POP 边缘入口的吸流区校准、健康撤路由、机房内长连接保活与区域过载防线。这些能力直接衔接 [EDGE-02](./02-dns-global-traffic-routing.md) 的 DNS 调度与 [EDGE-03](./03-multi-cdn-orchestration.md) 的多 CDN 切换。
+本篇处于全书「路由与收敛」维度最前端，公网 AS 商业结算与 BGP 六步选路见 SRE-Network NET-11。本篇聚焦多 POP 边缘入口的吸流区校准、健康撤路由、机房内长连接保活与区域过载防线。这些能力直接衔接 [EDGE-02](./02-dns-global-traffic-routing.md) 的 DNS 调度与 [EDGE-03](./03-multi-cdn-orchestration.md) 的多 CDN 切换。
 
 ![Anycast 边缘接入需在路由、均衡与过载三层设防](assets/01-anycast-bgp-edge-ingress/fig-01.svg)
 
@@ -35,7 +35,7 @@
 
 ### 1.1 Catchment（吸流区）的形成机制与公网路由失明
 
-在 RFC 4786 与 RFC 7094 定义中，每座 Anycast POP 当前吸引的客户端集合称为吸流区（Catchment）。吸流区不受地理半径约束，它由全球数万个自治系统各自执行 RFC 4271 决策链共同决定。底层选路机制见 [SRE-Network NET-11](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/)：
+在 RFC 4786 与 RFC 7094 定义中，每座 Anycast POP 当前吸引的客户端集合称为吸流区（Catchment）。吸流区不受地理半径约束，它由全球数万个自治系统各自执行 RFC 4271 决策链共同决定。底层选路机制见 SRE-Network NET-11：
 
 1. **客户路由压倒免费对等，免费对等压倒付费转接**：ISP 普遍在内部对付费客户口设最高 `LOCAL_PREF`，其次为免结算的 IXP/PNI 对等口，最后才是付费 Tier-1 Transit。即便本地 Transit 到同城 POP 仅 8 ms，只要对等口在 4,000 km 外的交换中心学到同一前缀，ISP 仍会优先送往跨国长途链路。
 2. **AS-Path 只数机构跳数，不数光纤公里数**：`LOCAL_PREF` 打平时，路由器只比较 `AS_PATH` 长度。横跨太平洋的 Tier-1 运营商在 `AS_PATH` 中仅占 1 跳，同城经两家区域互联商到达本地 POP 占 2 跳，BGP 会驱动数据包跨越 14,000 km 海缆去选那条跳数更短的路径。
@@ -79,7 +79,7 @@ $$\text{BW}_{\max} \le \frac{\text{MSS} \times 8}{\text{RTT}} \cdot \frac{C}{\sq
 
 这组数字揭示了三个线上常被误诊的机制：
 
-- **吞吐衰减与 RTT 严格成反比**：从 15.0 ms 绕行至 165.0 ms，RTT 放大 11 倍。即便链路仅有 0.1% 的无线或骨干偶发丢包，单流 TCP 吞吐上限也会从 30.04 Mbps 跌至 2.73 Mbps（精确十一分之一）。若跨洋链路在晚高峰叠加 1.0% 丢包，单流上限跌破 1 Mbps（0.86 Mbps），高清视频与大文件下载将陷入卡顿。更多传输层拥塞控制细节见 [SRE-Network NET-03](https://zyaochen.github.io/sre-network/03-tcp-congestion/)。
+- **吞吐衰减与 RTT 严格成反比**：从 15.0 ms 绕行至 165.0 ms，RTT 放大 11 倍。即便链路仅有 0.1% 的无线或骨干偶发丢包，单流 TCP 吞吐上限也会从 30.04 Mbps 跌至 2.73 Mbps（精确十一分之一）。若跨洋链路在晚高峰叠加 1.0% 丢包，单流上限跌破 1 Mbps（0.86 Mbps），高清视频与大文件下载将陷入卡顿。更多传输层拥塞控制细节见 SRE-Network NET-03。
 - **固定接收窗在长肥管道里静默锁速**：即便链路零丢包，165.0 ms 下跑满 100 Mbps 需要 2,014.2 KiB 在途窗口。许多移动端旧协议栈或受限容器默认 256 KiB 接收窗，会在零丢包下把吞吐锁死在 12.71 Mbps，使值班人员在无丢包监控图面前难以定界。
 - **首字节延迟被三次往返放大**：冷建连场景下 165.0 ms RTT 将 TTFB 推高至 500.0 ms（对比本地 POP 的 50.0 ms），这尚未计入 DNS 解析与边缘回源耗时。
 
@@ -197,7 +197,7 @@ $$p_{\text{quorum}} = 3 p_{\text{corr}}^2 - 2 p_{\text{corr}}^3$$
 
 $$f_{\text{mod}}(N) = \frac{N - 1}{N}$$
 
-原因直观：对绝大多数哈希值 $`h`$ 而言，$`h \bmod N \ne h \bmod (N - 1)`$，只有极少数落入 $`h \bmod (N(N-1)) < N-1`$ 窄区间的流碰巧留在原节点。数据包一旦被交换机改道送往另一台边缘服务器，目标 Linux 内核在 `sk_buff` 中找不到对应 `ESTABLISHED` socket，就会立刻回发 `TCP RST`，强行终止存量 HTTPS、HTTP/2 与 WebSocket 会话。ECMP 底层转发与对称哈希细节参见 [SRE-Network NET-02](https://zyaochen.github.io/sre-network/02-ip-routing-ecmp/)。
+原因直观：对绝大多数哈希值 $`h`$ 而言，$`h \bmod N \ne h \bmod (N - 1)`$，只有极少数落入 $`h \bmod (N(N-1)) < N-1`$ 窄区间的流碰巧留在原节点。数据包一旦被交换机改道送往另一台边缘服务器，目标 Linux 内核在 `sk_buff` 中找不到对应 `ESTABLISHED` socket，就会立刻回发 `TCP RST`，强行终止存量 HTTPS、HTTP/2 与 WebSocket 会话。ECMP 底层转发与对称哈希细节。
 
 在 64 台边缘服务器的 POP 里，滚动发布一次内核补丁（逐台下线再上线）会产生 $`2 \times 64 = 128`$ 次 ECMP 成员表变更。若无额外保护，每一次变更都会重置 98.44% 的存量连接，整场发布等于让线上用户连续经历 128 次全站断流。
 
@@ -290,7 +290,7 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
 
 ### 4.3 局部弃载与 RFC 7999 黑洞社区的安全边界
 
-如果突发流量规模（例如大规模应用层或传输层洪泛）超出了区域内所有邻近 POP 的总余量，继续把过载 POP 撤出路由只会把全区拖进第 4.1 节的级联过载。此时正确的防线是「原地保底、局部弃载」，详见 [SRE-Control CTL-06](https://zyaochen.github.io/sre-control/06-load-shedding/)：
+如果突发流量规模（例如大规模应用层或传输层洪泛）超出了区域内所有邻近 POP 的总余量，继续把过载 POP 撤出路由只会把全区拖进第 4.1 节的级联过载。此时正确的防线是「原地保底、局部弃载」，详见 SRE-Control CTL-06：
 
 - **主机侧 XDP 优先级丢弃**：在内核协议栈之前直接丢弃异常报文与低优先级探针，保护已建立的高优先级核心连接与健康检查端口不被耗尽。健康检查端点不应与业务流量共享无隔离的拥塞队列，否则过载会伪装成宕机触发误撤路由。
 - **慎用 RFC 7999 `BLACKHOLE` 社区（`65535:666`）**：RFC 7999 将 `65535:666`（`0xFFFF029A`）标准化为通知上游在边界丢弃发往某前缀流量的黑洞社区。它仅用于极端 DDoS 攻击下针对单一被攻击 IP（通常为 `/32` 或特定隔离 VIP）保护骨干链路不被占满[[21]](https://datatracker.ietf.org/doc/html/rfc7999)。面向多租户共享的 Anycast `/24` 生产前缀误挂 `65535:666`，等同于主动把该段承载的全部合法业务在全球入口处静默丢弃；自动化脚本应对共享 Anycast 前缀硬编码禁止挂载 `65535:666`。
@@ -363,13 +363,6 @@ $$u_{\text{crit, asym}} = \frac{1}{1 + 0.60} = 62.5\%$$
   - [EDGE-03｜全球接入与路由｜多 CDN 融合与实时切换：健康探测防震荡、权重收敛与单商退化逃逸](./03-multi-cdn-orchestration.md)：在单厂商 BGP 控制面整体失灵（如第 5 章案例）时，如何跨多商完成防震荡逃逸切换。
   - [EDGE-04｜全球接入与路由｜边缘 TLS 卸载与 QUIC/HTTP/3：会话票据轮换、0-RTT 重放防护与弱网传输退化](./04-edge-tls-quic-http3.md)：深入本篇第 3.4 节提到的边缘 QUIC 协议栈、连接标识与 TLS 会话票据同步。
   - [EDGE-20｜边缘可观测与经济性｜全球边缘混沌演练与整网逃逸：单 POP 故障、源站断连、多商切流与全冷缓存恢复](./20-edge-chaos-pop-evacuation-drill.md)：如何安全实施单 POP 撤流演练并实测真实非对称溢出权重表 $`W`$。
-- **兄弟书稿对照**：
-  - [SRE-Network NET-11｜互联网边界与全局调度：自治系统、Peering、BGP 劫持泄露、Anycast 与 GSLB](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/)：底层 AS 商业生态、RFC 4271 六步选路、RPKI `maxLength` 与 ASPA 防泄露机制。
-  - [SRE-Network NET-02｜IP 路由与 ECMP](https://zyaochen.github.io/sre-network/02-ip-routing-ecmp/) 与 [NET-03｜TCP 拥塞控制](https://zyaochen.github.io/sre-network/03-tcp-congestion/)：深入路由器对称哈希与长肥管道拥塞算法原理。
-  - [SRE-Network NET-07｜数据中心 BGP 与 BFD](https://zyaochen.github.io/sre-network/07-dc-bgp-bfd/)：机房内部脊叶 eBGP 与百毫秒级 BFD 故障检测。
-  - [SRE-Control CTL-06｜弃载与过载保护](https://zyaochen.github.io/sre-control/06-load-shedding/) 与 [CTL-20｜全局切流控制论完整链路](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)：从控制论视角统一分析健康滞回、冷却期与过载弃载。
-  - [SRE-Platform PLT-19｜云厂商故障逃逸](https://zyaochen.github.io/sre-platform/19-cloud-provider-outage-evacuation/)：区域级逃逸与带外控制面独立性设计。
-
 ---
 
 ## 参考文献

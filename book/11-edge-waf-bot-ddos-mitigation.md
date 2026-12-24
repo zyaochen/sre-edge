@@ -377,7 +377,6 @@ FORBIDDEN_CONSTRUCTS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("multiple unbounded wildcards e.g. .*(?:.*=.*)", re.compile(r"\.[*+].*\.[*+]")),
 )
 
-
 def audit_rule_patterns(patterns: list[dict[str, str]]) -> list[str]:
     errors: list[str] = []
     for item in patterns:
@@ -392,7 +391,6 @@ def audit_rule_patterns(patterns: list[dict[str, str]]) -> list[str]:
             if detector.search(pat):
                 errors.append(f"[{rule_id}] rejected ({reason}): {pat}")
     return errors
-
 
 def evaluate_shadow_logs(
     shadow_report: dict[str, object],
@@ -415,7 +413,6 @@ def evaluate_shadow_logs(
         return False, round(fp_pct, 5), f"Log-Only FP rate {fp_pct:.5f}% exceeds {max_fp_pct}% gate"
     return True, round(fp_pct, 5), "ok"
 
-
 def main() -> int:
     if len(sys.argv) < 2:
         print("Usage: waf_ci_gate.py <rules_and_shadow_report.json>", file=sys.stderr)
@@ -435,7 +432,6 @@ def main() -> int:
         return 1
     print(f"PASS: WAF rules passed heuristic pre-check (verify with runtime RE2/Rust regex) and 7d FP rate = {fp_pct}%")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
