@@ -1,0 +1,45 @@
+{
+  "type": "table",
+  "title": "四大实时流式接入协议选型：WebSocket、SSE、H2/H3 与 MQTT",
+  "subtitle": "围绕方向复用、代理穿透与断线续传对照四种实时流式协议的生产适用边界",
+  "columns": [
+    "接入协议",
+    "通信方向与复用",
+    "代理穿透与保活续传",
+    "典型边缘与 LLM 场景"
+  ],
+  "rows": [
+    [
+      "WebSocket（RFC 6455）",
+      "全双工帧流；H1 独占 TCP，RFC 8441/9220 走 H2/H3",
+      "需 Upgrade 透传；内置 Ping/Pong 与 Close 1001，游标自建",
+      "双向实时聊天、协同白板、语音双工打断"
+    ],
+    [
+      "SSE（WHATWG HTML）",
+      "服务端单向推送；走 HTTP/2-3 自动多路复用",
+      "纯 HTTP 响应流穿透最强；原生 Last-Event-ID 与 retry 续传",
+      "LLM Token 流式生成、实时行情与状态通知"
+    ],
+    [
+      "HTTP/2-3 Stream / gRPC",
+      "帧级多路复用全双工流，单连接并发百流与流级流控",
+      "H3 遇 UDP/443 封锁需回退 H2；原生 GOAWAY 与 RST_STREAM",
+      "App/SDK 原生流式调用、边缘到源站上游汇聚"
+    ],
+    [
+      "MQTT 5.0（OASIS）",
+      "发布/订阅轻量二进制帧，最小 2 B 包头，QoS 0/1/2",
+      "常封装于 WebSocket/443；内置 Keep Alive 与遗嘱 LWT",
+      "弱网 IoT 终端、海量低功耗移动长连推送"
+    ]
+  ],
+  "highlight_row": 1,
+  "tone": "main",
+  "callout": {
+    "label": "LLM 文本流式接入默认优先 SSE over HTTP/2-3",
+    "text": "LLM 对话天然是「短请求 + 长单向 Token 流」：SSE 无需 HTTP/1.1 Upgrade 独占连接，在 HTTP/2-3 下自动复用单条 TLS 连接并自带 Last-Event-ID 续传；仅在全双工语音打断或高频双向信令场景才需切换 WebSocket。",
+    "tone": "contrast"
+  },
+  "source": "来源：RFC 6455、WHATWG HTML SSE、RFC 8441/9113/9114/9220、OASIS MQTT 5.0"
+}

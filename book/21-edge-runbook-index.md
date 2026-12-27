@@ -1,13 +1,13 @@
 # EDGE-21｜索引｜边缘与端侧排障 Runbook 总表与公开事故案例库
 
-> 本篇将《SRE-Edge》20 篇正文收束为两座可现场检索的索引库：涵盖五大阶段、240 项正文检查的 Runbook 总表，以及按四类信息源标签归档的案例库（26 篇次公开一手案例与 21 组配套 `calc/NN.py` 示意推演）。叠加 `EDGE-21` 与 `EDGE-22` 各 12 项治理与算术清单，全书共 264 项检查。
+> 本篇将《SRE-Edge》21 篇正文收束为两座可现场检索的索引库：涵盖五大阶段、252 项正文检查的 Runbook 总表，以及按四类信息源标签归档的案例库（28 篇次公开一手案例与 22 组配套 `calc/NN.py` 示意推演）。叠加 `EDGE-21` 与 `EDGE-22` 各 12 项治理与算术清单，全书共 276 项检查。
 >
 > 后文同时提供仓库复算脚本、四类现场 30 秒反查表，以及三条端到端边缘故障链与截断闸门。文中公开资料核对于 2026 年 12 月。
 
 ## 核心结论
 
-- **全书 22 篇（加总览 23 篇）共收束 264 项 Runbook 与 200 张矢量配图**：20 篇正文（`EDGE-01..20`）合计 180 张配图、240 项正文 Runbook（五阶段各 48 项）与 434 条实测 HTTP 200 参考文献。加上总览 `EDGE-00`（2 图）与两篇索引卷 `EDGE-21`、`EDGE-22`（各 9 图、各 12 项 Runbook），全书共 264 项检查与 200 张 SVG。
-- **严格执行四类案例信息源标签，零虚构组织与数据**：全书正文共收录 26 篇次公开一手案例（20 篇次【公开事故】、5 篇次【公开事件·审计报告】、1 篇次【厂商公告】）与 21 组配套 `calc/NN.py` 的无具名【示意】推演。所有公开案例的一手官方 URL 均收录于对应原篇的参考文献章节，原文未披露数字不作补写。
+- **全书 23 篇（加总览 24 篇）共收束 276 项 Runbook 与 209 张矢量配图**：21 篇正文（`EDGE-01..20`、`EDGE-23`）合计 189 张配图、252 项正文 Runbook 与 456 条实测 HTTP 200 参考文献。加上总览 `EDGE-00`（2 图）与两篇索引卷 `EDGE-21`、`EDGE-22`（各 9 图、各 12 项 Runbook），全书共 276 项检查与 209 张 SVG。
+- **严格执行四类案例信息源标签，零虚构组织与数据**：全书正文共收录 28 篇次公开一手案例与 22 组配套 `calc/NN.py` 的无具名【示意】推演。所有公开案例的一手官方 URL 均收录于对应原篇的参考文献章节，原文未披露数字不作补写。
 - **大范围边缘中断多源于跨层非线性级联放大**：Fastly 2021-06-08 [[1]](https://www.fastly.com/blog/summary-of-june-8-outage)、Cloudflare 2020-07-17 / 2022-06-21 [[2]](https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/) [[3]](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/) 与 Meta 2021-10-04 [[4]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) 表明，单商 BGP 或配置失误若叠加高 TTL、QUIC 降级失配 [[5]](https://datatracker.ietf.org/doc/html/rfc9000) 与冷缓存 50 倍回源冲击，会将局部故障放大为全局不可用。同理，缓存键膨胀 [[6]](https://datatracker.ietf.org/doc/html/rfc9111) 叠加无抖动端侧重试与全局均值监控漏报，也会让局部波动演变为跨层事故。
 - **检查清单须落地为 CI 自动校验与季度演练**：遵循 Google SRE 可靠性测试与过载治理原则 [[7]](https://sre.google/sre-book/testing-reliability/) [[8]](https://sre.google/sre-book/addressing-cascading-failures/) [[9]](https://sre.google/sre-book/handling-overload/)、Principles of Chaos Engineering [[10]](https://principlesofchaos.org/)、RFC 5861 陈旧缓存备用保障 [[11]](https://datatracker.ietf.org/doc/html/rfc5861) 与 FinOps Framework [[12]](https://www.finops.org/framework/)，借助 `tools/check_book.py`、`tools/arith.py` 与季度 2% 金丝雀 Game Day 让 264 项检查持续执行。
 
@@ -19,8 +19,8 @@
 |---|---|---|
 | 第 1 章 · 统计核对 | 五阶段规模表与仓库实时复算脚本 | 全体读者 |
 | 第 2 章 · 场景反查 | P0 止血、上线评审、成本审计、季度演练四类反查表 | 值班 SRE / 架构师 / FinOps |
-| 第 3 章 · 240 项总表 | `EDGE-01..20` 全量 240 项检查项与动作映射 | 边缘与端侧工程团队 |
-| 第 4 章 · 案例全库 | 26 篇次公开一手案例 + 21 组机制示意推演 | 架构评审 / 复盘负责人 |
+| 第 3 章 · 252 项总表 | `EDGE-01..20` 与 `EDGE-23` 全量 252 项检查项与动作映射 | 边缘与端侧工程团队 |
+| 第 4 章 · 案例全库 | 28 篇次公开一手案例 + 22 组机制示意推演 | 架构评审 / 复盘负责人 |
 | 第 5 章 · 跨篇故障链 | 3 条端到端边缘级联故障链与截断闸门 | 边缘总控 / 灾备负责人 |
 | 第 6 章 · 治理 Runbook | 本篇 12 项机械化巡检与演练清单（`- [ ]`） | SRE 负责人 / 平台团队 |
 | 第 7 章 · 延伸与参考 | 20 条精选一手文献 | 查源与延伸研读 |
@@ -35,16 +35,16 @@
 
 | 阶段 | 篇目 | 篇数 | 正文字符数 | 配图 | Runbook | 一手引用 |
 |---|---|---:|---:|---:|---:|---:|
-| 全球接入与路由 | `EDGE-01..04` | 4 | 134,680 | 36 | 48 | 92 |
-| 缓存与源站防线 | `EDGE-05..08` | 4 | 116,709 | 36 | 48 | 81 |
-| 边缘计算与流量治理 | `EDGE-09..12` | 4 | 140,397 | 36 | 48 | 84 |
-| 端侧与移动韧性 | `EDGE-13..16` | 4 | 166,750 | 36 | 48 | 89 |
-| 边缘可观测与经济性 | `EDGE-17..20` | 4 | 160,528 | 36 | 48 | 88 |
-| 正文小计 | `EDGE-01..20` | 20 | 719,064 | 180 | 240 | 434 |
+| 全球接入与路由 | `EDGE-01..04` | 4 | 131,116 | 36 | 48 | 92 |
+| 缓存与源站防线 | `EDGE-05..08` | 4 | 115,101 | 36 | 48 | 81 |
+| 边缘计算与流量治理 | `EDGE-09..12,23` | 5 | 183,959 | 45 | 60 | 106 |
+| 端侧与移动韧性 | `EDGE-13..16` | 4 | 165,798 | 36 | 48 | 89 |
+| 边缘可观测与经济性 | `EDGE-17..20` | 4 | 159,435 | 36 | 48 | 88 |
+| 正文小计 | `EDGE-01..20,23` | 21 | 755,409 | 189 | 252 | 456 |
 | 索引与总览 | `EDGE-00,21,22` | 3 | 实时复算 | 20 | 24 | 40 |
-| 全书合计 | `EDGE-00..22` | 23 | 实时复算 | 200 | 264 | 474 |
+| 全书合计 | `EDGE-00..23` | 24 | 实时复算 | 209 | 276 | 496 |
 
-单篇正文字符覆盖 26,368（`EDGE-10`）至 44,876（`EDGE-17`），以上字符数与下节复算脚本实测一致。全部 20 份 `calc/01..20.py` 与 `tools/arith.py` 均通过 `--selftest`。
+单篇正文字符覆盖 25,945（`EDGE-10`）至 45,228（`EDGE-23`），以上字符数与下节复算脚本实测一致。全部 21 份 `calc/01..20.py`、`calc/23.py` 与 `tools/arith.py` 均通过 `--selftest`。
 
 ### 1.2 仓库根目录实时复算验证命令
 
@@ -56,12 +56,12 @@ for p in sorted(pathlib.Path("book").glob("[0-9][0-9]-*.md")):
     nn, t = int(p.name[:2]), p.read_text(encoding="utf-8")
     rb += len(re.findall(r"^- \[ \] ", t, re.M))
     fg += len(re.findall(r"!\[[^\]]*\]\(assets/[^)]+\)", t))
-    if nn <= 20:
+    if nn not in (21, 22):
         ch += len(t)
         rp = re.split(r"^## 参考文献\s*$", t, 1, flags=re.M)
         rf += len(re.findall(r"^\[\d+\]\s+", rp[1], re.M)) if len(rp) > 1 else 0
 fg += len(re.findall(r"!\[[^\]]*\]\(assets/[^)]+\)", pathlib.Path("book/README.md").read_text(encoding="utf-8")))
-print(f"Body20: {ch:,} chars, {rf} refs | BookAll: {fg} SVGs, {rb} Runbooks")
+print(f"Body21: {ch:,} chars, {rf} refs | BookAll: {fg} SVGs, {rb} Runbooks")
 EOF
 ```
 
@@ -79,13 +79,14 @@ EOF
 | 移动端弱网高卡顿、接口重试把边缘压垮 | [EDGE-13](./13-mobile-weak-network-resilience.md)、[EDGE-14](./14-client-retry-backoff-degradation.md)、[EDGE-16](./16-offline-first-sync-conflict.md) | 退避抖动与重试预算、端侧熔断、离线同步限速 | `mobile_loss_tput`、`retry_amp`、`sync_queue_drain` |
 | 客户端发版崩溃或老版本长尾协议不兼容 | [EDGE-15](./15-client-release-hotfix-longtail.md)、[EDGE-09](./09-edge-compute-isolate-wasm.md) | 分阶段放量最小样本、30 s 位图熔断、Safe Mode、Protobuf 兼容 | `rollout_sample`、`longtail_compat` |
 | 音视频首帧慢、晚高峰卡顿或 DDoS/WAF 误杀 | [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md)、[EDGE-12](./12-streaming-media-edge-delivery.md)、[EDGE-04](./04-edge-tls-quic-http3.md) | XDP 限速、WAF 影子灰度、LL-HLS ABR、QUIC 回退 | `ddos_drop_cap`、`abr_rebuffer`、`handshake_rtt` |
+| 百万长连接网关 OOM、端口耗尽、LLM 慢消费锁显存或重连惊群 | [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md)、[EDGE-04](./04-edge-tls-quic-http3.md) | `tcp_mem` 与源 IP 池、256 KiB 写封顶、年龄分桶排空、令牌桶准入 | `long_conn_mem`、`drain_redundancy`、`reconnect_storm` |
 | CDN 95 计费突发暴涨、日志或回源出口费失控 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md)、[EDGE-19](./19-cdn-95th-billing-egress-finops.md) | 30 h 削顶卸荷、R2/B2 零出口源站、Zstd 分层动态采样 | `billing_95th`、`log_egress_cost` |
 
 ---
 
-## 第 3 章 · 全书 240 项正文 Runbook 总表（EDGE-01..20）
+## 第 3 章 · 全书 252 项正文 Runbook 总表（EDGE-01..20, EDGE-23）
 
-以下五个分表忠实映射全书 20 篇正文末章的全部 240 项验收与排障条目（每篇精确 12 项），支持按篇号直达原篇获取完整可执行命令块与阈值推导。
+以下五个分表忠实映射全书 21 篇正文末章的全部 252 项验收与排障条目（每篇精确 12 项），支持按篇号直达原篇获取完整可执行命令块与阈值推导。
 
 ### 3.1 阶段 1：全球接入与路由（EDGE-01..04，共 48 项）
 
@@ -193,7 +194,7 @@ EOF
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#11` | 演练合规紧急下架（Hard Purge）的全球端到端 P99 生效时长 |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | `#12` | 误发全站 `Purge All` 引发源站回源过载时的 3 分钟应急止血 |
 
-### 3.3 阶段 3：边缘计算与流量治理（EDGE-09..12，共 48 项）
+### 3.3 阶段 3：边缘计算与流量治理（EDGE-09..12, EDGE-23，共 60 项）
 
 | 篇目 | 编号 | 检查项与核心验收要点 |
 |---|---|---|
@@ -245,6 +246,18 @@ EOF
 | [EDGE-12](./12-streaming-media-edge-delivery.md) | `#10` | 定位移动弱网画质锯齿震荡与「缓存命中差诱发假测速」 |
 | [EDGE-12](./12-streaming-media-edge-delivery.md) | `#11` | 针对可预测的头部大文件与新版本热更执行低谷期区域预热 |
 | [EDGE-12](./12-streaming-media-edge-delivery.md) | `#12` | 演练赛事直播「1 分钟 LL-HLS 降级为标准短切片 HLS + 码率削峰」预案 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#1` | 核验实时连接数、内核 `tcp_mem` 水位与 `prune` 抖动计数 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#2` | 审计进程文件描述符上限、全连接队列与 `nf_conntrack` 旁路状态 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#3` | 核查出口临时端口余量、`IP_BIND_ADDRESS_NO_PORT` 与上游连接复用率 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#4` | 验证 TLS `SSL_MODE_RELEASE_BUFFERS` 生效与单连接内存曲线 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#5` | 实测 SSE / WebSocket 零缓冲透传与首 Token 延迟（TTFT） |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#6` | 混沌演练弱网黑洞慢消费者：验收 256 KiB 写封顶与 15 秒 GPU 显存回收 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#7` | 验证 `TCP_USER_TIMEOUT` 与 25 秒随机抖动应用层心跳保活 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#8` | 验收多协议降级与兼容性基线（H3 → H2 → H1、WebSocket → SSE） |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#9` | 演练发布期 10 桶按年龄主动平滑排空与双池容量水位 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#10` | 审计多端 SDK 断线重连实现：强制截断指数退避 + Full Jitter |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#11` | 压测服务端令牌桶准入熔断与跨节点 STEK TLS 1.3 会话复用 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | `#12` | 验证 `Last-Event-ID` 补拉折叠与超窗快照降级护源开关 |
 
 ### 3.4 阶段 4：端侧与移动韧性（EDGE-13..16，共 48 项）
 
@@ -358,7 +371,7 @@ EOF
 
 ![全书案例库覆盖四类标签：公开一手事故与审计报告叠加 21 组算例推演](assets/21-edge-runbook-index/fig-03.svg)
 
-### 4.1 公开一手案例库（26 篇次：公开事故 / 审计报告 / 厂商公告）
+### 4.1 公开一手案例库（28 篇次：公开事故 / 审计报告 / 工程实践 / 厂商公告）
 
 以下按原篇链接归档，每则案例的一手官方 URL 均见对应原篇的「参考文献」章节。
 
@@ -390,8 +403,10 @@ EOF
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Cloudflare 2020-07-17 / 2022-06-21 骨干与 19 机房 BGP 事故 | 全局配置同步下发须改分批灰度与前缀校验 |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Cloudflare 2023 年 11 月 2 日控制面与分析平台中断 | 紧急逃逸与数据面运行均不得依赖单商控制面 |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 【公开事故】 | Meta（Facebook）2021 年 10 月 4 日全球骨干 BGP 撤回事故 | 逃逸与带外运维通道必须物理隔离故障域 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | 边缘计算与流量治理 | 【公开工程实践】 | Discord 500 万并发 Elixir 实时 WebSocket 网关演进（2017） | 状态分片与按需释放空闲连接缓冲控内存 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | 边缘计算与流量治理 | 【公开工程实践】 | Cloudflare 出口临时端口治理与 Pingora 长连接共享池（2022） | `IP_BIND_ADDRESS_NO_PORT` 与跨线程连接复用破端口墙 |
 
-### 4.2 机制示意推演库（21 组，均配套 `calc/NN.py` 定量复算）
+### 4.2 机制示意推演库（22 组，均配套 `calc/NN.py` 定量复算）
 
 | 篇目 | 阶段 | 示意推演主题 | 关联定量算术与机制验证 |
 |---|---|---|---|
@@ -416,6 +431,7 @@ EOF
 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | 边缘可观测与经济性 | 跨洲日志中心维护经同步通道反向阻塞边缘 POP 主业务 | 配套 `calc/18.py` 定量推演 |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | 边缘可观测与经济性 | 37 小时游戏大补丁分发触发 95 超额与回源激增 | 配套 `calc/19.py` 定量推演 |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | 季度单 POP 摘除与主商阶梯逃逸演练暴露三处隐性耦合 | 配套 `calc/20.py` 定量推演 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | 边缘计算与流量治理 | 百万长连接端口耗尽、`tcp_mem` 抖动与单 POP 断连补拉惊群推演 | 配套 `calc/23.py` 定量推演 |
 
 ---
 
@@ -445,12 +461,12 @@ URL 追加随机追踪参数或边缘误配 `Vary: User-Agent`（[EDGE-06](./06-
 
 ---
 
-## 第 6 章 · 264 项 Runbook 机械化治理与季度演练清单
+## 第 6 章 · 276 项 Runbook 机械化治理与季度演练清单
 
 ![将 264 项 Runbook 转化为持续自动校验的六条组织治理准则](assets/21-edge-runbook-index/fig-09.svg)
 
 - [ ] **#1 建立边缘配置与约定 CI 自动校验**：将 Cache Key 白名单校验、NGINX/VCL 语法校验、Protobuf/OpenAPI 破坏性变更检查（`buf breaking`）与静态规则校验机制接入合并前流水线，防止错误配置直推全球。
-- [ ] **#2 为全书 26 条核心算术红线配置线上监控基线联动**：把 `tools/arith.py` 对应的 `TTL <= 60 s`、单 POP 高峰 `<= 60%`、95 削顶 30 h 预警、Byte Hit Ratio 突降与切片可用性红线编码为告警规则。
+- [ ] **#2 为全书 29 条核心算术红线配置线上监控基线联动**：把 `tools/arith.py` 对应的 `TTL <= 60 s`、单 POP 高峰 `<= 60%`、95 削顶 30 h 预警、长连接内存端口与惊群限流、Byte Hit Ratio 突降与切片可用性红线编码为告警规则。
 - [ ] **#3 实行多 CDN 备商每日配置一致性与证书自动巡检**：每日自动化比对主备商 TLS 证书到期时间、WAF 规则集、Cache-Control 策略、回源鉴权头与 Origin Shield 开关，确认 `5%–10%` 真实保温底流错误率偏差 < 0.05%。
 - [ ] **#4 周期性审计隔离逃逸通道与独立权威 DNS 控制面隔离性**：每季度在切断主 CDN 控制台与主云管控平面的跳板机上，实测独立 DNS 逃逸令牌、离线 Top-10k 热键清单与只读降级快照可达性，消除隐性循环依赖。
 - [ ] **#5 每周复核四维可观测盲区覆盖率（RUM / NEL / 住宅拨测 / 边缘日志）**：抽检 NEL 独立接收域名、跨域 `Timing-Allow-Origin`、`Server-Timing` 与 RFC 9211 `Cache-Status` [[18]](https://datatracker.ietf.org/doc/html/rfc9211) 完整率，确保 `国家 × Top ASN × POP` 切片覆盖总流量 `>= 95%`。

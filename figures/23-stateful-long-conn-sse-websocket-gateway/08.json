@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "百万断线重连惊群削峰算术：全抖动加令牌桶准入把 TLS CPU 从 450 核压至 1.4 核",
+  "subtitle": "按 calc/23.py 算例 5（单 POP 瞬断 100 万连接；全量 TLS 1.3 ECDSA 0.45 ms/次，会话复用 0.08 ms/次）",
+  "unit": "vCPU 核数 & 千 QPS",
+  "series": [
+    {
+      "name": "峰值 TLS 握手所需 vCPU 核数",
+      "tone": "risk"
+    },
+    {
+      "name": "峰值 Last-Event-ID 补拉回源（千 QPS）",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "裸同步重连（1 s 齐射，0% 复用）",
+      "values": [
+        450.0,
+        1500.0
+      ]
+    },
+    {
+      "label": "固定指数退避无抖动（首波碰撞，50% 复用）",
+      "values": [
+        265.0,
+        1500.0
+      ]
+    },
+    {
+      "label": "截断退避 + Full Jitter 60 s（50% 复用）",
+      "values": [
+        4.4,
+        25.0
+      ]
+    },
+    {
+      "label": "Full Jitter 120 s + 85% TLS 复用",
+      "values": [
+        1.1,
+        12.5
+      ]
+    },
+    {
+      "label": "全抖动 + 10k/s 令牌桶 + 85% 复用 + 补拉折叠",
+      "values": [
+        1.4,
+        3.0
+      ]
+    }
+  ],
+  "callout": {
+    "label": "重连风暴的双重杀伤：握手 CPU + 补拉回源",
+    "text": "同步重连不仅瞬时吃光 450 核 TLS CPU，还伴随 150 万 QPS 的 Last-Event-ID 状态补拉直击源站；组合客户端 Full Jitter、服务端 10k/s 令牌桶、85% 会话复用与补拉折叠，可在 100 秒内平稳恢复且仅耗 1.4 核与 3k 源站 QPS。",
+    "tone": "good"
+  },
+  "source": "来源：calc/23.py 算例 5、AWS Exponential Backoff and Jitter、RFC 8446、Google SRE Ch.21"
+}

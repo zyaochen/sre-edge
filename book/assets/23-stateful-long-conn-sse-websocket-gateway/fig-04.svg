@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 620" width="1200" height="620">
+<rect x="0" y="0" width="1200" height="620" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">四大实时流式接入协议选型：WebSocket、SSE、H2/H3 与 MQTT</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">围绕方向复用、代理穿透与断线续传对照四种实时流式协议的生产适用边界</text>
+<rect x="40" y="128" width="1120" height="90" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="90" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">LLM 文本流式接入默认优先 SSE over HTTP/2-3：</text>
+<text x="479.8" y="155.9" font-size="14" fill="#1F2329">LLM 对话天然是「短请求 + 长单向 Token 流」：SSE 无需 HTTP/1.1 Upgrade 独占连接，在</text>
+<text x="479.8" y="177.9" font-size="14" fill="#1F2329">HTTP/2-3 下自动复用单条 TLS 连接并自带 Last-Event-ID 续传；仅在全双工语音打断或高频双</text>
+<text x="479.8" y="199.9" font-size="14" fill="#1F2329">向信令场景才需切换 WebSocket。</text>
+<rect x="40" y="242" width="1120" height="314" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="243" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="274" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="348" width="1118" height="84" fill="#F0F4FF"/>
+<line x1="40" y1="286" x2="1160" y2="286" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="348" x2="1159" y2="348" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="432" x2="1159" y2="432" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="494" x2="1159" y2="494" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="348" x2="1159" y2="348" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="432" x2="1159" y2="432" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="242" width="1120" height="314" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="269" font-size="14" fill="#1F2329" font-weight="bold">接入协议</text>
+<text x="236.3" y="269" font-size="14" fill="#1F2329" font-weight="bold">通信方向与复用</text>
+<text x="549.9" y="269" font-size="14" fill="#1F2329" font-weight="bold">代理穿透与保活续传</text>
+<text x="922.5" y="269" font-size="14" fill="#1F2329" font-weight="bold">典型边缘与 LLM 场景</text>
+<text x="58" y="310.9" font-size="14" fill="#1F2329">WebSocket</text>
+<text x="58" y="332.9" font-size="14" fill="#1F2329">（RFC 6455）</text>
+<text x="236.3" y="310.9" font-size="14" fill="#1F2329">全双工帧流；H1 独占 TCP，RFC</text>
+<text x="236.3" y="332.9" font-size="14" fill="#1F2329">8441/9220 走 H2/H3</text>
+<text x="549.9" y="310.9" font-size="14" fill="#1F2329">需 Upgrade 透传；内置 Ping/Pong 与</text>
+<text x="549.9" y="332.9" font-size="14" fill="#1F2329">Close 1001，游标自建</text>
+<text x="922.5" y="310.9" font-size="14" fill="#1F2329">双向实时聊天、协同白板、</text>
+<text x="922.5" y="332.9" font-size="14" fill="#1F2329">语音双工打断</text>
+<text x="58" y="372.9" font-size="14" fill="#245BDB" font-weight="bold">SSE</text>
+<text x="58" y="394.9" font-size="14" fill="#245BDB" font-weight="bold">（WHATWG</text>
+<text x="58" y="416.9" font-size="14" fill="#245BDB" font-weight="bold">HTML）</text>
+<text x="236.3" y="383.9" font-size="14" fill="#245BDB" font-weight="bold">服务端单向推送；走 HTTP/2-3 自</text>
+<text x="236.3" y="405.9" font-size="14" fill="#245BDB" font-weight="bold">动多路复用</text>
+<text x="549.9" y="383.9" font-size="14" fill="#245BDB" font-weight="bold">纯 HTTP 响应流穿透最强；原生</text>
+<text x="549.9" y="405.9" font-size="14" fill="#245BDB" font-weight="bold">Last-Event-ID 与 retry 续传</text>
+<text x="922.5" y="383.9" font-size="14" fill="#245BDB" font-weight="bold">LLM Token 流式生成、实</text>
+<text x="922.5" y="405.9" font-size="14" fill="#245BDB" font-weight="bold">时行情与状态通知</text>
+<text x="58" y="456.9" font-size="14" fill="#1F2329">HTTP/2-3</text>
+<text x="58" y="478.9" font-size="14" fill="#1F2329">Stream / gRPC</text>
+<text x="236.3" y="456.9" font-size="14" fill="#1F2329">帧级多路复用全双工流，单连接并发</text>
+<text x="236.3" y="478.9" font-size="14" fill="#1F2329">百流与流级流控</text>
+<text x="549.9" y="456.9" font-size="14" fill="#1F2329">H3 遇 UDP/443 封锁需回退 H2；原生</text>
+<text x="549.9" y="478.9" font-size="14" fill="#1F2329">GOAWAY 与 RST_STREAM</text>
+<text x="922.5" y="456.9" font-size="14" fill="#1F2329">App/SDK 原生流式调用、</text>
+<text x="922.5" y="478.9" font-size="14" fill="#1F2329">边缘到源站上游汇聚</text>
+<text x="58" y="518.9" font-size="14" fill="#1F2329">MQTT 5.0</text>
+<text x="58" y="540.9" font-size="14" fill="#1F2329">（OASIS）</text>
+<text x="236.3" y="518.9" font-size="14" fill="#1F2329">发布/订阅轻量二进制帧，最小 2 B</text>
+<text x="236.3" y="540.9" font-size="14" fill="#1F2329">包头，QoS 0/1/2</text>
+<text x="549.9" y="518.9" font-size="14" fill="#1F2329">常封装于 WebSocket/443；内置 Keep</text>
+<text x="549.9" y="540.9" font-size="14" fill="#1F2329">Alive 与遗嘱 LWT</text>
+<text x="922.5" y="518.9" font-size="14" fill="#1F2329">弱网 IoT 终端、海量低功耗</text>
+<text x="922.5" y="540.9" font-size="14" fill="#1F2329">移动长连推送</text>
+<text x="40" y="596" font-size="12" fill="#646A73" data-role="source">来源：RFC 6455、WHATWG HTML SSE、RFC 8441/9113/9114/9220、OASIS MQTT 5.0</text>
+</svg>

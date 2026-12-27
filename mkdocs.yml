@@ -2,7 +2,7 @@
 # Local preview: pip install -r docs-site/requirements.txt && mkdocs serve
 site_name: SRE-Edge
 site_url: https://zyaochen.github.io/sre-edge/
-site_description: 全球边缘、CDN、多商调度、边缘计算与端侧韧性的 SRE 专著：围绕路由与收敛、命中与护源、端网与体验、经济与韧性四维，覆盖 Anycast/DNS/QUIC、多级缓存护源、Wasm/Isolate、移动端弱网与离线韧性、RUM 观测与 95 计费 FinOps（22 篇、200 张配图、264 项 Runbook）
+site_description: 全球边缘、CDN、多商调度、边缘计算与端侧韧性的 SRE 专著：围绕路由与收敛、命中与护源、端网与体验、经济与韧性四维，覆盖 Anycast/DNS/QUIC、多级缓存护源、Wasm/Isolate、百万级有状态长连接流式网关、移动端弱网与离线韧性、RUM 观测与 95 计费 FinOps（23 篇、209 张配图、276 项 Runbook）
 repo_url: https://github.com/zyaochen/sre-edge
 repo_name: zyaochen/sre-edge
 edit_uri: blob/main/book/
@@ -79,7 +79,7 @@ extra:
   nav_stages:
     全球接入与路由: 全球接入与路由 · Anycast/BGP 边缘接入、DNS 全球调度、多 CDN 融合切换与边缘 TLS/QUIC
     缓存与源站防线: 缓存与源站防线 · 多层缓存与 Origin Shield、缓存键与投毒防护、合并回源与瞬时 Purge
-    边缘计算与流量治理: 边缘计算与流量治理 · Isolate/Wasm 边缘函数、边缘状态一致、WAF/DDoS 清洗与流媒体分发
+    边缘计算与流量治理: 边缘计算与流量治理 · Isolate/Wasm 边缘函数、边缘状态一致、WAF/DDoS 清洗、流媒体分发与有状态长连接网关
     端侧与移动韧性: 端侧与移动韧性 · 移动端弱网与连接迁移、端侧重试与降级、灰度/旧版长尾与离线同步
     边缘可观测与经济性: 边缘可观测与经济性 · 全球 RUM 与合成拨测、边缘日志采样、95 计费 FinOps 与边缘混沌逃逸
     索引: 索引 · 边缘排障 Runbook 总表、公开事故案例库与边缘可靠性算术速查

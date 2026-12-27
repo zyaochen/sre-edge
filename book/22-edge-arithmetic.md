@@ -1,13 +1,13 @@
 # EDGE-22｜索引｜边缘可靠性算术速查：六组公式、适用条件与复算脚本
 
-> 全球边缘与端侧架构评审中的多数误判，源自用线性均值估算非线性放大效应。本篇将全书 20 篇正文背后的定量工程归纳为 26 条可复算公式、适用条件与敏感性红线，并与仓库内零依赖 `tools/arith.py` 及 20 份 `calc/01..20.py`（共 100 个定量模型）一一对应。
+> 全球边缘与端侧架构评审中的多数误判，源自用线性均值估算非线性放大效应。本篇将全书 21 篇正文背后的定量工程归纳为 29 条可复算公式、适用条件与敏感性红线，并与仓库内零依赖 `tools/arith.py` 及 21 份 `calc/01..20.py`、`calc/23.py`（共 105 个定量模型）一一对应。
 >
 > 在容量规划、多 CDN 采购、端侧发版、可观测预算与混沌逃逸评审现场，均可按本文命令即时复算临界拐点。所有命令行输出均在本仓库真实运行采集，公开标准核对于 2026 年 12 月。
 
 ## 核心结论
 
 - **边缘系统的六大反直觉拐点均为非线性函数，不能用线性均值估算**：第一，DNS `TTL` 从 60 s 放到 3,600 s，等效中断时长从 0.60 min 升至 30.00 min，放大 50 倍 [[1]](https://datatracker.ietf.org/doc/html/rfc1035)。第二，Cache Hit Ratio 从 98% 跌至 90% 或 0%，回源流量分别放大 5 倍 与 50 倍 [[2]](https://datatracker.ietf.org/doc/html/rfc9111)。第三，3 跳链路各重试 3 次（4 次 尝试），故障期最坏放大 64 倍 [[3]](https://sre.google/sre-book/handling-overload/)。第四，80% 前置失败盲区下，JS RUM 幸存者偏差把 20% 真实报错压成 4.76%，低估 4.20 倍 [[4]](https://w3c.github.io/network-error-logging/)。第五，95 计费 30 天内超峰 35 h 与 37 h 仅差 2 h，月费却因跨过 36.0 h 削顶配额从 `$150,000` 跳升至 `$450,000`。第六，单 POP 摘除若由最近邻承接 60% 溢出，静态稳定红线是基线负载 `<= 62.5%`，而非 80%。
-- **仓库内 `tools/arith.py` 为纯 Python 3 标准库实现，单条命令覆盖全仓自检**：无需安装第三方依赖，运行 `python3 tools/arith.py --selftest` 即可在 2 秒内完成 26 条速查公式断言与 `calc/01..20.py` 全部 100 个模型的完整性校验。
+- **仓库内 `tools/arith.py` 为纯 Python 3 标准库实现，单条命令覆盖全仓自检**：无需安装第三方依赖，运行 `python3 tools/arith.py --selftest` 即可在 2 秒内完成 29 条速查公式断言与 `calc/01..20.py`、`calc/23.py` 全部 105 个模型的完整性校验。
 - **每条公式必须连同失效边界一并核对**：Mathis 丢包吞吐上限假设单流 TCP Reno 且丢包独立随机，不适用于 BBRv2 与突发丢包 [[5]](https://dl.acm.org/doi/10.1145/263932.264023)。两比例 z 检验灰度样本量假设设备错误独立同分布，不适用于聚集性机房故障。95 计费 36 小时模型以 30 天 5 分钟采样计费周期为前提，31 天月份或拆区独立计费合同须按条款修正。
 
 ![六组 26 个可复算公式与 20 份章节脚本覆盖全球边缘全栈定量工程](assets/22-edge-arithmetic/fig-01.svg)
@@ -16,23 +16,26 @@
 
 ## 第 1 章 · 一键复算工具 `tools/arith.py` 使用速查
 
-所有 26 条公式均封装在仓库根目录的 `tools/arith.py` 中，采用位置参数直调，支持三种工作模式：
+所有 29 条公式均封装在仓库根目录的 `tools/arith.py` 中，采用位置参数直调，支持三种工作模式：
 
 ```bash
-# 1. 查看全部 26 条子命令与默认示例参数
+# 1. 查看全部 29 条子命令与默认示例参数
 python3 tools/arith.py --help
 
-# 2. 单条公式现场复算（例如核验单 POP 热点溢出与 95 计费悬崖）
+# 2. 单条公式现场复算（例如核验单 POP 热点溢出、95 计费悬崖与百万重连惊群）
 python3 tools/arith.py pop_spill 65 0.60
 # hotspot_after=104.0% (static_stability_redline=62.5%)
 
 python3 tools/arith.py billing_95th 30 100 300 1500 37
 # drop_allowance=432 pts (36.0h), burst=444 pts -> CLIFF_BREACHED, billed=300 Gbps, cost=$450,000/mo
 
-# 3. 批量运行章节独立算例或全仓 26 公式 + 20 脚本回归自检
-python3 tools/arith.py run 20
+python3 tools/arith.py reconnect_storm 1000000 60 0.85
+# peak=16,666.7 conn/s, tls_vcpus=2.3 (vs 1s_sync=450.0, reduction=199.3x), catchup_qps=25,000.0
+
+# 3. 批量运行章节独立算例或全仓 29 公式 + 21 脚本回归自检
+python3 tools/arith.py run 23
 python3 tools/arith.py --selftest
-# arith.py selftest OK (26 formulas + 20 chapter calc scripts)
+# arith.py selftest OK (29 formulas + 21 chapter calc scripts)
 ```
 
 ---
@@ -211,7 +214,7 @@ python3 tools/arith.py purge_qps 50000 30
 
 ---
 
-## 第 4 章 · 第三组：边缘计算、最终一致性 KV 与线速抗 DDoS（3 条公式）
+## 第 4 章 · 第三组：边缘计算、最终一致性 KV、线速抗 DDoS 与百万长连接网关（6 条公式）
 
 ![边缘计算冷启动算术：V8 Isolate 较容器快 80 倍](assets/22-edge-arithmetic/fig-04.svg)
 
@@ -263,6 +266,58 @@ python3 tools/arith.py ddos_drop_cap 1000 14.88 1.0
 ```
 
 适用条件与失效边界：单台普通 Linux 内核协议栈处理极限通常不足数 Mpps，远低于 100G 网卡 `148.8 Mpps` 线速。小包 SYN/UDP Flood 必须在网卡驱动层 XDP/eBPF 或上游硬件流表丢弃，不能放进用户态 WAF，详见 [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md)。
+
+### 4.4 `long_conn_mem`：百万级有状态长连接内存下限与上游出口源 IP 池
+
+数学式：设并发长连接数为 $`N`$、活跃慢消费写态占比为 $`a`$、单连接空闲与写态内存分别为 $`M_{\text{idle}}`$ 与 $`M_{\text{active}}`$（KiB），单出口源 IP 端口段为 $`P`$、安全水位 $`\eta`$：
+
+```text
+Avg_KiB  = (1 - a) * M_idle + a * M_active
+Mem_GiB  = N * Avg_KiB / 1048576
+Safe_IPs = ceil(N / floor(P * eta))
+```
+
+```bash
+python3 tools/arith.py long_conn_mem 1000000 0.10 28 252 55296
+# conns=1,000,000, avg=50.4 KiB/conn -> mem=48.07 GiB, safe_egress_ips=23 (at 44,236 ports/IP)
+```
+
+适用条件与失效边界：适用于 1:1 透传单一上游 VIP:Port 的反向代理拓扑；若边缘至源站改用 HTTP/2 多路复用（100 流/连接），上游 TCP 连接降至 10,000 条，单个出口 IP 即可承接。内存估算默认内核 `tcp_mem` 已显式扩容且启用 TLS `SSL_MODE_RELEASE_BUFFERS`，详见 [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md)。
+
+### 4.5 `drain_redundancy`：有状态网关发布期被动衰减残余与多代旧池冗余
+
+数学式：设长连接中位寿命为 $`L_{\text{med}}`$（分钟，$`\lambda = \ln 2 / L_{\text{med}}`$）、被动等待排空时长 $`t`$、发布周期 $`T_{\text{deploy}}`$：
+
+```text
+Residual(t)   = exp(-lambda * t)
+Time_to_1pct  = ln(100) / lambda
+Factor_4gen   = sum_{k=0..3} exp(-lambda * k * T_deploy)
+```
+
+```bash
+python3 tools/arith.py drain_redundancy 30 15 60
+# residual_at_15m=70.71%, time_to_1pct=199.3 min, 4gen_passive_factor=1.328x
+```
+
+适用条件与失效边界：指数衰减模型对重尾长连接偏乐观；真实发布应改为 10 桶按年龄自老向新主动下发 `GOAWAY` / WebSocket Close `1001` 加随机 `Retry-After`，将滚动峰值冗余锁在 1.15× 以内，详见 [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md)。
+
+### 4.6 `reconnect_storm`：单 POP 重启百万重连惊群的 TLS 算力与补拉回源峰值
+
+数学式：设瞬断连接数 $`N`$、抖动分散窗口 $`W`$（秒）、TLS 1.3 会话复用率 $`r`$、完整与复用单次握手耗时 $`c_{\text{full}}`$ / $`c_{\text{res}}`$（ms）及单连接 `Last-Event-ID` 补拉查询系数 $`k`$：
+
+```text
+Peak_RPS    = N / W
+Avg_TLS_ms  = (1 - r) * c_full + r * c_res
+TLS_vCPUs   = Peak_RPS * Avg_TLS_ms / 1000
+Catchup_QPS = Peak_RPS * k
+```
+
+```bash
+python3 tools/arith.py reconnect_storm 1000000 60 0.85
+# peak=16,666.7 conn/s, tls_vcpus=2.3 (vs 1s_sync=450.0, reduction=199.3x), catchup_qps=25,000.0
+```
+
+适用条件与失效边界：前提是跨节点 STEK 票据密钥同步有效且边缘前置令牌桶准入以防老版本无抖动客户端齐射；公共频道叠加补拉折叠（$`k \le 0.3`$）后可将源站补拉峰值再削 5 倍，详见 [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md)。
 
 ---
 
@@ -475,7 +530,7 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 
 ---
 
-## 第 8 章 · 26 条公式全量速查总表
+## 第 8 章 · 29 条公式全量速查总表
 
 | 组别 | 命令名（`tools/arith.py <cmd>`） | 核心问题 | 典型临界红线 | 对应正文 |
 |---|---|---|---|---|
@@ -492,6 +547,9 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 | 3 计算安全 | `cold_start` | Isolate vs 容器冷启动 | 尾延迟相差 80× | [EDGE-09](./09-edge-compute-isolate-wasm.md) |
 | 3 计算安全 | `kv_stale_prob` | 边缘 KV 传播期旧读率 | 高频写 60s 窗必读旧值 | [EDGE-10](./10-edge-state-kv-consistency.md) |
 | 3 计算安全 | `ddos_drop_cap` | 64B 线速 Mpps 清洗量 | 100G 线速 `148.8 Mpps` | [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) |
+| 3 计算安全 | `long_conn_mem` | 百万长连接内存与源 IP | 10% 写态 48.07 GiB、23 源 IP | [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) |
+| 3 计算安全 | `drain_redundancy` | 有状态被动排空残余 | 30m 仍留 50%、清 1% 需 199.3m | [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) |
+| 3 计算安全 | `reconnect_storm` | 百万断线重连惊群削峰 | 60s 抖动+85% 复用压降 199× | [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) |
 | 4 媒体移动 | `abr_rebuffer` | ABR 缓冲耗尽卡顿时间 | 缺口 2.5 Mbps 仅撑 38.4 s | [EDGE-12](./12-streaming-media-edge-delivery.md) |
 | 4 媒体移动 | `media_egress_bw` | 百万并发出口总带宽 | 100 万×4.5M = 4.5 Tbps | [EDGE-12](./12-streaming-media-edge-delivery.md) |
 | 4 媒体移动 | `mobile_loss_tput` | Mathis 弱网丢包天花板 | 80ms+2% 丢包上限 1.26 Mbps | [EDGE-13](./13-mobile-weak-network-resilience.md) |
@@ -508,9 +566,9 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 
 ---
 
-## 第 9 章 · 全书 20 份 `calc/01..20.py` 章节定量模型总览
+## 第 9 章 · 全书 21 份 `calc/01..20.py` 与 `calc/23.py` 章节定量模型总览
 
-除上述 26 条速查公式外，全书每篇正文都配有独立的纯标准库复算脚本 `calc/01.py` 至 `calc/20.py`（每篇 5 个模型，合计 100 个定量模型），均支持 `--selftest` 断言回归与 `--json` 机器读取：
+除上述 29 条速查公式外，全书每篇正文都配有独立的纯标准库复算脚本 `calc/01.py` 至 `calc/20.py` 以及 `calc/23.py`（每篇 5 个模型，合计 105 个定量模型），均支持 `--selftest` 断言回归与 `--json` 机器读取：
 
 ![全书 20 篇 calc/NN.py 纯标准库计算脚本与 100 个定量模型总览](assets/22-edge-arithmetic/fig-08.svg)
 
@@ -536,6 +594,7 @@ python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95
 | [EDGE-18](./18-edge-log-pipeline-sampling-cost.md) | 边缘可观测与经济性 | `calc/18.py` | `model1_edge_log_volume_compression_cost`, `model2_high_cardinality_tsdb_explosion`, `model3_push_backpressure_buffer_runway`, `model4_tiered_dynamic_sampling_recall_cost`, `model5_hot_warm_cold_log_storage_tco` |
 | [EDGE-19](./19-cdn-95th-billing-egress-finops.md) | 边缘可观测与经济性 | `calc/19.py` | `model1_95th_percentile_billing_cliff`, `model2_cloud_origin_egress_tax`, `model3_multi_cdn_commit_blended_cost`, `model4_regional_unit_cost_disparity`, `model5_hot_cold_asset_tiering_roi` |
 | [EDGE-20](./20-edge-chaos-pop-evacuation-drill.md) | 边缘可观测与经济性 | `calc/20.py` | `model1_pop_evacuation_cascade_headroom`, `model2_multi_cdn_failover_ttl_drain`, `model3_cold_cache_origin_tsunami`, `model4_origin_outage_stale_survival`, `model5_chaos_drill_blast_radius_budget` |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | 边缘计算与流量治理 | `calc/23.py` | `model1_million_conn_memory_and_ports`, `model2_llm_streaming_slow_consumer_backpressure`, `model3_keepalive_nat_and_heartbeat_overhead`, `model4_graceful_drain_dual_pool_redundancy`, `model5_reconnect_storm_tls_and_catchup_amp` |
 
 ---
 

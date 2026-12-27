@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">发布期被动排空 30 分钟仍留 50% 旧连接，需 199.3 分钟才降至 1% 以下</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/23.py 算例 4（100 万连接、中位寿命 30 min；对比被动自然衰减与 10 分钟年龄分桶主动排空）</text>
+<text x="40" y="140" font-size="12" fill="#646A73">旧池残余长连接占比（%）</text>
+<line x1="79.6" y1="452" x2="857.6" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="392" x2="857.6" y2="392" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="396" font-size="12" fill="#646A73" text-anchor="end">20</text>
+<line x1="79.6" y1="332" x2="857.6" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="336" font-size="12" fill="#646A73" text-anchor="end">40</text>
+<line x1="79.6" y1="272" x2="857.6" y2="272" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="276" font-size="12" fill="#646A73" text-anchor="end">60</text>
+<line x1="79.6" y1="212" x2="857.6" y2="212" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="216" font-size="12" fill="#646A73" text-anchor="end">80</text>
+<line x1="79.6" y1="152" x2="857.6" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">0m</text>
+<text x="235.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">5m</text>
+<text x="390.8" y="474" font-size="12" fill="#646A73" text-anchor="middle">15m</text>
+<text x="546.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">30m</text>
+<text x="702" y="474" font-size="12" fill="#646A73" text-anchor="middle">60m</text>
+<text x="857.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">120m</text>
+<text x="468.6" y="498" font-size="12" fill="#646A73" text-anchor="middle">发布摘流后经过时间（分钟）</text>
+<polygon points="79.6,152 235.2,184.7 390.8,239.9 546.4,302 702,377 857.6,433.1 857.6,452 79.6,452" fill="#FEF1F1" fill-opacity="0.6"/>
+<polyline points="79.6,152 235.2,184.7 390.8,239.9 546.4,302 702,377 857.6,433.1" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="152" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="235.2" cy="184.7" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="235.2" y="172.7" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">89.1%</text>
+<circle cx="390.8" cy="239.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="398.8" y="229.9" font-size="12" fill="#D83931" font-weight="bold">70.7%</text>
+<circle cx="546.4" cy="302" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="554.4" y="292" font-size="12" fill="#D83931" font-weight="bold">50%</text>
+<circle cx="702" cy="377" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="702" y="399" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">25%</text>
+<circle cx="857.6" cy="433.1" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,152 235.2,302 390.8,452 546.4,452 702,452 857.6,452" fill="none" stroke="#34C724" stroke-width="2.5"/>
+<circle cx="79.6" cy="152" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="235.2" cy="302" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="243.2" y="292" font-size="12" fill="#2EA121" font-weight="bold">50%</text>
+<circle cx="390.8" cy="452" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="398.8" y="442" font-size="12" fill="#2EA121" font-weight="bold">0%</text>
+<circle cx="546.4" cy="452" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="546.4" y="440" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">0%</text>
+<circle cx="702" cy="452" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="702" y="440" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">0%</text>
+<circle cx="857.6" cy="452" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="869.6" y="434.1" font-size="13" fill="#D83931" font-weight="bold">被动自然衰减（中位 30 min）</text>
+<text x="869.6" y="450.1" font-size="12" fill="#D83931">6.3%</text>
+<text x="869.6" y="468.1" font-size="13" fill="#2EA121" font-weight="bold">10 分钟年龄分桶主动排空（1,667/s）</text>
+<text x="869.6" y="484.1" font-size="12" fill="#2EA121">0%</text>
+<text x="538.4" y="322" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">30m 仍剩 50%</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/23.py 算例 4、Envoy Draining 架构文档、RFC 9113 GOAWAY</text>
+</svg>

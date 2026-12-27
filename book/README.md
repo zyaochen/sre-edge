@@ -1,10 +1,10 @@
 # EDGE-00｜索引｜SRE-Edge：全球边缘、CDN 与端侧韧性
 
-> **全书一句话**：把用户手机到中心源站之间最后 100 毫秒的每一次路由转发、缓存命中、边缘计算、弱网重传与混沌逃逸，拆成 22 篇可定量复算、可直接照单执行的全球边缘 SRE 实战手册。
+> **全书一句话**：把用户手机到中心源站之间最后 100 毫秒的每一次路由转发、缓存命中、边缘计算、长连接流式治理、弱网重传与混沌逃逸，拆成 23 篇可定量复算、可直接照单执行的全球边缘 SRE 实战手册。
 
-本书聚焦于中心数据中心机房墙外的全部故障面——从 BGP Anycast 接入、全球权威 DNS 调度、多 CDN 编排、TLS 1.3/QUIC 协议栈，到多级缓存、Origin Shield、Cache Key 防毒化、请求折叠与全球刷新，再到 V8 Isolate/Wasm 边缘计算、边缘 KV 一致性、线速抗 DDoS/WAF、全球流媒体分发、移动端弱网与离线同步、端侧分阶段放量与长尾兼容，最终落脚于全球 RUM/NEL/住宅拨测四维可观测、边缘日志动态采样、95 计费与回源 FinOps、以及全球边缘混沌演练与整网逃逸。
+本书聚焦于中心数据中心机房墙外的全部故障面——从 BGP Anycast 接入、全球权威 DNS 调度、多 CDN 编排、TLS 1.3/QUIC 协议栈，到多级缓存、Origin Shield、Cache Key 防毒化、请求折叠与全球刷新，再到 V8 Isolate/Wasm 边缘计算、边缘 KV 一致性、线速抗 DDoS/WAF、全球流媒体分发、百万级有状态长连接（WebSocket/SSE/LLM 流式）网关、移动端弱网与离线同步、端侧分阶段放量与长尾兼容，最终落脚于全球 RUM/NEL/住宅拨测四维可观测、边缘日志动态采样、95 计费与回源 FinOps、以及全球边缘混沌演练与整网逃逸。
 
-全书共 22 篇（20 篇正文 + 2 篇索引卷，加本总览共 23 篇 Markdown），合计约 80.4 万字（正文 20 篇 719,064 字）、200 张手绘架构与数据配图（SVG 矢量格式）、264 项可勾选 Runbook 检查、474 条实测 HTTP 200 一手参考文献（正文 434 条），并附带零第三方依赖的 Python 复算工具 `tools/arith.py`（26 条核心公式）与 20 份章节独立算例脚本 `calc/01..20.py`（100 个定量模型）。所有案例严格区分【公开事故】【公开事件·审计报告】【厂商公告】与【示意】四类信息源标签，公开事故直链运营方一手复盘，数字可溯源。
+全书共 23 篇（21 篇正文 + 2 篇索引卷，加本总览共 24 篇 Markdown），合计约 83.7 万字（正文 21 篇 755,409 字）、209 张手绘架构与数据配图（SVG 矢量格式）、276 项可勾选 Runbook 检查、496 条实测 HTTP 200 一手参考文献（正文 456 条），并附带零第三方依赖的 Python 复算工具 `tools/arith.py`（29 条核心公式）与 21 份章节独立算例脚本 `calc/01..20.py`、`calc/23.py`（105 个定量模型）。所有案例严格区分【公开事故】【公开事件·审计报告】【厂商公告】与【示意】四类信息源标签，公开事故直链运营方一手复盘，数字可溯源。
 
 ![从全球接入到混沌逃逸，边缘故障多死在跨层放大而非单点失误](assets/00-overview/fig-01.svg)
 
@@ -19,12 +19,12 @@
 | 路径 A · 全球接入与多 CDN 容灾 | `EDGE-01 → 02 → 03 → 04 → 20` | 网络与边缘流量 SRE、全球容灾负责人 |
 | 路径 B · 源站保护与防雪崩完整链路 | `EDGE-05 → 06 → 07 → 08 → 11` | 网关/缓存架构师、核心业务后端 SRE |
 | 路径 C · 端侧弱网、发版与离线韧性 | `EDGE-13 → 14 → 15 → 16 → 17` | 移动端/前端架构师、客户端质量与发布负责人 |
-| 路径 D · 音视频分发与边缘 FinOps | `EDGE-09 → 10 → 12 → 18 → 19` | 流媒体工程、边缘平台与云成本治理团队 |
-| 路径 E · 30 秒速查与架构评审 | `EDGE-21`（Runbook & 案例库）+ `EDGE-22`（26 公式） | 值班 On-Call、架构评审与 Game Day 指挥官 |
+| 路径 D · 音视频分发、流式长连接与边缘 FinOps | `EDGE-09 → 10 → 12 → 23 → 18 → 19` | 流媒体/AI 实时网关、边缘平台与云成本治理团队 |
+| 路径 E · 30 秒速查与架构评审 | `EDGE-21`（Runbook & 案例库）+ `EDGE-22`（29 公式） | 值班 On-Call、架构评审与 Game Day 指挥官 |
 
 ---
 
-## 全书目录（EDGE-01..22）
+## 全书目录（EDGE-01..23）
 
 ### 第一阶段 · 全球接入与路由（EDGE-01..04）
 
@@ -39,12 +39,12 @@
 
 | 篇目 | 标题 | 配图 | Runbook | 一手引用 |
 |---|---|---:|---:|---:|
-| [EDGE-05](./05-multi-tier-cache-origin-shield.md) | 多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护保护机制 | 9 | 12 | 20 |
+| [EDGE-05](./05-multi-tier-cache-origin-shield.md) | 多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护机制 | 9 | 12 | 20 |
 | [EDGE-06](./06-cache-key-vary-poisoning.md) | 缓存键设计与缓存投毒防线：查询参数爆炸、Vary 碎片化与 Web Cache Deception | 9 | 12 | 19 |
 | [EDGE-07](./07-request-coalescing-thundering-herd.md) | 请求合并与回源惊群治理：Collapsed Forwarding、stale-while-revalidate 与热点失效防雪崩 | 9 | 12 | 22 |
 | [EDGE-08](./08-global-purge-cache-invalidation.md) | 全局瞬时失效与版本化缓存：Purge 广播一致性、Surrogate-Key 级联与不可变资产策略 | 9 | 12 | 20 |
 
-### 第三阶段 · 边缘计算与流量治理（EDGE-09..12）
+### 第三阶段 · 边缘计算与流量治理（EDGE-09..12, EDGE-23）
 
 | 篇目 | 标题 | 配图 | Runbook | 一手引用 |
 |---|---|---:|---:|---:|
@@ -52,6 +52,7 @@
 | [EDGE-10](./10-edge-state-kv-consistency.md) | 边缘状态同步与全球一致性：边缘 KV 最终一致延迟、Durable Objects 单点与读写分裂 | 9 | 12 | 19 |
 | [EDGE-11](./11-edge-waf-bot-ddos-mitigation.md) | 边缘 L7 WAF、Bot 防护与 DDoS 清洗：规则误杀、ReDoS 自锁与清洗容量过载 | 9 | 12 | 22 |
 | [EDGE-12](./12-streaming-media-edge-delivery.md) | 流媒体与大文件边缘分发：HLS/DASH 分片对齐、ABR 码率震荡与低延迟直播护源 | 9 | 12 | 21 |
+| [EDGE-23](./23-stateful-long-conn-sse-websocket-gateway.md) | 百万级有状态长连接网关：WebSocket、SSE 与 LLM 流式接入的排空与防惊群 | 9 | 12 | 22 |
 
 ### 第四阶段 · 端侧与移动韧性（EDGE-13..16）
 
@@ -85,15 +86,16 @@
 在仓库根目录执行以下命令，可复现全书所有算例模型与校验检查（仅依赖 Python 3 标准库）：
 
 ```bash
-# 运行全部 26 条核心公式与 20 份章节脚本（100 个定量模型）自检
+# 运行全部 29 条核心公式与 21 份章节脚本（105 个定量模型）自检
 python3 tools/arith.py --selftest
 
 # 单条公式现场复算示例
 python3 tools/arith.py origin_amp 0.98 0.00
 python3 tools/arith.py billing_95th 30 100 300 1500 37
 python3 tools/arith.py pop_spill 65 0.60
+python3 tools/arith.py reconnect_storm 1000000 60 0.85
 
-# 运行全书 22 篇格式、引用、配图与 Runbook 门禁
+# 运行全书 23 篇格式、引用、配图与 Runbook 门禁
 python3 tools/check_book.py --all
 ```
 

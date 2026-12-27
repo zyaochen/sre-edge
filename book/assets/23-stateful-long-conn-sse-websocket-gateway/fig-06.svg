@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 702" width="1200" height="702">
+<rect x="0" y="0" width="1200" height="702" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">心跳保活与 CGNAT 权衡：25 s 周期仅耗 38.4 Mbps 保活 30 s NAT</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/23.py 算例 3（100 万并发连接、单次 WebSocket Ping/Pong 往返 120 B 含协议栈封装）</text>
+<rect x="40" y="128" width="1120" height="90" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="90" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">不要迷信 Linux 默认 7,200 s TCP Keepalive：</text>
+<text x="439.1" y="155.9" font-size="14" fill="#1F2329">运营商移动 CGNAT 常在 30–120 s 回收空闲映射表项。采用 25 s 随机抖动应用层 Ping/Pong（叠加 10 s</text>
+<text x="439.1" y="177.9" font-size="14" fill="#1F2329">超时，最坏 35 s 检出半开僵尸连接）仅消耗 40k 帧/s 与 38.4 Mbps，远优于 5 s 过密耗电与 120 s 静默</text>
+<text x="439.1" y="199.9" font-size="14" fill="#1F2329">失联。</text>
+<rect x="306.5" y="244" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="324.5" y="255" font-size="13" fill="#646A73">全局心跳频率（千帧/秒）</text>
+<rect x="514.1" y="244" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="532.1" y="255" font-size="13" fill="#646A73">全局心跳带宽（Mbps）</text>
+<text x="292.5" y="300.9" font-size="14" fill="#1F2329" text-anchor="end">5 s（耗电过密，30s NAT 活）</text>
+<rect x="306.5" y="274" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="274" width="677.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="991.7" y="288.5" font-size="13" fill="#646A73">200千帧/秒 &amp; Mbps</text>
+<rect x="306.5" y="298" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="298" width="650.2" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="964.6" y="312.5" font-size="13" fill="#646A73">192千帧/秒 &amp; Mbps</text>
+<text x="292.5" y="364.9" font-size="14" fill="#1F2329" text-anchor="end">15 s（高敏探活，30s NAT 活）</text>
+<rect x="306.5" y="338" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="338" width="225.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="540.3" y="352.5" font-size="13" fill="#646A73">66.7千帧/秒 &amp; Mbps</text>
+<rect x="306.5" y="362" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="362" width="216.7" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="531.2" y="376.5" font-size="13" fill="#646A73">64千帧/秒 &amp; Mbps</text>
+<text x="292.5" y="428.9" font-size="14" fill="#1F2329" text-anchor="end">25 s（推荐甜点，保 30s/60s NAT）</text>
+<rect x="306.5" y="402" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="402" width="135.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="449.9" y="416.5" font-size="13" fill="#646A73">40千帧/秒 &amp; Mbps</text>
+<rect x="306.5" y="426" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="426" width="130" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="444.5" y="440.5" font-size="13" fill="#646A73">38.4千帧/秒 &amp; Mbps</text>
+<text x="292.5" y="492.9" font-size="14" fill="#1F2329" text-anchor="end">60 s（30s NAT 断，60s 临界）</text>
+<rect x="306.5" y="466" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="466" width="56.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="371" y="480.5" font-size="13" fill="#646A73">16.7千帧/秒 &amp; Mbps</text>
+<rect x="306.5" y="490" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="490" width="54.2" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="368.7" y="504.5" font-size="13" fill="#646A73">16千帧/秒 &amp; Mbps</text>
+<text x="292.5" y="556.9" font-size="14" fill="#1F2329" text-anchor="end">120 s（30s/60s 移动 NAT 双断）</text>
+<rect x="306.5" y="530" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="530" width="28.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="342.6" y="544.5" font-size="13" fill="#646A73">8.3千帧/秒 &amp; Mbps</text>
+<rect x="306.5" y="554" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="554" width="27.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="341.6" y="568.5" font-size="13" fill="#646A73">8千帧/秒 &amp; Mbps</text>
+<text x="292.5" y="620.9" font-size="14" fill="#1F2329" text-anchor="end">300 s（大面积静默半开黑洞）</text>
+<rect x="306.5" y="594" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="594" width="11.2" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="325.7" y="608.5" font-size="13" fill="#646A73">3.3千帧/秒 &amp; Mbps</text>
+<rect x="306.5" y="618" width="853.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="306.5" y="618" width="10.8" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="325.3" y="632.5" font-size="13" fill="#646A73">3.2千帧/秒 &amp; Mbps</text>
+<text x="40" y="678" font-size="12" fill="#646A73" data-role="source">来源：calc/23.py 算例 3、RFC 5382/7857 NAT TCP 行为规范、RFC 6455</text>
+</svg>

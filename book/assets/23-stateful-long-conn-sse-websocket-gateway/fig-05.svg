@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 748" width="1200" height="748">
+<rect x="0" y="0" width="1200" height="748" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">LLM 流式慢消费背压取消链：256 KiB 封顶加 15 s 释显存</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">下游移动弱网静默断连若不主动切断，Linux 默认 tcp_retries2=15 会把 GPU KV Cache 槽位拖死 924.6 秒</text>
+<line x1="180" y1="186" x2="180" y2="684" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">慢客户端</text>
+<text x="180" y="172" font-size="12" fill="#646A73" text-anchor="middle">弱网 / 黑洞</text>
+<line x1="460" y1="186" x2="460" y2="684" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">边缘流式网关</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">256 KiB 封顶</text>
+<line x1="740" y1="186" x2="740" y2="684" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">推理调度层</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">H2 复用池</text>
+<line x1="1020" y1="186" x2="1020" y2="684" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">LLM 推理引擎</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">GPU KV Cache</text>
+<rect x="40" y="204" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="95.5" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">建连与流式吐字</text>
+<line x1="159" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="254.6" font-size="13" fill="#1F2329">POST /v1/chat/completions (SSE)</text>
+<polyline points="180,263 448,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,257 458,263 448,269" fill="#8F959E"/>
+<text x="470" y="295.6" font-size="13" fill="#1F2329">H2 Stream 透传 + Deadline</text>
+<polyline points="460,304 728,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="728,298 738,304 728,310" fill="#8F959E"/>
+<text x="750" y="336.6" font-size="13" fill="#1F2329">分配 1.0 GiB KV Cache 槽位</text>
+<polyline points="740,345 1008,345" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,339 1018,345 1008,351" fill="#8F959E"/>
+<text x="1010" y="377.6" font-size="13" fill="#1F2329" text-anchor="end">持续吐字 80 tok/s（20 KB/s）</text>
+<polyline points="1020,386 472,386" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="472,380 462,386 472,392" fill="#8F959E"/>
+<rect x="40" y="402" width="187.4" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="133.7" y="418.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">慢消费熔断与端到端取消传播</text>
+<line x1="235.4" y1="414" x2="1160" y2="414" stroke="#EFF0F1" stroke-width="1"/>
+<text x="470" y="452.6" font-size="13" fill="#1F2329">下游 0 KB/s：写缓冲触 256 KiB 且超</text>
+<text x="470" y="472.6" font-size="13" fill="#1F2329">时 15 s</text>
+<polyline points="460,481 486,481 486,499 474,499" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="474,493 464,499 474,505" fill="#8F959E"/>
+<text x="450" y="539.5" font-size="13" fill="#1F2329" text-anchor="end">主动 RST/关闭，防 5.59 GiB 写膨胀</text>
+<polyline points="460,548 192,548" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="192,542 182,548 192,554" fill="#8F959E"/>
+<text x="470" y="580.5" font-size="13" fill="#1F2329">立即发 HTTP/2 RST_STREAM</text>
+<text x="470" y="600.5" font-size="13" fill="#1F2329">(CANCEL)</text>
+<polyline points="460,609 728,609" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="728,603 738,609 728,615" fill="#8F959E"/>
+<text x="750" y="641.5" font-size="13" fill="#1F2329">触发 context.Canceled 终止解码并释放</text>
+<text x="750" y="661.5" font-size="13" fill="#1F2329">显存</text>
+<polyline points="740,670 1008,670" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,664 1018,670 1008,676" fill="#8F959E"/>
+<text x="40" y="724" font-size="12" fill="#646A73" data-role="source">来源：calc/23.py 算例 2、RFC 9113 RST_STREAM、Go context 包文档、Linux tcp(7)</text>
+</svg>

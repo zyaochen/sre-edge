@@ -1,0 +1,80 @@
+{
+  "type": "layers",
+  "title": "单条百万级长连接的四层内存拆解与上游端口四元组瓶颈",
+  "subtitle": "自上而下是单条连接从用户态到内核出口的资源开销；红色标出最易引发 OOM 与端口耗尽的失控点",
+  "source": "来源：Linux Kernel Networking Docs、Cloudflare Ephemeral Ports 工程实践、calc/23.py",
+  "layers": [
+    {
+      "name": "用户态网关层",
+      "note": "8–128 KiB",
+      "items": [
+        "epoll / io_uring 事件槽",
+        "连接元数据与路由上下文",
+        {
+          "label": "应用写缓冲队列",
+          "sub": "慢消费可飙至 128 KiB+",
+          "emph": true,
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "TLS 1.3 状态层",
+      "note": "8–40 KiB",
+      "items": [
+        "SSL 结构体与对称密钥",
+        {
+          "label": "RELEASE_BUFFERS",
+          "sub": "空闲释放降至 8 KiB",
+          "tone": "good"
+        },
+        {
+          "label": "活跃记录写缓冲",
+          "sub": "流式写态占 ~32 KiB",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "Linux 内核协议栈",
+      "note": "12–84 KiB",
+      "items": [
+        "sock / tcp_sock / fd（~4 KiB）",
+        "tcp_rmem / tcp_wmem（8–80 KiB）",
+        {
+          "label": "tcp_mem 压力水位",
+          "sub": "越界触发 prune 抖动",
+          "emph": true,
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "上游出口五元组",
+      "note": "64k 端口墙",
+      "tone": "base",
+      "items": [
+        "ip_local_port_range（28k/55k）",
+        {
+          "label": "多源 IP 池（23–45 个）",
+          "sub": "1:1 透传必填",
+          "tone": "contrast"
+        },
+        {
+          "label": "上游 HTTP/2 复用",
+          "sub": "100 流/连接仅需 1 IP",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "容量硬护栏",
+    "items": [
+      "nofile >= 1.5M",
+      "somaxconn >= 65535",
+      "写缓冲硬上限 256 KiB"
+    ],
+    "tone": "main"
+  }
+}

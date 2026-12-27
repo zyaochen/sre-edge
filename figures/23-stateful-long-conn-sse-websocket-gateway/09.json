@@ -1,0 +1,49 @@
+{
+  "type": "flow",
+  "title": "有状态长连接网关上线前四道硬验收：内核红线、慢消费熔断、灰度排空与惊群演练",
+  "subtitle": "对应第 5 章 12 条 Runbook 验收检查，把内存、端口、GPU 显存与重连风暴全部锁在上线门禁内",
+  "steps": [
+    {
+      "title": "1. 内核与端口基线",
+      "lines": [
+        "ss -s 与 sockstat 核对 tcp_mem",
+        "nofile >= 1.5M + somaxconn 65535",
+        "出口源 IP 池余量 >= 20% 或 H2 复用"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 流式背压与保活",
+      "lines": [
+        "25 s 抖动心跳 + 10 s 死链剔除",
+        "单流写缓冲 <= 256 KiB 硬限额",
+        "实测 15 s 断开触发上游取消释显存"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "3. 发布平滑排空",
+      "lines": [
+        "禁 kill -9 与硬摘路由",
+        "按年龄分桶发 GOAWAY / Close 1001",
+        "监控旧池清零速率与双池峰值 <= 1.2x"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "4. 惊群与补拉演练",
+      "lines": [
+        "模拟单机瞬断验 Full Jitter 分布",
+        "验 503 + Retry-After 令牌桶准入",
+        "核对 TLS 复用 >= 80% 与补拉折叠"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "未演练过百万断线恢复的长连接网关不能算高可用",
+    "text": "长连接网关最危险的故障往往不在常态稳态，而在「首次发布强制断连」或「单 POP 重启后的第 1 秒重连齐射」；把四道验收编入季度演练，才能守住边缘和上游源站双线稳定。",
+    "tone": "contrast"
+  },
+  "source": "来源：第 5 章 12 条验收 Runbook、Google SRE Ch.21/22、Envoy Operations Guide"
+}
