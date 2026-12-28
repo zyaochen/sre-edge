@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 616" width="1200" height="616">
+<rect x="0" y="0" width="1200" height="616" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">百万长连接内存非线性膨胀：100% 慢消费写态较调优空闲态暴涨 9 倍至 240.33 GiB</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/23.py 算例 1（100 万并发连接；调优空闲 28 KiB/条，活跃慢消费写态 252 KiB/条）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">不要按空闲态内存给流式网关定容：</text>
+<text x="332.8" y="155.9" font-size="14" fill="#1F2329">100 万空闲长连接在调优 epoll 网关上仅需 26.70 GiB；但弱网高峰 30% 连接进入慢消费写态即逼近单机 96 GiB 红线，全</text>
+<text x="332.8" y="177.9" font-size="14" fill="#1F2329">量写缓冲打满时更达 240.33 GiB（9.0× 膨胀），极易触发 Linux tcp_mem prune 抖动与 OOM。</text>
+<rect x="368.2" y="222" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="386.2" y="233" font-size="13" fill="#646A73">100 万并发总内存（GiB）</text>
+<rect x="575.6" y="222" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="593.6" y="233" font-size="13" fill="#646A73">单台 128 GiB 机型 75% 安全红线（96 GiB）</text>
+<text x="354.2" y="278.9" font-size="14" fill="#1F2329" text-anchor="end">调优事件循环 · 100% 空闲（28.0 KiB）</text>
+<rect x="368.2" y="252" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="252" width="70.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="447" y="266.5" font-size="13" fill="#646A73">26.7GiB 总内存</text>
+<rect x="368.2" y="276" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="276" width="254.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="630.9" y="290.5" font-size="13" fill="#646A73">96GiB 总内存</text>
+<text x="354.2" y="342.9" font-size="14" fill="#1F2329" text-anchor="end">常规混部 · 10% 活跃流式写（50.4 KiB）</text>
+<rect x="368.2" y="316" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="316" width="127.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="503.7" y="330.5" font-size="13" fill="#646A73">48.07GiB 总内存</text>
+<rect x="368.2" y="340" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="340" width="254.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="630.9" y="354.5" font-size="13" fill="#646A73">96GiB 总内存</text>
+<text x="354.2" y="406.9" font-size="14" fill="#1F2329" text-anchor="end">未调优双协程 · 100% 空闲（72.0 KiB）</text>
+<rect x="368.2" y="380" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="380" width="182.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="558.3" y="394.5" font-size="13" fill="#646A73">68.66GiB 总内存</text>
+<rect x="368.2" y="404" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="404" width="254.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="630.9" y="418.5" font-size="13" fill="#646A73">96GiB 总内存</text>
+<text x="354.2" y="470.9" font-size="14" fill="#1F2329" text-anchor="end">弱网高峰 · 30% 慢消费膨胀（95.2 KiB）</text>
+<rect x="368.2" y="444" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="444" width="240.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="617" y="458.5" font-size="13" fill="#646A73">90.79GiB 总内存</text>
+<rect x="368.2" y="468" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="468" width="254.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="630.9" y="482.5" font-size="13" fill="#646A73">96GiB 总内存</text>
+<text x="354.2" y="534.9" font-size="14" fill="#1F2329" text-anchor="end">极端拥塞 · 100% 活跃写缓冲满（252.0 KiB）</text>
+<rect x="368.2" y="508" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="508" width="637.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1013.7" y="522.5" font-size="13" fill="#646A73">240.33GiB 总内存</text>
+<rect x="368.2" y="532" width="791.8" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="368.2" y="532" width="254.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="630.9" y="546.5" font-size="13" fill="#646A73">96GiB 总内存</text>
+<text x="40" y="592" font-size="12" fill="#646A73" data-role="source">来源：calc/23.py 算例 1、Linux ip-sysctl 文档（tcp_rmem / tcp_wmem / tcp_mem）</text>
+</svg>

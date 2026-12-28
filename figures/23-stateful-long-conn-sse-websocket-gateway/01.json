@@ -1,0 +1,49 @@
+{
+  "type": "flow",
+  "title": "百万级有状态长连接网关全链路治理：内存限额、背压取消、分桶排空与防惊群",
+  "subtitle": "长连接把瞬时请求变成了持续数十分钟的内核与显存占用，必须打通四道工程护栏",
+  "steps": [
+    {
+      "title": "1. 内存与端口预算",
+      "lines": [
+        "区分空闲 28 KiB 与活跃 252 KiB",
+        "调优 tcp_mem 与 RELEASE_BUFFERS",
+        "多源 IP 池或 H2 复用破 64k 端口墙"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "2. 流式背压与取消",
+      "lines": [
+        "25 s 应用心跳守住 30 s CGNAT",
+        "单流写缓冲硬封顶 256 KiB",
+        "15 s 写超时透传 RST_STREAM 释显存"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "3. 年龄分桶平滑排空",
+      "lines": [
+        "弃用 199 min 被动长尾自然衰减",
+        "按连接年龄分 10 桶发 GOAWAY/1001",
+        "附带抖动 Retry-After 控制 1,667/s"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "4. 重连惊群准入削峰",
+      "lines": [
+        "截断指数退避 + Full Jitter 散列",
+        "服务端令牌桶限 10k/s + 85% TLS 复用",
+        "Last-Event-ID 补拉折叠护源站"
+      ],
+      "tone": "good"
+    }
+  ],
+  "callout": {
+    "label": "有状态边缘网关第一定律",
+    "text": "无状态短连接压垮边缘靠 QPS，有状态长连接压垮边缘靠「内存写放大、上游 GPU 显存僵尸占坑与瞬时百万重连握手风暴」三重耦合。",
+    "tone": "risk"
+  },
+  "source": "来源：RFC 6455、WHATWG SSE、RFC 9113/9114、Linux IP Sysctl 文档、calc/23.py"
+}

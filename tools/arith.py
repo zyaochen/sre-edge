@@ -15,12 +15,15 @@
   python3 tools/arith.py herd_collapse 500 0.85 1000      # Request coalescing origin peak protection (QPS)
   python3 tools/arith.py purge_qps 50000 30               # Global purge fan-out & revalidation storm (QPS)
 
-  # Stage 3: Edge Compute & Traffic Governance (EDGE-09..12)
+  # Stage 3: Edge Compute & Traffic Governance (EDGE-09..12, EDGE-23)
   python3 tools/arith.py cold_start 1.5 120 0.02          # V8 Isolate vs Container tail latency impact (ms)
   python3 tools/arith.py kv_stale_prob 60 1000 5          # Edge KV eventual-consistency stale read prob
   python3 tools/arith.py ddos_drop_cap 1000 14.88 0.15    # Edge L3/L4 SYN/UDP flood line-rate Mpps headroom
   python3 tools/arith.py abr_rebuffer 8.0 5.5 12.0        # Streaming ABR buffer depletion time (s)
   python3 tools/arith.py media_egress_bw 1000000 4.5      # Concurrent streaming viewers egress (Tbps)
+  python3 tools/arith.py long_conn_mem 1000000 0.10 28 252 55296  # Million long-conn RAM (GiB) & egress IPs
+  python3 tools/arith.py drain_redundancy 30 15 60        # Stateful drain residual & multi-gen fleet redundancy
+  python3 tools/arith.py reconnect_storm 1000000 60 0.85  # Reconnect storm TLS vCPU & catch-up QPS vs 1s burst
 
   # Stage 4: Client & Mobile Resilience (EDGE-13..16)
   python3 tools/arith.py mobile_loss_tput 80 0.02 1460    # Mathis TCP throughput ceiling under packet loss (Mbps)
@@ -38,8 +41,8 @@
   python3 tools/arith.py chaos_budget 0.02 0.5 0.20 99.95 # Chaos drill monthly SLO error budget burn (%)
 
   # Chapter scripts runner
-  python3 tools/arith.py run 01                           # Execute calc/01.py (or `run all`)
-  python3 tools/arith.py --selftest                       # Verify all 26 formulas & 20 chapter calc scripts
+  python3 tools/arith.py run 01                           # Execute calc/01.py (or `run all`, including `run 23`)
+  python3 tools/arith.py --selftest                       # Verify all 29 formulas & 21 chapter calc scripts
 
 Standard library only.
 """
@@ -187,6 +190,65 @@ def media_egress_bw(concurrent_viewers, bitrate_mbps):
     return f"viewers={int(concurrent_viewers):,}, avg_bitrate={float(bitrate_mbps):.2f} Mbps -> egress={tbps:.3f} Tbps"
 
 
+def long_conn_mem(
+    connections,
+    active_share=0.10,
+    idle_kib=28.0,
+    active_kib=252.0,
+    ports_per_ip=55296,
+    safe_util=0.80,
+):
+    """Memory floor (GiB) and required egress source IPs for stateful long-connection gateways."""
+    n = int(float(connections))
+    a = float(active_share)
+    avg_kib = (1.0 - a) * float(idle_kib) + a * float(active_kib)
+    gib = n * avg_kib / (1024.0 * 1024.0)
+    usable_ports = max(1, int(float(ports_per_ip) * float(safe_util)))
+    ips_safe = math.ceil(n / usable_ports)
+    return (
+        f"conns={n:,}, avg={avg_kib:.1f} KiB/conn -> mem={gib:.2f} GiB, "
+        f"safe_egress_ips={ips_safe} (at {usable_ports:,} ports/IP)"
+    )
+
+
+def drain_redundancy(median_life_min, drain_min, deploy_interval_min=60.0):
+    """Passive graceful drain residual connection share and multi-generation fleet redundancy."""
+    med = float(median_life_min)
+    t_drain = float(drain_min)
+    t_dep = float(deploy_interval_min)
+    lam = math.log(2.0) / med
+    rem_pct = math.exp(-lam * t_drain) * 100.0
+    t_1pct = math.log(100.0) / lam
+    gen4_factor = sum(math.exp(-lam * k * t_dep) for k in range(4))
+    return (
+        f"residual_at_{t_drain:.0f}m={rem_pct:.2f}%, time_to_1pct={t_1pct:.1f} min, "
+        f"4gen_passive_factor={gen4_factor:.3f}x"
+    )
+
+
+def reconnect_storm(
+    dropped_conns,
+    spread_s=60.0,
+    resume_rate=0.85,
+    full_tls_ms=0.45,
+    resumed_tls_ms=0.08,
+    catchup_k=1.5,
+):
+    """Reconnect storm peak conn/s, TLS handshake vCPU cores and Last-Event-ID catch-up QPS."""
+    n = float(dropped_conns)
+    w = max(1.0, float(spread_s))
+    r = float(resume_rate)
+    avg_ms = (1.0 - r) * float(full_tls_ms) + r * float(resumed_tls_ms)
+    peak_rps = n / w
+    vcpus = (peak_rps * avg_ms) / 1000.0
+    sync_vcpus = (n * float(full_tls_ms)) / 1000.0
+    catchup_qps = peak_rps * float(catchup_k)
+    return (
+        f"peak={peak_rps:,.1f} conn/s, tls_vcpus={vcpus:.1f} (vs 1s_sync={sync_vcpus:.1f}, "
+        f"reduction={sync_vcpus / max(1e-6, vcpus):.1f}x), catchup_qps={catchup_qps:,.1f}"
+    )
+
+
 # --- Stage 4: Client & Mobile Resilience (EDGE-13..16) ---
 def mobile_loss_tput(rtt_ms, loss_rate, mss_bytes=1460):
     """Mathis TCP Reno upper-bound throughput under random packet loss (Mbps)."""
@@ -312,6 +374,9 @@ FORMULAS = {
     "ddos_drop_cap": ddos_drop_cap,
     "abr_rebuffer": abr_rebuffer,
     "media_egress_bw": media_egress_bw,
+    "long_conn_mem": long_conn_mem,
+    "drain_redundancy": drain_redundancy,
+    "reconnect_storm": reconnect_storm,
     "mobile_loss_tput": mobile_loss_tput,
     "retry_amp": retry_amp,
     "rollout_sample": rollout_sample,
@@ -370,6 +435,11 @@ def selftest() -> int:
     assert "38.4 s" in abr_rebuffer(8.0, 5.5, 12.0)
     assert "12.0 s" in abr_rebuffer(8.0, 0.0, 12.0)
     assert media_egress_bw(1_000_000, 4.5)
+    assert "48.07 GiB" in long_conn_mem(1_000_000, 0.10, 28, 252, 55296)
+    assert "safe_egress_ips=23" in long_conn_mem(1_000_000, 0.10, 28, 252, 55296)
+    assert "70.71%" in drain_redundancy(30, 15, 60)
+    assert "199.3 min" in drain_redundancy(30, 15, 60)
+    assert "tls_vcpus=2.3" in reconnect_storm(1_000_000, 60, 0.85)
     assert mobile_loss_tput(80, 0.02)
     assert retry_amp(3, 0.30, 4)
     assert "23,511" in rollout_sample(0.001, 2.0, 0.80)
@@ -379,7 +449,10 @@ def selftest() -> int:
     rc = run_chapter("all")
     if rc != 0:
         return rc
-    print(f"arith.py selftest OK ({len(FORMULAS)} formulas + 20 chapter calc scripts)")
+    scripts_count = len(list((ROOT / "calc").glob("[0-9][0-9].py")))
+    print(
+        f"arith.py selftest OK ({len(FORMULAS)} formulas + {scripts_count} chapter calc scripts)"
+    )
     return 0
 
 

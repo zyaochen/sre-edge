@@ -263,7 +263,7 @@ $$
 
 ## 延伸阅读
 
-- [EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护保护机制](./05-multi-tier-cache-origin-shield.md) — L1/L2 多层缓存拓扑选址、单点 Shield 故障备用保障与 `CDN-Cache-Control`。
+- [EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护机制](./05-multi-tier-cache-origin-shield.md) — L1/L2 多层缓存拓扑选址、单点 Shield 故障备用保障与 `CDN-Cache-Control`。
 - [EDGE-06｜缓存与源站防线｜缓存键设计与缓存投毒防线：查询参数爆炸、Vary 碎片化与 Web Cache Deception](./06-cache-key-vary-poisoning.md) — 缓存键分裂导致请求无法合并的根因，以及 `5xx` 缓存投毒风险边界。
 - [EDGE-08｜缓存与源站防线｜全局瞬时失效与版本化缓存：Purge 广播一致性、Surrogate-Key 级联与不可变资产策略](./08-global-purge-cache-invalidation.md) — 全站 `Purge All` 诱发全球齐步惊群的规避与不可变资产策略。
 - [EDGE-14｜端侧与移动韧性｜端侧重试、熔断与优雅降级：客户端重试风暴、本地退避抖动与首屏静态备用保障开关](./14-client-retry-backoff-degradation.md) — 串行化超时引发客户端同步重试的亚稳态放大治理。

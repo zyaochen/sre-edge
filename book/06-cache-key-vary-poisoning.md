@@ -304,4 +304,4 @@ Martin Doyhenard 在 2024 年的 *Gotta cache 'em all* 中进一步将路径解�
 
 ---
 
-上一篇：[EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护保护机制](./05-multi-tier-cache-origin-shield.md) · [目录](./README.md) · 下一篇：[EDGE-07｜缓存与源站防线｜请求合并与回源惊群治理：Collapsed Forwarding、stale-while-revalidate 与热点失效防雪崩](./07-request-coalescing-thundering-herd.md)
+上一篇：[EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护机制](./05-multi-tier-cache-origin-shield.md) · [目录](./README.md) · 下一篇：[EDGE-07｜缓存与源站防线｜请求合并与回源惊群治理：Collapsed Forwarding、stale-while-revalidate 与热点失效防雪崩](./07-request-coalescing-thundering-herd.md)

@@ -319,4 +319,4 @@ HTTP/2 虽然在应用层把多个资源多路复用进一条 TCP 连接，但�
 
 ---
 
-上一篇：[EDGE-03｜全球接入与路由｜多 CDN 融合与实时切换：健康探测防震荡、权重收敛完整链路与单商退化逃逸](./03-multi-cdn-orchestration.md) · [目录](./README.md) · 下一篇：[EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护保护机制](./05-multi-tier-cache-origin-shield.md)
+上一篇：[EDGE-03｜全球接入与路由｜多 CDN 融合与实时切换：健康探测防震荡、权重收敛完整链路与单商退化逃逸](./03-multi-cdn-orchestration.md) · [目录](./README.md) · 下一篇：[EDGE-05｜缓存与源站防线｜多层 CDN 缓存与 Origin Shield：命中率退化放大、淘汰算法与源站保护机制](./05-multi-tier-cache-origin-shield.md)

@@ -1,0 +1,79 @@
+{
+  "type": "sequence",
+  "title": "LLM 流式慢消费背压取消链：256 KiB 封顶加 15 s 释显存",
+  "subtitle": "下游移动弱网静默断连若不主动切断，Linux 默认 tcp_retries2=15 会把 GPU KV Cache 槽位拖死 924.6 秒",
+  "source": "来源：calc/23.py 算例 2、RFC 9113 RST_STREAM、Go context 包文档、Linux tcp(7)",
+  "actors": [
+    {
+      "name": "慢客户端",
+      "sub": "弱网 / 黑洞"
+    },
+    {
+      "name": "边缘流式网关",
+      "sub": "256 KiB 封顶",
+      "tone": "main"
+    },
+    {
+      "name": "推理调度层",
+      "sub": "H2 复用池"
+    },
+    {
+      "name": "LLM 推理引擎",
+      "sub": "GPU KV Cache",
+      "tone": "risk"
+    }
+  ],
+  "messages": [
+    {
+      "from": "慢客户端",
+      "to": "边缘流式网关",
+      "text": "POST /v1/chat/completions (SSE)"
+    },
+    {
+      "from": "边缘流式网关",
+      "to": "推理调度层",
+      "text": "H2 Stream 透传 + Deadline"
+    },
+    {
+      "from": "推理调度层",
+      "to": "LLM 推理引擎",
+      "text": "分配 1.0 GiB KV Cache 槽位"
+    },
+    {
+      "from": "LLM 推理引擎",
+      "to": "边缘流式网关",
+      "text": "持续吐字 80 tok/s（20 KB/s）",
+      "reply": true
+    },
+    {
+      "from": "边缘流式网关",
+      "to": "边缘流式网关",
+      "text": "下游 0 KB/s：写缓冲触 256 KiB 且超时 15 s"
+    },
+    {
+      "from": "边缘流式网关",
+      "to": "慢客户端",
+      "text": "主动 RST/关闭，防 5.59 GiB 写膨胀"
+    },
+    {
+      "from": "边缘流式网关",
+      "to": "推理调度层",
+      "text": "立即发 HTTP/2 RST_STREAM (CANCEL)"
+    },
+    {
+      "from": "推理调度层",
+      "to": "LLM 推理引擎",
+      "text": "触发 context.Canceled 终止解码并释放显存"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "建连与流式吐字"
+    },
+    {
+      "at": 4,
+      "label": "慢消费熔断与端到端取消传播"
+    }
+  ]
+}

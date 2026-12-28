@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 638" width="1200" height="638">
+<rect x="0" y="0" width="1200" height="638" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">百万断线重连惊群削峰算术：全抖动加令牌桶准入把 TLS CPU 从 450 核压至 1.4 核</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按 calc/23.py 算例 5（单 POP 瞬断 100 万连接；全量 TLS 1.3 ECDSA 0.45 ms/次，会话复用 0.08 ms/次）</text>
+<rect x="40" y="128" width="1120" height="90" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="90" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">重连风暴的双重杀伤：握手 CPU + 补拉回源：</text>
+<text x="412.9" y="155.9" font-size="14" fill="#1F2329">同步重连不仅瞬时吃光 450 核 TLS CPU，还伴随 150 万 QPS 的 Last-Event-ID 状态补拉直击源站；组合客</text>
+<text x="412.9" y="177.9" font-size="14" fill="#1F2329">户端 Full Jitter、服务端 10k/s 令牌桶、85% 会话复用与补拉折叠，可在 100 秒内平稳恢复且仅耗 1.4 核与</text>
+<text x="412.9" y="199.9" font-size="14" fill="#1F2329">3k 源站 QPS。</text>
+<rect x="373.5" y="244" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="391.5" y="255" font-size="13" fill="#646A73">峰值 TLS 握手所需 vCPU 核数</text>
+<rect x="607.7" y="244" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="625.7" y="255" font-size="13" fill="#646A73">峰值 Last-Event-ID 补拉回源（千 QPS）</text>
+<text x="359.5" y="300.9" font-size="14" fill="#1F2329" text-anchor="end">裸同步重连（1 s 齐射，0% 复用）</text>
+<rect x="373.5" y="274" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="274" width="170.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="552" y="288.5" font-size="13" fill="#646A73">450vCPU 核数 &amp; 千 QPS</text>
+<rect x="373.5" y="298" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="298" width="568.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="949.6" y="312.5" font-size="13" fill="#646A73">1,500vCPU 核数 &amp; 千 QPS</text>
+<text x="359.5" y="364.9" font-size="14" fill="#1F2329" text-anchor="end">固定指数退避无抖动（首波碰撞，50% 复用）</text>
+<rect x="373.5" y="338" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="338" width="100.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="481.9" y="352.5" font-size="13" fill="#646A73">265vCPU 核数 &amp; 千 QPS</text>
+<rect x="373.5" y="362" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="362" width="568.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="949.6" y="376.5" font-size="13" fill="#646A73">1,500vCPU 核数 &amp; 千 QPS</text>
+<text x="359.5" y="428.9" font-size="14" fill="#1F2329" text-anchor="end">截断退避 + Full Jitter 60 s（50% 复用）</text>
+<rect x="373.5" y="402" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="402" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="385.5" y="416.5" font-size="13" fill="#646A73">4.4vCPU 核数 &amp; 千 QPS</text>
+<rect x="373.5" y="426" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="426" width="9.5" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="391" y="440.5" font-size="13" fill="#646A73">25vCPU 核数 &amp; 千 QPS</text>
+<text x="359.5" y="492.9" font-size="14" fill="#1F2329" text-anchor="end">Full Jitter 120 s + 85% TLS 复用</text>
+<rect x="373.5" y="466" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="466" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="385.5" y="480.5" font-size="13" fill="#646A73">1.1vCPU 核数 &amp; 千 QPS</text>
+<rect x="373.5" y="490" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="490" width="4.7" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="386.3" y="504.5" font-size="13" fill="#646A73">12.5vCPU 核数 &amp; 千 QPS</text>
+<text x="359.5" y="556.9" font-size="14" fill="#1F2329" text-anchor="end">全抖动 + 10k/s 令牌桶 + 85% 复用 + 补拉折叠</text>
+<rect x="373.5" y="530" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="530" width="4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="385.5" y="544.5" font-size="13" fill="#646A73">1.4vCPU 核数 &amp; 千 QPS</text>
+<rect x="373.5" y="554" width="786.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="373.5" y="554" width="4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="385.5" y="568.5" font-size="13" fill="#646A73">3vCPU 核数 &amp; 千 QPS</text>
+<text x="40" y="614" font-size="12" fill="#646A73" data-role="source">来源：calc/23.py 算例 5、AWS Exponential Backoff and Jitter、RFC 8446、Google SRE Ch.21</text>
+</svg>

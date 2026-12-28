@@ -1,0 +1,66 @@
+{
+  "type": "bars",
+  "title": "心跳保活与 CGNAT 权衡：25 s 周期仅耗 38.4 Mbps 保活 30 s NAT",
+  "subtitle": "按 calc/23.py 算例 3（100 万并发连接、单次 WebSocket Ping/Pong 往返 120 B 含协议栈封装）",
+  "unit": "千帧/秒 & Mbps",
+  "series": [
+    {
+      "name": "全局心跳频率（千帧/秒）",
+      "tone": "main"
+    },
+    {
+      "name": "全局心跳带宽（Mbps）",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "5 s（耗电过密，30s NAT 活）",
+      "values": [
+        200.0,
+        192.0
+      ]
+    },
+    {
+      "label": "15 s（高敏探活，30s NAT 活）",
+      "values": [
+        66.7,
+        64.0
+      ]
+    },
+    {
+      "label": "25 s（推荐甜点，保 30s/60s NAT）",
+      "values": [
+        40.0,
+        38.4
+      ]
+    },
+    {
+      "label": "60 s（30s NAT 断，60s 临界）",
+      "values": [
+        16.7,
+        16.0
+      ]
+    },
+    {
+      "label": "120 s（30s/60s 移动 NAT 双断）",
+      "values": [
+        8.3,
+        8.0
+      ]
+    },
+    {
+      "label": "300 s（大面积静默半开黑洞）",
+      "values": [
+        3.3,
+        3.2
+      ]
+    }
+  ],
+  "callout": {
+    "label": "不要迷信 Linux 默认 7,200 s TCP Keepalive",
+    "text": "运营商移动 CGNAT 常在 30–120 s 回收空闲映射表项。采用 25 s 随机抖动应用层 Ping/Pong（叠加 10 s 超时，最坏 35 s 检出半开僵尸连接）仅消耗 40k 帧/s 与 38.4 Mbps，远优于 5 s 过密耗电与 120 s 静默失联。",
+    "tone": "good"
+  },
+  "source": "来源：calc/23.py 算例 3、RFC 5382/7857 NAT TCP 行为规范、RFC 6455"
+}

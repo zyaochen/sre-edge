@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 490" width="1200" height="490">
+<rect x="0" y="0" width="1200" height="490" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="25" fill="#1F2329" font-weight="bold" data-role="title">有状态长连接网关上线前四道硬验收：内核红线、慢消费熔断、灰度排空与惊群演练</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对应第 5 章 12 条 Runbook 验收检查，把内存、端口、GPU 显存与重连风暴全部锁在上线门禁内</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">未演练过百万断线恢复的长连接网关不能算高可用：</text>
+<text x="450.4" y="155.9" font-size="14" fill="#1F2329">长连接网关最危险的故障往往不在常态稳态，而在「首次发布强制断连」或「单 POP 重启后的第 1 秒重</text>
+<text x="450.4" y="177.9" font-size="14" fill="#1F2329">连齐射」；把四道验收编入季度演练，才能守住边缘和上游源站双线稳定。</text>
+<rect x="40" y="220" width="238" height="206" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<text x="60" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">1. 内核与端口基线</text>
+<text x="60" y="289.9" font-size="14" fill="#646A73">ss -s 与 sockstat 核对</text>
+<text x="60" y="311.9" font-size="14" fill="#646A73">tcp_mem</text>
+<text x="60" y="333.9" font-size="14" fill="#646A73">nofile ＞= 1.5M +</text>
+<text x="60" y="355.9" font-size="14" fill="#646A73">somaxconn 65535</text>
+<text x="60" y="377.9" font-size="14" fill="#646A73">出口源 IP 池余量 ＞= 20% 或</text>
+<text x="60" y="399.9" font-size="14" fill="#646A73">H2 复用</text>
+<rect x="334" y="220" width="238" height="206" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<text x="354" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">2. 流式背压与保活</text>
+<text x="354" y="289.9" font-size="14" fill="#646A73">25 s 抖动心跳 + 10 s 死链</text>
+<text x="354" y="311.9" font-size="14" fill="#646A73">剔除</text>
+<text x="354" y="333.9" font-size="14" fill="#646A73">单流写缓冲 ＜= 256 KiB 硬</text>
+<text x="354" y="355.9" font-size="14" fill="#646A73">限额</text>
+<text x="354" y="377.9" font-size="14" fill="#646A73">实测 15 s 断开触发上游取消</text>
+<text x="354" y="399.9" font-size="14" fill="#646A73">释显存</text>
+<rect x="628" y="220" width="238" height="206" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<text x="648" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">3. 发布平滑排空</text>
+<text x="648" y="289.9" font-size="14" fill="#646A73">禁 kill -9 与硬摘路由</text>
+<text x="648" y="311.9" font-size="14" fill="#646A73">按年龄分桶发 GOAWAY /</text>
+<text x="648" y="333.9" font-size="14" fill="#646A73">Close 1001</text>
+<text x="648" y="355.9" font-size="14" fill="#646A73">监控旧池清零速率与双池峰值</text>
+<text x="648" y="377.9" font-size="14" fill="#646A73">＜= 1.2x</text>
+<rect x="922" y="220" width="238" height="206" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<text x="942" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">4. 惊群与补拉演练</text>
+<text x="942" y="289.9" font-size="14" fill="#646A73">模拟单机瞬断验 Full Jitter</text>
+<text x="942" y="311.9" font-size="14" fill="#646A73">分布</text>
+<text x="942" y="333.9" font-size="14" fill="#646A73">验 503 + Retry-After 令牌</text>
+<text x="942" y="355.9" font-size="14" fill="#646A73">桶准入</text>
+<text x="942" y="377.9" font-size="14" fill="#646A73">核对 TLS 复用 ＞= 80% 与补</text>
+<text x="942" y="399.9" font-size="14" fill="#646A73">拉折叠</text>
+<polyline points="284,323 318,323" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,317 328,323 318,329" fill="#8F959E"/>
+<polyline points="578,323 612,323" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,317 622,323 612,329" fill="#8F959E"/>
+<polyline points="872,323 906,323" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,317 916,323 906,329" fill="#8F959E"/>
+<text x="40" y="466" font-size="12" fill="#646A73" data-role="source">来源：第 5 章 12 条验收 Runbook、Google SRE Ch.21/22、Envoy Operations Guide</text>
+</svg>
